@@ -54,7 +54,7 @@ const MOVES: Dictionary = {
 	&"n_elbow": [1.6, 1.9, {"arm_f": 0.4, "elbow_f": 2.2, "lean": 0.0}, {"arm_f": 1.5, "elbow_f": 2.2, "lean": 0.42, "drop": 20.0, "leg_f": 0.9, "knee_f": 0.9}],
 	&"n_kick": [0.6, 0.9, {"lean": 0.1, "leg_f": 1.3, "knee_f": 2.0, "arm_f": 0.7, "elbow_f": 1.6}, {"lean": -0.55, "head": 0.4, "leg_f": 1.72, "knee_f": 0.0, "leg_b": -0.1, "knee_b": 0.2, "arm_f": -0.3, "elbow_f": 1.2, "arm_b": 0.9, "elbow_b": 1.2, "drop": 2.0}],
 	&"n_flurry": [-0.3, 0.3, {"drop": 20.0, "lean": 0.42}, {"drop": 20.0, "lean": 0.42}],
-	&"n_rise": [0.6, 0.6, {"drop": 40.0, "lean": 0.4, "leg_f": 0.6, "knee_f": 1.8}, {"root": -5.6, "root_y": -66.0, "lean": -0.2, "leg_f": 1.9, "knee_f": 0.0, "leg_b": 0.4, "knee_b": 1.4, "arm_f": 0.4, "arm_b": 0.2}],
+	&"n_rise": [1.4, -1.4, {}, {}],
 	&"n_low": [0.5, 0.4, {"drop": 52.0, "lean": -0.3, "leg_f": 1.4, "knee_f": 1.6}, {"drop": 62.0, "lean": -0.75, "head": 0.6, "leg_f": 1.55, "knee_f": 0.0, "leg_b": 0.7, "knee_b": 2.2, "arm_b": -0.9, "elbow_b": 0.2}],
 	&"n_back": [2.9, 2.6, {"arm_f": 0.9, "elbow_f": 1.4, "lean": 0.1}, {"arm_f": 1.3, "elbow_f": 0.1, "lean": 0.35, "drop": 20.0, "arm_b": 1.0, "elbow_b": 0.2}],
 	&"n_pin": [0.9, 1.4, {"lean": 0.1, "drop": 10.0, "arm_f": 2.6, "elbow_f": 0.4, "arm_b": 2.4, "elbow_b": 0.4}, {"lean": 0.85, "drop": 58.0, "leg_f": 1.4, "knee_f": 2.3, "leg_b": 0.0, "knee_b": 2.0, "arm_f": 0.7, "elbow_f": 0.1, "arm_b": 0.9, "elbow_b": 0.1}],
@@ -72,7 +72,19 @@ const MOVES: Dictionary = {
 const TURNING: Array[StringName] = [&"spin", &"fury", &"finish_katana", &"finish_knives", &"k_flurry", &"k_air3", &"x_wind", &"n_air4", &"k_sweep", &"k_moon", &"x_air2", &"x_sweep"]
 const THRUSTS: Array[StringName] = [&"thrust", &"stab_a", &"stab_b", &"n_air1", &"n_air2"]
 ## Moves in which the arms do something of their own instead of carrying the weapon along its arc.
-const FREE_ARMS: Array[StringName] = [&"k_pin", &"x_barge", &"x_butt", &"n_elbow", &"n_kick", &"n_flurry", &"n_rise", &"n_low", &"n_back", &"n_pin", &"n_air1", &"n_air2", &"n_air3", &"n_dive"]
+const FREE_ARMS: Array[StringName] = [&"k_pin", &"x_barge", &"x_butt", &"n_elbow", &"n_kick", &"n_flurry", &"n_low", &"n_back", &"n_pin", &"n_air1", &"n_air2", &"n_air3", &"n_dive"]
+## Moves told in more than two pictures: [share of the whole move, body]. The knife follows the forearm; "wrist" turns it further.
+const KEYED: Dictionary = {
+	# The knife uppercut: he sinks with the knife low behind him, drives up from the legs, and ends on his toes with the arm overhead.
+	&"n_rise": [
+		[0.0, {"drop": 26.0, "lean": 0.35, "leg_f": 0.75, "knee_f": 1.1, "leg_b": -0.35, "knee_b": 0.7, "arm_f": -0.3, "elbow_f": 0.7, "arm_b": 0.9, "elbow_b": 1.4, "wrist": 0.3}],
+		[0.19, {"drop": 46.0, "lean": 0.55, "head": -0.2, "leg_f": 1.05, "knee_f": 1.75, "leg_b": -0.25, "knee_b": 1.25, "arm_f": -0.55, "elbow_f": 0.55, "arm_b": 1.2, "elbow_b": 1.2, "wrist": 0.35}],
+		[0.29, {"drop": 16.0, "lean": 0.2, "head": -0.15, "leg_f": 0.75, "knee_f": 0.8, "leg_b": -0.5, "knee_b": 0.35, "arm_f": 0.95, "elbow_f": 1.2, "arm_b": 0.1, "elbow_b": 1.7, "wrist": 0.1}],
+		[0.46, {"drop": -8.0, "root_y": -8.0, "lean": -0.18, "head": -0.25, "leg_f": 0.3, "knee_f": 0.12, "leg_b": -0.4, "knee_b": 0.1, "arm_f": 2.75, "elbow_f": 0.12, "arm_b": -0.5, "elbow_b": 1.6, "wrist": 0.0}],
+		[0.66, {"drop": -6.0, "root_y": -5.0, "lean": -0.22, "head": -0.3, "leg_f": 0.3, "knee_f": 0.12, "leg_b": -0.42, "knee_b": 0.12, "arm_f": 2.95, "elbow_f": 0.1, "arm_b": -0.55, "elbow_b": 1.5, "wrist": 0.1}],
+		[1.0, {"drop": 14.0, "lean": 0.1, "leg_f": 0.5, "knee_f": 0.5, "leg_b": -0.45, "knee_b": 0.35, "arm_f": 1.5, "elbow_f": 1.0, "arm_b": 0.8, "elbow_b": 1.2, "wrist": -0.2}],
+	],
+}
 
 
 static func has_move(animation: StringName) -> bool:
@@ -84,6 +96,8 @@ static func get_angle(animation: StringName, share: float) -> float:
 
 
 static func get_pose(animation: StringName, share: float) -> PackedFloat32Array:
+	if KEYED.has(animation):
+		return _get_keyed_pose(animation, share)
 	var move: Array = MOVES[animation]
 	var angle: float = get_angle(animation, share)
 	var reach: float = sin(share * PI)
@@ -103,3 +117,22 @@ static func get_pose(animation: StringName, share: float) -> PackedFloat32Array:
 	var from: PackedFloat32Array = Pose.make(base.merged(move[2], true))
 	var to: PackedFloat32Array = Pose.make(base.merged(move[3], true))
 	return Pose.blend(from, to, ease(share, 0.35))
+
+
+static func _get_keyed_pose(animation: StringName, share: float) -> PackedFloat32Array:
+	var keys: Array = KEYED[animation]
+	var next: int = 1
+	while next < keys.size() - 1 and share > keys[next][0]:
+		next += 1
+	var from: Array = keys[next - 1]
+	var to: Array = keys[next]
+	var way: float = clampf((share - from[0]) / (to[0] - from[0]), 0.0, 1.0)
+	return Pose.blend(_make_key(from[1]), _make_key(to[1]), way)
+
+
+static func _make_key(body: Dictionary) -> PackedFloat32Array:
+	var joints: Dictionary = body.duplicate()
+	joints.erase("wrist")
+	var pose: PackedFloat32Array = Pose.make(joints)
+	pose[Pose.WEAPON] = PI * 0.5 - pose[Pose.ARM_F] - pose[Pose.ELBOW_F] - body.get("wrist", 0.0)
+	return pose

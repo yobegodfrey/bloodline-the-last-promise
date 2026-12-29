@@ -23,6 +23,8 @@ var ranged: RangedWeaponData
 ## Off during the peaceful opening, when he carries nothing.
 var shows_weapon: bool = true
 var mood: StringName = &"determined"
+## How much of a roll is done, from 0 to 1. Set by the dodge state, so picture and movement cannot drift apart.
+var roll_turn: float = 0.0
 
 var _time: float = 0.0
 var _duration: float = 1.0
@@ -52,18 +54,18 @@ func _process(delta: float) -> void:
 	_phase += delta * (17.0 if animation == &"run" else 10.5)
 	_flash = maxf(_flash - delta * 6.0, 0.0)
 	var target: PackedFloat32Array = _get_pose(clampf(_time / _duration, 0.0, 1.0))
-	var speed: float = SNAP if SwingArt.has_move(animation) or animation in [&"shoot", &"parry", &"hurt", &"execute", &"climb"] else EASE
-	# Rolling and spinning turn all the way round, so they are not eased.
+	var speed: float = SNAP if SwingArt.has_move(animation) or animation in [&"shoot", &"parry", &"hurt", &"execute", &"climb", &"dodge"] else EASE
+	# Spins turn all the way round, so they are not eased.
 	var root: float = target[Pose.ROOT]
 	_pose = Pose.blend(_pose, target, 1.0 - exp(-speed * delta))
-	if animation == &"dodge" or animation in SwingArt.TURNING or absf(_pose[Pose.ROOT]) > PI:
+	if animation in SwingArt.TURNING or absf(_pose[Pose.ROOT]) > PI:
 		_pose[Pose.ROOT] = root
 	queue_redraw()
 
 
 func _get_pose(progress: float) -> PackedFloat32Array:
 	var pose: PackedFloat32Array = SwingArt.get_pose(animation, progress) if SwingArt.has_move(animation) else _get_body_pose(progress)
-	if shows_weapon and melee != null and not animation in GUN_ANIMATIONS and not animation in [&"execute", &"climb"]:
+	if shows_weapon and melee != null and not animation in GUN_ANIMATIONS and not animation in [&"execute", &"climb", &"dodge"]:
 		_apply_grip(pose)
 	return pose
 
@@ -123,10 +125,7 @@ func _get_body_pose(progress: float) -> PackedFloat32Array:
 		&"land", &"recover":
 			return Pose.make({"drop": 38.0, "leg_f": 1.05, "knee_f": 1.75, "leg_b": -0.1, "knee_b": 1.35, "lean": 0.45, "arm_f": 0.2, "elbow_f": 0.5})
 		&"dodge":
-			return Pose.make({
-				"drop": 46.0, "leg_f": 1.6, "knee_f": 2.3, "leg_b": 1.1, "knee_b": 2.3, "lean": 0.8, "arm_f": 1.2, "elbow_f": 1.4,
-				"root": TAU * progress, "root_y": 0.0,
-			})
+			return RollArt.get_pose(roll_turn, smoothstep(0.75, 1.0, progress) if roll_turn >= 1.0 else 0.0, melee.id if melee != null else &"")
 		&"aim", &"shoot", &"reload":
 			var kick: float = (1.0 - progress) * 0.28 if animation == &"shoot" else 0.0
 			var pose: Dictionary = {"arm_f": PI * 0.5 + kick, "elbow_f": 0.0, "weapon": -kick, "leg_f": 0.45, "leg_b": -0.4, "arm_b": 1.1, "elbow_b": 0.7, "lean": 0.04 - kick * 0.4}
@@ -196,7 +195,14 @@ func _paint() -> void:
 	elif shows_weapon and melee != null:
 		weapon = melee.id
 	var off_hand: StringName = &"knife" if weapon == &"knives" else &""
-	FigureArt.draw(ink, Transform2D.IDENTITY, _look, _pose, weapon, _flash, &"angry" if SwingArt.has_move(animation) or animation == &"execute" else mood, off_hand)
+	var place: Transform2D = Transform2D.IDENTITY
+	var pose: PackedFloat32Array = _pose
+	if animation == &"dodge":
+		place = RollArt.get_place(_pose, roll_turn)
+		# The blade stays level while the body goes over.
+		pose = _pose.duplicate()
+		pose[Pose.WEAPON] -= place.get_rotation()
+	FigureArt.draw(ink, place, _look, pose, weapon, _flash, &"angry" if SwingArt.has_move(animation) or animation == &"execute" else mood, off_hand)
 
 
 ## One signature power, shown in the manner of the blade in his hand.
@@ -244,15 +250,19 @@ func _draw_trail() -> void:
 	var outer: PackedVector2Array = []
 	var inner: PackedVector2Array = []
 	var window: float = 0.16 if animation in SwingArt.TURNING else 0.34
+	# Drawing back leaves no trail, only the strike does.
+	var start: float = SwingArt.KEYED[animation][1][0] if SwingArt.KEYED.has(animation) else 0.0
+	if progress < start:
+		return
 	for i: int in TRAIL_STEPS:
-		var share: float = maxf(progress - window * i / TRAIL_STEPS, 0.0)
+		var share: float = maxf(progress - window * i / TRAIL_STEPS, start)
 		var pose: PackedFloat32Array = SwingArt.get_pose(animation, share)
 		var hand: Vector2 = Vector2(0.0, pose[Pose.ROOT_Y]) + FigureArt.get_hand(pose).rotated(pose[Pose.ROOT])
 		var way: Vector2 = Vector2.from_angle(pose[Pose.WEAPON] + pose[Pose.ROOT])
 		var thin: float = 1.0 - float(i) / TRAIL_STEPS
 		outer.append(hand + way * length)
 		inner.append(hand + way * length * lerpf(0.97, 0.42, thin))
-		if share <= 0.0:
+		if share <= start:
 			break
 	if outer.size() < 3:
 		return

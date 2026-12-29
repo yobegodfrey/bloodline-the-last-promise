@@ -127,6 +127,10 @@ func _on_hit_landed(target: Hurtbox, hit: HitData, result: Hurtbox.Result) -> vo
 			if target.health.is_dead():
 				get_tree().create_timer(0.75).timeout.connect(_leave_pool.bind(target.global_position + Vector2(signf(hit.knockback.x) * 40.0, 14.0)))
 		var angle: float = 0.0 if player.facing > 0 else PI
+		if hit.launch > 0.0 and hit.weapon == &"knives":
+			# The uppercut tears upward, and he pushes off the ground.
+			angle = -PI * 0.5 + 0.2 * player.facing
+			ImpactEffect.spawn(player.get_parent(), player.global_position + Vector2(0.0, -player.height), ImpactEffect.Style.DUST, Color(0.8, 0.78, 0.8), 46.0)
 		_play(hit.kind, target.global_position + chest, look, is_big, angle)
 		if is_big and target.health.is_dead():
 			_lines.burst(target.get_global_transform_with_canvas().origin + chest, InkArt.INK)

@@ -1,4 +1,4 @@
-# Known issues, version 0.10.0
+# Known issues, version 0.10.1
 
 No critical or high-severity bug is known. These are limits and open questions.
 
@@ -25,3 +25,4 @@ No critical or high-severity bug is known. These are limits and open questions.
 ## Small things
 - One save slot. New game erases it after a warning.
 - Uninstalling the app deletes the save, and Android does not back it up.
+- Victor Cross (Level 11) is erratic on Hard: the bot usually needs 1 to 3 tries, but sometimes more than 5.

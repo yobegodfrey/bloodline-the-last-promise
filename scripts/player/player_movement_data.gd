@@ -17,11 +17,14 @@ extends Resource
 @export var land_time: float = 0.09
 
 @export_group("Dodge")
-@export var dodge_speed: float = 1050.0
-@export var dodge_time: float = 0.34
+@export var dodge_speed: float = 980.0
+@export var dodge_time: float = 0.44
+## The duck before the turn, and the turn itself. What is left of the time is spent getting up.
+@export var dodge_tuck_time: float = 0.07
+@export var dodge_turn_time: float = 0.25
 @export var dodge_cooldown: float = 0.25
-## Start and end of the invulnerable part of a dodge. Used by combat from step 5.
-@export var dodge_safe_window: Vector2 = Vector2(0.03, 0.24)
+## Start and end of the invulnerable part of a dodge. It covers the whole turn.
+@export var dodge_safe_window: Vector2 = Vector2(0.03, 0.32)
 
 @export_group("Input")
 @export var buffer_time: float = 0.15

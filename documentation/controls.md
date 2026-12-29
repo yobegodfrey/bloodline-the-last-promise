@@ -78,7 +78,7 @@ Mouse buttons are deliberately unbound. Godot emulates a mouse click from each t
 | Walk against a crate, or jump at its edge | Climb |
 | Down and jump on a thin platform | Drop through |
 | Switch weapon during a chain | The next move uses the new weapon |
-| Light late in a dodge | Dodge attack |
+| Light during a roll | Dodge attack, as soon as his feet are down |
 | Dodge just before a hit | Perfect dodge: 5% gauge and a counter window |
 | Parry just before a hit from the front | Staggers the attacker, 5% gauge and a counter window |
 | Any melee attack during a counter window | 1.5x damage |
@@ -103,8 +103,8 @@ Settings has "Move touch buttons": drag them, or use Accept to pick one and the 
 
 | Warning | Meaning | Answer |
 |---|---|---|
-| Yellow circle | Can be parried | Parry, dodge, or step up or down the street |
-| Red triangle | Cannot be parried | Dodge or step aside; jump over ground slams |
+| Yellow circle | Can be parried | Parry or dodge |
+| Red triangle | Cannot be parried | Dodge; jump over ground slams |
 | Line on the ground | A gunman is aiming | Step aside, take cover, or parry the bullet back |
 
 The shaded ground shows the area about to be hit. Shields and raised guards stop light attacks and bullets.

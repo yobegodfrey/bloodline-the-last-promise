@@ -279,10 +279,25 @@ it touches passed afterwards. The run includes 60 playthroughs and three whole c
 | Bullets are small and golden, still hit, and stop at crates | Pass |
 | Every ledge can be reached. Solid ones keep clear of hazards, gaps and things to use | Pass |
 
-Balance, measured with the bot: hammering one button beats the first boss in 1 of 24 fights. It needed no retries on Easy or Medium, and 14 over all twelve levels on Hard.
+Balance, measured with the bot: hammering one button beats the first boss in 5 of 24 fights (an earlier note said 1 of 24, measured before the last change to barrels). It needed no retries on Easy or Medium, and 14 over all twelve levels on Hard.
 
 A crowd of eight with blood flying takes 1.9 ms of game logic per tick on the PC (1.5 ms before), with 26 draw calls. Played with touch on the Android
 emulator without errors. **No person has played it yet, and no phone has run it.**
+
+## Roll and knife uppercut (0.10.1), 30 December 2026
+
+| Case | Result |
+|---|---|
+| Rolls to both sides, standing, running, and against the way he faces: he moves in every tick, turns exactly once, touches the ground throughout | Pass |
+| Rolls at a wall from 0 to 300 pixels away, both sides: he stays outside, nothing snaps, he ends on his feet | Pass |
+| Attacks pressed early in a roll follow when his feet are down; with the stick held he walks on sooner | Pass |
+| Uppercut to both sides: no spin, knife in line with the hand, the enemy leaves the ground as the knife arrives and flies nearly straight up | Pass |
+| Uppercut against two enemies, followed by the air chain and the slam | Pass |
+| Each blade keeps its own launcher after a change of weapon and straight out of a roll | Pass |
+
+Checked by eye in still pictures of every second tick, with all three blades. All 78 suites pass, about 8,190 checks. The bot needed 16 retries over all twelve levels on Hard, six of them
+against Victor Cross in Level 11. That first exceeded the five minutes a section was allowed, so the test now allows twelve. Over 20 separate fights he took
+3.10 tries with the old roll and 3.15 with the new one, so the roll did not make him harder; he is simply erratic on Hard. **No person has played it yet, and no phone has run it.**
 
 ## Bug tracker
 
@@ -324,3 +339,5 @@ Severity: critical, high, medium or low.
 | 29 | Medium | Scenery missing behind a story scene that starts on arrival | Finish the lorry in Level 5 | Fixed for all levels, tested |
 | 30 | High | Barrels stood on the fighting line and quick swings set them off beside Mabullet | Fight next to a barrel | Fixed: only heavy blows, shots, blasts and boss slams light them |
 | 31 | Medium | The turret yard and the lorry were unfair on Hard once nobody could step aside | Levels 5 and 10 on Hard | Eased, tested |
+| 32 | Medium | The roll wheeled Mabullet round his own feet, partly below the ground. Reported by the owner | Dodge | Replaced, tested |
+| 33 | Medium | The knives launched with a backflip kick. Reported by the owner | Knives, up and heavy | Replaced with an uppercut, tested |

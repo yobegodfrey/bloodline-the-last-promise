@@ -1,5 +1,11 @@
 # Release notes
 
+## 0.10.1, 30 December 2026
+
+- A new combat roll. Mabullet ducks, goes over shoulder and back along the ground, and comes up on his feet. Before, he wheeled around his own feet.
+- The knives now launch enemies with a rising uppercut instead of a backflip kick.
+- Attacks pressed at any moment of a roll are remembered and follow as soon as his feet are down.
+
 ## 0.10.0, 29 December 2026
 
 The combat has been rebuilt.

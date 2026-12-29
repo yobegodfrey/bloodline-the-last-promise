@@ -4,7 +4,7 @@ extends TestSuite
 
 const GAME_MINUTES: int = 30
 ## Gives up when a section takes this long, so a blocked level fails quickly.
-const SECTION_MINUTES: int = 5
+const SECTION_MINUTES: int = 12
 
 var level_id: String = "level_01"
 var level: Level

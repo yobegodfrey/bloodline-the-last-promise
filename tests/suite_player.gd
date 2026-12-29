@@ -16,6 +16,9 @@ func run() -> void:
 	await _test_pad_running()
 	await _test_jump()
 	await _test_dodge()
+	await _test_roll()
+	await _test_roll_into_walls()
+	await _test_roll_follow_ups()
 	await _test_chords_and_triggers()
 	await _test_interaction()
 	await _test_collision_and_camera()
@@ -106,7 +109,7 @@ func _test_dodge() -> void:
 	check(player.state_machine.current.name == &"Dodge", "B dodges")
 	check(player.is_invulnerable, "the dodge has a safe window")
 	send_button(JOY_BUTTON_B, false)
-	await frames(17)
+	await frames(23)
 	check(player.state_machine.current.name == &"Ground", "the dodge ends")
 	check(not player.is_invulnerable, "invulnerability ends")
 	check(player.position.x - start > 200.0, "the dodge covers distance")
@@ -114,6 +117,122 @@ func _test_dodge() -> void:
 	check(player.state_machine.current.name == &"Ground", "cooldown stops dodge spam")
 	await frames(40)
 	check(player.state_machine.current.name == &"Ground", "an expired press is not used later")
+
+
+func _roll(at: float, facing: int, held: Key, runs: bool = false) -> void:
+	await _reset(Vector2(at, 860))
+	player.facing = facing
+	if runs:
+		send_key(KEY_SHIFT, true)
+		send_key(held, true)
+		await frames(20)
+	elif held != KEY_NONE:
+		send_key(held, true)
+	send_key(KEY_L, true)
+	while not player.state_machine.is_in(&"Dodge"):
+		await frames(1)
+	send_key(KEY_L, false)
+
+
+## From standing and running, to both sides, and against the way he faces: he always travels while he turns.
+func _test_roll() -> void:
+	for sample: Array in [[1, KEY_NONE, false, 1], [-1, KEY_NONE, false, -1], [1, KEY_A, false, -1], [-1, KEY_D, false, 1], [1, KEY_D, true, 1], [-1, KEY_A, true, -1]]:
+		var name_text: String = "roll %s" % [sample]
+		var way: int = sample[3]
+		await _roll(1000.0, sample[0], sample[1], sample[2])
+		var start: float = player.position.x
+		var last: float = start
+		var turn: float = 0.0
+		var stood_still: int = 0
+		var went_back: int = 0
+		var off_ground: float = 0.0
+		var curled: bool = false
+		var travelled_in_turn: float = 0.0
+		check(player.facing == way, "%s: he faces the way he goes" % name_text)
+		while player.state_machine.is_in(&"Dodge"):
+			await frames(1)
+			var step: float = (player.position.x - last) * way
+			last = player.position.x
+			stood_still += int(step < 4.0)
+			went_back += int(player.visual.roll_turn < turn)
+			if turn > 0.0 and turn < 1.0:
+				travelled_in_turn += step
+			turn = player.visual.roll_turn
+			if turn > 0.12 and turn < 0.88:
+				var pose: PackedFloat32Array = player.visual._pose
+				var place: Transform2D = RollArt.get_place(pose, turn)
+				off_ground = maxf(off_ground, absf(RollArt.get_lowest(RollArt.get_joints(pose), place) - RollArt.GROUND))
+				check(pose[Pose.ROOT] == 0.0 and pose[Pose.HIP_DROP] > 40.0, "%s: tucked, not spun about his feet" % name_text)
+			curled = curled or player.combat.hurtbox.body_height < 150.0
+			check(player.facing == way, "%s: he keeps facing the way he goes" % name_text)
+		send_key(sample[1], false)
+		send_key(KEY_SHIFT, false)
+		check(stood_still == 0 and went_back == 0, "%s: he never turns on the spot" % name_text)
+		check(turn == 1.0, "%s: one whole turn" % name_text)
+		check(travelled_in_turn > 200.0, "%s: %.0f pixels while turning" % [name_text, travelled_in_turn])
+		check(absf(last - start) < 480.0, "%s: and not too far, %.0f" % [name_text, absf(last - start)])
+		check(off_ground < 1.0, "%s: always on the ground, off by %.1f" % [name_text, off_ground])
+		check(curled and player.combat.hurtbox.body_height == 210.0, "%s: he is a smaller target, then his full size again" % name_text)
+		check(player.state_machine.is_in(&"Ground") and not player.is_invulnerable, "%s: and stands" % name_text)
+
+
+## CrateB is 250 high, so it cannot be climbed over by accident while rolling.
+func _test_roll_into_walls() -> void:
+	var crate: Ledge = null
+	for ledge: Ledge in get_tree().get_nodes_in_group(Ledge.GROUP):
+		if ledge.is_solid and (crate == null or ledge.height > crate.height):
+			crate = ledge
+	for side: int in [1, -1]:
+		var edge: float = crate.position.x - side * (crate.width * 0.5 + Ledge.BODY)
+		for gap: float in [0.0, 60.0, 130.0, 220.0, 300.0]:
+			player.respawn(Vector2(edge - side * gap, 860))
+			await frames(3)
+			# The step beside it is in the way on one side.
+			if player.floor_height > 0.0 or Ledge.find_wall(player.position.x, 0.0) != null or absf(player.position.x - edge + side * gap) > 2.0:
+				continue
+			player.facing = side
+			player.state_machine.change_to(&"Dodge")
+			var ticks: int = 0
+			var biggest_jump: float = 0.0
+			var last_turn: float = 0.0
+			while player.state_machine.is_in(&"Dodge") and ticks < 60:
+				await frames(1)
+				ticks += 1
+				biggest_jump = maxf(biggest_jump, absf(player.visual.roll_turn - last_turn))
+				last_turn = player.visual.roll_turn
+				check((edge - player.position.x) * side >= -1.5, "roll at a wall %.0f away: he stays outside" % gap)
+			check(ticks < 32, "roll at a wall %.0f away: ends in time" % gap)
+			check(last_turn == 0.0 or last_turn == 1.0, "roll at a wall %.0f away: he ends on his feet, turn %.2f" % [gap, last_turn])
+			check(biggest_jump < 0.12, "roll at a wall %.0f away: nothing snaps, %.2f" % [gap, biggest_jump])
+			if gap == 0.0:
+				check(last_turn == 0.0, "right against a wall he only ducks")
+
+
+## Presses made during the roll are kept, and answered the moment his feet are down.
+func _test_roll_follow_ups() -> void:
+	for sample: Array in [[KEY_J, &"Attack"], [KEY_K, &"Attack"], [KEY_NONE, &"Ground"]]:
+		await _roll(1000.0, 1, KEY_NONE)
+		await frames(3)
+		if sample[0] != KEY_NONE:
+			await tap_key(sample[0])
+		check(player.state_machine.is_in(&"Dodge") and player.visual.roll_turn < 0.6, "an early press does not cut the roll short")
+		var turn: float = 0.0
+		while player.state_machine.is_in(&"Dodge"):
+			await frames(1)
+			turn = player.visual.roll_turn
+		check(turn == 1.0, "he comes all the way round first")
+		check(player.state_machine.current.name == sample[1], "then %s follows" % sample[1])
+		await frames(60)
+	# With the stick held he runs on sooner than he would stand up.
+	var times: Array[int] = []
+	for held: Key in [KEY_NONE, KEY_D]:
+		await _roll(1000.0, 1, held)
+		times.append(0)
+		while player.state_machine.is_in(&"Dodge"):
+			await frames(1)
+			times[-1] += 1
+		send_key(held, false)
+	check(times[1] < times[0], "he flows into a walk, %s ticks" % [times])
 
 
 func _test_chords_and_triggers() -> void:

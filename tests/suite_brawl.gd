@@ -16,6 +16,9 @@ func run() -> void:
 		await _test_long_chain(id)
 		await _test_directions(id)
 		await _test_air(id)
+	await _test_uppercut()
+	await _test_uppercut_with_company()
+	await _test_launch_after_switching()
 	await _test_who_can_fly()
 	await _test_juggle_limit()
 	await _test_knockdowns()
@@ -169,6 +172,87 @@ func _test_air(id: StringName) -> void:
 	check(await _wait_until(func() -> bool: return enemy.state == Enemy.State.KNOCKDOWN, 90), "%s: and he stays down" % id)
 	check(enemy.health.current < before - 14.0, "%s: which hurts" % id)
 	check(await _stand() and player.height == 0.0, "%s: Mabullet lands" % id)
+
+
+## The knives launch with a rising strike: down first, then up, and he flies in the tick the knife arrives.
+func _test_uppercut() -> void:
+	player.combat.loadout.select(&"knives")
+	var weapon: MeleeWeaponData = player.combat.loadout.melee
+	var impact: float = weapon.launcher.startup / weapon.launcher.get_duration()
+	for side: int in [1, -1]:
+		var enemy: Enemy = await _dummy("street_fighter", 110.0 * side, 900.0)
+		player.facing = side
+		await _press(KEY_K, KEY_W)
+		var lowest: float = -INF
+		var hand_at_impact: float = 0.0
+		var highest: float = INF
+		var flew_at: float = -1.0
+		var spun: float = 0.0
+		var loose: float = 0.0
+		var start: float = enemy.position.x
+		while player.state_machine.is_in(&"Attack"):
+			await frames(1)
+			var visual: PlayerVisual = player.visual
+			if visual.animation != &"n_rise":
+				break
+			var pose: PackedFloat32Array = visual._pose
+			var share: float = visual._time / visual._duration
+			var hand: float = FigureArt.get_hand(pose).y + pose[Pose.ROOT_Y]
+			spun = maxf(spun, absf(pose[Pose.ROOT]))
+			loose = maxf(loose, absf(wrapf(PI * 0.5 - pose[Pose.ARM_F] - pose[Pose.ELBOW_F] - pose[Pose.WEAPON], -PI, PI)))
+			if flew_at < 0.0:
+				lowest = maxf(lowest, hand)
+				if enemy.state == Enemy.State.LAUNCHED:
+					flew_at = share
+					hand_at_impact = hand
+			highest = minf(highest, hand)
+		check(player.facing == side, "uppercut %d: he keeps facing him" % side)
+		check(spun < 0.01, "uppercut %d: no spin, %.2f" % [side, spun])
+		check(loose < 0.6, "uppercut %d: the knife stays in line with the hand, %.2f" % [side, loose])
+		check(absf(flew_at - impact) < 0.08, "uppercut %d: he flies when the knife arrives, %.2f and %.2f" % [side, flew_at, impact])
+		check(lowest > hand_at_impact + 20.0 and highest < hand_at_impact - 50.0, "uppercut %d: from low, through him, to overhead, %.0f %.0f %.0f" % [side, lowest, hand_at_impact, highest])
+		await _wait_until(func() -> bool: return enemy._vertical_speed <= 0.0, 90)
+		check(enemy.height > 250.0, "uppercut %d: he is thrown high, %.0f" % [side, enemy.height])
+		check(absf(enemy.position.x - start) < 60.0, "uppercut %d: and nearly straight up, %.0f" % [side, enemy.position.x - start])
+		await _stand()
+
+
+func _test_uppercut_with_company() -> void:
+	player.combat.loadout.select(&"knives")
+	var first: Enemy = await _dummy("street_fighter", 95.0, 900.0)
+	var second: Enemy = director.spawn(get_enemy("street_fighter"), player.position + Vector2(125.0, 0.0))
+	second.is_aware = true
+	second.brain._cooldown = INF
+	second.health.maximum = 900.0
+	second.health.current = 900.0
+	await _press(KEY_K, KEY_W)
+	check(await _wait_until(func() -> bool: return first.state == Enemy.State.LAUNCHED and second.state == Enemy.State.LAUNCHED, 40), "one uppercut lifts everyone it reaches")
+	await _stand()
+
+
+## Whatever is in his hand decides the launcher, also right after a change and right out of a roll.
+func _test_launch_after_switching() -> void:
+	var loadout: WeaponLoadout = player.combat.loadout
+	loadout.select(&"katana")
+	for i: int in 4:
+		await _dummy("street_fighter", 110.0, 900.0)
+		loadout.cycle_melee()
+		await _press(KEY_K, KEY_W)
+		await _wait_until(func() -> bool: return not _swings.is_empty(), 60)
+		check(_swings == [loadout.melee.launcher], "after changing to %s: its own launcher" % loadout.melee.id)
+		check((player.visual.animation == &"n_rise") == (loadout.melee.id == &"knives"), "only the knives have the uppercut, not %s" % loadout.melee.id)
+		await _stand()
+	loadout.select(&"knives")
+	await _dummy("street_fighter", 420.0, 900.0)
+	send_key(KEY_L, true)
+	await frames(3)
+	send_key(KEY_L, false)
+	send_key(KEY_W, true)
+	await tap_key(KEY_K)
+	await _wait_until(func() -> bool: return not _swings.is_empty(), 60)
+	send_key(KEY_W, false)
+	check(_swings == [loadout.melee.launcher], "up and heavy during a roll becomes the uppercut")
+	await _stand()
 
 
 func _test_who_can_fly() -> void:

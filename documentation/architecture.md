@@ -105,6 +105,13 @@ speed when the game pauses or the scene ends.
 `SwingArt` holds the matching body movement. `PlayerAttackState` picks the next move from the button, the stick, the length of the chain and what the
 enemy is doing. Recovery can be cancelled into nearly anything; startup only by a dodge.
 
+**Several key poses:** a move that needs a windup, a hit and a follow-through has an entry in `SwingArt.KEYED`. Each pose names its share of the whole
+move; the pose of the hit sits at `startup` divided by the duration. The knives' launcher, `n_rise`, is built this way.
+
+**The roll:** `PlayerDodgeState` owns movement and turn, and hands the turn to `PlayerVisual.roll_turn`, so picture and travel cannot drift apart. `RollArt`
+turns the body about its own middle and rests its lowest joint on the ground. Blocked early, he rocks back; blocked late, he completes the turn. The
+safe window covers the whole turn. Outside it his hurtbox is 120 high instead of 210.
+
 **Combo tiers** (`ComboCounter`): 8 hits lengthen the light chain, 18 and 32 strengthen the enders.
 
 **In the air:** a launcher puts a light enemy into `LAUNCHED`. Each hit holds him up a little less, `juggle_limit` and 2.6 seconds end it, and a slam ends
