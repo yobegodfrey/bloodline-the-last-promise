@@ -1,0 +1,55 @@
+# Testing
+
+## Strategy
+
+- **Automated:** `tests/run_tests.gd` runs headless and exits with code 1 on failure. Run it before every
+  commit. Every rule in the GDD that can be stated as a fact gets a test.
+- **Emulator:** install, launch, touch, virtual controller, suspend and resume, at every milestone.
+- **Physical devices:** the only valid source for performance, heat, battery and controller claims.
+- **Human playtest:** combat feel, pacing, difficulty and story. Automation cannot judge these.
+
+Commands are in the [README](../README.md).
+
+## Environment audit, 29 December 2026
+
+| Item | Found | Status |
+|---|---|---|
+| PC | Ryzen 5 9600X, RTX 3080, 15 GB usable RAM, 102 GB free | Suitable |
+| Godot | 4.8 stable with matching templates | Ready |
+| Java | Temurin 17.0.21 | Ready |
+| Android SDK | Platform 36, build-tools 36.1.0 | Ready for APK |
+| Android build template | Not installed | Needed later for AAB |
+| Git | 2.56.1 | Ready |
+| Blender | Folder present in Program Files; not launched | Optional |
+| Krita, LibreSprite, Audacity, LMMS, Tiled | Not found in Program Files | Needed only if that art or audio is made here |
+| Android phone | None connected | **Needed** |
+| Physical controllers | Not tested | **Needed** |
+
+## Milestone 1 results, 29 December 2026
+
+| Test | Result |
+|---|---|
+| Automated suite, 114 checks | Pass |
+| Desktop launch, Windows, D3D12 | Pass |
+| arm64 and x86_64 debug APK export and signature check | Pass |
+| x86_64 APK installs and launches, Android 37 emulator, 2400×1080 | Pass |
+| arm64 APK installs and launches, same emulator with ARM translation | Pass |
+| Landscape orientation | Pass |
+| Touch input | Pass |
+| Home button, then return to the game | Pass |
+| Virtual USB Xbox pad: connect, A button, left stick | Pass |
+| Virtual pad removed: control returns to touch | Pass |
+| Physical phone | Not tested |
+| Physical Bluetooth and USB controllers | Not tested |
+| Performance | Not measured |
+| AAB export | Not tested |
+
+## Bug tracker
+
+Severity: critical, high, medium or low.
+
+| ID | Severity | Summary | Steps, expected and actual | Status |
+|---|---|---|---|---|
+| 1 | High | Controller could not confirm or cancel in menus | Press A or B in a menu. Expected: accept or cancel. Actual: nothing, because Godot 4.8 binds no pad button to `ui_accept` or `ui_cancel` | Fixed, tested |
+| 2 | Medium | Old export path contained a colon | Export on Windows. Expected: an APK. Actual: a 0-byte `BLOODLINE` file with the APK hidden in an alternate stream | Fixed; old file awaits the owner's decision |
+| 3 | Low | Android's "Viewing full screen" notice blocks the first touches | First launch only. This is system behaviour | Accepted; the first screen must not need quick input |

@@ -1,0 +1,16 @@
+# Godot
+.godot/
+/android/
+
+# Build output (the folder itself is kept)
+/builds/*
+!/builds/.gdignore
+*.apk
+*.aab
+*.idsig
+/BLOODLINE
+
+# Signing credentials must never be committed
+*.keystore
+*.jks
+export_credentials.cfg
