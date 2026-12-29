@@ -1,0 +1,126 @@
+[gd_resource type="Resource" script_class="MeleeWeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1_t0nak"]
+[ext_resource type="Script" path="res://scripts/weapons/melee_weapon_data.gd" id="2_npncn"]
+
+[sub_resource type="Resource" id="Resource_qd5ob"]
+script = ExtResource("1_t0nak")
+animation = &"overhead"
+kind = 1
+startup = 0.1
+active = 0.3
+recovery = 0.12
+damage = 2.2
+stagger = 1.8
+knockback = 380.0
+knocks_down = true
+plunge_speed = 1500.0
+
+[sub_resource type="Resource" id="Resource_3l80o"]
+script = ExtResource("1_t0nak")
+animation = &"slash_b"
+active = 0.12
+recovery = 0.14
+damage = 1.1
+
+[sub_resource type="Resource" id="Resource_1qepm"]
+script = ExtResource("1_t0nak")
+animation = &"slash_up"
+kind = 1
+startup = 0.24
+active = 0.09
+recovery = 0.42
+damage = 2.4
+stagger = 1.8
+knockback = 620.0
+knocks_down = true
+
+[sub_resource type="Resource" id="Resource_xwymf"]
+script = ExtResource("1_t0nak")
+animation = &"slash_up"
+active = 0.09
+recovery = 0.26
+damage = 1.4
+lunge = 420.0
+
+[sub_resource type="Resource" id="Resource_8a3pc"]
+script = ExtResource("1_t0nak")
+animation = &"fury"
+kind = 1
+startup = 0.45
+active = 0.16
+recovery = 0.55
+damage = 9.0
+stagger = 3.0
+knockback = 700.0
+knocks_down = true
+reach = 2.3
+depth_reach = 240.0
+low = 0.0
+high = 320.0
+both_sides = true
+lunge = 0.0
+
+[sub_resource type="Resource" id="Resource_ubotd"]
+script = ExtResource("1_t0nak")
+animation = &"overhead"
+kind = 1
+startup = 0.28
+recovery = 0.36
+damage = 2.0
+stagger = 1.8
+knockback = 520.0
+knocks_down = true
+
+[sub_resource type="Resource" id="Resource_gae1t"]
+script = ExtResource("1_t0nak")
+animation = &"spin"
+kind = 1
+startup = 0.22
+active = 0.16
+recovery = 0.4
+damage = 1.7
+stagger = 1.8
+knockback = 520.0
+both_sides = true
+
+[sub_resource type="Resource" id="Resource_tjh1d"]
+script = ExtResource("1_t0nak")
+animation = &"overhead"
+startup = 0.14
+recovery = 0.22
+knockback = 260.0
+
+[sub_resource type="Resource" id="Resource_a4fic"]
+script = ExtResource("1_t0nak")
+animation = &"slash_b"
+startup = 0.13
+recovery = 0.24
+damage = 1.1
+knockback = 260.0
+
+[sub_resource type="Resource" id="Resource_s78oj"]
+script = ExtResource("1_t0nak")
+animation = &"overhead"
+startup = 0.15
+recovery = 0.28
+damage = 1.3
+knockback = 360.0
+
+[resource]
+script = ExtResource("2_npncn")
+id = &"axe"
+display_name = "Axe"
+color = Color(0.75, 0.6, 0.5, 1)
+damage = 100.0
+attack_speed = 40.0
+attack_range = 65.0
+stagger = 100.0
+light_combo = Array[ExtResource("1_t0nak")]([SubResource("Resource_tjh1d"), SubResource("Resource_a4fic"), SubResource("Resource_s78oj")])
+heavy_combo = Array[ExtResource("1_t0nak")]([SubResource("Resource_ubotd"), SubResource("Resource_gae1t")])
+combo_finisher = SubResource("Resource_1qepm")
+air_light = SubResource("Resource_3l80o")
+air_heavy = SubResource("Resource_qd5ob")
+dodge_attack = SubResource("Resource_xwymf")
+fury_attack = SubResource("Resource_8a3pc")
+armour_damage = 50.0

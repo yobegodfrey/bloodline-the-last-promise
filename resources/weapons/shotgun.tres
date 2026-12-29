@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="RangedWeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/ranged_weapon_data.gd" id="1_v4xi8"]
+
+[resource]
+script = ExtResource("1_v4xi8")
+id = &"shotgun"
+display_name = "Shotgun"
+color = Color(0.5, 0.33, 0.2, 1)
+damage = 100.0
+fire_rate = 35.0
+fire_range = 40.0
+shot_factor = 2.4
+pellets = 7
+spread_degrees = 9.0
+recoil_degrees = 0.0
+stagger = 70.0
+armour_damage = 25.0
+knockback = 520.0
+knocks_down = true
+falloff_start = 0.35
+falloff_minimum = 0.25
+magazine = 6
+reserve = 30
+reload_time = 1.9

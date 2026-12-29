@@ -1,0 +1,140 @@
+[gd_resource type="Resource" script_class="MeleeWeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1_hu602"]
+[ext_resource type="Script" path="res://scripts/weapons/melee_weapon_data.gd" id="2_inmxu"]
+
+[sub_resource type="Resource" id="Resource_mjtey"]
+script = ExtResource("1_hu602")
+animation = &"overhead"
+kind = 1
+startup = 0.1
+active = 0.3
+recovery = 0.1
+damage = 1.7
+stagger = 1.8
+knockback = 380.0
+plunge_speed = 1300.0
+
+[sub_resource type="Resource" id="Resource_7dcc8"]
+script = ExtResource("1_hu602")
+startup = 0.05
+active = 0.12
+recovery = 0.12
+damage = 1.1
+
+[sub_resource type="Resource" id="Resource_i8jhd"]
+script = ExtResource("1_hu602")
+animation = &"spin"
+kind = 1
+startup = 0.14
+active = 0.22
+recovery = 0.36
+damage = 1.3
+stagger = 1.8
+knockback = 380.0
+knocks_down = true
+max_hits_per_target = 2
+hit_interval = 0.12
+both_sides = true
+
+[sub_resource type="Resource" id="Resource_hcnmu"]
+script = ExtResource("1_hu602")
+animation = &"thrust"
+startup = 0.05
+active = 0.1
+recovery = 0.22
+damage = 1.3
+reach = 1.2
+lunge = 700.0
+
+[sub_resource type="Resource" id="Resource_1siir"]
+script = ExtResource("1_hu602")
+animation = &"fury"
+kind = 1
+startup = 0.3
+active = 0.66
+recovery = 0.34
+damage = 2.0
+stagger = 3.0
+knockback = 60.0
+max_hits_per_target = 6
+reach = 1.85
+depth_reach = 240.0
+low = 0.0
+high = 320.0
+both_sides = true
+lunge = 0.0
+
+[sub_resource type="Resource" id="Resource_mnaaj"]
+script = ExtResource("1_hu602")
+animation = &"overhead"
+kind = 1
+startup = 0.2
+recovery = 0.28
+damage = 1.9
+stagger = 1.8
+knockback = 380.0
+lunge = 180.0
+
+[sub_resource type="Resource" id="Resource_nnq3f"]
+script = ExtResource("1_hu602")
+animation = &"thrust"
+kind = 1
+startup = 0.14
+active = 0.09
+recovery = 0.32
+damage = 1.7
+stagger = 1.8
+knockback = 380.0
+reach = 1.25
+lunge = 620.0
+
+[sub_resource type="Resource" id="Resource_f7wkw"]
+script = ExtResource("1_hu602")
+startup = 0.07
+active = 0.07
+recovery = 0.16
+lunge = 240.0
+
+[sub_resource type="Resource" id="Resource_ksaby"]
+script = ExtResource("1_hu602")
+animation = &"slash_b"
+startup = 0.06
+active = 0.07
+recovery = 0.16
+lunge = 240.0
+
+[sub_resource type="Resource" id="Resource_l0e32"]
+script = ExtResource("1_hu602")
+animation = &"slash_up"
+startup = 0.07
+damage = 1.2
+
+[sub_resource type="Resource" id="Resource_571va"]
+script = ExtResource("1_hu602")
+animation = &"spin"
+startup = 0.09
+active = 0.2
+recovery = 0.24
+damage = 0.75
+max_hits_per_target = 2
+both_sides = true
+lunge = 120.0
+
+[resource]
+script = ExtResource("2_inmxu")
+id = &"katana"
+display_name = "Katana"
+color = Color(0.85, 0.9, 1, 1)
+damage = 75.0
+attack_speed = 95.0
+attack_range = 85.0
+stagger = 65.0
+light_combo = Array[ExtResource("1_hu602")]([SubResource("Resource_f7wkw"), SubResource("Resource_ksaby"), SubResource("Resource_l0e32"), SubResource("Resource_571va")])
+heavy_combo = Array[ExtResource("1_hu602")]([SubResource("Resource_mnaaj"), SubResource("Resource_nnq3f")])
+combo_finisher = SubResource("Resource_i8jhd")
+air_light = SubResource("Resource_7dcc8")
+air_heavy = SubResource("Resource_mjtey")
+dodge_attack = SubResource("Resource_hcnmu")
+fury_attack = SubResource("Resource_1siir")
+armour_damage = 15.0

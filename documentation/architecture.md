@@ -3,8 +3,8 @@
 Engine: Godot 4.8 stable, typed GDScript, Mobile renderer. Base canvas 1920×1080, stretch mode
 `canvas_items`, aspect `expand`, sensor landscape.
 
-Input, settings, the player's movement, the camera and the test menus exist today. Combat, enemies,
-audio, levels and saving are the agreed design for later steps and are marked **planned**.
+Input, settings, movement, combat, the camera and the test scenes exist today. Enemies, final audio,
+levels and saving are the agreed design for later steps and are marked **planned**.
 
 ## Principles
 
@@ -37,7 +37,9 @@ Prompts come from `InputPrompts.for_action(action)`.
 - `Player` owns position, height, facing and movement. States decide what happens.
 - `PlayerInput` buffers presses and resolves chords. States take a press with `consume(action)`.
 - States are nodes under `StateMachine`: Ground (idle, walk, run), Jump, Land, Dodge. Each returns the
-  name of the next state. Attack, hurt, knockdown, death and victory states join in step 5.
+  name of the next state. Combat adds Attack, Shoot, Reload, Parry, Fury, Hurt, Knockdown, Dead, Victory.
+- `PlayerCombat` connects weapons, health, combo and gauge, and decides whether a blow is dodged, parried
+  or taken.
 - `PlayerVisual` is a drawn placeholder. Final art replaces it behind the same `play(animation)` call.
 - Tuning lives in `resources/player/mabullet_movement.tres`.
 - Obstacles block at any height for now; jumping onto or over them is not supported.
@@ -48,7 +50,7 @@ An actor has a ground position `(x, depth)` and a separate `height`. Screen y is
 
 - Movement and collision use a `CharacterBody2D` footprint on the ground plane, with no gravity.
 - Jumping changes only `height`, which offsets the sprite and its hit volumes.
-- A hit lands only when the areas overlap **and** the depth difference is within the attack's
+- A hit lands only when the volumes overlap **and** the depth difference is within the attack's
   `depth_reach` **and** the height ranges overlap. This stops hits on enemies who only look close.
 - Actors are y-sorted by ground position.
 
@@ -73,30 +75,45 @@ Player (CharacterBody2D)
 
 ## Combat contract
 
-1. An animation event opens the hitbox with an `AttackData` resource and a new swing ID.
-2. A hurtbox accepts each swing ID at most `max_hits_per_target` times (default 1).
-3. `Health` applies damage and emits `damaged(hit)` or `died(hit)`.
-4. Listeners react: stagger, hit-stop, sound, combo counter, Ghost Fury gauge.
-5. Leaving the attack state always closes the hitbox, even when the attack is interrupted.
+1. A state opens the attacker's `Hitbox` with an `AttackData` resource. That gives the swing a new ID.
+2. While open, the state ticks the hitbox. It checks x, depth and height against every `Hurtbox`.
+3. Each target is hit at most `max_hits_per_target` times per swing (default 1). Dodged and parried blows
+   count, so a long swing cannot catch the end of a dodge.
+4. `Hurtbox.receive(hit)` first asks its owner's `interceptor` (dodge, parry, safety), then `Health`.
+5. Listeners react: stagger, `ImpactFeedback`, sound, `ComboCounter`, `GhostFury`.
+6. `exit()` of every attacking state closes the hitbox, even when a hit interrupts it.
 
-**Ghost Fury** clamps the gauge to 0–100, activates only at exactly 100, refuses to start twice, resets
-on activation and gains nothing from its own hits. Gain is limited per swing and per target.
+Volumes are compared with plain arithmetic instead of `Area2D`. Results arrive in the same physics tick,
+in a fixed order, and depth is handled exactly. With a few dozen actors this is also cheap.
 
-**Attack slots:** the `EncounterDirector` grants a limited number of melee and ranged slots. Difficulty
-changes that number.
+**Guns** are instant traces along the plane. World collision is cover. Pellets on one target are merged into
+one hit, so a shotgun cannot multiply gauge or hit reactions.
+
+**Ghost Fury** clamps the gauge to 0–100, activates only at 100, resets on activation, and gains nothing
+while running. One swing pays once per target and for at most three targets, and each target has a short
+cooldown. Bosses take a reduced share through `Hurtbox.fury_damage_scale`.
+
+**Time:** `ImpactFeedback` is the only script that may change `Engine.time_scale`. It restores normal
+speed when the game pauses or the scene ends.
+
+**Attack slots (planned, step 6):** the `EncounterDirector` grants a limited number of melee and ranged
+slots. Difficulty changes that number.
+
+## Combat data
+
+| Resource | Where | Status |
+|---|---|---|
+| `MeleeWeaponData`, `RangedWeaponData` | `resources/weapons/` | Built. Hold the GDD's 0–100 scores; `get_` functions convert them to real units |
+| `AttackData` | Inside each melee weapon | Built. Timing, shape and multipliers of one move |
+| `GhostFuryData` | `resources/player/ghost_fury.tres` | Built. Gains and limits |
 
 ## Planned data resources
 
 | Resource | Main fields |
 |---|---|
-| `WeaponData` | id, category, damage, speed, range, stagger, combo, magazine, reload time, spread |
-| `AttackData` | damage multiplier, startup, active, recovery, depth reach, stagger, max hits per target |
 | `EnemyData` | health, speed, preferred range, attacks, poise, slot type |
 | `DifficultyData` | enemy damage, player health, attack slots, telegraph scale, pickup scale |
 | `LevelData` | id, title, scene, music, objectives, next level |
-
-The 0–100 weapon scores in the GDD are design scores. Each weapon resource converts them to real values
-such as damage points and seconds, so balancing never requires a code change.
 
 ## Planned save format
 

@@ -16,17 +16,21 @@ const TOP_BUTTONS: Dictionary = {
 	&"pause": ["II", Vector2(-80, 80), 50.0],
 	&"switch_ranged": ["Gun", Vector2(-220, 80), 50.0],
 	&"switch_melee": ["Blade", Vector2(-360, 80), 50.0],
+	&"reload": ["Load", Vector2(-500, 80), 50.0],
 }
 const STICK_OFFSET: Vector2 = Vector2(240, -230)
 const STICK_RADIUS: float = 130.0
 ## Part of the screen, from the left and from the bottom, where a touch starts the stick.
 const STICK_ZONE: Vector2 = Vector2(0.45, 0.7)
+## Dragging this far from where the finger landed on Shoot turns the drag into aiming.
+const AIM_DRAG: float = 45.0
 
 var buttons: Array[TouchButton] = []
 var joystick: TouchJoystick = TouchJoystick.new()
 
 ## Finger index -> TouchButton or TouchJoystick.
 var _fingers: Dictionary = {}
+var _aim_origin: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
@@ -59,8 +63,12 @@ func _input(event: InputEvent) -> void:
 			_begin(event.index, event.position)
 		else:
 			_end(event.index)
-	elif event is InputEventScreenDrag and _fingers.get(event.index) == joystick:
-		joystick.drag(event.position)
+	elif event is InputEventScreenDrag:
+		var control: Node2D = _fingers.get(event.index)
+		if control == joystick:
+			joystick.drag(event.position)
+		elif control is TouchButton and control.action == &"shoot":
+			_set_aim(event.position - _aim_origin)
 
 
 func refresh() -> void:
@@ -86,6 +94,12 @@ func layout(area: Rect2) -> void:
 	joystick.queue_redraw()
 
 
+func set_highlight(action: StringName, on: bool) -> void:
+	for button: TouchButton in buttons:
+		if button.action == action:
+			button.set_highlighted(on)
+
+
 func release_all() -> void:
 	for finger: int in _fingers.keys():
 		_end(finger)
@@ -100,6 +114,8 @@ func _begin(finger: int, point: Vector2) -> void:
 				nearest = button
 	if nearest != null:
 		_fingers[finger] = nearest
+		if nearest.action == &"shoot":
+			_aim_origin = point
 		nearest.set_pressed(true)
 	elif _is_in_stick_zone(point) and not _fingers.values().has(joystick):
 		_fingers[finger] = joystick
@@ -111,8 +127,22 @@ func _end(finger: int) -> void:
 	_fingers.erase(finger)
 	if control is TouchButton:
 		control.set_pressed(false)
+		if control.action == &"shoot":
+			_set_aim(Vector2.ZERO)
 	elif control is TouchJoystick:
 		control.end()
+
+
+func _set_aim(drag: Vector2) -> void:
+	var aim: Vector2 = drag.normalized() if drag.length() >= AIM_DRAG else Vector2.ZERO
+	var strengths: Dictionary = {
+		&"aim_left": -aim.x, &"aim_right": aim.x, &"aim_up": -aim.y, &"aim_down": aim.y,
+	}
+	for action: StringName in strengths:
+		if strengths[action] > 0.0:
+			Input.action_press(action, strengths[action])
+		else:
+			Input.action_release(action)
 
 
 func _is_in_stick_zone(point: Vector2) -> bool:

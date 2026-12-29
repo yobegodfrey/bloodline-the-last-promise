@@ -1,0 +1,209 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/gameplay/combat_arena.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/managers/game_camera.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/training_dummy.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/gameplay/explosive_barrel.tscn" id="8"]
+[ext_resource type="Script" path="res://scripts/managers/pickup.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/ui/combat_hud.gd" id="10"]
+[ext_resource type="Script" path="res://scripts/combat/impact_feedback.gd" id="11"]
+[ext_resource type="Script" path="res://scripts/audio/placeholder_sounds.gd" id="12"]
+[ext_resource type="Script" path="res://scripts/combat/combat_debug_draw.gd" id="13"]
+
+[sub_resource type="RectangleShape2D" id="long_wall"]
+size = Vector2(5600, 40)
+
+[sub_resource type="RectangleShape2D" id="end_wall"]
+size = Vector2(40, 480)
+
+[sub_resource type="RectangleShape2D" id="crate"]
+size = Vector2(180, 60)
+
+[node name="CombatArena" type="Node2D" groups=["gameplay"]]
+script = ExtResource("1")
+stage_width = 3800.0
+
+[node name="Backdrop" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="Sky" type="ColorRect" parent="Backdrop"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.1, 0.09, 0.16, 1)
+
+[node name="Buildings" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.5, 1)
+repeat_size = Vector2(1200, 0)
+repeat_times = 7
+
+[node name="TowerA" type="ColorRect" parent="Buildings"]
+offset_left = 60.0
+offset_top = 180.0
+offset_right = 520.0
+offset_bottom = 640.0
+mouse_filter = 2
+color = Color(0.17, 0.15, 0.24, 1)
+
+[node name="TowerB" type="ColorRect" parent="Buildings"]
+offset_left = 640.0
+offset_top = 330.0
+offset_right = 1080.0
+offset_bottom = 640.0
+mouse_filter = 2
+color = Color(0.21, 0.17, 0.25, 1)
+
+[node name="Street" type="ColorRect" parent="."]
+offset_left = -400.0
+offset_top = 600.0
+offset_right = 5800.0
+offset_bottom = 1080.0
+mouse_filter = 2
+color = Color(0.26, 0.24, 0.29, 1)
+
+[node name="Kerb" type="ColorRect" parent="."]
+offset_left = -400.0
+offset_top = 600.0
+offset_right = 5800.0
+offset_bottom = 616.0
+mouse_filter = 2
+color = Color(0.45, 0.4, 0.42, 1)
+
+[node name="Walls" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Back" type="CollisionShape2D" parent="Walls"]
+position = Vector2(2700, 610)
+shape = SubResource("long_wall")
+
+[node name="Front" type="CollisionShape2D" parent="Walls"]
+position = Vector2(2700, 1050)
+shape = SubResource("long_wall")
+
+[node name="Left" type="CollisionShape2D" parent="Walls"]
+position = Vector2(-20, 830)
+shape = SubResource("end_wall")
+
+[node name="Right" type="CollisionShape2D" parent="Walls"]
+position = Vector2(3820, 830)
+shape = SubResource("end_wall")
+
+[node name="Actors" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Player" parent="Actors" instance=ExtResource("2")]
+position = Vector2(500, 820)
+
+[node name="CrateA" type="StaticBody2D" parent="Actors"]
+position = Vector2(3300, 700)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/CrateA"]
+shape = SubResource("crate")
+
+[node name="Look" type="Polygon2D" parent="Actors/CrateA"]
+color = Color(0.5, 0.35, 0.2, 1)
+polygon = PackedVector2Array(-90, -130, 90, -130, 90, 30, -90, 30)
+
+[node name="Plain" parent="Actors" node_paths=PackedStringArray("player") instance=ExtResource("7")]
+position = Vector2(1150, 820)
+title = "Plain"
+player = NodePath("../Player")
+
+[node name="Armoured" parent="Actors" node_paths=PackedStringArray("player") instance=ExtResource("7")]
+position = Vector2(1650, 740)
+title = "Armoured"
+color = Color(0.45, 0.5, 0.6, 1)
+player = NodePath("../Player")
+
+[node name="Health" parent="Actors/Armoured" index="1"]
+maximum_armour = 80.0
+
+[node name="Sparring" parent="Actors" node_paths=PackedStringArray("player") instance=ExtResource("7")]
+position = Vector2(2150, 860)
+title = "Sparring"
+color = Color(0.55, 0.3, 0.5, 1)
+player = NodePath("../Player")
+
+[node name="Boss" parent="Actors" node_paths=PackedStringArray("player") instance=ExtResource("7")]
+position = Vector2(2800, 820)
+title = "Boss"
+color = Color(0.25, 0.3, 0.45, 1)
+poise = 120.0
+player = NodePath("../Player")
+
+[node name="Health" parent="Actors/Boss" index="1"]
+maximum = 600.0
+
+[node name="Hurtbox" parent="Actors/Boss" index="2"]
+is_boss = true
+fury_damage_scale = 0.45
+
+[node name="BarrelA" parent="Actors" instance=ExtResource("8")]
+position = Vector2(1400, 960)
+respawn_time = 6.0
+
+[node name="BarrelB" parent="Actors" instance=ExtResource("8")]
+position = Vector2(2500, 700)
+respawn_time = 6.0
+
+[node name="Ammo" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(250, 700)
+script = ExtResource("9")
+kind = 0
+respawn_time = 8.0
+player = NodePath("../Player")
+
+[node name="Medkit" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(250, 940)
+script = ExtResource("9")
+kind = 1
+respawn_time = 8.0
+player = NodePath("../Player")
+
+[node name="GameCamera" type="Camera2D" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("3")
+target = NodePath("../Actors/Player")
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="CombatHud" type="Control" parent="Hud" node_paths=PackedStringArray("player")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("10")
+player = NodePath("../../Actors/Player")
+
+[node name="Hint" type="Label" parent="Hud"]
+theme_override_font_sizes/font_size = 22
+
+[node name="TouchControls" type="Control" parent="Hud"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("5")
+
+[node name="Menus" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="PauseMenu" parent="Menus" instance=ExtResource("6")]
+
+[node name="CombatDebugDraw" type="Node2D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("13")
+player = NodePath("../Actors/Player")
+
+[node name="ImpactFeedback" type="CanvasLayer" parent="." node_paths=PackedStringArray("player", "camera")]
+layer = 5
+script = ExtResource("11")
+player = NodePath("../Actors/Player")
+camera = NodePath("../GameCamera")
+
+[node name="Sounds" type="Node" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("12")
+player = NodePath("../Actors/Player")

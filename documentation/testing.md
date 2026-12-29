@@ -59,6 +59,22 @@ Commands are in the [README](../README.md).
 The suites send touches, keys and pad events through Godot's real input pipeline, but they simulate the
 hardware. They do not replace the physical tests.
 
+## Step 5 results, 29 December 2026
+
+| Test | Result |
+|---|---|
+| Five suites, 1,279 checks (combat 135, weapons 65) | Pass |
+| All six weapon types and Ghost Fury by simulated controller; both gun and melee by simulated touch | Pass |
+| Desktop render of melee, shooting, Ghost Fury and debug volumes | Checked by eye |
+| Both APKs export and pass signature checks | Pass |
+| Steps 4 and 5 running on Android | **Not tested.** Too little free memory for the emulator |
+| Combat feel and weapon balance | **Not judged.** Needs a person playing |
+| Placeholder sounds | Generated, never listened to |
+| Physical phone, controllers, vibration, performance | Not tested |
+
+The combat and weapons suites print an "ObjectDB instances were leaked" warning. It is sound playback cut
+off because the tests quit faster than the audio thread cleans up.
+
 ## Bug tracker
 
 Severity: critical, high, medium or low.
@@ -68,3 +84,5 @@ Severity: critical, high, medium or low.
 | 1 | High | Controller could not confirm or cancel in menus | Press A or B in a menu. Expected: accept or cancel. Actual: nothing, because Godot 4.8 binds no pad button to `ui_accept` or `ui_cancel` | Fixed, tested |
 | 2 | Medium | Old export path contained a colon | Export on Windows. Expected: an APK. Actual: a 0-byte `BLOODLINE` file with the APK hidden in an alternate stream | Fixed; old file awaits the owner's decision |
 | 3 | Low | Android's "Viewing full screen" notice blocks the first touches | First launch only. This is system behaviour | Accepted; the first screen must not need quick input |
+| 4 | High | Lunges carried Mabullet past his target | Axe: light, light, heavy. Expected: the finisher hits. Actual: he had slid past the enemy and swung at nothing | Fixed, tested |
+| 5 | Low | Muzzle flash drawn below the gun | Fire any gun | Fixed, checked by test run only |

@@ -1,6 +1,6 @@
 class_name ControlsMenu
 extends MenuScreen
-## Controller, touch and binding settings.
+## Controller, touch, impact feedback and binding settings.
 
 ## A pad has no spare "cancel" button while listening, so listening ends by itself.
 const LISTEN_SECONDS: float = 5.0
@@ -11,11 +11,14 @@ const SLIDERS: Array = [
 	[&"touch_stick_sensitivity", "Touch joystick sensitivity"],
 	[&"touch_scale", "Touch control size"],
 	[&"touch_opacity", "Touch control opacity"],
+	[&"camera_shake", "Camera shake"],
 ]
 const TOGGLES: Array = [
 	[&"vibration", "Controller vibration"],
 	[&"invert_aim_y", "Invert vertical aim"],
 	[&"touch_always_visible", "Always show touch controls"],
+	[&"hit_stop", "Freeze on impact"],
+	[&"screen_flash", "Screen flashes"],
 ]
 
 var _show_pad: bool = true
@@ -45,7 +48,7 @@ func is_listening() -> bool:
 
 
 func _title() -> String:
-	return "Controls"
+	return "Settings"
 
 
 func _build() -> void:

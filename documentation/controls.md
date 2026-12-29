@@ -4,8 +4,7 @@ Game code reads InputMap actions only. Default bindings live in `project.godot`,
 `scripts/input/input_manager.gd`, remapping in `input_remapper.gd` and chords in `player_input.gd`.
 
 **Status:** touch, keyboard and controller input, chords, remapping, dead zones and prompts are built
-and tested. Only movement, jump, dodge, sprint, interact and pause do anything yet. Combat actions are
-received and buffered, and get their effects in step 5.
+and tested. Every action works except `objectives`, which needs levels.
 
 ## Default bindings
 
@@ -49,12 +48,29 @@ Mouse buttons are deliberately unbound. Godot emulates a mouse click from each t
 
 - Left: floating joystick for `move_*`. Pushing it to the edge runs.
 - Right: light, heavy, shoot, jump, dodge, Ghost Fury. Light also interacts near a prompt.
-- Top right: switch melee, switch ranged, pause.
+- Top right: reload, switch melee, switch ranged, pause.
+- Dragging from Shoot aims. Tapping Shoot fires at the nearest enemy in front.
+- The Ghost Fury button lights up at 100%.
 - Each finger owns one control, so fingers never interfere. Losing focus releases everything.
 - Size, opacity and joystick sensitivity are adjustable.
-- Step 5: reload by tapping the ammunition counter, aim by dragging from the shoot button, and
-  automatic targeting without a manual aim.
 - Step 8: moving individual buttons.
+
+## Combat moves
+
+| Input | Move |
+|---|---|
+| Light, repeated | The weapon's light chain: katana 4, axe 3, knives 6 |
+| Heavy, repeated | The weapon's two heavy moves |
+| Light, light, heavy | Combo finisher |
+| Light or heavy in the air | Air slash, or a plunging attack. One per jump |
+| Light late in a dodge | Dodge attack |
+| Dodge just before a hit | Perfect dodge: 5% gauge and a counter window |
+| Parry just before a hit from the front | Staggers the attacker, 5% gauge and a counter window |
+| Any melee attack during a counter window | 1.5x damage |
+| Shoot held | The assault rifle keeps firing; pistol and shotgun fire once per press |
+
+Only the recovery of a swing can be cancelled. Weapons cannot change mid-swing, and the HUD dims their
+names while they are locked.
 
 ## Remapping
 

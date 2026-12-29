@@ -1,9 +1,9 @@
 extends SceneTree
 ## Headless test runner. Exits with code 1 if any check fails.
 ## All suites: Godot --headless --fixed-fps 60 --path . --script res://tests/run_tests.gd
-## One suite:  add "-- input", "-- player" or "-- ui". Suites are independent and can run in parallel.
+## One suite:  add "-- combat" (or any name in SUITES). Suites are independent and can run in parallel.
 
-const SUITES: Array[String] = ["input", "player", "ui"]
+const SUITES: Array[String] = ["input", "player", "ui", "combat", "weapons"]
 
 
 func _initialize() -> void:

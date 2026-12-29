@@ -128,7 +128,7 @@ func _test_chords_and_triggers() -> void:
 	send_axis(JOY_AXIS_TRIGGER_LEFT, 0.0)
 	await frames(2)
 	check(seen == [&"attack_heavy", &"ghost_fury", &"reload", &"parry"], "aim chords, got %s" % [seen])
-	check(player.state_machine.current.name == &"Ground", "the parry chord does not dodge")
+	check(player.state_machine.current.name != &"Dodge", "the parry chord does not dodge")
 	seen.clear()
 	for value: float in [0.4, 0.7, 1.0, 0.5, 0.0, 0.9, 0.0]:
 		send_axis(JOY_AXIS_TRIGGER_RIGHT, value)

@@ -1,0 +1,107 @@
+class_name ImpactFeedback
+extends CanvasLayer
+## Makes blows feel solid: hit-stop, camera shake, rumble, flashes and slow motion.
+## This is the only script allowed to change Engine.time_scale.
+
+const FROZEN: float = 0.05
+const SLOW: float = 0.35
+const FURY_SLOW_TIME: float = 0.35
+## Per hit kind: freeze seconds, shake strength, burst colour, burst radius.
+const STYLES: Dictionary = {
+	HitData.Kind.LIGHT: [0.045, 0.15, Color(1.0, 0.95, 0.8), 46.0],
+	HitData.Kind.HEAVY: [0.1, 0.45, Color(1.0, 0.6, 0.2), 84.0],
+	HitData.Kind.RANGED: [0.0, 0.1, Color(1.0, 0.85, 0.35), 34.0],
+	HitData.Kind.EXPLOSIVE: [0.12, 1.0, Color(1.0, 0.4, 0.1), 150.0],
+}
+
+@export var player: Player
+@export var camera: GameCamera
+
+var _freeze_left: float = 0.0
+var _slow_left: float = 0.0
+var _flash: ColorRect = ColorRect.new()
+
+
+func _ready() -> void:
+	_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_flash.color = Color(1, 1, 1, 0)
+	add_child(_flash)
+	var combat: PlayerCombat = player.combat
+	combat.hit_landed.connect(_on_hit_landed)
+	combat.evaded.connect(_on_evaded)
+	combat.health.damaged.connect(func(hit: HitData, _amount: float) -> void: _on_player_hurt(hit))
+	combat.health.died.connect(_on_player_hurt)
+	combat.gun.fired.connect(_on_fired)
+	combat.fury.activated.connect(_on_fury)
+
+
+func _notification(what: int) -> void:
+	# Menus must run at normal speed even if the game was paused during a freeze.
+	if what == NOTIFICATION_PAUSED or what == NOTIFICATION_EXIT_TREE:
+		Engine.time_scale = 1.0
+
+
+func _physics_process(delta: float) -> void:
+	var real_delta: float = delta / Engine.time_scale
+	_freeze_left = maxf(_freeze_left - real_delta, 0.0)
+	if _freeze_left <= 0.0:
+		_slow_left = maxf(_slow_left - real_delta, 0.0)
+	Engine.time_scale = FROZEN if _freeze_left > 0.0 else (SLOW if _slow_left > 0.0 else 1.0)
+	_flash.color.a = maxf(_flash.color.a - real_delta * 4.0, 0.0)
+
+
+func freeze(seconds: float) -> void:
+	if SettingsManager.get_value(&"hit_stop"):
+		_freeze_left = maxf(_freeze_left, seconds)
+
+
+func flash(color: Color, strength: float) -> void:
+	if SettingsManager.get_value(&"screen_flash"):
+		_flash.color = Color(color, strength)
+
+
+func explode(at: Vector2) -> void:
+	_play(HitData.Kind.EXPLOSIVE, at)
+	flash(Color(1.0, 0.7, 0.4), 0.3)
+	InputManager.rumble(0.6, 1.0, 0.3)
+
+
+func _play(kind: HitData.Kind, at: Vector2) -> void:
+	var style: Array = STYLES[kind]
+	freeze(style[0])
+	camera.shake(style[1])
+	ImpactEffect.spawn(player.get_parent(), at, style[2], style[3])
+
+
+func _on_hit_landed(target: Hurtbox, hit: HitData, result: Hurtbox.Result) -> void:
+	if result == Hurtbox.Result.HIT:
+		var chest: Vector2 = Vector2(0.0, -target.elevation - target.body_height * 0.6)
+		_play(hit.kind, target.global_position + chest)
+		if hit.kind != HitData.Kind.RANGED:
+			InputManager.rumble(0.2, 0.5 if hit.kind == HitData.Kind.HEAVY else 0.2, 0.1)
+
+
+func _on_evaded(result: Hurtbox.Result, _hit: HitData) -> void:
+	freeze(0.08)
+	var color: Color = Color(0.5, 0.9, 1.0) if result == Hurtbox.Result.DODGED else Color(1.0, 0.95, 0.6)
+	ImpactEffect.spawn(player.get_parent(), player.global_position + Vector2(40 * player.facing, -140), color, 90.0)
+
+
+func _on_player_hurt(hit: HitData) -> void:
+	_play(hit.kind, player.global_position + Vector2(0, -130 - player.height))
+	flash(Color(0.8, 0.05, 0.05), 0.25)
+	InputManager.rumble(0.5, 0.8, 0.2)
+
+
+func _on_fired(weapon: RangedWeaponData, muzzle: Vector2, ends: PackedVector2Array) -> void:
+	ShotEffect.spawn(player.get_parent(), muzzle, ends)
+	camera.shake(0.35 if weapon.pellets > 1 else 0.08)
+	InputManager.rumble(0.1, 0.6 if weapon.pellets > 1 else 0.2, 0.08)
+
+
+func _on_fury() -> void:
+	_slow_left = FURY_SLOW_TIME
+	camera.shake(0.5)
+	flash(Color(0.5, 0.85, 1.0), 0.35)
+	InputManager.rumble(0.8, 1.0, 0.5)

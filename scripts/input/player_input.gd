@@ -46,13 +46,18 @@ func get_move() -> Vector2:
 
 func get_aim() -> Vector2:
 	var aim: Vector2 = _scale_stick(Input.get_vector(&"aim_left", &"aim_right", &"aim_up", &"aim_down"))
-	if SettingsManager.get_value(&"invert_aim_y"):
+	if InputManager.device_kind == InputManager.DeviceKind.GAMEPAD and SettingsManager.get_value(&"invert_aim_y"):
 		aim.y = -aim.y
 	return aim
 
 
 func is_running() -> bool:
 	return _run_latched or Input.is_action_pressed(&"sprint")
+
+
+## True while a recent press is waiting to be used.
+func has(action: StringName) -> bool:
+	return _buffer.has(action)
 
 
 ## True once per press, if the press is recent enough.

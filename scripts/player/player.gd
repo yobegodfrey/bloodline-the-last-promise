@@ -1,6 +1,7 @@
 class_name Player
 extends CharacterBody2D
 ## Mabullet's body on the fighting plane. States decide what he does; this script owns how he moves.
+## Fighting lives in PlayerCombat.
 ##
 ## `position` is where his feet are: x along the street, y is depth. Jumping changes only `height`.
 
@@ -18,6 +19,7 @@ var _nearby: Array[Interactable] = []
 @onready var input: PlayerInput = $PlayerInput
 @onready var state_machine: PlayerStateMachine = $StateMachine
 @onready var visual: PlayerVisual = $Visual
+@onready var combat: PlayerCombat = $Combat
 @onready var _shadow: Node2D = $Shadow
 
 
@@ -30,11 +32,21 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_dodge_cooldown = maxf(_dodge_cooldown - delta, 0.0)
+	_apply_gravity(delta)
+	combat.update(delta)
 	state_machine.physics_update(delta)
 	move_and_slide()
 	visual.position.y = -height
 	visual.scale.x = facing
 	_shadow.scale = Vector2.ONE * remap(minf(height, 240.0), 0.0, 240.0, 1.0, 0.6)
+
+
+func is_airborne() -> bool:
+	return height > 0.0 or vertical_speed > 0.0
+
+
+func launch(speed: float) -> void:
+	vertical_speed = speed
 
 
 ## Accelerates toward `direction` at `speed`. `control` below 1 makes steering sluggish.
@@ -64,6 +76,26 @@ func start_dodge_cooldown() -> void:
 func interact() -> void:
 	if not _nearby.is_empty():
 		_nearby.back().interact()
+
+
+func respawn(at: Vector2) -> void:
+	position = at
+	velocity = Vector2.ZERO
+	height = 0.0
+	vertical_speed = 0.0
+	input.clear()
+	combat.reset()
+	state_machine.change_to(&"Ground")
+
+
+func _apply_gravity(delta: float) -> void:
+	if not is_airborne():
+		return
+	vertical_speed -= movement.gravity * delta
+	height += vertical_speed * delta
+	if height <= 0.0:
+		height = 0.0
+		vertical_speed = 0.0
 
 
 func _on_area_entered(area: Area2D) -> void:

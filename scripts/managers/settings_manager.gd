@@ -8,6 +8,9 @@ const DEFAULTS: Dictionary = {
 	&"stick_sensitivity": 1.0,
 	&"invert_aim_y": false,
 	&"vibration": true,
+	&"camera_shake": 0.6,
+	&"hit_stop": true,
+	&"screen_flash": true,
 	&"touch_always_visible": false,
 	&"touch_scale": 1.0,
 	&"touch_opacity": 0.6,
@@ -17,6 +20,7 @@ const DEFAULTS: Dictionary = {
 const RANGES: Dictionary = {
 	&"stick_deadzone": Vector2(0.05, 0.6),
 	&"stick_sensitivity": Vector2(0.5, 2.0),
+	&"camera_shake": Vector2(0.0, 1.0),
 	&"touch_scale": Vector2(0.7, 1.3),
 	&"touch_opacity": Vector2(0.2, 1.0),
 	&"touch_stick_sensitivity": Vector2(0.5, 2.0),

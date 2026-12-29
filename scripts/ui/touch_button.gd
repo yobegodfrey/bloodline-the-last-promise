@@ -9,6 +9,8 @@ var action: StringName
 var label: String
 var radius: float
 var is_pressed: bool = false
+## Marks a special move that is ready to use.
+var is_highlighted: bool = false
 
 
 func _init(button_action: StringName, text: String) -> void:
@@ -31,9 +33,16 @@ func set_pressed(value: bool) -> void:
 	queue_redraw()
 
 
+func set_highlighted(value: bool) -> void:
+	is_highlighted = value
+	queue_redraw()
+
+
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, radius, Color(0.85, 0.2, 0.2) if is_pressed else Color(0.1, 0.1, 0.14))
-	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color.WHITE, 4.0, true)
+	var fill: Color = Color(0.1, 0.45, 0.6) if is_highlighted else Color(0.1, 0.1, 0.14)
+	draw_circle(Vector2.ZERO, radius, Color(0.85, 0.2, 0.2) if is_pressed else fill)
+	var rim: Color = Color(0.45, 0.9, 1.0) if is_highlighted else Color.WHITE
+	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, rim, 9.0 if is_highlighted else 4.0, true)
 	var font: Font = ThemeDB.fallback_font
 	var font_size: int = int(radius * 0.42)
 	var baseline: float = (font.get_ascent(font_size) - font.get_descent(font_size)) * 0.5

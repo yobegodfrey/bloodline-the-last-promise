@@ -1,0 +1,44 @@
+class_name ExplosiveBarrel
+extends Node2D
+## Any hit lights the fuse. The blast hurts everyone, including Mabullet.
+
+signal exploded(at: Vector2)
+
+const FUSE: float = 0.45
+
+@export var radius: float = 330.0
+@export var damage: float = 60.0
+## Seconds until it returns. 0 removes it for good.
+@export var respawn_time: float = 0.0
+
+var _fuse_left: float = -1.0
+var _respawn_left: float = 0.0
+
+@onready var _health: Health = $Health
+
+
+func _ready() -> void:
+	_health.died.connect(func(_hit: HitData) -> void: _fuse_left = FUSE)
+
+
+func _physics_process(delta: float) -> void:
+	if _fuse_left > 0.0:
+		_fuse_left -= delta
+		modulate = Color(2.0, 1.2, 1.0) if fmod(_fuse_left, 0.1) > 0.05 else Color.WHITE
+		if _fuse_left <= 0.0:
+			_explode()
+	elif not visible:
+		_respawn_left -= delta
+		if _respawn_left <= 0.0:
+			_health.refill()
+			modulate = Color.WHITE
+			show()
+
+
+func _explode() -> void:
+	hide()
+	exploded.emit(global_position + Vector2(0, -60))
+	Blast.detonate(self, radius, damage)
+	_respawn_left = respawn_time
+	if respawn_time <= 0.0:
+		queue_free()

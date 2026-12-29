@@ -55,5 +55,5 @@ func _build() -> void:
 	_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(_notice)
 	add_button("Resume", close)
-	add_button("Controls", func() -> void: _controls.open())
+	add_button("Settings", func() -> void: _controls.open())
 	add_button("Quit to menu", func() -> void: quit_requested.emit())

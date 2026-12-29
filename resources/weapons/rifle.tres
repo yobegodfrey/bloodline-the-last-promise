@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="RangedWeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/ranged_weapon_data.gd" id="1_c0rnk"]
+
+[resource]
+script = ExtResource("1_c0rnk")
+id = &"rifle"
+display_name = "Assault rifle"
+color = Color(0.42, 0.46, 0.4, 1)
+damage = 45.0
+fire_rate = 95.0
+fire_range = 90.0
+shot_factor = 0.55
+automatic = true
+spread_degrees = 2.0
+recoil_degrees = 1.6
+recoil_limit = 6.0
+stagger = 6.0
+armour_damage = 4.0
+knockback = 30.0
+falloff_start = 0.7
+falloff_minimum = 0.6
+magazine = 30
+reserve = 150
+reload_time = 1.6

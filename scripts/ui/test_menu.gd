@@ -1,7 +1,8 @@
 extends MenuScreen
-## Temporary first screen for step 4. The real main menu replaces it in step 8.
+## Temporary first screen for development. The real main menu replaces it in step 8.
 
 const STAGE: String = "res://scenes/gameplay/movement_test.tscn"
+const ARENA: String = "res://scenes/gameplay/combat_arena.tscn"
 
 @onready var _controls: ControlsMenu = $Controls
 
@@ -25,7 +26,8 @@ func _title() -> String:
 
 func _build() -> void:
 	add_button("Movement test", func() -> void: get_tree().change_scene_to_file(STAGE))
-	add_button("Controls", func() -> void: _controls.open())
+	add_button("Combat arena", func() -> void: get_tree().change_scene_to_file(ARENA))
+	add_button("Settings", func() -> void: _controls.open())
 	add_button("Exit", func() -> void: get_tree().quit())
 
 

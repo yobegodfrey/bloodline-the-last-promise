@@ -22,10 +22,11 @@ func _test_controls_menu_by_pad() -> void:
 	await tap_button(JOY_BUTTON_RIGHT_STICK)
 	check(_focus() is Button and _focus().text == "Movement test", "a pad gets a focused button")
 	await tap_button(JOY_BUTTON_DPAD_DOWN)
-	check(_focus().text == "Controls", "D-pad moves focus")
+	await tap_button(JOY_BUTTON_DPAD_DOWN)
+	check(_focus().text == "Settings", "D-pad moves focus")
 	await tap_button(JOY_BUTTON_A)
 	var controls: ControlsMenu = menu.get_node("Controls")
-	check(controls.visible, "A opens Controls")
+	check(controls.visible, "A opens Settings")
 	check(_focus() is HSlider, "focus moves into the opened menu")
 
 	var reached: Array[Control] = []
@@ -34,8 +35,8 @@ func _test_controls_menu_by_pad() -> void:
 			break
 		reached.append(_focus())
 		await tap_button(JOY_BUTTON_DPAD_DOWN)
-	# 5 sliders, 3 toggles, the device switch, 12 pad bindings, defaults and Back.
-	check(reached.size() == 23, "every control is reachable by pad, reached %d" % reached.size())
+	# 6 sliders, 5 toggles, the device switch, 12 pad bindings, defaults and Back.
+	check(reached.size() == 26, "every control is reachable by pad, reached %d" % reached.size())
 
 	controls._binding_buttons[&"jump"].grab_focus()
 	await tap_button(JOY_BUTTON_A)
@@ -51,8 +52,8 @@ func _test_controls_menu_by_pad() -> void:
 	check(not controls.is_listening(), "listening times out, so it cannot trap the player")
 
 	await tap_button(JOY_BUTTON_B)
-	check(not controls.visible and menu.visible, "B closes Controls")
-	check(_focus().text == "Controls", "focus returns to where it was")
+	check(not controls.visible and menu.visible, "B closes Settings")
+	check(_focus().text == "Settings", "focus returns to where it was")
 	await tap_button(JOY_BUTTON_B)
 	check(menu.visible, "B does nothing on the first screen")
 	InputRemapper.restore_defaults()

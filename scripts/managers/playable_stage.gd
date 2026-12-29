@@ -1,0 +1,57 @@
+class_name PlayableStage
+extends Node2D
+## Shared behaviour of every scene with a player: pausing, touch controls, camera bounds, disconnection.
+
+const MENU: String = "res://scenes/main_menu/test_menu.tscn"
+
+@export var stage_width: float = 5400.0
+
+@onready var player: Player = $Actors/Player
+@onready var pause_menu: PauseMenu = $Menus/PauseMenu
+@onready var camera: GameCamera = $GameCamera
+@onready var touch: TouchControls = $Hud/TouchControls
+
+
+func _ready() -> void:
+	camera.bounds = Vector2(0.0, stage_width)
+	camera.snap()
+	pause_menu.quit_requested.connect(_quit)
+	pause_menu.closed.connect(_on_resumed)
+	InputManager.controller_disconnected.connect(_on_controller_disconnected)
+	player.combat.fury.changed.connect(func(value: float) -> void:
+		touch.set_highlight(&"ghost_fury", value >= GhostFury.MAXIMUM))
+	print("Stage ready: %s on %s, viewport %s" % [name, OS.get_name(), get_viewport_rect().size])
+
+
+func _notification(what: int) -> void:
+	if not is_node_ready():
+		return
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		pause()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"pause"):
+		get_viewport().set_input_as_handled()
+		pause()
+
+
+func pause(notice: String = "") -> void:
+	touch.release_all()
+	$Hud.hide()
+	pause_menu.pause(notice)
+
+
+func _on_resumed() -> void:
+	player.input.clear()
+	$Hud.show()
+
+
+func _on_controller_disconnected(_device: int, was_active: bool) -> void:
+	if was_active:
+		pause("Controller disconnected. Reconnect it, or continue with another input.")
+
+
+func _quit() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file(MENU)

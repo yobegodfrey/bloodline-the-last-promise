@@ -27,4 +27,8 @@ func physics_update(delta: float) -> StringName:
 	var speed: float = lerpf(data.dodge_speed, data.walk_speed, progress * progress)
 	player.velocity = player.plane_velocity(_direction, speed)
 	player.is_invulnerable = _elapsed >= data.dodge_safe_window.x and _elapsed <= data.dodge_safe_window.y
+	# The second half of a roll can flow straight into an attack.
+	if progress >= 0.5 and player.input.consume(&"attack_light"):
+		player.combat.attack_request = &"dodge"
+		return &"Attack"
 	return &"Ground" if _elapsed >= data.dodge_time else &""

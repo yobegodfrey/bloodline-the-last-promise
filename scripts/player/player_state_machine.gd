@@ -17,9 +17,15 @@ func start(player: Player) -> void:
 
 
 func physics_update(delta: float) -> void:
-	var next: StringName = current.physics_update(delta)
-	if next != &"":
+	var running: PlayerState = current
+	var next: StringName = running.physics_update(delta)
+	# A hit taken during the update may already have forced a different state.
+	if next != &"" and current == running:
 		change_to(next)
+
+
+func is_in(state_name: StringName) -> bool:
+	return current.name == state_name
 
 
 func change_to(state_name: StringName) -> void:

@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1"]
 [ext_resource type="Resource" path="res://resources/player/mabullet_movement.tres" id="2"]
@@ -9,6 +9,33 @@
 [ext_resource type="Script" path="res://scripts/player/states/player_land_state.gd" id="7"]
 [ext_resource type="Script" path="res://scripts/player/states/player_dodge_state.gd" id="8"]
 [ext_resource type="Script" path="res://scripts/player/player_visual.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/player/player_combat.gd" id="10"]
+[ext_resource type="Script" path="res://scripts/combat/health.gd" id="11"]
+[ext_resource type="Script" path="res://scripts/weapons/weapon_loadout.gd" id="12"]
+[ext_resource type="Script" path="res://scripts/weapons/gun.gd" id="13"]
+[ext_resource type="Script" path="res://scripts/combat/hitbox.gd" id="14"]
+[ext_resource type="Script" path="res://scripts/special_ability/ghost_fury.gd" id="15"]
+[ext_resource type="Script" path="res://scripts/combat/combo_counter.gd" id="16"]
+[ext_resource type="Script" path="res://scripts/combat/targeting.gd" id="17"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="18"]
+[ext_resource type="Script" path="res://scripts/player/states/player_attack_state.gd" id="19"]
+[ext_resource type="Script" path="res://scripts/player/states/player_shoot_state.gd" id="20"]
+[ext_resource type="Script" path="res://scripts/player/states/player_reload_state.gd" id="21"]
+[ext_resource type="Script" path="res://scripts/player/states/player_parry_state.gd" id="22"]
+[ext_resource type="Script" path="res://scripts/player/states/player_fury_state.gd" id="23"]
+[ext_resource type="Script" path="res://scripts/player/states/player_hurt_state.gd" id="24"]
+[ext_resource type="Script" path="res://scripts/player/states/player_knockdown_state.gd" id="25"]
+[ext_resource type="Script" path="res://scripts/player/states/player_dead_state.gd" id="26"]
+[ext_resource type="Script" path="res://scripts/player/states/player_victory_state.gd" id="27"]
+[ext_resource type="Script" path="res://scripts/weapons/melee_weapon_data.gd" id="40"]
+[ext_resource type="Script" path="res://scripts/weapons/ranged_weapon_data.gd" id="41"]
+[ext_resource type="Resource" path="res://resources/weapons/katana.tres" id="30"]
+[ext_resource type="Resource" path="res://resources/weapons/axe.tres" id="31"]
+[ext_resource type="Resource" path="res://resources/weapons/knives.tres" id="32"]
+[ext_resource type="Resource" path="res://resources/weapons/pistol.tres" id="33"]
+[ext_resource type="Resource" path="res://resources/weapons/rifle.tres" id="34"]
+[ext_resource type="Resource" path="res://resources/weapons/shotgun.tres" id="35"]
+[ext_resource type="Resource" path="res://resources/player/ghost_fury.tres" id="36"]
 
 [sub_resource type="RectangleShape2D" id="footprint"]
 size = Vector2(72, 28)
@@ -44,6 +71,33 @@ script = ExtResource("7")
 [node name="Dodge" type="Node" parent="StateMachine"]
 script = ExtResource("8")
 
+[node name="Attack" type="Node" parent="StateMachine"]
+script = ExtResource("19")
+
+[node name="Shoot" type="Node" parent="StateMachine"]
+script = ExtResource("20")
+
+[node name="Reload" type="Node" parent="StateMachine"]
+script = ExtResource("21")
+
+[node name="Parry" type="Node" parent="StateMachine"]
+script = ExtResource("22")
+
+[node name="Fury" type="Node" parent="StateMachine"]
+script = ExtResource("23")
+
+[node name="Hurt" type="Node" parent="StateMachine"]
+script = ExtResource("24")
+
+[node name="Knockdown" type="Node" parent="StateMachine"]
+script = ExtResource("25")
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("26")
+
+[node name="Victory" type="Node" parent="StateMachine"]
+script = ExtResource("27")
+
 [node name="Shadow" type="Polygon2D" parent="."]
 color = Color(0, 0, 0, 0.4)
 polygon = PackedVector2Array(-56, 0, -40, -11, 0, -16, 40, -11, 56, 0, 40, 11, 0, 16, -40, 11)
@@ -58,3 +112,41 @@ monitorable = false
 
 [node name="Shape" type="CollisionShape2D" parent="InteractionArea"]
 shape = SubResource("reach")
+
+[node name="Hurtbox" type="Node2D" parent="." node_paths=PackedStringArray("health")]
+script = ExtResource("18")
+team = 0
+health = NodePath("../Combat/Health")
+
+[node name="Combat" type="Node" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("10")
+player = NodePath("..")
+
+[node name="Health" type="Node" parent="Combat"]
+script = ExtResource("11")
+
+[node name="Loadout" type="Node" parent="Combat"]
+script = ExtResource("12")
+melee_weapons = Array[ExtResource("40")]([ExtResource("30"), ExtResource("31"), ExtResource("32")])
+ranged_weapons = Array[ExtResource("41")]([ExtResource("33"), ExtResource("34"), ExtResource("35")])
+
+[node name="Gun" type="Node" parent="Combat" node_paths=PackedStringArray("shooter", "loadout")]
+script = ExtResource("13")
+shooter = NodePath("../..")
+loadout = NodePath("../Loadout")
+
+[node name="Hitbox" type="Node" parent="Combat" node_paths=PackedStringArray("attacker")]
+script = ExtResource("14")
+team = 0
+attacker = NodePath("../..")
+
+[node name="GhostFury" type="Node" parent="Combat"]
+script = ExtResource("15")
+data = ExtResource("36")
+
+[node name="Combo" type="Node" parent="Combat"]
+script = ExtResource("16")
+
+[node name="Targeting" type="Node" parent="Combat" node_paths=PackedStringArray("player")]
+script = ExtResource("17")
+player = NodePath("../..")

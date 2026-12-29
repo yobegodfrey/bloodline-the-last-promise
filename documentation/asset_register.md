@@ -20,6 +20,9 @@ committed. An asset with an unclear licence is not used.
 | Mabullet | drawn by `scripts/player/player_visual.gd` | placeholder | Jointed figure |
 | Test stage | shapes in `movement_test.tscn` | placeholder | Temporary |
 | Touch buttons | drawn by `scripts/ui/touch_button.gd` | placeholder | Text labels instead of icons |
+| Dummies, barrels, pickups, weapons | drawn in code | placeholder | Arena only |
+| Impact bursts, muzzle flash, trails | drawn in code | placeholder | |
+| Combat sounds | synthesised by `scripts/audio/placeholder_sounds.gd` | placeholder | Original, generated in code |
 
 ## Production tracker
 

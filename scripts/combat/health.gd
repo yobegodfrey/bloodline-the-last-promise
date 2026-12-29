@@ -1,0 +1,58 @@
+class_name Health
+extends Node
+## Hit points and optional armour.
+
+signal changed(current: float, maximum: float)
+signal damaged(hit: HitData, amount: float)
+signal died(hit: HitData)
+signal armour_broken
+
+## Share of damage that gets through while armour holds.
+const ARMOUR_LEAK: float = 0.35
+
+@export var maximum: float = 100.0
+@export var maximum_armour: float = 0.0
+
+var current: float
+var armour: float
+
+
+func _ready() -> void:
+	refill()
+
+
+func is_dead() -> bool:
+	return current <= 0.0
+
+
+## Applies a hit and returns the damage dealt.
+func apply(hit: HitData, damage_scale: float = 1.0) -> float:
+	if is_dead():
+		return 0.0
+	var amount: float = maxf(hit.damage * damage_scale, 0.0)
+	if armour > 0.0:
+		amount *= ARMOUR_LEAK
+		armour = maxf(armour - hit.armour_damage, 0.0)
+		if armour == 0.0:
+			armour_broken.emit()
+	amount = minf(amount, current)
+	current -= amount
+	changed.emit(current, maximum)
+	if is_dead():
+		died.emit(hit)
+	else:
+		damaged.emit(hit, amount)
+	return amount
+
+
+func heal(amount: float) -> void:
+	if is_dead():
+		return
+	current = clampf(current + amount, 0.0, maximum)
+	changed.emit(current, maximum)
+
+
+func refill() -> void:
+	current = maximum
+	armour = maximum_armour
+	changed.emit(current, maximum)
