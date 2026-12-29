@@ -1,10 +1,11 @@
 # Controls
 
-Game code reads InputMap actions only. Bindings live in `project.godot`; device tracking lives in
-`scripts/input/input_manager.gd`.
+Game code reads InputMap actions only. Default bindings live in `project.godot`, device tracking in
+`scripts/input/input_manager.gd`, remapping in `input_remapper.gd` and chords in `player_input.gd`.
 
-**Status:** keyboard and controller bindings exist and are tested for presence and duplicates.
-Touch controls, chords, remapping and gameplay responses are phase 3 and 4 work.
+**Status:** touch, keyboard and controller input, chords, remapping, dead zones and prompts are built
+and tested. Only movement, jump, dodge, sprint, interact and pause do anything yet. Combat actions are
+received and buffered, and get their effects in step 5.
 
 ## Default bindings
 
@@ -34,8 +35,8 @@ Touch controls, chords, remapping and gameplay responses are phase 3 and 4 work.
 GDD section 22.1 uses every standard button but gives none to Ghost Fury, reload, parry or
 interact. The proposal is to treat the aim button (LT) as a modifier, because light, heavy and
 dodge are not needed while aiming. It works on pads without L3/R3 and leaves the GDD's own
-mappings unchanged. The player input component will resolve these chords in phase 3.
-**Needs the owner's confirmation before phase 3 ends.**
+mappings unchanged. `PlayerInput` resolves these chords, and they follow the
+remapped buttons. Built as proposed; the owner can still change it.
 
 An empty magazine will also reload automatically, so manual reload is never mandatory.
 
@@ -44,19 +45,33 @@ An empty magazine will also reload automatically, so manual reload is never mand
 Mouse buttons are deliberately unbound. Godot emulates a mouse click from each touch, so binding
 `shoot` to the left mouse button would fire the gun on every tap.
 
-## Planned touch layout
+## Touch layout
 
-- Left: floating joystick for `move_*`.
-- Right: light, heavy, shoot, jump, dodge, Ghost Fury.
-- Top: pause, plus tappable weapon icons for switching and reloading.
-- Shooting without a manual aim targets the nearest enemy in front. Dragging from the shoot button aims.
+- Left: floating joystick for `move_*`. Pushing it to the edge runs.
+- Right: light, heavy, shoot, jump, dodge, Ghost Fury. Light also interacts near a prompt.
+- Top right: switch melee, switch ranged, pause.
+- Each finger owns one control, so fingers never interfere. Losing focus releases everything.
+- Size, opacity and joystick sensitivity are adjustable.
+- Step 5: reload by tapping the ammunition counter, aim by dragging from the shoot button, and
+  automatic targeting without a manual aim.
+- Step 8: moving individual buttons.
+
+## Remapping
+
+- Assigning an input that another action uses swaps the two, so no action loses its binding.
+- Menu confirm and back always stay on A and B, so remapping can never lock the player out.
+- Listening for a button ends after five seconds. Esc or a tap cancels sooner.
+- Sticks and D-pad keep movement and aiming.
 
 ## Device rules
 
 - The device that last sent input is active, and prompts follow it.
 - A stick must pass 50% travel to take over, so drift cannot steal control.
 - A second controller becomes active only when it is used.
-- If the active controller disconnects, touch becomes active at once, or keyboard on a PC without a touchscreen.
+- If the active controller disconnects, its held inputs are released, the game pauses, and touch becomes
+  active at once, or keyboard on a PC without a touchscreen.
+- Phone volume keys do not count as a keyboard.
+- Android's Back gesture pauses the game, or closes the current menu.
 - A controller with an unrecognised name gets position prompts such as "Bottom button".
 
 ## Compatibility log

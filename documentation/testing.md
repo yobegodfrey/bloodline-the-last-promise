@@ -44,6 +44,21 @@ Commands are in the [README](../README.md).
 | Performance | Not measured |
 | AAB export | Not tested |
 
+## Step 4 results, 29 December 2026
+
+| Test | Result |
+|---|---|
+| Input suite, 179 checks | Pass |
+| Player suite, 37 checks | Pass |
+| UI suite, 713 checks (mostly touch layout across 5 screen shapes and 3 sizes) | Pass |
+| Desktop render of the stage, touch controls and Controls menu | Checked by eye |
+| arm64 and x86_64 debug APK export and signature check | Pass |
+| Step 4 build running on Android | **Not tested.** The emulator was in use by Android Studio |
+| Physical phone, physical controllers, vibration, performance | Not tested |
+
+The suites send touches, keys and pad events through Godot's real input pipeline, but they simulate the
+hardware. They do not replace the physical tests.
+
 ## Bug tracker
 
 Severity: critical, high, medium or low.

@@ -1,0 +1,60 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/player/mabullet_movement.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/input/player_input.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/player/player_state_machine.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/player/states/player_ground_state.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/player/states/player_jump_state.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/player/states/player_land_state.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/player/states/player_dodge_state.gd" id="8"]
+[ext_resource type="Script" path="res://scripts/player/player_visual.gd" id="9"]
+
+[sub_resource type="RectangleShape2D" id="footprint"]
+size = Vector2(72, 28)
+
+[sub_resource type="CircleShape2D" id="reach"]
+radius = 110.0
+
+[node name="Player" type="CharacterBody2D"]
+collision_layer = 2
+motion_mode = 1
+script = ExtResource("1")
+movement = ExtResource("2")
+
+[node name="Footprint" type="CollisionShape2D" parent="."]
+shape = SubResource("footprint")
+
+[node name="PlayerInput" type="Node" parent="."]
+script = ExtResource("3")
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("4")
+initial_state = NodePath("Ground")
+
+[node name="Ground" type="Node" parent="StateMachine"]
+script = ExtResource("5")
+
+[node name="Jump" type="Node" parent="StateMachine"]
+script = ExtResource("6")
+
+[node name="Land" type="Node" parent="StateMachine"]
+script = ExtResource("7")
+
+[node name="Dodge" type="Node" parent="StateMachine"]
+script = ExtResource("8")
+
+[node name="Shadow" type="Polygon2D" parent="."]
+color = Color(0, 0, 0, 0.4)
+polygon = PackedVector2Array(-56, 0, -40, -11, 0, -16, 40, -11, 56, 0, 40, 11, 0, 16, -40, 11)
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("9")
+
+[node name="InteractionArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="Shape" type="CollisionShape2D" parent="InteractionArea"]
+shape = SubResource("reach")

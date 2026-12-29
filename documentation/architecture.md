@@ -3,8 +3,8 @@
 Engine: Godot 4.8 stable, typed GDScript, Mobile renderer. Base canvas 1920×1080, stretch mode
 `canvas_items`, aspect `expand`, sensor landscape.
 
-Only `InputManager` and the foundation check scene exist today. Everything else here is the agreed
-design for later phases and is marked **planned**.
+Input, settings, the player's movement, the camera and the test menus exist today. Combat, enemies,
+audio, levels and saving are the agreed design for later steps and are marked **planned**.
 
 ## Principles
 
@@ -19,16 +19,28 @@ design for later phases and is marked **planned**.
 | Autoload | Owns | Status |
 |---|---|---|
 | `InputManager` | Active device, pad family, button prompts | Built |
-| `SettingsManager` | Audio, video, control and accessibility settings | Planned, phase 3 |
+| `SettingsManager` | Player settings and changed bindings | Built for controls; audio, video and accessibility come in phase 7 |
 | `SaveManager` | Reading, validating, migrating and writing saves | Planned, phase 7 |
 | `AudioManager` | Music layers, crossfades, ducking, sound pool | Planned, phase 6 |
 | `SceneRouter` | Scene changes, transitions and loading | Planned, phase 6 |
 
 ### InputManager interface
 
-- `device_changed(kind)`, `controller_connected(device, name)`, `controller_disconnected(device)`
+- `device_changed(kind)`, `controller_connected(device, name)`, `controller_disconnected(device, was_active)`
 - `device_kind`, `active_pad`, `pad_family`
-- `get_button_prompt(button) -> String`
+- `rumble(weak, strong, seconds)`, `release_all_actions()`
+
+Prompts come from `InputPrompts.for_action(action)`.
+
+## Player
+
+- `Player` owns position, height, facing and movement. States decide what happens.
+- `PlayerInput` buffers presses and resolves chords. States take a press with `consume(action)`.
+- States are nodes under `StateMachine`: Ground (idle, walk, run), Jump, Land, Dodge. Each returns the
+  name of the next state. Attack, hurt, knockdown, death and victory states join in step 5.
+- `PlayerVisual` is a drawn placeholder. Final art replaces it behind the same `play(animation)` call.
+- Tuning lives in `resources/player/mabullet_movement.tres`.
+- Obstacles block at any height for now; jumping onto or over them is not supported.
 
 ## Fighting plane
 

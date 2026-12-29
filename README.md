@@ -3,7 +3,8 @@
 A 2D side-scrolling action-adventure for Android, made with Godot 4.8 and GDScript. Mabullet, a
 former gangster, fights through the criminal underworld to bring his daughter home.
 
-**Status:** milestone 1, project foundation. There is no gameplay yet.
+**Status:** step 4, player and input foundation. Mabullet can move, jump and dodge in a test stage.
+There is no combat yet, and all art is placeholder.
 
 ## Requirements
 
@@ -20,8 +21,10 @@ Run these from the project folder in PowerShell.
 ```
 
 ```powershell
-& "C:\Program Files\Godot\Godot.exe" --headless --path . --script res://tests/run_tests.gd
+& "C:\Program Files\Godot\Godot.exe" --headless --fixed-fps 60 --path . --script res://tests/run_tests.gd
 ```
+
+Add `-- input`, `-- player` or `-- ui` to run one suite. The suites can run at the same time.
 
 ```powershell
 & "C:\Program Files\Godot\Godot.exe" --headless --path . --export-debug "Android" builds/bloodline-debug.apk

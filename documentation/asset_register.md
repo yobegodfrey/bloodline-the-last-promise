@@ -17,7 +17,9 @@ committed. An asset with an unclear licence is not used.
 | Asset | File | Status | Notes |
 |---|---|---|---|
 | App icon | `icon.svg` | placeholder | Godot's default icon; must be replaced before release |
-| Player body | red shape in `foundation_check.tscn` | placeholder | Temporary |
+| Mabullet | drawn by `scripts/player/player_visual.gd` | placeholder | Jointed figure |
+| Test stage | shapes in `movement_test.tscn` | placeholder | Temporary |
+| Touch buttons | drawn by `scripts/ui/touch_button.gd` | placeholder | Text labels instead of icons |
 
 ## Production tracker
 

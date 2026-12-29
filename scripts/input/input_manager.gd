@@ -6,7 +6,7 @@ extends Node
 
 signal device_changed(kind: DeviceKind)
 signal controller_connected(device: int, pad_name: String)
-signal controller_disconnected(device: int)
+signal controller_disconnected(device: int, was_active: bool)
 
 enum DeviceKind { KEYBOARD, TOUCH, GAMEPAD }
 enum PadFamily { GENERIC, XBOX, PLAYSTATION }
@@ -14,26 +14,12 @@ enum PadFamily { GENERIC, XBOX, PLAYSTATION }
 const NO_PAD: int = -1
 ## Stick travel needed before a pad takes over, so a drifting stick cannot steal focus.
 const TAKEOVER_THRESHOLD: float = 0.5
-
-const PROMPTS: Dictionary = {
-	PadFamily.XBOX: {
-		JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y",
-		JOY_BUTTON_LEFT_SHOULDER: "LB", JOY_BUTTON_RIGHT_SHOULDER: "RB",
-		JOY_BUTTON_START: "Menu", JOY_BUTTON_BACK: "View",
-	},
-	PadFamily.PLAYSTATION: {
-		JOY_BUTTON_A: "Cross", JOY_BUTTON_B: "Circle", JOY_BUTTON_X: "Square", JOY_BUTTON_Y: "Triangle",
-		JOY_BUTTON_LEFT_SHOULDER: "L1", JOY_BUTTON_RIGHT_SHOULDER: "R1",
-		JOY_BUTTON_START: "Options", JOY_BUTTON_BACK: "Create",
-	},
-	# Positions rather than letters: an unknown pad may print anything on its buttons.
-	PadFamily.GENERIC: {
-		JOY_BUTTON_A: "Bottom button", JOY_BUTTON_B: "Right button",
-		JOY_BUTTON_X: "Left button", JOY_BUTTON_Y: "Top button",
-		JOY_BUTTON_LEFT_SHOULDER: "Left shoulder", JOY_BUTTON_RIGHT_SHOULDER: "Right shoulder",
-		JOY_BUTTON_START: "Start", JOY_BUTTON_BACK: "Select",
-	},
-}
+const STICK_ACTIONS: Array[StringName] = [
+	&"move_left", &"move_right", &"move_up", &"move_down",
+	&"aim_left", &"aim_right", &"aim_up", &"aim_down",
+]
+## Phone hardware keys. They must not make the game think a keyboard is in use.
+const PHONE_KEYS: Array[Key] = [KEY_VOLUMEUP, KEY_VOLUMEDOWN, KEY_VOLUMEMUTE, KEY_BACK]
 
 var device_kind: DeviceKind = DeviceKind.KEYBOARD
 ## The pad that last sent input, or NO_PAD.
@@ -45,10 +31,24 @@ func _ready() -> void:
 	# Devices must keep being tracked while the game is paused.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Input.joy_connection_changed.connect(handle_connection_change)
+	SettingsManager.changed.connect(_on_setting_changed)
+	InputRemapper.apply_saved()
+	apply_deadzone()
 	device_kind = _fallback_kind()
 	var pads: Array[int] = Input.get_connected_joypads()
 	if not pads.is_empty():
 		_use_pad(pads[0], Input.get_joy_name(pads[0]))
+
+
+func _notification(what: int) -> void:
+	# Android's Back gesture: pause during play, otherwise go back one menu.
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		var playing: bool = get_tree().has_group(&"gameplay") and not get_tree().paused
+		for pressed: bool in [true, false]:
+			var event: InputEventAction = InputEventAction.new()
+			event.action = &"pause" if playing else &"ui_cancel"
+			event.pressed = pressed
+			Input.parse_input_event(event)
 
 
 func _input(event: InputEvent) -> void:
@@ -61,6 +61,8 @@ func _input(event: InputEvent) -> void:
 		_use_pad(event.device, Input.get_joy_name(event.device))
 	elif event is InputEventScreenTouch and event.pressed:
 		_set_kind(DeviceKind.TOUCH)
+	elif event is InputEventKey and event.keycode in PHONE_KEYS:
+		return
 	elif (event is InputEventKey or event is InputEventMouseButton) and event.is_pressed():
 		_set_kind(DeviceKind.KEYBOARD)
 
@@ -73,17 +75,31 @@ func handle_connection_change(device: int, connected: bool) -> void:
 		if active_pad == NO_PAD:
 			_use_pad(device, pad_name)
 		return
-	if device == active_pad:
+	var was_active: bool = device == active_pad
+	if was_active:
 		active_pad = NO_PAD
 		pad_family = PadFamily.GENERIC
+		# A stick held during the disconnect would otherwise keep the player walking.
+		release_all_actions()
 		# Never leave the player without a usable control scheme.
 		_set_kind(_fallback_kind())
-	controller_disconnected.emit(device)
+	controller_disconnected.emit(device, was_active)
 
 
-## On-screen label for a controller button, for example "A", "Cross" or "Bottom button".
-func get_button_prompt(button: JoyButton) -> String:
-	return PROMPTS[pad_family].get(button, "Button %d" % button)
+func release_all_actions() -> void:
+	for action: StringName in InputMap.get_actions():
+		if Input.is_action_pressed(action):
+			Input.action_release(action)
+
+
+func apply_deadzone() -> void:
+	for action: StringName in STICK_ACTIONS:
+		InputMap.action_set_deadzone(action, SettingsManager.get_value(&"stick_deadzone"))
+
+
+func rumble(weak: float, strong: float, seconds: float) -> void:
+	if active_pad != NO_PAD and SettingsManager.get_value(&"vibration"):
+		Input.start_joy_vibration(active_pad, weak, strong, seconds)
 
 
 static func identify_family(pad_name: String) -> PadFamily:
@@ -117,3 +133,8 @@ func _set_kind(kind: DeviceKind) -> void:
 
 func _fallback_kind() -> DeviceKind:
 	return DeviceKind.TOUCH if DisplayServer.is_touchscreen_available() else DeviceKind.KEYBOARD
+
+
+func _on_setting_changed(key: StringName) -> void:
+	if key == &"stick_deadzone":
+		apply_deadzone()

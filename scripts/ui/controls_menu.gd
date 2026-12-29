@@ -1,0 +1,192 @@
+class_name ControlsMenu
+extends MenuScreen
+## Controller, touch and binding settings.
+
+## A pad has no spare "cancel" button while listening, so listening ends by itself.
+const LISTEN_SECONDS: float = 5.0
+const AXIS_CAPTURE: float = 0.6
+const SLIDERS: Array = [
+	[&"stick_deadzone", "Stick dead zone"],
+	[&"stick_sensitivity", "Stick sensitivity"],
+	[&"touch_stick_sensitivity", "Touch joystick sensitivity"],
+	[&"touch_scale", "Touch control size"],
+	[&"touch_opacity", "Touch control opacity"],
+]
+const TOGGLES: Array = [
+	[&"vibration", "Controller vibration"],
+	[&"invert_aim_y", "Invert vertical aim"],
+	[&"touch_always_visible", "Always show touch controls"],
+]
+
+var _show_pad: bool = true
+var _device_button: Button
+var _status: Label
+var _binding_buttons: Dictionary = {}
+var _listening: StringName = &""
+var _time_left: float = 0.0
+## Setting key -> Callable that shows the stored value again.
+var _refreshers: Dictionary = {}
+
+
+func open() -> void:
+	_show_pad = InputManager.device_kind != InputManager.DeviceKind.KEYBOARD
+	_refresh_bindings()
+	super()
+
+
+func close() -> void:
+	_stop_listening("")
+	SettingsManager.save_file()
+	super()
+
+
+func is_listening() -> bool:
+	return _listening != &""
+
+
+func _title() -> String:
+	return "Controls"
+
+
+func _build() -> void:
+	for row: Array in SLIDERS:
+		_add_slider(row[0], row[1])
+	for row: Array in TOGGLES:
+		_add_toggle(row[0], row[1])
+	_device_button = add_button("", _toggle_binding_device)
+	_status = Label.new()
+	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	content.add_child(_status)
+	for action: StringName in InputRemapper.KEYBOARD_ACTIONS:
+		_binding_buttons[action] = add_button("", _listen_for.bind(action))
+	add_button("Restore defaults", _restore_defaults)
+	add_button("Back", close)
+	InputManager.device_changed.connect(func(_kind: InputManager.DeviceKind) -> void: _refresh_bindings())
+	_refresh_bindings()
+
+
+func _process(delta: float) -> void:
+	if is_listening():
+		_time_left -= delta
+		if _time_left <= 0.0:
+			_stop_listening("Nothing pressed. Binding unchanged.")
+
+
+func _input(event: InputEvent) -> void:
+	if not is_listening():
+		return
+	if event is InputEventScreenTouch and event.pressed:
+		_stop_listening("Cancelled.")
+		return
+	if event is InputEventKey and event.is_pressed() and event.physical_keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		_stop_listening("Cancelled.")
+		return
+	if not _is_capturable(event):
+		return
+	get_viewport().set_input_as_handled()
+	var action: StringName = _listening
+	var swapped: StringName = InputRemapper.rebind(action, event)
+	var message: String = "%s updated." % _describe(action)
+	if swapped != &"" and swapped != action:
+		message = "Swapped with %s." % _describe(swapped)
+	_stop_listening(message)
+
+
+func _is_capturable(event: InputEvent) -> bool:
+	if not _show_pad:
+		return event is InputEventKey and event.is_pressed() and not event.is_echo()
+	if event is InputEventJoypadButton:
+		return event.pressed
+	return event is InputEventJoypadMotion and event.axis_value >= AXIS_CAPTURE \
+			and event.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]
+
+
+func _listen_for(action: StringName) -> void:
+	_listening = action
+	_time_left = LISTEN_SECONDS
+	_status.text = "Press a %s for %s..." % ["controller button" if _show_pad else "key", _describe(action)]
+	_binding_buttons[action].text = "%s:  ..." % _describe(action)
+
+
+func _stop_listening(message: String) -> void:
+	_listening = &""
+	_status.text = message
+	_refresh_bindings()
+
+
+func _toggle_binding_device() -> void:
+	_show_pad = not _show_pad
+	_stop_listening("")
+
+
+func _refresh_bindings() -> void:
+	if is_listening():
+		return
+	_device_button.text = "Bindings shown: %s" % ("Controller" if _show_pad else "Keyboard")
+	for action: StringName in _binding_buttons:
+		var button: Button = _binding_buttons[action]
+		button.visible = not _show_pad or action in InputRemapper.PAD_ACTIONS
+		var event: InputEvent = InputRemapper.get_event(action, _show_pad)
+		button.text = "%s:  %s" % [_describe(action), InputPrompts.for_event(event)]
+
+
+func _restore_defaults() -> void:
+	SettingsManager.reset_values()
+	InputRemapper.restore_defaults()
+	InputManager.apply_deadzone()
+	for refresh: Callable in _refreshers.values():
+		refresh.call()
+	_stop_listening("Defaults restored.")
+
+
+func _add_slider(key: StringName, text: String) -> void:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.custom_minimum_size.y = ROW_HEIGHT
+	content.add_child(row)
+	var label: Label = Label.new()
+	label.text = text
+	label.custom_minimum_size.x = 480.0
+	row.add_child(label)
+	var slider: HSlider = HSlider.new()
+	var limits: Vector2 = SettingsManager.RANGES[key]
+	slider.min_value = limits.x
+	slider.max_value = limits.y
+	slider.step = 0.05
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.size_flags_vertical = Control.SIZE_FILL
+	row.add_child(slider)
+	var number: Label = Label.new()
+	number.custom_minimum_size.x = 110.0
+	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(number)
+	var refresh: Callable = func() -> void:
+		slider.set_value_no_signal(SettingsManager.get_value(key))
+		number.text = "%d%%" % roundi(slider.value * 100.0)
+	slider.focus_entered.connect(func() -> void: label.modulate = ACCENT)
+	slider.focus_exited.connect(func() -> void: label.modulate = Color.WHITE)
+	slider.value_changed.connect(func(value: float) -> void:
+		SettingsManager.set_value(key, value)
+		refresh.call()
+	)
+	_refreshers[key] = refresh
+	refresh.call()
+
+
+func _add_toggle(key: StringName, text: String) -> void:
+	var toggle: Button = add_button("", Callable())
+	var refresh: Callable = func() -> void:
+		toggle.text = "%s:  %s" % [text, "On" if SettingsManager.get_value(key) else "Off"]
+	toggle.pressed.connect(func() -> void:
+		var on: bool = not SettingsManager.get_value(key)
+		SettingsManager.set_value(key, on)
+		refresh.call()
+		if key == &"vibration" and on:
+			InputManager.rumble(0.4, 0.6, 0.25)
+	)
+	_refreshers[key] = refresh
+	refresh.call()
+
+
+func _describe(action: StringName) -> String:
+	return String(action).capitalize()
