@@ -3,7 +3,7 @@
 A 2D side-scrolling action-adventure for Android, made with Godot 4.8 and GDScript. Mabullet, a
 former gangster, fights through the criminal underworld to bring his daughter home.
 
-**Status:** step 11, optimisation. The 60 fps target still has to be confirmed on a phone. No placeholder art or sound is left. All twelve levels are playable from the first scene to the epilogue, each with its
+**Status:** step 12, release candidate 0.9.0. Read the [test report](documentation/test_report.md) and [known issues](documentation/known_issues.md). No placeholder art or sound is left. All twelve levels are playable from the first scene to the epilogue, each with its
 own place, rules, boss, story and music. Only a bot has played Levels 2 to 12. It has run on
 an Android emulator, but not yet on a phone, and the audio awaits the owner's approval. The art is approved.
 
@@ -26,7 +26,7 @@ Run these from the project folder in PowerShell.
 ```
 
 Add `-- input`, `-- player`, `-- ui`, `-- combat`, `-- weapons`,
-`-- enemies`, `-- boss`, `-- groups`, `-- story`, `-- progress`, `-- campaign`, `-- art`, `-- performance`, or a level and difficulty such as `-- level_05_hard`, to run one suite. Suites can run at the
+`-- enemies`, `-- boss`, `-- groups`, `-- story`, `-- progress`, `-- campaign`, `-- art`, `-- performance`, `-- chain`, `-- fuzz`, or a level and difficulty such as `-- level_05_hard`, to run one suite. Suites can run at the
 same time, which is much faster than running everything in one go.
 
 ```powershell
@@ -50,6 +50,8 @@ After a fresh clone, run Godot once with `--headless --path . --import` before t
 - [Controls](documentation/controls.md)
 - [Asset register](documentation/asset_register.md)
 - [Testing](documentation/testing.md)
+- [Test report](documentation/test_report.md), [known issues](documentation/known_issues.md), [release notes](documentation/release_notes.md)
+- [Build and installation guide](documentation/build_guide.md)
 - [Release checklist](documentation/release_checklist.md)
 
 ## Making the audio again

@@ -236,6 +236,11 @@ Boss fights on Hard won by the bot after the change, out of 12: Rico 7, Collecto
 
 Measurements and how to repeat them are in [performance.md](performance.md).
 
+## Step 12 results, 29 December 2026
+
+The full report is in [test_report.md](test_report.md). Final run: 77 suites, 6097 checks, no failures. 19 of the 24 acceptance criteria pass.
+The rest need a phone, controllers, people, or longer levels.
+
 ## Bug tracker
 
 
@@ -267,3 +272,7 @@ Severity: critical, high, medium or low.
 | 20 | Medium | Five bosses too harsh on Hard | Fight Rico or the Collector | Fixed, measured |
 | 21 | Low | Three unused objects left behind by every level opened | Open levels repeatedly | Fixed, tested |
 | 22 | Medium | The new HUD split into many small meshes and slowed Android | Step 10 build on the emulator | Fixed, measured |
+| 23 | High | Story scenes ignored taps while another finger was on the screen | Hold the stick when a scene starts, tap with the other thumb | Fixed, tested |
+| 24 | High | Menus did the same | Pause with a thumb on the stick, tap Resume | Fixed, tested |
+| 25 | Medium | No vibration permission on Android | Use a controller on a phone | Fixed; needs a real controller to confirm |
+| 26 | Low | Development stage reachable from Practice | Open Practice | Fixed |

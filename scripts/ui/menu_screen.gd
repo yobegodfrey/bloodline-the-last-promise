@@ -34,6 +34,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		_cancel()
 
 
+## Lets a second finger press buttons while the first still rests on the screen, for example on the stick.
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or has_open_submenu() or not event is InputEventScreenTouch or not event.pressed:
+		return
+	# This runs before InputManager counts the new finger.
+	if InputManager.fingers.is_empty():
+		return
+	for button: Button in content.find_children("*", "Button", true, false):
+		if button.is_visible_in_tree() and not button.disabled and button.get_global_rect().has_point(event.position):
+			get_viewport().set_input_as_handled()
+			InputManager.fingers[event.index] = true
+			button.pressed.emit()
+			return
+
+
 func open() -> void:
 	show()
 	restore_focus()

@@ -5,14 +5,18 @@ extends SceneTree
 
 const SUITES: Array[String] = [
 	"input", "player", "ui", "combat", "weapons", "enemies", "boss", "groups",
-	"story", "progress", "campaign", "art", "performance",
+	"story", "progress", "campaign", "art", "performance", "chain", "chain_easy", "chain_hard", "fuzz",
 ]
 ## One playthrough for every level on every difficulty is added to these: level_01_easy to level_12_hard.
 const LEVELS: int = 12
 const DIFFICULTIES: Array[String] = ["easy", "medium", "hard"]
+const INPUTS: Array[String] = ["pad", "touch"]
+
+var _errors: ErrorCounter = ErrorCounter.new()
 
 
 func _initialize() -> void:
+	OS.add_logger(_errors)
 	# Autoloads join the tree after this starts, and the suites need them to compile.
 	await process_frame
 	var chosen: PackedStringArray = OS.get_cmdline_user_args()
@@ -20,11 +24,13 @@ func _initialize() -> void:
 	for level: int in LEVELS:
 		for difficulty: String in DIFFICULTIES:
 			names.append("level_%02d_%s" % [level + 1, difficulty])
+		for input: String in INPUTS:
+			names.append("level_%02d_medium_%s" % [level + 1, input])
 	if not chosen.is_empty():
 		names.assign(Array(chosen))
 	var failures: int = 0
 	for suite_name: String in names:
-		var script: GDScript = load("res://tests/suite_%s.gd" % ("level" if suite_name.begins_with("level_") else suite_name))
+		var script: GDScript = load("res://tests/suite_%s.gd" % ("level" if suite_name.begins_with("level_") else ("chain" if suite_name.begins_with("chain") else suite_name)))
 		if script == null or not script.can_instantiate():
 			printerr("FAIL: suite '%s' does not load" % suite_name)
 			failures += 1
@@ -32,6 +38,10 @@ func _initialize() -> void:
 		var suite: Node = script.new()
 		root.add_child(suite)
 		await suite.run_isolated(suite_name)
+		if _errors.count > 0:
+			printerr("FAIL: %d script errors during '%s'" % [_errors.count, suite_name])
+			suite.failures += 1
+			_errors.count = 0
 		print("%s: %d checks, %d failed" % [suite_name, suite.checks, suite.failures])
 		failures += suite.failures
 		if suite.checks == 0:
@@ -40,3 +50,14 @@ func _initialize() -> void:
 		suite.queue_free()
 		await process_frame
 	quit(1 if failures > 0 else 0)
+
+## Counts script errors, which Godot otherwise only prints.
+class ErrorCounter extends Logger:
+	var count: int = 0
+
+	func _log_error(
+		_function: String, _file: String, _line: int, _code: String, _rationale: String, _editor: bool, error_type: int, _traces: Array[ScriptBacktrace]
+	) -> void:
+		if error_type == ERROR_TYPE_SCRIPT:
+			count += 1
+

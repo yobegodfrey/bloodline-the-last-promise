@@ -96,6 +96,7 @@ func _process(delta: float) -> void:
 
 func _input(event: InputEvent) -> void:
 	if not is_listening():
+		super(event)
 		return
 	if event is InputEventScreenTouch and event.pressed:
 		_stop_listening("Cancelled.")

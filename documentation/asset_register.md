@@ -32,7 +32,7 @@ on 29 December 2026. "In review" means finished, but not yet approved. Nothing t
 | 20 music themes | `assets/music/`, made by `tools/generate_audio.gd` | in review | Synthesised. Never heard by a person involved in making them |
 | 60 sound effects | `assets/sound_effects/`, made by the same script | in review | As above |
 | Lettering | Godot's built-in Open Sans, slanted and thickened by code | approved | Licence notice is in Credits |
-| Movement test stage | `movement_test.tscn` | development only | Not reachable in the game |
+| Movement test stage | `movement_test.tscn` | development only | Reachable from Practice in debug builds only |
 
 ## GDD section 54 checklist
 

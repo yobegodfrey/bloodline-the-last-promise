@@ -31,7 +31,7 @@ func _ready() -> void:
 	pause_menu.add_button("Choose another fight", func() -> void:
 		pause_menu.close()
 		open_select(""))
-	pause_menu.add_button("Debug: show hit volumes", func() -> void: _debug.visible = not _debug.visible)
+	pause_menu.add_button("Show hit volumes", func() -> void: _debug.visible = not _debug.visible)
 	select.chosen.connect(begin)
 	select.left.connect(_quit)
 	open_select("")

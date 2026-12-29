@@ -67,7 +67,7 @@ func _ready() -> void:
 		pause_menu.close()
 		_restart())
 	pause_menu.content.move_child(restart, 2)
-	for barrel: Node in get_tree().get_nodes_in_group(&"barrels"):
+	for barrel: Node in _get_own(&"barrels"):
 		barrel.exploded.connect(func(at: Vector2) -> void:
 			feedback.explode(at)
 			AudioManager.play(&"explosion"))
@@ -327,14 +327,19 @@ func _prepare_hazards() -> void:
 	$Weather.add_child(air)
 	$Weather.add_child(darkness)
 	for group: StringName in [&"hazards", &"watch_lights", &"gaps", &"platforms", &"companions", &"fire_fronts"]:
-		for node: Node in get_tree().get_nodes_in_group(group):
+		for node: Node in _get_own(group):
 			node.player = player
-	for light: WatchLight in get_tree().get_nodes_in_group(&"watch_lights"):
+	for light: WatchLight in _get_own(&"watch_lights"):
 		light.spotted.connect(_on_spotted)
-	for gap: Gap in get_tree().get_nodes_in_group(&"gaps"):
+	for gap: Gap in _get_own(&"gaps"):
 		gap.fell.connect(_on_fell)
-	for load_node: FallingLoad in get_tree().get_nodes_in_group(&"loads"):
+	for load_node: FallingLoad in _get_own(&"loads"):
 		load_node.dropped.connect(func(enemies: int) -> void: count("loads", enemies))
+
+
+## Members of a group in this level only. For a moment, two levels can exist at once.
+func _get_own(group: StringName) -> Array[Node]:
+	return get_tree().get_nodes_in_group(group).filter(func(node: Node) -> bool: return is_ancestor_of(node))
 
 
 func _on_spotted() -> void:
@@ -368,7 +373,7 @@ func _on_fell(gap: Gap) -> void:
 
 ## Notes are placed in the scene under Actors/Notes, named after their collectible.
 func _prepare_notes() -> void:
-	for item: Interactable in get_tree().get_nodes_in_group(&"notes"):
+	for item: Interactable in _get_own(&"notes"):
 		if String(item.name) in SaveManager.data.collectibles:
 			item.queue_free()
 		else:

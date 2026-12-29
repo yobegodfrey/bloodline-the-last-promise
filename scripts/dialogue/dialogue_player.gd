@@ -106,9 +106,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		_press()
 
 
-## Taps and clicks anywhere continue the story.
+## Any finger turns the page. Godot makes clicks of the first finger only, so taps would be lost while a thumb still
+## rests on the stick.
+func _input(event: InputEvent) -> void:
+	if not visible or not event is InputEventScreenTouch or not event.pressed:
+		return
+	get_viewport().set_input_as_handled()
+	if _skip.visible and _skip.get_global_rect().grow(12.0).has_point(event.position):
+		skip()
+	else:
+		_press()
+
+
+## Clicks anywhere do the same. Clicks made from touches were handled above.
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+	if event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		accept_event()
 		_press()
 

@@ -25,6 +25,8 @@ var device_kind: DeviceKind = DeviceKind.KEYBOARD
 ## The pad that last sent input, or NO_PAD.
 var active_pad: int = NO_PAD
 var pad_family: PadFamily = PadFamily.GENERIC
+## Fingers on the screen. Only the first one is turned into clicks by Godot.
+var fingers: Dictionary = {}
 
 
 func _ready() -> void:
@@ -52,6 +54,11 @@ func _notification(what: int) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			fingers[event.index] = true
+		else:
+			fingers.erase(event.index)
 	# Mouse events synthesised from touches would otherwise read as a keyboard/mouse user.
 	if event.device == InputEvent.DEVICE_ID_EMULATION:
 		return

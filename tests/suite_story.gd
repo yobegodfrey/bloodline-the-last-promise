@@ -12,6 +12,7 @@ func run() -> void:
 	await _test_checkpoint_resume()
 	await _test_chase()
 	await _test_defeat()
+	await _test_second_finger()
 	await _test_boss_gates()
 	await _test_title_menu()
 	await _test_street_blocks()
@@ -132,6 +133,20 @@ func _test_story_data() -> void:
 	send_touch(0, Vector2(900, 500), false)
 	await frames(3)
 	check(player._is_complete(), "a tap works like a button")
+	# A thumb that stays on the screen must not block the other one.
+	player.play("box")
+	await frames(12)
+	send_touch(1, Vector2(200, 900), true)
+	await frames(12)
+	var page: int = player._index
+	for i: int in 2:
+		send_touch(2, Vector2(900, 500), true)
+		send_touch(2, Vector2(900, 500), false)
+		await frames(12)
+	check(player._index > page or not player.is_playing(), "any finger turns the page")
+	send_touch(1, Vector2(200, 900), false)
+	player.skip()
+	await frames(3)
 	# The largest text on the narrowest supported screen must stay inside its balloon.
 	SettingsManager.set_value(&"subtitle_scale", 1.5)
 	for id: String in player.scenes:
@@ -289,6 +304,23 @@ func _test_chase() -> void:
 	SaveManager.load_save()
 	check(SaveManager.data.checkpoint == "chase", "from its own checkpoint")
 	_wants_restart = false
+	await close_level()
+
+
+func _test_second_finger() -> void:
+	await _open_at("street")
+	send_touch(0, Vector2(250, 850), true)
+	await frames(3)
+	level.pause()
+	await frames(5)
+	var resume: Button = level.pause_menu._find_focusable(level.pause_menu.content)
+	send_touch(1, resume.get_global_rect().get_center(), true)
+	await frames(2)
+	send_touch(1, resume.get_global_rect().get_center(), false)
+	send_touch(0, Vector2(250, 850), false)
+	await frames(4)
+	check(not level.pause_menu.visible and not get_tree().paused, "Resume works with the left thumb still down")
+	check(InputManager.fingers.is_empty(), "no finger is remembered after it left")
 	await close_level()
 
 

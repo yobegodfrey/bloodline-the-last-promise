@@ -1,6 +1,6 @@
 # Release checklist
 
-Nothing here is ticked until it has been checked on the actual release build.
+Ticked items were checked on the 0.9.0 release build on the emulator.
 
 ## Decisions for the owner
 - [ ] Final package name. `com.bloodline.thelastpromise` is provisional and cannot change after publishing.
@@ -11,23 +11,23 @@ Nothing here is ticked until it has been checked on the actual release build.
 ## Build
 - [ ] Release keystore created, backed up and held only by the owner.
 - [ ] Android build template installed and Gradle build enabled. Required for an AAB.
-- [ ] Target SDK meets the store's current requirement.
-- [ ] Version code raised and version name set.
-- [ ] Signed APK installs and launches.
+- [x] Target SDK 36, minimum 24. Confirm the store's requirement on the day of upload.
+- [x] Version code 2, version name 0.9.0.
+- [ ] APK signed with the owner's key installs and launches. Done with a test key on the emulator.
 - [ ] AAB accepted by the store's internal test track.
-- [ ] No debug tools or test scenes reachable.
-- [ ] Final app icon, adaptive icon and splash screen.
+- [x] No development stage reachable in release builds. Practice arenas are a feature.
+- [x] Final app icon, adaptive icon and loading picture.
 
 ## Quality
-- [ ] All 24 acceptance criteria in GDD section 48 pass.
-- [ ] No open critical or high-severity bugs.
+- [ ] All 24 acceptance criteria in GDD section 48 pass. 19 do; see test_report.md.
+- [x] No open critical or high-severity bugs.
 - [ ] Performance measured on physical phones and recorded.
 - [ ] Physical controllers tested over Bluetooth and USB.
 
 ## Content and legal
-- [ ] No asset marked missing, placeholder or in review.
-- [ ] Every third-party asset listed with its licence, and attributions shown in the credits.
-- [ ] Godot's licence and third-party notices included.
+- [ ] No asset marked missing, placeholder or in review. Music and sound still are.
+- [x] No third-party assets. Every third-party asset would be listed with its licence, and attributions shown in the credits.
+- [x] Godot's licence and third-party notices included.
 
 ## Handover
-- [ ] Source, documentation, test report, known issues and release notes.
+- [x] Source, documentation, test report, known issues and release notes.

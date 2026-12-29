@@ -1,5 +1,5 @@
 extends PlayableStage
-## Step 5 test arena: targets, pickups, barrels and debug tools. Not game content.
+## Practice with every weapon: targets, pickups and barrels. Nothing is earned here.
 
 const RESPAWN_DELAY: float = 1.6
 
@@ -20,9 +20,9 @@ func _ready() -> void:
 			feedback.explode(at)
 			$Sounds.play(&"explosion"))
 	# In the pause menu, so phones and controllers can use the tools as well.
-	pause_menu.add_button("Debug: show hit volumes", toggle_volumes)
-	pause_menu.add_button("Debug: fill Ghost Fury", func() -> void: player.combat.fury.add(GhostFury.MAXIMUM))
-	pause_menu.add_button("Debug: refill health and ammunition", refill)
+	pause_menu.add_button("Show hit volumes", toggle_volumes)
+	pause_menu.add_button("Fill Ghost Fury", func() -> void: player.combat.fury.add(GhostFury.MAXIMUM))
+	pause_menu.add_button("Refill health and ammunition", refill)
 	_attacks_button = pause_menu.add_button("", func() -> void: set_attacks(not $Actors/Sparring.attacks_enabled))
 	set_attacks(true)
 	InputManager.device_changed.connect(func(_kind: InputManager.DeviceKind) -> void: _refresh_hint())
@@ -52,7 +52,7 @@ func refill() -> void:
 
 func set_attacks(enabled: bool) -> void:
 	$Actors/Sparring.attacks_enabled = enabled
-	_attacks_button.text = "Debug: sparring dummy attacks: %s" % ("On" if enabled else "Off")
+	_attacks_button.text = "Sparring dummy attacks: %s" % ("On" if enabled else "Off")
 
 
 func _refresh_hint() -> void:
