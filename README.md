@@ -5,7 +5,7 @@ former gangster, fights through the criminal underworld to bring his daughter ho
 
 **Status:** step 10, art and audio completion. No placeholder art or sound is left. All twelve levels are playable from the first scene to the epilogue, each with its
 own place, rules, boss, story and music. Only a bot has played Levels 2 to 12. It has run on
-an Android emulator, but not yet on a phone, and the art and audio await the owner's approval.
+an Android emulator, but not yet on a phone, and the audio awaits the owner's approval. The art is approved.
 
 ## Requirements
 

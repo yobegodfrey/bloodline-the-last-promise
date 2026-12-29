@@ -15,23 +15,23 @@ with Claude (AI) for this project; nothing was sampled or copied. Text uses Godo
 
 ## Current assets
 
-Everything here was made for this game by its own code, written with Claude (Anthropic). No third-party asset is used. "In review" means
-finished, waiting for the owner's approval. Nothing that players see is a placeholder any more.
+Everything here was made for this game by its own code, written with Claude (Anthropic). No third-party asset is used. The owner approved the art
+on 29 December 2026. "In review" means finished, but not yet approved. Nothing that players see is a placeholder any more.
 
 | Asset | File | Status | Notes |
 |---|---|---|---|
-| App icon, Android launcher icons, loading picture | `assets/ui/icon/`, made by `tools/render_art.tscn` | in review | |
-| Mabullet | `scripts/art/cast.gd`, `figure_art.gd`, `scripts/player/player_visual.gd` | in review | See [model sheet](model_sheet_mabullet.png). One three-quarter view; there are no front, side or back views |
-| Mabullet's animation | `player_visual.gd` | in review | A stance per blade, three combo finishers, three mastery finishers, reloads per gun, three forms of Ghost Fury |
-| Nia, Dez, Victor and others, 11 enemy types, 12 bosses, 10 crews' outfits | `cast.gd`, `enemy_visual.gd` | in review | See [model sheet](model_sheet_cast.png) |
-| Portraits, 12 comic pictures, and 61 described in data | `comic_art.gd`, `data/dialogue/pictures.json` | in review | |
-| Weapons and props | `weapon_art.gd`, `prop_art.gd` | in review | |
-| 30 kinds of place, with embers, dust, mist, smoke, ash or glitter in the air | `*_art.gd`, `air_layer.gd` | in review | Shop names are invented |
-| Impacts, muzzle flashes, explosions, dust, speed lines, comic words | `impact_effect.gd`, `shot_effect.gd`, `speed_lines.gd` | in review | |
-| Touch buttons, HUD, key and button prompts, menus, ink wipe | `icon_art.gd`, `prompt_art.gd`, `combat_hud.gd`, `menu_screen.gd` | in review | |
+| App icon, Android launcher icons, loading picture | `assets/ui/icon/`, made by `tools/render_art.tscn` | approved | |
+| Mabullet | `scripts/art/cast.gd`, `figure_art.gd`, `scripts/player/player_visual.gd` | approved | See [model sheet](model_sheet_mabullet.png). One three-quarter view; there are no front, side or back views |
+| Mabullet's animation | `player_visual.gd` | approved | A stance per blade, three combo finishers, three mastery finishers, reloads per gun, three forms of Ghost Fury |
+| Nia, Dez, Victor and others, 11 enemy types, 12 bosses, 10 crews' outfits | `cast.gd`, `enemy_visual.gd` | approved | See [model sheet](model_sheet_cast.png) |
+| Portraits, 12 comic pictures, and 61 described in data | `comic_art.gd`, `data/dialogue/pictures.json` | approved | |
+| Weapons and props | `weapon_art.gd`, `prop_art.gd` | approved | |
+| 30 kinds of place, with embers, dust, mist, smoke, ash or glitter in the air | `*_art.gd`, `air_layer.gd` | approved | Shop names are invented |
+| Impacts, muzzle flashes, explosions, dust, speed lines, comic words | `impact_effect.gd`, `shot_effect.gd`, `speed_lines.gd` | approved | |
+| Touch buttons, HUD, key and button prompts, menus, ink wipe | `icon_art.gd`, `prompt_art.gd`, `combat_hud.gd`, `menu_screen.gd` | approved | |
 | 20 music themes | `assets/music/`, made by `tools/generate_audio.gd` | in review | Synthesised. Never heard by a person involved in making them |
 | 60 sound effects | `assets/sound_effects/`, made by the same script | in review | As above |
-| Lettering | Godot's built-in Open Sans, slanted and thickened by code | in review | Licence notice is in Credits |
+| Lettering | Godot's built-in Open Sans, slanted and thickened by code | approved | Licence notice is in Credits |
 | Movement test stage | `movement_test.tscn` | development only | Not reachable in the game |
 
 ## GDD section 54 checklist
