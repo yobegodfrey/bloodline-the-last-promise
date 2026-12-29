@@ -10,6 +10,8 @@ const DEFAULTS: Dictionary = {
 	&"subtitle_scale": 1.0,
 	&"reduced_effects": false,
 	&"performance_mode": false,
+	&"battery_saver": false,
+	&"show_fps": false,
 	&"hud_scale": 1.0,
 	&"stick_deadzone": 0.2,
 	&"stick_sensitivity": 1.0,

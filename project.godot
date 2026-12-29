@@ -28,6 +28,7 @@ GameSession="*res://scripts/managers/game_session.gd"
 SaveManager="*res://scripts/save_system/save_manager.gd"
 AudioManager="*res://scripts/audio/audio_manager.gd"
 SceneRouter="*res://scripts/managers/scene_router.gd"
+GraphicsManager="*res://scripts/managers/graphics_manager.gd"
 
 [display]
 

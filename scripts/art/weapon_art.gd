@@ -8,7 +8,12 @@ const GUNMETAL: Color = Color(0.33, 0.36, 0.42)
 
 
 static func draw(canvas: InkBatch, place: Transform2D, id: StringName) -> void:
-	canvas.draw_set_transform_matrix(place)
+	var key: int = hash(["weapon", id])
+	if not canvas.reuse(key, place):
+		canvas.stamp(key, place, func() -> void: _paint(canvas, id))
+
+
+static func _paint(canvas: InkBatch, id: StringName) -> void:
 	match id:
 		&"katana":
 			InkArt.shape(canvas, PackedVector2Array([

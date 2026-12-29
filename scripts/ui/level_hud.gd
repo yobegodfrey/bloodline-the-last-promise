@@ -74,7 +74,9 @@ func _process(delta: float) -> void:
 	_hint_left = maxf(_hint_left - delta, 0.0)
 	_objective_left = maxf(_objective_left - delta, 0.0)
 	_notice_left = maxf(_notice_left - delta, 0.0)
-	queue_redraw()
+	# Every other frame is enough for bars and text.
+	if Engine.get_process_frames() % 2 == 1:
+		queue_redraw()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -83,6 +85,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
+	ink.keeps_text_on_top = true
 	ink.begin(self)
 	_paint()
 	ink.flush()

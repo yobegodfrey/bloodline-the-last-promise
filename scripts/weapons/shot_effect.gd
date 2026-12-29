@@ -1,6 +1,7 @@
 class_name ShotEffect
 extends Node2D
-## Muzzle flash, bullet trails, smoke and the spent case. The flash depends on the gun. Frees itself.
+## Muzzle flash, bullet trails, smoke and the spent case. The flash depends on the gun.
+## Finished effects wait, hidden, to be used again.
 
 const FLASH_TIME: float = 0.07
 const LIFETIME: float = 0.45
@@ -15,21 +16,35 @@ var weapon: StringName = &"pistol"
 
 var _time: float = 0.0
 
+static var _idle: Array[ShotEffect] = []
+
 
 static func spawn(parent: Node, from: Vector2, to: PackedVector2Array, new_weapon: StringName) -> void:
-	var effect: ShotEffect = ShotEffect.new()
+	_idle = _idle.filter(func(item: Variant) -> bool: return is_instance_valid(item) and not item.is_queued_for_deletion())
+	var effect: ShotEffect = null
+	for i: int in _idle.size():
+		if _idle[i].get_parent() == parent:
+			effect = _idle.pop_at(i)
+			break
+	if effect == null:
+		effect = ShotEffect.new()
+		parent.add_child(effect)
 	effect.muzzle = from
 	effect.ends = to
 	effect.weapon = new_weapon
 	effect.z_index = 40
-	parent.add_child(effect)
+	effect._time = 0.0
+	effect.show()
+	effect.set_process(true)
 
 
 func _process(delta: float) -> void:
 	_time += delta
 	queue_redraw()
 	if _time >= LIFETIME:
-		queue_free()
+		hide()
+		set_process(false)
+		_idle.append(self)
 
 
 func _draw() -> void:

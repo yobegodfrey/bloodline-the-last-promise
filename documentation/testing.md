@@ -223,6 +223,19 @@ and video memory from 248 to 72 MB. An emulator uses the PC's processor and grap
 
 Boss fights on Hard won by the bot after the change, out of 12: Rico 7, Collector 7, Gang Lieutenant 6, Don Alessandro 6, Razor 5.
 
+## Step 11 results, 29 December 2026
+
+| Test | Result |
+|---|---|
+| 13 rule suites and 36 playthroughs, 5,345 checks | Pass |
+| After lowering edge smoothing from 4x to 2x: performance, art, ui, campaign, progress, one level | Pass |
+| New performance suite: profiles, reuse, five screen shapes, repeated loading | Pass |
+| Every level opened on the emulator, half in each profile, no errors in the log | Pass. Done before the smoothing change |
+| Processor time per frame on the emulator | 7.0 to 8.3 ms before, 4.6 to 5.1 ms after |
+| 60 fps, heat, battery and long play on a phone | **Not tested** |
+
+Measurements and how to repeat them are in [performance.md](performance.md).
+
 ## Bug tracker
 
 
@@ -252,3 +265,5 @@ Severity: critical, high, medium or low.
 | 18 | Medium | Touch hints named buttons that do not exist, such as Sprint | Open Level 7, 11 or 12 by touch | Fixed, tested |
 | 19 | Low | A hard edge behind the wall of fire | Let the fire catch up in Level 11 | Fixed, checked by eye |
 | 20 | Medium | Five bosses too harsh on Hard | Fight Rico or the Collector | Fixed, measured |
+| 21 | Low | Three unused objects left behind by every level opened | Open levels repeatedly | Fixed, tested |
+| 22 | Medium | The new HUD split into many small meshes and slowed Android | Step 10 build on the emulator | Fixed, measured |

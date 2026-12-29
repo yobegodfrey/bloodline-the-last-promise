@@ -25,8 +25,11 @@ const TOGGLES: Array = [
 	[&"hit_stop", "Freeze on impact"],
 	[&"screen_flash", "Screen flashes"],
 	[&"reduced_effects", "Reduced effects"],
-	[&"performance_mode", "Performance graphics"],
+	[&"battery_saver", "Save battery, 30 frames per second"],
+	[&"show_fps", "Show frame rate"],
 ]
+## Toggles whose two states have names of their own: off, then on.
+const CHOICES: Array = [[&"performance_mode", "Graphics", "Quality", "Performance"]]
 
 var _show_pad: bool = true
 var _layout_editor: TouchLayoutMenu = TouchLayoutMenu.new()
@@ -67,6 +70,8 @@ func _title() -> String:
 func _build() -> void:
 	for row: Array in SLIDERS:
 		_add_slider(row[0], row[1])
+	for row: Array in CHOICES:
+		_add_toggle(row[0], row[1], row[2], row[3])
 	for row: Array in TOGGLES:
 		_add_toggle(row[0], row[1])
 	add_button("Move touch buttons", func() -> void: _layout_editor.open())
@@ -190,10 +195,10 @@ func _add_slider(key: StringName, text: String) -> void:
 	refresh.call()
 
 
-func _add_toggle(key: StringName, text: String) -> void:
+func _add_toggle(key: StringName, text: String, off: String = "Off", on_text: String = "On") -> void:
 	var toggle: Button = add_button("", Callable())
 	var refresh: Callable = func() -> void:
-		toggle.text = "%s:  %s" % [text, "On" if SettingsManager.get_value(key) else "Off"]
+		toggle.text = "%s:  %s" % [text, on_text if SettingsManager.get_value(key) else off]
 	toggle.pressed.connect(func() -> void:
 		var on: bool = not SettingsManager.get_value(key)
 		SettingsManager.set_value(key, on)

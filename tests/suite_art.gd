@@ -67,7 +67,7 @@ func _test_prompts() -> void:
 
 
 func _count_effects() -> int:
-	return arena.get_node("Actors").get_children().filter(func(node: Node) -> bool: return node is ImpactEffect).size()
+	return arena.get_node("Actors").get_children().filter(func(node: Node) -> bool: return node is ImpactEffect and node.visible).size()
 
 
 func _test_effects() -> void:
@@ -81,7 +81,7 @@ func _test_effects() -> void:
 	for weapon: StringName in ShotEffect.FLASHES:
 		ShotEffect.spawn(actors, SPOT, PackedVector2Array([SPOT + Vector2(400, 0)]), weapon)
 	await frames(60)
-	check(_count_effects() == 0 and not actors.get_children().any(func(node: Node) -> bool: return node is ShotEffect), "all effects clean up after themselves")
+	check(_count_effects() == 0 and not actors.get_children().any(func(node: Node) -> bool: return node is ShotEffect and node.visible), "all effects clean up after themselves")
 	SettingsManager.set_value(&"reduced_effects", true)
 	check(ImpactEffect.spawn(actors, SPOT, ImpactEffect.Style.CHOP, Color.WHITE, 60.0, 0.0, true).word.is_empty(), "reduced effects removes the comic words")
 	SettingsManager.set_value(&"reduced_effects", false)

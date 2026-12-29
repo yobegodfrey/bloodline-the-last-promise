@@ -27,12 +27,12 @@ var section: StringName = &""
 var goal: Vector2 = Vector2.ZERO
 var is_fighting: bool = false
 var is_finished: bool = false
-var darkness: Darkness = Darkness.new()
+var darkness: Darkness
 
 var _area: Vector2 = Vector2.ZERO
 var _idle: float = 0.0
 var _defeat_wait: float = 0.0
-var _tracker: ProgressTracker = ProgressTracker.new()
+var _tracker: ProgressTracker
 
 @onready var director: EncounterDirector = $EncounterDirector
 @onready var feedback: ImpactFeedback = $ImpactFeedback
@@ -43,6 +43,9 @@ var _tracker: ProgressTracker = ProgressTracker.new()
 
 
 func _ready() -> void:
+	# Not made with the variables: the base scene would make them once more, and nobody would free those.
+	darkness = Darkness.new()
+	_tracker = ProgressTracker.new()
 	super()
 	dialogue.load_scenes(story_path)
 	dialogue.seen_prefix = "" if level_id == "level_01" else level_id + "/"

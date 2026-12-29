@@ -14,14 +14,17 @@ static var _title_font: FontVariation
 static func limb(
 	canvas: InkBatch, base: Transform2D, a: Vector2, b: Vector2, from_radius: float, to_radius: float, color: Color
 ) -> void:
-	var place: Transform2D = base * Transform2D((b - a).angle(), a)
-	var length: float = a.distance_to(b)
-	canvas.draw_set_transform_matrix(place)
-	canvas.draw_colored_polygon(_capsule(length, from_radius + OUTLINE, to_radius + OUTLINE), Color(INK, color.a))
-	canvas.draw_colored_polygon(_capsule(length, from_radius, to_radius), color)
+	var length: float = roundf(a.distance_to(b))
 	var back: float = 0.42 if b.y >= a.y else -0.42
-	canvas.draw_set_transform_matrix(place * Transform2D(0.0, Vector2(0.0, back * from_radius)))
-	canvas.draw_colored_polygon(_capsule(length, from_radius * 0.52, to_radius * 0.5), shade(color))
+	var key: int = hash([length, from_radius, to_radius, color, back])
+	var place: Transform2D = base * Transform2D((b - a).angle(), a)
+	if canvas.reuse(key, place):
+		return
+	canvas.stamp(key, place, func() -> void:
+		canvas.draw_colored_polygon(_capsule(length, from_radius + OUTLINE, to_radius + OUTLINE), Color(INK, color.a))
+		canvas.draw_colored_polygon(_capsule(length, from_radius, to_radius), color)
+		canvas.draw_set_transform_matrix(Transform2D(0.0, Vector2(0.0, back * from_radius)))
+		canvas.draw_colored_polygon(_capsule(length, from_radius * 0.52, to_radius * 0.5), shade(color)))
 
 
 static func shade(color: Color) -> Color:

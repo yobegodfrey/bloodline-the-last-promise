@@ -38,7 +38,10 @@ func _process(delta: float) -> void:
 	_was_up = enemy.height > 0.0
 	var speed: float = 36.0 if enemy.state in [Enemy.State.STRIKE, Enemy.State.STAGGER] else 13.0
 	_pose = Pose.blend(_pose, _get_pose(), 1.0 - exp(-speed * delta))
-	queue_redraw()
+	# The Performance profile changes poses 30 times a second. Movement stays at full rate.
+	var skips: bool = SettingsManager.get_value(&"performance_mode") and (Engine.get_process_frames() + get_instance_id()) % 2 == 0
+	if not skips and InkBatch.is_near_view(self, 260.0):
+		queue_redraw()
 
 
 func _get_pose() -> PackedFloat32Array:
@@ -109,6 +112,7 @@ func _get_windup() -> PackedFloat32Array:
 
 
 func _draw() -> void:
+	ink.keeps_text_on_top = true
 	ink.begin(self)
 	_paint()
 	ink.flush()

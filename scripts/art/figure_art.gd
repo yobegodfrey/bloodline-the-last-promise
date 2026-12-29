@@ -17,6 +17,8 @@ static func draw(
 	canvas: InkBatch, base: Transform2D, look: FigureLook, pose: PackedFloat32Array, weapon: StringName = &"",
 	flash: float = 0.0, mood: StringName = &"determined", off_weapon: StringName = &""
 ) -> void:
+	# Few steps of brightness, so stored parts can be reused.
+	flash = snappedf(flash, 0.125)
 	base = base * Transform2D(pose[Pose.ROOT], Vector2(0.0, pose[Pose.ROOT_Y]))
 	var tint: Callable = func(color: Color) -> Color: return color.lerp(Color.WHITE, flash)
 	var bulk: float = look.bulk
@@ -31,7 +33,10 @@ static func draw(
 		WeaponArt.draw(canvas, base * Transform2D(pose[Pose.WEAPON], back_hand), off_weapon)
 	_leg(canvas, base, hip + Vector2(-7, 0), pose[Pose.LEG_B], pose[Pose.KNEE_B], bulk, trousers.darkened(0.22), boots.darkened(0.2))
 	_leg(canvas, base, hip + Vector2(7, 0), pose[Pose.LEG_F], pose[Pose.KNEE_F], bulk, trousers, boots)
-	_torso(canvas, base * Transform2D(pose[Pose.LEAN], hip), look, tint)
+	var key: int = hash(["torso", look.get_instance_id(), flash])
+	var place: Transform2D = base * Transform2D(pose[Pose.LEAN], hip)
+	if not canvas.reuse(key, place):
+		canvas.stamp(key, place, func() -> void: _torso(canvas, Transform2D.IDENTITY, look, tint))
 	var neck: Vector2 = shoulder + up * 6.0
 	var head: Vector2 = neck + up.rotated(pose[Pose.HEAD]) * 27.0 * lerpf(1.0, look.head_size, 0.6) + Vector2(4, 0)
 	InkArt.limb(canvas, base, neck - up * 6.0, head, 11.0 * bulk, 10.0 * bulk, tint.call(look.skin.darkened(0.12)))
@@ -88,7 +93,12 @@ static func _arm(
 
 
 static func _tattoos(canvas: InkBatch, place: Transform2D, length: float, half: float) -> void:
-	canvas.draw_set_transform_matrix(place)
+	var key: int = hash(["tattoo", length, half])
+	if not canvas.reuse(key, place):
+		canvas.stamp(key, place, func() -> void: _tattoo_lines(canvas, length, half))
+
+
+static func _tattoo_lines(canvas: InkBatch, length: float, half: float) -> void:
 	var ink: Color = Color(0.1, 0.12, 0.2, 0.75)
 	canvas.draw_line(Vector2(length * 0.28, -half), Vector2(length * 0.28, half), ink, 3.0)
 	canvas.draw_line(Vector2(length * 0.4, -half), Vector2(length * 0.4, half), ink, 1.5)
@@ -143,7 +153,12 @@ static func _torso(canvas: InkBatch, place: Transform2D, look: FigureLook, tint:
 
 ## Draws a head of radius 1 around the origin in `place`, turned three quarters to the right.
 static func draw_head(canvas: InkBatch, place: Transform2D, look: FigureLook, mood: StringName, flash: float = 0.0) -> void:
-	canvas.draw_set_transform_matrix(place)
+	var key: int = hash(["head", look.get_instance_id(), mood, flash])
+	if not canvas.reuse(key, place):
+		canvas.stamp(key, place, func() -> void: _head(canvas, look, mood, flash))
+
+
+static func _head(canvas: InkBatch, look: FigureLook, mood: StringName, flash: float) -> void:
 	var skin: Color = look.skin.lerp(Color.WHITE, flash)
 	var hair: Color = look.hair_color.lerp(Color.WHITE, flash)
 	var line: float = 0.09

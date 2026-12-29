@@ -10,15 +10,22 @@ extends RefCounted
 const MOST_SHAPES: int = 6000
 ## Longest corner of a thick line, compared with its width.
 const MITER_LIMIT: float = 2.0
+const MOST_STAMPS: int = 3000
 
 static var _shapes: Dictionary = {}
 static var _indices: PackedInt32Array = []
 static var _fills: Dictionary = {}
+## Whole drawings such as a head: key -> [points, colours], in their own space.
+static var _stamps: Dictionary = {}
+
+## Set where no shape ever covers text. All shapes then go out as one mesh, with the text after them.
+var keeps_text_on_top: bool = false
 
 var _canvas: CanvasItem
 var _place: Transform2D = Transform2D.IDENTITY
 var _points: PackedVector2Array = []
 var _colors: PackedColorArray = []
+var _texts: Array[Callable] = []
 
 
 func begin(canvas: CanvasItem) -> void:
@@ -26,6 +33,7 @@ func begin(canvas: CanvasItem) -> void:
 	_place = Transform2D.IDENTITY
 	_points.clear()
 	_colors.clear()
+	_texts.clear()
 
 
 ## False for things far outside the view, which need no redrawing.
@@ -39,6 +47,15 @@ static func is_near_view(node: Node2D, half_width: float = 300.0) -> bool:
 
 ## Sends everything collected so far. Text needs this too, so that it lands on top of earlier shapes.
 func flush() -> void:
+	_send_shapes()
+	for text: Callable in _texts:
+		text.call()
+	if not _texts.is_empty():
+		_texts.clear()
+		_canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+func _send_shapes() -> void:
 	if _points.is_empty():
 		return
 	while _indices.size() < _points.size():
@@ -49,6 +66,36 @@ func flush() -> void:
 	# The mesh is already in place, so its own transform must not apply again.
 	_points = PackedVector2Array()
 	_colors = PackedColorArray()
+
+
+## Draws something that looks the same every time by moving a stored copy into place. `painter` draws it
+## around the origin the first time. The key must name everything the look depends on. Text cannot be stored.
+func stamp(key: int, place: Transform2D, painter: Callable) -> void:
+	if not _stamps.has(key):
+		var points: PackedVector2Array = _points
+		var colors: PackedColorArray = _colors
+		var before: Transform2D = _place
+		_points = PackedVector2Array()
+		_colors = PackedColorArray()
+		_place = Transform2D.IDENTITY
+		painter.call()
+		if _stamps.size() > MOST_STAMPS:
+			_stamps.clear()
+		_stamps[key] = [_points, _colors]
+		_points = points
+		_colors = colors
+		_place = before
+	reuse(key, place)
+
+
+## Places a stored drawing. Returns false if there is none yet. Asking first saves creating a painter every frame.
+func reuse(key: int, place: Transform2D) -> bool:
+	var stored: Array = _stamps.get(key, [])
+	if stored.is_empty():
+		return false
+	_points.append_array(place * (stored[0] as PackedVector2Array))
+	_colors.append_array(stored[1])
+	return true
 
 
 func draw_set_transform_matrix(place: Transform2D) -> void:
@@ -75,8 +122,8 @@ func draw_polygon(points: PackedVector2Array, colors: PackedColorArray) -> void:
 
 func draw_circle(at: Vector2, radius: float, color: Color) -> void:
 	var sides: int = 12 if radius < 9.0 else (24 if radius < 60.0 else 48)
-	# Heads are drawn at a scale of about 20, so what counts is the size on screen.
-	if radius < 9.0 and _place.x.length_squared() * radius * radius > 81.0:
+	# Heads are drawn in units of their own radius and enlarged afterwards.
+	if radius < 1.0:
 		sides = 24
 	var key: int = -sides
 	if not _shapes.has(key):
@@ -129,18 +176,27 @@ func draw_string(
 	font: Font, at: Vector2, text: String, alignment: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT, width: float = -1.0,
 	size: int = 16, color: Color = Color.WHITE
 ) -> void:
-	flush()
-	_canvas.draw_set_transform_matrix(_place)
-	_canvas.draw_string(font, at, text, alignment, width, size, color)
-	_canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+	var place: Transform2D = _place
+	_write(func() -> void:
+		_canvas.draw_set_transform_matrix(place)
+		_canvas.draw_string(font, at, text, alignment, width, size, color))
 
 
 func draw_string_outline(
 	font: Font, at: Vector2, text: String, alignment: HorizontalAlignment, width: float, size: int, outline: int, color: Color
 ) -> void:
-	flush()
-	_canvas.draw_set_transform_matrix(_place)
-	_canvas.draw_string_outline(font, at, text, alignment, width, size, outline, color)
+	var place: Transform2D = _place
+	_write(func() -> void:
+		_canvas.draw_set_transform_matrix(place)
+		_canvas.draw_string_outline(font, at, text, alignment, width, size, outline, color))
+
+
+func _write(text: Callable) -> void:
+	if keeps_text_on_top:
+		_texts.append(text)
+		return
+	_send_shapes()
+	text.call()
 	_canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 

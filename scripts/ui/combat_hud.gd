@@ -29,10 +29,13 @@ func _process(delta: float) -> void:
 	_denied = maxf(_denied - delta * 3.0, 0.0)
 	_combo_pop = maxf(_combo_pop - delta * 6.0, 0.0)
 	_shown_health = move_toward(_shown_health, player.combat.health.current / player.combat.health.maximum, delta * 0.35)
-	queue_redraw()
+	# Every other frame is enough for bars and text.
+	if Engine.get_process_frames() % 2 == 0:
+		queue_redraw()
 
 
 func _draw() -> void:
+	ink.keeps_text_on_top = true
 	ink.begin(self)
 	_paint()
 	ink.flush()

@@ -1,6 +1,7 @@
 class_name ImpactEffect
 extends Node2D
-## What a blow looks like where it lands. Every weapon and kind of hit has its own shape. Frees itself.
+## What a blow looks like where it lands. Every weapon and kind of hit has its own shape.
+## Finished effects wait, hidden, to be used again.
 
 enum Style { SLASH, CHOP, STAB, BULLET, BLAST, GUARD, EVADE, DUST, STRIKE }
 
@@ -26,20 +27,37 @@ var word: String = ""
 var _time: float = 0.0
 var _seed: int = randi() % 1000
 
+## Hidden effects ready for use. They stay under their parent and leave with it.
+static var _idle: Array[ImpactEffect] = []
+
 
 static func spawn(
 	parent: Node, at: Vector2, new_style: Style, new_color: Color, new_radius: float, new_angle: float = 0.0, with_word: bool = false
 ) -> ImpactEffect:
-	var effect: ImpactEffect = ImpactEffect.new()
+	var effect: ImpactEffect = _take(parent)
 	effect.style = new_style
 	effect.color = new_color
 	effect.radius = new_radius
 	effect.angle = new_angle
+	effect.word = ""
+	effect._time = 0.0
+	effect._seed = randi() % 1000
 	if with_word and WORDS.has(new_style) and not SettingsManager.get_value(&"reduced_effects"):
 		effect.word = WORDS[new_style].pick_random()
 	effect.z_index = 0 if new_style == Style.DUST else 50
-	parent.add_child(effect)
 	effect.global_position = at
+	effect.show()
+	effect.set_process(true)
+	return effect
+
+
+static func _take(parent: Node) -> ImpactEffect:
+	_idle = _idle.filter(func(item: Variant) -> bool: return is_instance_valid(item) and not item.is_queued_for_deletion())
+	for i: int in _idle.size():
+		if _idle[i].get_parent() == parent:
+			return _idle.pop_at(i)
+	var effect: ImpactEffect = ImpactEffect.new()
+	parent.add_child(effect)
 	return effect
 
 
@@ -47,7 +65,9 @@ func _process(delta: float) -> void:
 	_time += delta
 	queue_redraw()
 	if _time >= _get_lifetime():
-		queue_free()
+		hide()
+		set_process(false)
+		_idle.append(self)
 
 
 func _get_lifetime() -> float:

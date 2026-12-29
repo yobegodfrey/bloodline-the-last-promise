@@ -34,7 +34,9 @@ func show_title(title: String, subtitle: String = "", seconds: float = 2.0) -> v
 
 func _process(delta: float) -> void:
 	_title_left = maxf(_title_left - delta, 0.0)
-	queue_redraw()
+	# Every other frame is enough for bars and text.
+	if Engine.get_process_frames() % 2 == 1:
+		queue_redraw()
 
 
 func _on_enemy_spawned(enemy: Enemy) -> void:
@@ -48,6 +50,7 @@ func _on_enemy_spawned(enemy: Enemy) -> void:
 
 
 func _draw() -> void:
+	ink.keeps_text_on_top = true
 	ink.begin(self)
 	_paint()
 	ink.flush()

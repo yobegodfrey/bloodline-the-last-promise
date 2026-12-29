@@ -27,9 +27,14 @@ func go_to(path: String) -> void:
 	if _busy:
 		return
 	_busy = true
+	# Loading starts under the wipe, on another thread, so the picture never freezes half way.
+	var started: Error = ResourceLoader.load_threaded_request(path)
 	await cover()
+	while started == OK and ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		await get_tree().process_frame
 	get_tree().paused = false
-	var error: Error = get_tree().change_scene_to_file(path)
+	var scene: PackedScene = ResourceLoader.load_threaded_get(path) as PackedScene if started == OK else null
+	var error: Error = get_tree().change_scene_to_packed(scene) if scene != null else ERR_CANT_OPEN
 	if error != OK:
 		push_error("Cannot open %s: %s" % [path, error_string(error)])
 	await get_tree().process_frame
