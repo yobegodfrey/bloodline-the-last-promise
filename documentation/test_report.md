@@ -1,14 +1,14 @@
 # Test report, version 0.9.0, 29 December 2026
 
 Tested on one Windows 11 PC and one Android 17 emulator (x86_64, 2400 x 1080). **No physical phone, no physical controller and no person other
-than the owner, who played Level 1 before step 8, has been part of testing.**
+than the owner, who has finished Levels 1 and 2 and begun Level 3 on the PC, has been part of testing.**
 
 ## Acceptance criteria (GDD section 48)
 
 | # | Criterion | State | Evidence |
 |---|---|---|---|
 | 1 | Twelve levels playable from beginning to end | Pass | Bot finishes each on every difficulty, and the whole campaign in one save (`chain`) |
-| 2 | About 30 minutes per level, playtested | **Not met** | Estimated 9 to 13 minutes. Levels 2 to 12 were never played by a person |
+| 2 | About 30 minutes per level, playtested | **Not met** | Level 1 took the owner 9:40 and Level 2 took 6:28. Estimated 5 to 13 minutes each. Levels 4 to 12 were never played by a person |
 | 3 | Easy, Medium and Hard as specified | Pass | `enemies`, `groups`, playthroughs. The numbers are not playtested |
 | 4 | Three melee categories | Pass | `combat`, `art` |
 | 5 | Three ranged categories | Pass | `weapons` |

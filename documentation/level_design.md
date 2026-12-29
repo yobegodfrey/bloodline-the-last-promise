@@ -24,11 +24,11 @@ with a checkpoint.
 Each level alternates walking, a rule to learn, a fight that uses it, and a story beat. Difficulty changes who
 appears in a wave, how fast they act and how much is picked up, never enemy health.
 
-**Length.** The test bot, which reads no text, needs 4 to 6 minutes per level. The owner took 9 min 40 s for Level 1, where the bot
-took 4.2. If that ratio holds, a level lasts 9 to 13 minutes and the campaign a little over two hours, plus story scenes. The GDD aims
+**Length.** The test bot, which reads no text, needs 4 to 6 minutes per level. The owner took 9:40 for Level 1 and 6:28 for
+Level 2, about 2.3 and 1.6 times as long as the bot. So a level lasts roughly 5 to 13 minutes and the campaign one and a half to two and a half hours. The GDD aims
 for 30 minutes per level but says to lengthen levels only after the shorter version has been reviewed.
 
 ## Playtest notes
 
-Only a bot has played Levels 2 to 12. Boss fights were tuned until it won most attempts on Medium and some on Hard.
+The owner has played Levels 1 and 2 and begun Level 3. Only a bot has played the rest. Boss fights were tuned until it won most attempts on Medium and some on Hard.
 Whether the levels are fun, fair and clear to a person is unknown.
