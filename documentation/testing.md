@@ -209,6 +209,20 @@ were then repeated and pass.
 object as one mesh, and hazards out of view are not redrawn. On the PC, the busiest scene went from 1,384 to 64 draw calls
 and video memory from 248 to 72 MB. An emulator uses the PC's processor and graphics card, so a phone will give different numbers.
 
+## Step 10 results, 29 December 2026
+
+| Test | Result |
+|---|---|
+| Full run: 12 rule suites and 36 playthroughs, 5,208 checks | 3 failures, all from the bot losing to Rico on Hard five times |
+| After easing five bosses: Levels 2, 5, 7, 9 and 12 on Medium and Hard, Level 5 on Easy, and the campaign suite | Pass. The full run was not repeated |
+| New art suite, 117 checks: every sound named in the code exists, effects clean up, reduced effects works | Pass |
+| Finishers, Ghost Fury, shots, blast, touch buttons, menus, title and boss cards, icon | Checked by eye on the PC |
+| Speed on the PC after all additions | 617 to 853 fps, up to 66 draw calls, 62 MB of video memory |
+| Both APKs export and pass signature checks | Pass |
+| New art on Android, and the sound heard by a person | **Not done** |
+
+Boss fights on Hard won by the bot after the change, out of 12: Rico 7, Collector 7, Gang Lieutenant 6, Don Alessandro 6, Razor 5.
+
 ## Bug tracker
 
 
@@ -237,3 +251,4 @@ Severity: critical, high, medium or low.
 | 17 | High | About 7 frames per second on Android | Play any level on the emulator | Fixed, measured |
 | 18 | Medium | Touch hints named buttons that do not exist, such as Sprint | Open Level 7, 11 or 12 by touch | Fixed, tested |
 | 19 | Low | A hard edge behind the wall of fire | Let the fire catch up in Level 11 | Fixed, checked by eye |
+| 20 | Medium | Five bosses too harsh on Hard | Fight Rico or the Collector | Fixed, measured |

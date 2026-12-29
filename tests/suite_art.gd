@@ -1,0 +1,157 @@
+extends EncounterSuite
+## Art and sound: nothing is missing, effects follow the settings, and each weapon has its own moves.
+
+const SOUND_CALLS: String = "(?:AudioManager\\.play|sounded\\.emit|(?<![\\w.])play|play_ambience)(?:\\.bind)?\\(&\"([a-z_]+)\""
+
+
+func run() -> void:
+	_test_files()
+	_test_sounds()
+	_test_prompts()
+	await load_arena()
+	await _test_effects()
+	await _test_finishers()
+	await _test_camera()
+	arena.queue_free()
+	await frames(2)
+	await _test_wipe()
+	await _test_places()
+
+
+func _test_files() -> void:
+	check(ProjectSettings.get_setting("application/config/icon") == "res://assets/ui/icon/icon.png", "the game has its own icon")
+	for file: String in ["icon", "launcher", "adaptive_foreground", "adaptive_background", "adaptive_monochrome", "loading"]:
+		var picture: Texture2D = load("res://assets/ui/icon/%s.png" % file)
+		check(picture != null and picture.get_width() >= 192, "icon file %s is there" % file)
+	var presets: ConfigFile = ConfigFile.new()
+	check(presets.load("res://export_presets.cfg") == OK, "export presets can be read")
+	for preset: int in 2:
+		for key: String in ["main_192x192", "adaptive_foreground_432x432", "adaptive_background_432x432", "adaptive_monochrome_432x432"]:
+			check(ResourceLoader.exists(presets.get_value("preset.%d.options" % preset, "launcher_icons/" + key, "")), "preset %d has its %s icon" % [preset, key])
+
+
+## Every sound named anywhere in the code exists.
+func _test_sounds() -> void:
+	var pattern: RegEx = RegEx.create_from_string(SOUND_CALLS)
+	var found: Dictionary = {}
+	for path: String in _get_scripts("res://scripts"):
+		if path.ends_with("_visual.gd") or "/states/" in path:
+			continue
+		for call_: RegExMatch in pattern.search_all(FileAccess.get_file_as_string(path)):
+			found[call_.get_string(1)] = path
+	for sound: StringName in CombatSounds.SURFACES.values():
+		found[String(sound)] = "footsteps"
+	check(found.size() >= 30, "the scan finds the sounds, %d" % found.size())
+	for sound: String in found:
+		check(AudioManager.get_sound(StringName(sound)) != null, "sound %s, used in %s, exists" % [sound, found[sound]])
+	check(ResourceLoader.exists("res://assets/music/menu_calm.res"), "the main menu has its own theme")
+
+
+func _get_scripts(folder: String) -> PackedStringArray:
+	var result: PackedStringArray = []
+	for file: String in DirAccess.get_files_at(folder):
+		if file.ends_with(".gd"):
+			result.append(folder.path_join(file))
+	for child: String in DirAccess.get_directories_at(folder):
+		result.append_array(_get_scripts(folder.path_join(child)))
+	return result
+
+
+func _test_prompts() -> void:
+	var plain: float = PromptArt.get_width("Run with Shift now", 30)
+	check(PromptArt.get_width("Run with [Shift] now", 30) > plain, "a drawn key takes more room than its name")
+	check(PromptArt.get_width("", 30) == 0.0, "nothing to draw is harmless")
+	check(PromptArt.get_width("[A]", 30) >= 30.0, "single letters get a full button")
+	var parts: int = PromptArt._pattern.search_all("[A] [D] move, [E] uses").size()
+	check(parts == 6, "text and keys are told apart, %d" % parts)
+
+
+func _count_effects() -> int:
+	return arena.get_node("Actors").get_children().filter(func(node: Node) -> bool: return node is ImpactEffect).size()
+
+
+func _test_effects() -> void:
+	arena.select.hide()
+	get_tree().paused = false
+	var actors: Node = arena.get_node("Actors")
+	for style: int in ImpactEffect.Style.values():
+		var effect: ImpactEffect = ImpactEffect.spawn(actors, SPOT, style, Color.WHITE, 60.0, 0.0, true)
+		check(ImpactEffect.LIFETIMES.has(style), "effect %d ends by itself" % style)
+		check(ImpactEffect.WORDS.has(style) == not effect.word.is_empty(), "effect %d speaks only when it should" % style)
+	for weapon: StringName in ShotEffect.FLASHES:
+		ShotEffect.spawn(actors, SPOT, PackedVector2Array([SPOT + Vector2(400, 0)]), weapon)
+	await frames(60)
+	check(_count_effects() == 0 and not actors.get_children().any(func(node: Node) -> bool: return node is ShotEffect), "all effects clean up after themselves")
+	SettingsManager.set_value(&"reduced_effects", true)
+	check(ImpactEffect.spawn(actors, SPOT, ImpactEffect.Style.CHOP, Color.WHITE, 60.0, 0.0, true).word.is_empty(), "reduced effects removes the comic words")
+	SettingsManager.set_value(&"reduced_effects", false)
+	await frames(40)
+
+
+func _test_finishers() -> void:
+	# His state machine would ask for the idle pose again.
+	player.set_physics_process(false)
+	var seen: Array[StringName] = []
+	for id: StringName in [&"katana", &"axe", &"knives"]:
+		player.combat.loadout.select(id)
+		var weapon: MeleeWeaponData = player.combat.loadout.melee
+		var built: MeleeWeaponData = WeaponProgress.build(weapon, 9999, [])
+		for attack: AttackData in [weapon.combo_finisher, built.mastery_finisher]:
+			check(PlayerVisual.SWINGS.has(attack.animation), "%s: %s has a swing" % [id, attack.animation])
+			check(not attack.animation in seen, "%s: %s belongs to this weapon alone" % [id, attack.animation])
+			seen.append(attack.animation)
+			player.visual.play(attack.animation, 0.3, true)
+			await frames(6)
+			check(player.visual._pose.size() == Pose.COUNT, "%s: %s can be posed" % [id, attack.animation])
+		player.visual.play(&"fury", 0.3, true)
+		await frames(4)
+	for id: StringName in [&"pistol", &"rifle", &"shotgun"]:
+		player.combat.loadout.select(id)
+		for step: StringName in [&"aim", &"shoot", &"reload"]:
+			player.visual.play(step, 0.4, true)
+			await frames(5)
+	check(player.visual.animation == &"reload", "every gun can be aimed, fired and reloaded")
+	player.visual.play(&"idle")
+	player.set_physics_process(true)
+
+
+func _test_camera() -> void:
+	arena.camera.punch_in(0.2)
+	await frames(8)
+	check(arena.camera.zoom.x > 1.03, "a finishing blow brings the view closer")
+	await frames(60)
+	check(absf(arena.camera.zoom.x - 1.0) < 0.01, "and lets it go again")
+	SettingsManager.set_value(&"reduced_effects", true)
+	arena.camera.punch_in(0.2)
+	await frames(8)
+	check(absf(arena.camera.zoom.x - 1.0) < 0.01, "but not with reduced effects")
+	SettingsManager.set_value(&"reduced_effects", false)
+
+
+func _test_wipe() -> void:
+	await SceneRouter.cover()
+	check(is_equal_approx(SceneRouter.amount, 1.0), "the ink covers the scene")
+	await SceneRouter.uncover()
+	check(is_zero_approx(SceneRouter.amount), "and clears completely")
+
+
+## Air and footsteps follow the place he is in.
+func _test_places() -> void:
+	SaveManager.start_new(1)
+	SaveManager.begin_level("level_05", 1)
+	SaveManager.data.checkpoint = "foundry"
+	var level: Level = (load("res://scenes/levels/level_05.tscn") as PackedScene).instantiate()
+	add_child(level)
+	level.process_mode = Node.PROCESS_MODE_PAUSABLE
+	await frames(120)
+	var block: SceneryBlock = SceneryBlock.find_at(get_tree(), level.player.position.x)
+	check(block != null and block.get("theme") == "foundry", "the place under his feet is known")
+	check(CombatSounds.SURFACES["foundry"] == &"step_metal", "and it rings like metal")
+	var air: Array[Node] = level.get_node("Weather").get_children().filter(func(node: Node) -> bool: return node is AirLayer)
+	check(air.size() == 1 and air[0].kind == &"embers" and air[0].visible, "embers fly in the foundry")
+	SettingsManager.set_value(&"performance_mode", true)
+	await frames(3)
+	check(not air[0].visible, "but not in performance mode")
+	SettingsManager.set_value(&"performance_mode", false)
+	level.queue_free()
+	await frames(2)

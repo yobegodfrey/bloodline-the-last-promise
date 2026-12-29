@@ -49,6 +49,15 @@ func _draw() -> void:
 
 
 func _paint() -> void:
-	ink.draw_circle(Vector2.ZERO, radius, Color(0.1, 0.1, 0.14, 0.7))
-	ink.draw_arc(Vector2.ZERO, radius, 0.0, TAU, 64, Color.WHITE, 4.0, true)
-	ink.draw_circle(_knob, radius * 0.45, Color(0.9, 0.9, 0.95))
+	ink.draw_circle(Vector2.ZERO, radius, Color(InkArt.INK, 0.55))
+	ink.draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(0.97, 0.95, 0.88), 5.0)
+	for i: int in 4:
+		var way: Vector2 = Vector2.from_angle(i * PI * 0.5)
+		var side: Vector2 = way.orthogonal() * radius * 0.1
+		ink.draw_colored_polygon(PackedVector2Array([way * radius * 0.88, way * radius * 0.72 + side, way * radius * 0.72 - side]), Color(1, 1, 1, 0.55))
+	# The rim lights up when he runs.
+	if _knob.length() >= radius * RUN_THRESHOLD:
+		ink.draw_arc(Vector2.ZERO, radius * 1.07, 0.0, TAU, 48, Color(1.0, 0.75, 0.25), 8.0)
+	ink.draw_circle(_knob + Vector2(0, 5), radius * 0.47, InkArt.INK)
+	ink.draw_circle(_knob, radius * 0.44, Color(0.93, 0.91, 0.86))
+	ink.draw_circle(_knob - Vector2(radius, radius) * 0.1, radius * 0.24, Color(1, 1, 1, 0.5))

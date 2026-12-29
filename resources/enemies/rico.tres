@@ -167,7 +167,7 @@ speed_scale = 1.2
 cooldown_scale = 0.75
 line = "\"That was my favourite car!\""
 summon = SubResource("Resource_vfj1j")
-summon_interval = 24.0
+summon_interval = 34.0
 most_helpers = 1
 
 [resource]
@@ -178,7 +178,7 @@ defeat_line = "The road is empty now."
 id = &"rico"
 display_name = "Rico"
 scene = ExtResource("8_3rljd")
-health = 1150.0
+health = 950.0
 poise = 90.0
 stagger_guard = 5.0
 fury_damage_scale = 0.45

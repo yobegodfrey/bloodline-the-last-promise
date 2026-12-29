@@ -5,6 +5,8 @@ extends Camera2D
 const CANVAS_HEIGHT: float = 1080.0
 const SHAKE_PIXELS: float = 34.0
 const SHAKE_DECAY: float = 2.6
+## How far a finishing blow brings the view closer.
+const PUNCH_ZOOM: float = 0.09
 
 @export var target: Player
 @export var look_ahead: float = 180.0
@@ -14,6 +16,7 @@ const SHAKE_DECAY: float = 2.6
 var bounds: Vector2 = Vector2(0.0, 1920.0)
 
 var _shake: float = 0.0
+var _punch_left: float = 0.0
 
 
 func _ready() -> void:
@@ -24,6 +27,9 @@ func _physics_process(delta: float) -> void:
 	position.x = lerpf(position.x, _desired_x(), 1.0 - exp(-follow_speed * delta))
 	_apply_bounds()
 	_shake = maxf(_shake - delta * SHAKE_DECAY, 0.0)
+	_punch_left = maxf(_punch_left - delta, 0.0)
+	var wanted: float = 1.0 + (PUNCH_ZOOM if _punch_left > 0.0 else 0.0)
+	zoom = zoom.lerp(Vector2(wanted, wanted), 1.0 - exp(-14.0 * delta))
 	var strength: float = _shake * _shake * SHAKE_PIXELS * SettingsManager.get_value(&"camera_shake")
 	offset = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * strength
 
@@ -31,6 +37,12 @@ func _physics_process(delta: float) -> void:
 ## Strength runs from 0 to 1. Shakes do not add up, so a crowd cannot make the view unreadable.
 func shake(strength: float) -> void:
 	_shake = maxf(_shake, clampf(strength, 0.0, 1.0))
+
+
+## Brings the view closer for a moment. Off with reduced effects.
+func punch_in(seconds: float = 0.3) -> void:
+	if not SettingsManager.get_value(&"reduced_effects"):
+		_punch_left = seconds
 
 
 func snap() -> void:

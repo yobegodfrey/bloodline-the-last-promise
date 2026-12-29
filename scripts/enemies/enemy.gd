@@ -238,6 +238,8 @@ func _guards_against(hit: HitData) -> bool:
 
 
 func _on_damaged(hit: HitData, _amount: float) -> void:
+	if randf() < 0.45:
+		sounded.emit(&"grunt_heavy" if data.size > 1.2 else &"grunt")
 	if state == State.PATROL:
 		wake_up()
 	director.alert_all()
@@ -269,6 +271,7 @@ func _fall(hit: HitData) -> void:
 
 
 func _on_died(hit: HitData) -> void:
+	sounded.emit(&"boss_fall" if data.is_boss else &"fall")
 	attack.cancel()
 	velocity = hit.knockback
 	_vertical_speed = LAUNCH

@@ -19,6 +19,7 @@ var _phase: float = 0.0
 var _pose: PackedFloat32Array = Pose.make()
 var _look: FigureLook
 var _weapon: StringName = &""
+var _was_up: bool = false
 
 
 func _ready() -> void:
@@ -32,12 +33,18 @@ func _process(delta: float) -> void:
 	_clock += delta
 	_phase += delta * clampf(enemy.velocity.length() / 26.0, 0.0, 19.0)
 	_flinch = maxf(_flinch - delta * 5.0, 0.0)
+	if _was_up and enemy.height <= 0.0:
+		ImpactEffect.spawn(enemy.get_parent(), enemy.global_position, ImpactEffect.Style.DUST, Color(0.8, 0.78, 0.8), 60.0 * enemy.data.size)
+	_was_up = enemy.height > 0.0
 	var speed: float = 36.0 if enemy.state in [Enemy.State.STRIKE, Enemy.State.STAGGER] else 13.0
 	_pose = Pose.blend(_pose, _get_pose(), 1.0 - exp(-speed * delta))
 	queue_redraw()
 
 
 func _get_pose() -> PackedFloat32Array:
+	if enemy.state == Enemy.State.PATROL and enemy.velocity.length() <= 40.0:
+		# Unaware: weight on one leg, weapon down.
+		return Pose.make({"drop": 2.0, "lean": -0.04, "head": 0.25 * sin(_clock * 0.9), "arm_f": 0.15, "elbow_f": 0.35, "arm_b": 0.1, "elbow_b": 0.5, "leg_f": 0.16, "knee_f": 0.05, "leg_b": -0.12, "weapon": 1.3})
 	match enemy.state:
 		Enemy.State.WINDUP:
 			return _get_windup()
@@ -51,6 +58,8 @@ func _get_pose() -> PackedFloat32Array:
 					return Pose.make({"lean": 0.75, "drop": 34.0, "arm_f": 0.7, "elbow_f": 0.0, "arm_b": 0.6, "elbow_b": 0.0, "leg_f": 0.9, "knee_f": 1.4, "leg_b": -0.6, "weapon": 0.8})
 				EnemyMove.Kind.CHARGE:
 					return Pose.stride(_phase, 1.0, 0.65)
+			if _is_kick():
+				return Pose.make({"lean": -0.5, "head": 0.3, "leg_f": 1.62, "knee_f": 0.0, "leg_b": -0.12, "knee_b": 0.15, "arm_f": -0.5, "elbow_f": 1.0, "arm_b": 0.9, "elbow_b": 1.0})
 			return Pose.make({"lean": 0.35, "arm_f": 1.6, "elbow_f": 0.0, "weapon": 0.1, "leg_f": 0.85, "knee_f": 0.7, "leg_b": -0.75, "knee_b": 0.1, "arm_b": -0.5})
 		Enemy.State.RECOVER:
 			return Pose.make({"lean": 0.5, "head": 0.25, "arm_f": 0.25, "elbow_f": 0.3, "arm_b": 0.1, "elbow_b": 0.4, "drop": 16.0, "leg_f": 0.7, "knee_f": 0.8, "weapon": 1.2})
@@ -63,11 +72,24 @@ func _get_pose() -> PackedFloat32Array:
 		Enemy.State.SCRIPTED:
 			return Pose.make({"lean": -0.12, "head": -0.15, "arm_f": 2.7, "elbow_f": 0.3, "arm_b": 2.5, "elbow_b": 0.4, "leg_f": 0.45, "leg_b": -0.45, "weapon": -1.5})
 		Enemy.State.KNOCKDOWN, Enemy.State.DEAD:
+			if enemy.state == Enemy.State.DEAD and enemy.data.is_boss and enemy.height <= 0.0 and enemy.time < 0.75:
+				return Pose.make({"drop": 50.0, "leg_f": 1.5, "knee_f": 2.0, "leg_b": 0.2, "knee_b": 1.9, "lean": 0.4, "head": 0.5, "arm_f": 0.2, "elbow_f": 0.1, "weapon": 1.4})
 			return Pose.make({"root": -PI * 0.5, "root_y": -18.0, "arm_f": 0.9, "elbow_f": 0.2, "arm_b": -0.6, "leg_f": 0.5, "knee_f": 0.7, "leg_b": 0.0, "drop": 0.0, "weapon": 0.6})
 	if enemy.velocity.length() > 40.0:
 		var fast: bool = enemy.velocity.length() > enemy.data.walk_speed * 1.2
 		return Pose.stride(_phase, 0.85 if fast else 0.45, 0.25 if fast else 0.06)
+	if enemy.data.size > 1.2:
+		# The heavy ones stand wide with their arms out.
+		return Pose.make({"drop": 14.0 + sin(_clock * 2.0) * 2.5, "lean": 0.14, "arm_f": 0.5 + sin(_clock * 2.0) * 0.06, "elbow_f": 0.8, "arm_b": -0.15, "elbow_b": 0.9, "leg_f": 0.5, "knee_f": 0.4, "leg_b": -0.45})
+	if enemy.data.id in [&"assassin", &"duelist", &"razor"]:
+		return Pose.make({"drop": 24.0 + sin(_clock * 4.0) * 2.0, "lean": 0.38, "head": -0.25, "arm_f": 1.1, "elbow_f": 0.8, "arm_b": -0.7, "elbow_b": 0.5, "leg_f": 0.95, "knee_f": 1.2, "leg_b": -0.55, "knee_b": 0.6, "weapon": -0.3})
 	return Pose.make({"drop": 6.0 + sin(_clock * 3.0) * 2.0, "arm_f": 0.75 + sin(_clock * 3.0) * 0.05, "elbow_f": 1.5, "arm_b": 0.6, "elbow_b": 1.6})
+
+
+## Blows that knock down are kicks, unless a heavy weapon does the work.
+func _is_kick() -> bool:
+	var move: EnemyMove = enemy.attack.move
+	return move.kind == EnemyMove.Kind.MELEE and move.attack.knocks_down and not _weapon in [&"hook", &"cleaver", &"chain"] and enemy.data.size <= 1.25
 
 
 func _get_windup() -> PackedFloat32Array:
@@ -81,6 +103,8 @@ func _get_windup() -> PackedFloat32Array:
 			return Pose.make({"lean": -0.3, "arm_f": 2.9 + tremble, "elbow_f": 0.4, "arm_b": 2.8, "elbow_b": 0.5, "leg_f": 0.5, "leg_b": -0.5, "weapon": -1.7})
 		EnemyMove.Kind.CHARGE:
 			return Pose.make({"lean": 0.6 + tremble, "drop": 30.0, "leg_f": 0.95, "knee_f": 1.4, "leg_b": -0.7, "knee_b": 0.5, "arm_f": -0.5, "arm_b": -0.7, "weapon": 1.5})
+	if _is_kick():
+		return Pose.make({"lean": -0.12 + tremble, "leg_f": 1.5, "knee_f": 2.0, "leg_b": -0.1, "knee_b": 0.3, "arm_f": 0.9, "elbow_f": 1.4, "arm_b": 0.7, "elbow_b": 1.4})
 	return Pose.make({"lean": -0.25, "arm_f": -1.1 + tremble, "elbow_f": 1.3, "arm_b": 0.9, "leg_f": 0.45, "leg_b": -0.55, "knee_b": 0.5, "weapon": -2.2})
 
 

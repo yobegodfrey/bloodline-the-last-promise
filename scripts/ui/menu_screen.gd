@@ -156,7 +156,11 @@ func _create_frame() -> void:
 	var heading: Label = Label.new()
 	heading.text = _title()
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_font_size_override(&"font_size", 60)
+	heading.add_theme_font_override(&"font", InkArt.get_title_font())
+	heading.add_theme_color_override(&"font_color", Color(1.0, 0.8, 0.35))
+	heading.add_theme_color_override(&"font_outline_color", InkArt.INK)
+	heading.add_theme_constant_override(&"outline_size", 18)
+	heading.add_theme_font_size_override(&"font_size", 66)
 	column.add_child(heading)
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -172,17 +176,35 @@ func _create_frame() -> void:
 func _create_theme() -> Theme:
 	var result: Theme = Theme.new()
 	result.default_font_size = 34
-	var focus: StyleBoxFlat = StyleBoxFlat.new()
-	focus.draw_center = false
-	focus.border_color = ACCENT
-	focus.set_border_width_all(5)
-	focus.set_corner_radius_all(8)
+	result.set_stylebox(&"normal", &"Button", _create_plate(Color(0.17, 0.14, 0.23, 0.94), InkArt.INK))
+	result.set_stylebox(&"hover", &"Button", _create_plate(Color(0.27, 0.2, 0.32, 0.96), InkArt.INK))
+	result.set_stylebox(&"pressed", &"Button", _create_plate(Color(0.78, 0.2, 0.19), InkArt.INK))
+	result.set_stylebox(&"disabled", &"Button", _create_plate(Color(0.14, 0.13, 0.17, 0.7), InkArt.INK))
+	var focus: StyleBoxFlat = _create_plate(Color(0.78, 0.2, 0.19, 0.4), ACCENT)
+	focus.shadow_size = 0
 	result.set_stylebox(&"focus", &"Button", focus)
+	result.set_color(&"font_color", &"Button", Color(0.97, 0.95, 0.88))
+	result.set_color(&"font_focus_color", &"Button", Color.WHITE)
 	# Sliders have no focus outline in Godot, so the filled part changes colour instead.
 	result.set_stylebox(&"slider", &"HSlider", _create_bar(Color(0.25, 0.24, 0.3)))
 	result.set_stylebox(&"grabber_area", &"HSlider", _create_bar(Color(0.6, 0.6, 0.66)))
 	result.set_stylebox(&"grabber_area_highlight", &"HSlider", _create_bar(ACCENT))
 	return result
+
+
+## A slanted plate with an ink edge, like the panels in the game.
+func _create_plate(color: Color, edge: Color) -> StyleBoxFlat:
+	var plate: StyleBoxFlat = StyleBoxFlat.new()
+	plate.bg_color = color
+	plate.border_color = edge
+	plate.set_border_width_all(5)
+	plate.skew = Vector2(0.14, 0.0)
+	plate.shadow_color = Color(InkArt.INK, 0.7)
+	plate.shadow_size = 2
+	plate.shadow_offset = Vector2(6, 7)
+	plate.set_content_margin_all(10.0)
+	plate.anti_aliasing = true
+	return plate
 
 
 func _create_bar(color: Color) -> StyleBoxFlat:

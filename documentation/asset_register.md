@@ -15,30 +15,39 @@ with Claude (AI) for this project; nothing was sampled or copied. Text uses Godo
 
 ## Current assets
 
+Everything here was made for this game by its own code, written with Claude (Anthropic). No third-party asset is used. "In review" means
+finished, waiting for the owner's approval. Nothing that players see is a placeholder any more.
+
 | Asset | File | Status | Notes |
 |---|---|---|---|
-| App icon | `icon.svg` | placeholder | Godot's default icon; must be replaced before release |
-| Mabullet, Nia, Amara, Dez, Victor, 11 enemy types, 12 bosses, 10 crews' outfits | `scripts/art/cast.gd`, `figure_art.gd` | in review | Needs the owner's approval as the final style |
-| Portraits, 12 comic pictures, and 61 described in data | `scripts/art/comic_art.gd`, `data/dialogue/pictures.json` | in review | |
-| Weapons and props | `scripts/art/weapon_art.gd`, `prop_art.gd` | in review | |
-| 30 kinds of place | `home_art.gd`, `street_art.gd`, `interior_art.gd`, `outdoor_art.gd`, `skyline_art.gd`, `ride_art.gd` | in review | Shop names are invented |
-| 19 music themes | `assets/music/`, made by `tools/generate_audio.gd` | in review | Never listened to |
-| 50 sound effects | `assets/sound_effects/`, made by the same script | in review | Never listened to |
-| Impact bursts, muzzle flash, trails | drawn in code | placeholder | |
-| Touch buttons | `scripts/ui/touch_button.gd` | placeholder | Text labels instead of icons |
-| Movement test stage | `movement_test.tscn` | placeholder | Development only |
+| App icon, Android launcher icons, loading picture | `assets/ui/icon/`, made by `tools/render_art.tscn` | in review | |
+| Mabullet | `scripts/art/cast.gd`, `figure_art.gd`, `scripts/player/player_visual.gd` | in review | See [model sheet](model_sheet_mabullet.png). One three-quarter view; there are no front, side or back views |
+| Mabullet's animation | `player_visual.gd` | in review | A stance per blade, three combo finishers, three mastery finishers, reloads per gun, three forms of Ghost Fury |
+| Nia, Dez, Victor and others, 11 enemy types, 12 bosses, 10 crews' outfits | `cast.gd`, `enemy_visual.gd` | in review | See [model sheet](model_sheet_cast.png) |
+| Portraits, 12 comic pictures, and 61 described in data | `comic_art.gd`, `data/dialogue/pictures.json` | in review | |
+| Weapons and props | `weapon_art.gd`, `prop_art.gd` | in review | |
+| 30 kinds of place, with embers, dust, mist, smoke, ash or glitter in the air | `*_art.gd`, `air_layer.gd` | in review | Shop names are invented |
+| Impacts, muzzle flashes, explosions, dust, speed lines, comic words | `impact_effect.gd`, `shot_effect.gd`, `speed_lines.gd` | in review | |
+| Touch buttons, HUD, key and button prompts, menus, ink wipe | `icon_art.gd`, `prompt_art.gd`, `combat_hud.gd`, `menu_screen.gd` | in review | |
+| 20 music themes | `assets/music/`, made by `tools/generate_audio.gd` | in review | Synthesised. Never heard by a person involved in making them |
+| 60 sound effects | `assets/sound_effects/`, made by the same script | in review | As above |
+| Lettering | Godot's built-in Open Sans, slanted and thickened by code | in review | Licence notice is in Credits |
+| Movement test stage | `movement_test.tscn` | development only | Not reachable in the game |
 
-## Production tracker
+## GDD section 54 checklist
 
-| Group | Needed | Status | First needed |
-|---|---|---|---|
-| Mabullet model sheet | Front, side, back, expressions | missing | Before phase 6 |
-| Mabullet animation | Movement, six weapon sets, reactions, Ghost Fury, finishers | missing | Phase 6 |
-| Nia, Dez, Victor, Hayes, Don Alessandro | Portraits and sprites | missing | Phases 6–8 |
-| Enemy archetypes | Six regular types, plus mini-boss variants | missing | Phase 6 onward |
-| Bosses | 12 | missing | One in phase 6, the rest in phase 8 |
-| Environments | 11 sets listed in GDD section 54 | missing | Home and streets in phase 6 |
-| Effects | Impacts, muzzle flash, explosions, Ghost Fury | missing | Phase 6 |
-| Interface | Icons, prompts, touch buttons, panels, menus | missing | Phases 6–7 |
-| Music | 13 themes listed in GDD section 24 | missing | Four in phase 6 |
-| Sound effects | Sets listed in GDD section 26 | missing | Phase 6 |
+| Group | State |
+|---|---|
+| Mabullet: movement, six weapon sets, reactions, Ghost Fury, finishers, death, victory | Made |
+| Mabullet: front, side and back references | Not made. The figure is built for one view |
+| Nia, supporting cast, enemies, twelve bosses | Made |
+| All eleven environments | Made |
+| Effects and interface | Made |
+| Audio: themes for menu, story, levels, bosses, ending; all sound groups | Made |
+| Voices | None. The GDD makes them optional |
+
+## Making the art files again
+
+```
+Godot --path . res://tools/render_art.tscn
+```

@@ -24,6 +24,7 @@ func _process(delta: float) -> void:
 		_train_wait = TRAIN_TIME
 		AudioManager.play(&"train", -9.0)
 		camera.shake(0.3)
+		TrainArt.pass_by($Scenery, camera.global_position.x)
 
 
 func _play_trail(is_loading: bool) -> void:

@@ -7,6 +7,7 @@ const OUTLINE: float = 3.5
 
 ## Limb shapes are reused, because building them every frame would be slow on phones.
 static var _capsules: Dictionary = {}
+static var _title_font: FontVariation
 
 
 ## A tapered limb from `a` to `b` with an outline and a shaded back edge. `base` maps it to the canvas.
@@ -63,11 +64,31 @@ static func glow(canvas: InkBatch, at: Vector2, radius: float, color: Color) -> 
 		canvas.draw_circle(at, radius * (1.0 - i * 0.18), Color(color, color.a * 0.22))
 
 
+## The lettering of titles and comic words: heavy and slanted.
+static func get_title_font() -> Font:
+	if _title_font == null:
+		_title_font = FontVariation.new()
+		_title_font.base_font = ThemeDB.fallback_font
+		_title_font.variation_embolden = 1.1
+		_title_font.variation_transform = Transform2D(Vector2(1.0, 0.0), Vector2(0.2, 1.0), Vector2.ZERO)
+	return _title_font
+
+
+## A slanted panel with an ink edge and a hard shadow.
+static func panel(canvas: InkBatch, rect: Rect2, color: Color, slant: float = 14.0, line: float = 5.0) -> void:
+	var points: PackedVector2Array = [
+		rect.position + Vector2(slant, 0), Vector2(rect.end.x + slant, rect.position.y), rect.end - Vector2(slant, 0), Vector2(rect.position.x - slant, rect.end.y),
+	]
+	canvas.draw_colored_polygon(Transform2D(0.0, Vector2(7, 8)) * points, Color(INK, color.a * 0.8))
+	shape(canvas, points, color, line)
+
+
 static func text(canvas: InkBatch, at: Vector2, words: String, size: int, color: Color, outline: int = 8, width: float = 1200.0) -> void:
 	var from: Vector2 = at - Vector2(width * 0.5, 0.0)
+	var font: Font = get_title_font() if size >= 40 else ThemeDB.fallback_font
 	if outline > 0:
-		canvas.draw_string_outline(ThemeDB.fallback_font, from, words, HORIZONTAL_ALIGNMENT_CENTER, width, size, outline, Color(INK, color.a))
-	canvas.draw_string(ThemeDB.fallback_font, from, words, HORIZONTAL_ALIGNMENT_CENTER, width, size, color)
+		canvas.draw_string_outline(font, from, words, HORIZONTAL_ALIGNMENT_CENTER, width, size, outline, Color(INK, color.a))
+	canvas.draw_string(font, from, words, HORIZONTAL_ALIGNMENT_CENTER, width, size, color)
 
 
 static func _capsule(length: float, from_radius: float, to_radius: float) -> PackedVector2Array:

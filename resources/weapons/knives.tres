@@ -24,7 +24,7 @@ damage = 1.1
 
 [sub_resource type="Resource" id="Resource_lid0d"]
 script = ExtResource("1_a6k78")
-animation = &"spin"
+animation = &"finish_knives"
 kind = 1
 active = 0.34
 recovery = 0.26

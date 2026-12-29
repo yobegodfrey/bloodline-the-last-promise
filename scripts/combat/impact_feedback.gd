@@ -20,6 +20,7 @@ const STYLES: Dictionary = {
 var _freeze_left: float = 0.0
 var _slow_left: float = 0.0
 var _flash: ColorRect = ColorRect.new()
+var _lines: SpeedLines = SpeedLines.new()
 
 
 func _ready() -> void:
@@ -27,6 +28,7 @@ func _ready() -> void:
 	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_flash.color = Color(1, 1, 1, 0)
 	add_child(_flash)
+	add_child(_lines)
 	add_to_group(&"blast_effects")
 	var combat: PlayerCombat = player.combat
 	combat.hit_landed.connect(_on_hit_landed)
@@ -67,43 +69,50 @@ func flash(color: Color, strength: float) -> void:
 
 
 func explode(at: Vector2) -> void:
-	_play(HitData.Kind.EXPLOSIVE, at)
+	_play(HitData.Kind.EXPLOSIVE, at, ImpactEffect.Style.BLAST, true)
 	flash(Color(1.0, 0.7, 0.4), 0.3)
 	InputManager.rumble(0.6, 1.0, 0.3)
 
 
-func _play(kind: HitData.Kind, at: Vector2) -> void:
+func _play(kind: HitData.Kind, at: Vector2, look: ImpactEffect.Style, with_word: bool = false, angle: float = 0.0) -> void:
 	var style: Array = STYLES[kind]
 	freeze(style[0])
 	camera.shake(style[1])
-	ImpactEffect.spawn(player.get_parent(), at, style[2], style[3])
+	ImpactEffect.spawn(player.get_parent(), at, look, style[2], style[3], angle, with_word)
 
 
 func _on_hit_landed(target: Hurtbox, hit: HitData, result: Hurtbox.Result) -> void:
 	if result == Hurtbox.Result.HIT:
 		var chest: Vector2 = Vector2(0.0, -target.elevation - target.body_height * 0.6)
-		_play(hit.kind, target.global_position + chest)
+		var is_shot: bool = hit.kind == HitData.Kind.RANGED
+		var look: ImpactEffect.Style = ImpactEffect.Style.BULLET if is_shot else ImpactEffect.WEAPON_STYLES.get(player.combat.loadout.melee.id, ImpactEffect.Style.STRIKE)
+		var is_big: bool = hit.knocks_down and not is_shot
+		var angle: float = 0.0 if player.facing > 0 else PI
+		_play(hit.kind, target.global_position + chest, look, is_big, angle)
+		if is_big and target.health.is_dead():
+			_lines.burst(target.get_global_transform_with_canvas().origin + chest, InkArt.INK)
+			camera.punch_in()
 		if hit.kind != HitData.Kind.RANGED:
 			InputManager.rumble(0.2, 0.5 if hit.kind == HitData.Kind.HEAVY else 0.2, 0.1)
 	elif result == Hurtbox.Result.BLOCKED:
 		var guard: Vector2 = target.global_position.lerp(player.global_position, 0.3) + Vector2(0.0, -130.0)
-		ImpactEffect.spawn(player.get_parent(), guard, Color(0.6, 0.75, 0.95), 40.0)
+		ImpactEffect.spawn(player.get_parent(), guard, ImpactEffect.Style.GUARD, Color(0.6, 0.75, 0.95), 46.0, PI if player.facing > 0 else 0.0)
 
 
 func _on_evaded(result: Hurtbox.Result, _hit: HitData) -> void:
 	freeze(0.08)
 	var color: Color = Color(0.5, 0.9, 1.0) if result == Hurtbox.Result.DODGED else Color(1.0, 0.95, 0.6)
-	ImpactEffect.spawn(player.get_parent(), player.global_position + Vector2(40 * player.facing, -140), color, 90.0)
+	ImpactEffect.spawn(player.get_parent(), player.global_position + Vector2(40 * player.facing, -140), ImpactEffect.Style.EVADE, color, 90.0)
 
 
 func _on_player_hurt(hit: HitData) -> void:
-	_play(hit.kind, player.global_position + Vector2(0, -130 - player.height))
+	_play(hit.kind, player.global_position + Vector2(0, -130 - player.height), ImpactEffect.Style.STRIKE)
 	flash(Color(0.8, 0.05, 0.05), 0.25)
 	InputManager.rumble(0.5, 0.8, 0.2)
 
 
 func _on_fired(weapon: RangedWeaponData, muzzle: Vector2, ends: PackedVector2Array) -> void:
-	ShotEffect.spawn(player.get_parent(), muzzle, ends)
+	ShotEffect.spawn(player.get_parent(), muzzle, ends, weapon.id)
 	camera.shake(0.35 if weapon.pellets > 1 else 0.08)
 	InputManager.rumble(0.1, 0.6 if weapon.pellets > 1 else 0.2, 0.08)
 
@@ -112,4 +121,6 @@ func _on_fury() -> void:
 	_slow_left = FURY_SLOW_TIME
 	camera.shake(0.5)
 	flash(Color(0.5, 0.85, 1.0), 0.35)
+	_lines.burst(player.get_global_transform_with_canvas().origin + Vector2(0, -120), Color(0.3, 0.75, 1.0))
+	camera.punch_in(0.5)
 	InputManager.rumble(0.8, 1.0, 0.5)

@@ -39,7 +39,7 @@ func _ready() -> void:
 		SaveManager.begin_level(level_id, difficulty)
 		_play())
 	AudioManager.stop_ambience()
-	AudioManager.play_music(&"ending" if GameSession.shows_credits else &"sorrow")
+	AudioManager.play_music(&"ending" if GameSession.shows_credits else &"menu")
 	_last_focus = null
 	restore_focus()
 	if GameSession.shows_credits:

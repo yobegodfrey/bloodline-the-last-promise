@@ -54,6 +54,7 @@ func _ready() -> void:
 		_restart())
 	director.sounded.connect(AudioManager.play)
 	director.enemy_spawned.connect(_on_enemy_spawned)
+	director.wave_started.connect(_on_wave_started)
 	var health: Health = player.combat.health
 	health.damaged.connect(func(_hit: HitData, amount: float) -> void: SaveManager.data.run.damage += amount)
 	health.died.connect(_on_defeated)
@@ -248,6 +249,7 @@ func sneak_to(x: float) -> void:
 	while true:
 		var awake: Array[Enemy] = director.enemies.filter(func(enemy: Enemy) -> bool: return enemy.is_aware)
 		if awake.is_empty():
+			AudioManager.intensity = 0.0
 			return
 		goal = awake[0].position
 		await ticked
@@ -317,6 +319,9 @@ func _set_battlefield(limits: Vector2) -> void:
 func _prepare_hazards() -> void:
 	darkness.player = player
 	darkness.director = director
+	var air: AirLayer = AirLayer.new()
+	air.player = player
+	$Weather.add_child(air)
 	$Weather.add_child(darkness)
 	for group: StringName in [&"hazards", &"watch_lights", &"gaps", &"platforms", &"companions", &"fire_fronts"]:
 		for node: Node in get_tree().get_nodes_in_group(group):
@@ -336,6 +341,7 @@ func _on_spotted() -> void:
 	hud.show_notice("Alarm! You were seen")
 	AudioManager.play(&"alarm")
 	_set_battlefield(_area)
+	AudioManager.intensity = 0.4
 	director.alert_all()
 	director.summon(alarm_wave, alarm_outfit)
 
@@ -429,6 +435,12 @@ func _go_on() -> void:
 	var next: Dictionary = Campaign.get_following(level_id)
 	SaveManager.begin_level(next.id, GameSession.difficulty.level)
 	SceneRouter.go_to(next.scene)
+
+
+## The music grows with the waves, and the last one gets everything.
+func _on_wave_started(number: int, total: int) -> void:
+	if is_fighting and AudioManager.intensity > 0.0:
+		AudioManager.intensity = lerpf(0.55, 1.0, minf(number / float(total), 1.0))
 
 
 func _on_enemy_spawned(enemy: Enemy) -> void:

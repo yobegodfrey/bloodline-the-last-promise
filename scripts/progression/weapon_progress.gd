@@ -71,7 +71,7 @@ static func _build_melee(weapon: MeleeWeaponData, upgrades: Array) -> void:
 		weapon.stagger *= 1.25
 		weapon.armour_damage *= 1.25
 	weapon.mastery_combo = _derive(weapon.heavy_combo.back(), &"slash_up", 1.15, 1)
-	weapon.mastery_finisher = _derive(weapon.combo_finisher, &"overhead", 1.2, weapon.combo_finisher.max_hits_per_target)
+	weapon.mastery_finisher = _derive(weapon.combo_finisher, StringName("master_%s" % weapon.id), 1.2, weapon.combo_finisher.max_hits_per_target)
 
 
 static func _build_ranged(weapon: RangedWeaponData, stage: int, upgrades: Array) -> void:

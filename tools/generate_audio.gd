@@ -80,7 +80,7 @@ var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 func _initialize() -> void:
 	var wanted: PackedStringArray = OS.get_cmdline_user_args()
-	for part: String in ["home", "street", "chase", "boss", "sorrow", "victory", "ending", "effects"]:
+	for part: String in ["home", "street", "chase", "boss", "sorrow", "victory", "ending", "menu", "effects"]:
 		if wanted.is_empty() or part in wanted:
 			rng.seed = hash(part)
 			call("_make_" + part)
@@ -279,6 +279,33 @@ func _beat(bar: int, spec: Dictionary, volume: float) -> void:
 			_snare(bar * 4.0 + 3.0 + i * 0.25, (0.14 + i * 0.05) * volume)
 
 
+## Main theme: the promise over a slow, proud beat.
+func _make_menu() -> void:
+	var roots: Array = [38, 34, 41, 36, 38, 34, 31, 33]
+	var tones: Array = [[57, 62, 65], [58, 62, 65], [57, 60, 65], [55, 60, 64], [57, 62, 65], [58, 62, 65], [55, 58, 62], [57, 61, 64]]
+	_begin(76.0, 64)
+	for bar: int in 16:
+		var at: float = bar * 4.0
+		_note(at, 3.8, roots[bar % 8], &"bass", 0.22)
+		for tone: int in tones[bar % 8]:
+			_note(at, 4.4, tone, &"pad", 0.055, 0.4 if tone % 2 == 0 else -0.4)
+		for i: int in 8:
+			_note(at + i * 0.5, 1.0, tones[bar % 8][[0, 2, 1, 2, 0, 2, 1, 2][i]] + 12, &"pluck", 0.05, 0.6 * sin(i * 1.2))
+		if bar >= 4:
+			_kick(at, 0.45)
+			_kick(at + 2.5, 0.35)
+			_snare(at + 2.0, 0.22)
+			for i: int in 4:
+				_hat(at + i + 0.5, 0.05)
+		if bar >= 8:
+			for tone: int in tones[bar % 8]:
+				_note(at, 1.6, tone, &"brass", 0.05)
+	_melody(16.0, 62, &"keys", 0.2)
+	_melody(32.0, 62, &"brass", 0.13)
+	_melody(48.0, 74, &"keys", 0.14)
+	_finish("menu_calm", 0.45)
+
+
 func _make_victory() -> void:
 	_begin(92.0, 12)
 	for i: int in 4:
@@ -338,6 +365,16 @@ func _make_effects() -> void:
 		"splash": [["noise", 0.0, 0.7, 0, 0, 0.8, 0.22], ["tone", 0.0, 0.2, 220, 70, 0.5, 1], ["noise", 0.15, 0.6, 0, 0, 0.4, 0.6]],
 		"wheel": [["click", 0.0, 0.05, 900, 800, 0.4, 1], ["click", 0.1, 0.05, 900, 800, 0.4, 1], ["click", 0.22, 0.05, 900, 800, 0.4, 1], ["click", 0.36, 0.05, 900, 800, 0.4, 1], ["click", 0.54, 0.05, 900, 800, 0.4, 1], ["click", 0.78, 0.05, 900, 800, 0.4, 1], ["click", 1.1, 0.08, 1100, 900, 0.5, 1]],
 		"train": [["noise", 0.0, 2.4, 0, 0, 0.8, 0.06], ["grit", 0.0, 2.2, 58, 44, 0.2, 1], ["click", 0.5, 0.12, 300, 200, 0.4, 1], ["click", 0.72, 0.12, 300, 200, 0.4, 1], ["click", 1.3, 0.12, 300, 200, 0.4, 1], ["click", 1.52, 0.12, 300, 200, 0.4, 1]],
+		"whoosh": [["noise", 0.0, 0.34, 0, 0, 0.7, 0.22], ["tone", 0.0, 0.3, 90, 220, 0.12, 1]],
+		"land": [["noise", 0.0, 0.1, 0, 0, 0.5, 0.12], ["tone", 0.0, 0.1, 90, 50, 0.7, 1]],
+		"step_metal": [["click", 0.0, 0.09, 420, 380, 0.3, 1], ["noise", 0.0, 0.05, 0, 0, 0.35, 0.3]],
+		"step_wood": [["tone", 0.0, 0.06, 190, 120, 0.6, 1], ["noise", 0.0, 0.04, 0, 0, 0.3, 0.2]],
+		"step_soft": [["noise", 0.0, 0.07, 0, 0, 0.35, 0.07], ["tone", 0.0, 0.05, 80, 55, 0.3, 1]],
+		"grunt": [["grit", 0.0, 0.15, 165, 105, 0.35, 1], ["noise", 0.0, 0.12, 0, 0, 0.3, 0.14]],
+		"grunt_heavy": [["grit", 0.0, 0.24, 98, 62, 0.45, 1], ["noise", 0.0, 0.18, 0, 0, 0.35, 0.09]],
+		"fall": [["grit", 0.0, 0.26, 150, 70, 0.3, 1], ["noise", 0.22, 0.16, 0, 0, 0.6, 0.1], ["tone", 0.22, 0.16, 85, 40, 0.7, 1]],
+		"boss_fall": [["grit", 0.0, 0.8, 110, 40, 0.5, 1], ["noise", 0.6, 0.5, 0, 0, 0.8, 0.07], ["tone", 0.6, 0.6, 80, 25, 1.0, 1], ["click", 0.6, 1.1, 220, 214, 0.25, 1]],
+		"hit_fury": [["noise", 0.0, 0.12, 0, 0, 0.6, 0.5], ["tone", 0.0, 0.3, 660, 220, 0.35, 1], ["tone", 0.0, 0.16, 140, 50, 0.7, 1]],
 		"stamp": [["noise", 0.0, 0.06, 0, 0, 0.6, 0.3], ["tone", 0.0, 0.15, 140, 60, 0.9, 1]],
 	}
 	for id: String in sounds:

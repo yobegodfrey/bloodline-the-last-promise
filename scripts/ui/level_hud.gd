@@ -116,13 +116,11 @@ func _draw_chase(at: Vector2) -> void:
 
 func _caption(at: Vector2, text: String, font_size: int, color: Color, alpha: float) -> void:
 	font_size = int(font_size * SettingsManager.get_value(&"subtitle_scale"))
-	var width: float = ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 56.0
+	var width: float = PromptArt.get_width(text, font_size) + 60.0
 	var limit: float = get_viewport_rect().size.x - 60.0
 	if width > limit:
 		font_size = int(font_size * limit / width)
 		width = limit
 	var box: Rect2 = Rect2(at.x - width * 0.5, at.y - font_size - 10.0, width, font_size + 32.0)
-	ink.draw_rect(Rect2(box.position + Vector2(6, 6), box.size), Color(InkArt.INK, alpha))
-	ink.draw_rect(box, Color(color, alpha))
-	ink.draw_rect(box, Color(InkArt.INK, alpha), false, 5.0)
-	ink.draw_string(ThemeDB.fallback_font, Vector2(box.position.x, at.y + 2.0), text, HORIZONTAL_ALIGNMENT_CENTER, width, font_size, Color(InkArt.INK, alpha))
+	InkArt.panel(ink, box, Color(color, alpha), 9.0)
+	PromptArt.draw(ink, Vector2(box.get_center().x - PromptArt.get_width(text, font_size) * 0.5, at.y + 2.0), text, font_size, Color(InkArt.INK, alpha))

@@ -17,6 +17,18 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _is_drawn: bool = false
 
 
+func _ready() -> void:
+	add_to_group(&"scenery")
+
+
+## The block at this place, or null outside all of them.
+static func find_at(tree: SceneTree, x: float) -> SceneryBlock:
+	for block: SceneryBlock in tree.get_nodes_in_group(&"scenery"):
+		if block._is_drawn and x >= block.global_position.x and x < block.global_position.x + block.width:
+			return block
+	return null
+
+
 func _process(_delta: float) -> void:
 	var camera: Camera2D = get_viewport().get_camera_2d()
 	if camera == null:

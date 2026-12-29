@@ -37,7 +37,7 @@ enum Slot { MELEE, RANGED }
 @export_range(0, 1) var block_chance: float = 0.0
 @export_range(0, 1) var dodge_chance: float = 0.0
 
-@export_group("Placeholder look")
+@export_group("Size")
 @export var color: Color = Color(0.6, 0.4, 0.3)
 @export var size: float = 1.0
 @export var weapon_length: float = 0.0

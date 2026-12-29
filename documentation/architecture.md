@@ -156,6 +156,11 @@ All of it goes through `InkBatch`, which offers the usual drawing calls and send
 mesh. Draw with `ink.draw_...()`, never directly on the node: separate polygons ran at 7 frames per second on Android.
 `SceneryBlock` (streets, rooms and outdoor places) draws near the camera only; keeping them all would waste video memory.
 
+- `ImpactEffect` has one look per weapon and kind of hit. `ImpactFeedback` decides which, and adds shake, zoom, speed lines and comic words.
+- `AirLayer` and footsteps read the theme of the `SceneryBlock` Mabullet stands on, so a new place needs no wiring.
+- `PromptArt` draws every `[Button]` in a hint as a key or pad button.
+- "Reduced effects" removes words, chips, speed lines, zoom and air. "Performance graphics" removes the air and glows.
+
 ## Combat data
 
 
