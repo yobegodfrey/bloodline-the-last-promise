@@ -21,6 +21,7 @@ func _ready() -> void:
 	_create_frame()
 	_build()
 	InputManager.device_changed.connect(func(_kind: InputManager.DeviceKind) -> void: restore_focus())
+	visibility_changed.connect(_update_parent)
 	get_viewport().gui_focus_changed.connect(_on_focus_changed)
 	get_viewport().size_changed.connect(_apply_safe_area)
 	_apply_safe_area()
@@ -28,7 +29,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if is_visible_in_tree() and event.is_action_pressed(&"ui_cancel"):
+	if is_visible_in_tree() and not has_open_submenu() and event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_cancel()
 
@@ -45,7 +46,7 @@ func close() -> void:
 
 ## Touch players do not need a highlight; everyone else must always have one.
 func restore_focus() -> void:
-	if not is_visible_in_tree() or InputManager.device_kind == InputManager.DeviceKind.TOUCH:
+	if not is_node_ready() or not is_visible_in_tree() or has_open_submenu() or InputManager.device_kind == InputManager.DeviceKind.TOUCH:
 		return
 	var current: Control = get_viewport().gui_get_focus_owner()
 	if current != null and content.is_ancestor_of(current) and current.is_visible_in_tree():
@@ -56,6 +57,33 @@ func restore_focus() -> void:
 	var first: Control = _find_focusable(content)
 	if first != null:
 		first.grab_focus()
+
+
+## Adds a screen that opens on top of this one. Focus returns here when it closes.
+func add_submenu(menu: MenuScreen) -> void:
+	add_child(menu)
+	menu.hide()
+	menu.closed.connect(restore_focus)
+
+
+func has_open_submenu() -> bool:
+	return get_children().any(func(child: Node) -> bool: return child is MenuScreen and child.visible)
+
+
+## Hides the menu behind this one, so it neither shows through nor takes the focus.
+func _update_parent() -> void:
+	var parent: MenuScreen = get_parent() as MenuScreen
+	if parent != null:
+		parent._margin.visible = not parent.has_open_submenu()
+
+
+func add_label(text: String = "") -> Label:
+	var label: Label = Label.new()
+	label.text = text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(label)
+	return label
 
 
 func add_button(text: String, callback: Callable) -> Button:

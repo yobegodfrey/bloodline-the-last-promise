@@ -305,7 +305,6 @@ func _test_defeat() -> void:
 	check(SaveManager.data.run.defeats == 1.0 and SaveManager.data.checkpoint == "street", "and is remembered for the rating")
 	_wants_restart = false
 	await close_level()
-	check(Level.rate({"defeats": 0, "damage": 100.0}) == 3 and Level.rate({"defeats": 1, "damage": 900.0}) == 2 and Level.rate({"defeats": 4, "damage": 0.0}) == 1, "ratings follow the rules")
 
 
 func _test_boss_gates() -> void:
@@ -322,7 +321,7 @@ func _test_boss_gates() -> void:
 
 
 func _test_title_menu() -> void:
-	var scene: PackedScene = load("res://scenes/main_menu/test_menu.tscn")
+	var scene: PackedScene = load("res://scenes/main_menu/main_menu.tscn")
 	_clear_saves()
 	var menu: MenuScreen = scene.instantiate()
 	add_child(menu)
@@ -338,7 +337,7 @@ func _test_title_menu() -> void:
 	check(menu._continue.visible and get_viewport().gui_get_focus_owner() == menu._continue, "Continue comes first when there is a save")
 	await tap_button(JOY_BUTTON_DPAD_DOWN)
 	await tap_button(JOY_BUTTON_A)
-	check(menu._new_game.visible and "replaces" in menu._new_game._notice.text, "New game warns before replacing progress")
+	check(menu._new_game.visible and "erases" in menu._new_game._notice.text, "New game warns before erasing progress")
 	check(menu._new_game.size == get_viewport().get_visible_rect().size, "and fills the screen, so taps reach it")
 	await tap_button(JOY_BUTTON_B)
 	check(not menu._new_game.visible and SaveManager.data.checkpoint == "market", "and can be cancelled")

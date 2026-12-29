@@ -130,12 +130,17 @@ func _choose(request: StringName) -> AttackData:
 		return null
 	match request:
 		&"light":
+			if weapon.mastery_stage >= 2 and _heavy_step >= weapon.heavy_combo.size():
+				_chain_done = true
+				return weapon.mastery_combo
 			_light_step += 1
 			_heavy_step = 0
 			return weapon.light_combo[_light_step - 1] if _light_step <= weapon.light_combo.size() else null
 		&"heavy":
 			if _light_step >= FINISHER_AFTER:
 				_chain_done = true
+				if weapon.mastery_stage >= 4 and _light_step >= weapon.light_combo.size():
+					return weapon.mastery_finisher
 				return weapon.combo_finisher
 			_heavy_step += 1
 			return weapon.heavy_combo[_heavy_step - 1] if _heavy_step <= weapon.heavy_combo.size() else null

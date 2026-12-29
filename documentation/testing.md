@@ -114,14 +114,31 @@ so a person will find the fight harder and longer. Four fights per cell, 32 to 4
 | Anything on Android, including speed, memory and heat | **Not tested** |
 | Real controllers by USB and Bluetooth | **Not tested** |
 | How the music and effects sound | **Never listened to.** Only loudness, length and loop seams were measured |
-| Length for a person | **Not measured.** The 10 to 15 minute target is an estimate |
+| Length for a person | 9 min 40 s of play on Medium in one playthrough by the owner, story scenes not counted |
 
 Draw calls reach about 1,500 in busy streets. That is harmless on a PC but may be slow on a phone, so measure it first.
 
 The bot that never defends wins about 1 in 5 boss fights on Medium when no barrel is nearby (41 of 192), and 1 in 27
 when barrels are (7 of 192). Step 6 reported 0 of 4, which was too small a sample.
 
+## Step 8 results, 29 December 2026
+
+| Test | Result |
+|---|---|
+| Thirteen suites, 2,340 checks (progress 171) | Pass |
+| A simulated controller reaches every control in every menu, and B returns to the button that opened it | Pass |
+| Progress and settings written by one run of the game and read by a second | Pass |
+| Saves from step 7, and saves with impossible progress | Pass |
+| Buying, carrying and mastery in play; practice earns nothing | Pass |
+| Touch layout editor by finger and by controller | Pass |
+| Desktop screenshots of eight screens | Checked by eye |
+| Bot plays Level 1 on all difficulties | Pass |
+| Both APKs export and pass signature checks | Pass |
+| Android, real controllers, performance graphics on a phone | **Not tested** |
+| Mastery speed, prices and star goals | **Not playtested** |
+
 ## Bug tracker
+
 
 
 
@@ -140,3 +157,5 @@ Severity: critical, high, medium or low.
 | 9 | High | No way to parry by touch | Play on a phone | Fixed: Guard button |
 | 10 | Medium | Menus created from code had no size and missed taps | Tap in the New game menu | Fixed, tested |
 | 11 | High | The street used about 280 MB of video memory | Open Level 1 | Fixed, tested |
+| 12 | High | Controller focus left an open menu for the one behind it | Press down past the last button of a sub-menu | Fixed, tested |
+| 13 | Medium | Shotgun mastery 4 had no effect | Reach stage 4 | Fixed, tested |

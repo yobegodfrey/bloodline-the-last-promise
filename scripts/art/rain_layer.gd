@@ -18,7 +18,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if SettingsManager.get_value(&"reduced_effects"):
+	if SettingsManager.get_value(&"reduced_effects") or SettingsManager.get_value(&"performance_mode"):
 		return
 	var view: Vector2 = get_viewport_rect().size
 	var lines: PackedVector2Array = []

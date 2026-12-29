@@ -594,6 +594,30 @@ position = Vector2(30000, 662)
 script = ExtResource("17")
 kind = "bin"
 
+[node name="level_01_note_1" parent="Actors" groups=["notes"] instance=ExtResource("7")]
+position = Vector2(6620, 690)
+verb = "Read the note"
+
+[node name="Look" type="Node2D" parent="Actors/level_01_note_1"]
+script = ExtResource("17")
+kind = "note"
+
+[node name="level_01_note_2" parent="Actors" groups=["notes"] instance=ExtResource("7")]
+position = Vector2(29120, 975)
+verb = "Read the note"
+
+[node name="Look" type="Node2D" parent="Actors/level_01_note_2"]
+script = ExtResource("17")
+kind = "note"
+
+[node name="level_01_note_3" parent="Actors" groups=["notes"] instance=ExtResource("7")]
+position = Vector2(33120, 690)
+verb = "Read the note"
+
+[node name="Look" type="Node2D" parent="Actors/level_01_note_3"]
+script = ExtResource("17")
+kind = "note"
+
 [node name="GameCamera" type="Camera2D" parent="." node_paths=PackedStringArray("target")]
 script = ExtResource("3")
 target = NodePath("../Actors/Player")

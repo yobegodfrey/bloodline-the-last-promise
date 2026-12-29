@@ -28,6 +28,8 @@ const AIM_DRAG: float = 45.0
 
 var buttons: Array[TouchButton] = []
 var joystick: TouchJoystick = TouchJoystick.new()
+## A preview is always shown, whatever device is in use.
+var is_preview: bool = false
 
 ## Finger index -> TouchButton or TouchJoystick.
 var _fingers: Dictionary = {}
@@ -75,7 +77,7 @@ func _input(event: InputEvent) -> void:
 func refresh() -> void:
 	layout(SafeArea.get_rect(get_viewport()))
 	modulate.a = SettingsManager.get_value(&"touch_opacity")
-	visible = InputManager.device_kind == InputManager.DeviceKind.TOUCH \
+	visible = is_preview or InputManager.device_kind == InputManager.DeviceKind.TOUCH \
 			or SettingsManager.get_value(&"touch_always_visible")
 
 
@@ -85,14 +87,33 @@ func layout(area: Rect2) -> void:
 	for button: TouchButton in buttons:
 		var at_top: bool = TOP_BUTTONS.has(button.action)
 		var spec: Array = TOP_BUTTONS[button.action] if at_top else BUTTONS[button.action]
-		button.position = (top_right if at_top else area.end) + spec[1] * size_scale
+		var offset: Vector2 = SettingsManager.touch_layout.get(button.action, spec[1])
+		button.position = (top_right if at_top else area.end) + offset * size_scale
 		button.radius = spec[2] * size_scale
+		# A layout made at another size or on another phone must never lose a button.
+		var reach: Vector2 = Vector2.ONE * button.radius
+		button.position = button.position.clamp(area.position + reach, area.end - reach)
 		button.queue_redraw()
 	joystick.radius = STICK_RADIUS * size_scale
 	joystick.rest_position = Vector2(area.position.x, area.end.y) + STICK_OFFSET * size_scale
 	if not _fingers.values().has(joystick):
 		joystick.position = joystick.rest_position
 	joystick.queue_redraw()
+
+
+## Stores a button's place, measured from its corner so it suits every screen shape.
+func move_button(button: TouchButton, point: Vector2) -> void:
+	var area: Rect2 = SafeArea.get_rect(get_viewport())
+	var corner: Vector2 = Vector2(area.end.x, area.position.y) if TOP_BUTTONS.has(button.action) else area.end
+	SettingsManager.touch_layout[button.action] = (point - corner) / SettingsManager.get_value(&"touch_scale")
+	layout(area)
+
+
+func is_clear(button: TouchButton) -> bool:
+	if button.position.distance_to(joystick.rest_position) < button.radius + joystick.radius:
+		return false
+	return buttons.all(func(other: TouchButton) -> bool:
+		return other == button or button.position.distance_to(other.position) > button.radius + other.radius)
 
 
 func set_highlight(action: StringName, on: bool) -> void:

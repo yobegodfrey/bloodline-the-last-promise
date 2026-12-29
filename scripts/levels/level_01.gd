@@ -126,6 +126,8 @@ func _play_chase(is_loading: bool) -> void:
 		while true:
 			await ticked
 	hud.clear_hint()
+	if _chase.drum_hits == 0:
+		complete_objective("drums")
 
 
 # --- Market

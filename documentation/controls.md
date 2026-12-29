@@ -74,6 +74,18 @@ Mouse buttons are deliberately unbound. Godot emulates a mouse click from each t
 Only the recovery of a swing can be cancelled. Weapons cannot change mid-swing, and the HUD dims their
 names while they are locked.
 
+## Mastery moves
+
+| Input | Move | Needs |
+|---|---|---|
+| Heavy, heavy, light | Extra combo | Mastery 2 |
+| The whole light chain, then heavy | Second finisher | Mastery 4 |
+
+## Menus
+
+D-pad or left stick moves, A accepts, B goes back one screen. Every control in every menu can be reached this way.
+Settings has "Move touch buttons": drag them, or use Accept to pick one and the D-pad to move it.
+
 ## Reading enemy attacks
 
 | Warning | Meaning | Answer |

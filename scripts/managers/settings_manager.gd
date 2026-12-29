@@ -9,6 +9,8 @@ const DEFAULTS: Dictionary = {
 	&"dialogue_speed": 1.0,
 	&"subtitle_scale": 1.0,
 	&"reduced_effects": false,
+	&"performance_mode": false,
+	&"hud_scale": 1.0,
 	&"stick_deadzone": 0.2,
 	&"stick_sensitivity": 1.0,
 	&"invert_aim_y": false,
@@ -27,6 +29,7 @@ const RANGES: Dictionary = {
 	&"sfx_volume": Vector2(0.0, 1.0),
 	&"dialogue_speed": Vector2(0.5, 3.0),
 	&"subtitle_scale": Vector2(0.8, 1.5),
+	&"hud_scale": Vector2(0.8, 1.2),
 	&"stick_deadzone": Vector2(0.05, 0.6),
 	&"stick_sensitivity": Vector2(0.5, 2.0),
 	&"camera_shake": Vector2(0.0, 1.0),
@@ -39,6 +42,8 @@ const RANGES: Dictionary = {
 var file_path: String = "user://settings.cfg"
 ## Changed bindings only: action name -> Array of dictionaries. See InputRemapper.
 var bindings: Dictionary = {}
+## Moved touch controls only: action name -> offset from its corner at 100% size. See TouchControls.
+var touch_layout: Dictionary = {}
 
 var _values: Dictionary = DEFAULTS.duplicate()
 
@@ -66,7 +71,18 @@ func set_value(key: StringName, value: Variant) -> void:
 	changed.emit(key)
 
 
+## Ignores anything that is not a sensible position.
+func set_touch_layout(layout: Variant) -> void:
+	touch_layout = {}
+	if layout is Dictionary:
+		for key: Variant in layout:
+			if (key is String or key is StringName) and layout[key] is Vector2 and layout[key].is_finite():
+				touch_layout[StringName(key)] = layout[key]
+	changed.emit(&"touch_layout")
+
+
 func reset_values() -> void:
+	set_touch_layout({})
 	for key: StringName in DEFAULTS:
 		set_value(key, DEFAULTS[key])
 
@@ -82,6 +98,7 @@ func load_file() -> void:
 		set_value(key, config.get_value("settings", key, DEFAULTS[key]))
 	var loaded: Variant = config.get_value("input", "bindings", {})
 	bindings = loaded if loaded is Dictionary else {}
+	set_touch_layout(config.get_value("touch", "layout", {}))
 
 
 func save_file() -> void:
@@ -89,6 +106,7 @@ func save_file() -> void:
 	for key: StringName in _values:
 		config.set_value("settings", key, _values[key])
 	config.set_value("input", "bindings", bindings)
+	config.set_value("touch", "layout", touch_layout)
 	var error: Error = config.save(file_path)
 	if error != OK:
 		push_warning("Settings could not be saved: %s" % error_string(error))

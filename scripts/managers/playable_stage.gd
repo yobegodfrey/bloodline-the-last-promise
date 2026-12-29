@@ -2,7 +2,7 @@ class_name PlayableStage
 extends Node2D
 ## Shared behaviour of every scene with a player: pausing, touch controls, camera bounds, disconnection.
 
-const MENU: String = "res://scenes/main_menu/test_menu.tscn"
+const MENU: String = "res://scenes/main_menu/main_menu.tscn"
 
 @export var stage_width: float = 5400.0
 
@@ -17,6 +17,10 @@ func _ready() -> void:
 	camera.snap()
 	pause_menu.quit_requested.connect(_quit)
 	pause_menu.closed.connect(_on_resumed)
+	var weapons: WeaponsMenu = WeaponsMenu.new()
+	weapons.loadout = player.combat.loadout
+	pause_menu.add_submenu(weapons)
+	pause_menu.weapons_requested.connect(weapons.open)
 	InputManager.controller_disconnected.connect(_on_controller_disconnected)
 	player.combat.fury.changed.connect(func(value: float) -> void:
 		touch.set_highlight(&"ghost_fury", value >= GhostFury.MAXIMUM))

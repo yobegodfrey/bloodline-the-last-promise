@@ -1,0 +1,25 @@
+{
+	"levels": [
+		{
+			"id": "level_01", "title": "The Last Night", "act": "Act I: The Kidnapping", "boss": "Street Enforcer",
+			"scene": "res://scenes/levels/level_01.tscn", "par_minutes": 15, "par_damage": 200, "par_combo": 12,
+			"objectives": {"drums": "Let no drum hit you in the chase", "notes": "Find all three Covenant notes"},
+			"collectibles": [
+				{"id": "level_01_note_1", "title": "Torn work order", "text": "Van 6. One passenger, small. No marks on her. The Don was clear about that."},
+				{"id": "level_01_note_2", "title": "Betting slip", "text": "Five to one the old man never gets past the market. Signed, half the crew."},
+				{"id": "level_01_note_3", "title": "Unsigned letter", "text": "He has the ledger. He always had it. Take the girl and he will bring it to you."}
+			]
+		},
+		{"id": "level_02", "title": "Blood on the Streets", "act": "Act I: The Kidnapping", "boss": "Gang Lieutenant"},
+		{"id": "level_03", "title": "Broken Promises", "act": "Act I: The Kidnapping", "boss": "Warehouse Boss"},
+		{"id": "level_04", "title": "No Way Back", "act": "Act II: The Underworld", "boss": "The Butcher"},
+		{"id": "level_05", "title": "Concrete Jungle", "act": "Act II: The Underworld", "boss": "Rico"},
+		{"id": "level_06", "title": "The Informant", "act": "Act II: The Underworld", "boss": "Commander Hayes"},
+		{"id": "level_07", "title": "Dead City", "act": "Act III: War for the City", "boss": "Razor"},
+		{"id": "level_08", "title": "The Shipment", "act": "Act III: War for the City", "boss": "Dockmaster"},
+		{"id": "level_09", "title": "No Surrender", "act": "Act III: War for the City", "boss": "The Collector"},
+		{"id": "level_10", "title": "The Fortress", "act": "Act IV: The Final Reckoning", "boss": "Blackout"},
+		{"id": "level_11", "title": "The Betrayal", "act": "Act IV: The Final Reckoning", "boss": "Victor Cross"},
+		{"id": "level_12", "title": "Bloodline", "act": "Act IV: The Final Reckoning", "boss": "Don Alessandro"}
+	]
+}

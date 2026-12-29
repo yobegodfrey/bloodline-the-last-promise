@@ -13,13 +13,55 @@ var melee: MeleeWeaponData
 var ranged: RangedWeaponData
 
 var _magazines: Dictionary = {}
+## The unchanged weapon resources. The arrays above hold copies with mastery and upgrades applied.
+var _melee_bases: Array[MeleeWeaponData] = []
+var _ranged_bases: Array[RangedWeaponData] = []
 var _reserves: Dictionary = {}
 
 
 func _ready() -> void:
+	_melee_bases = melee_weapons.duplicate()
+	_ranged_bases = ranged_weapons.duplicate()
+	_build()
 	melee = melee_weapons[0]
 	ranged = ranged_weapons[0]
 	refill()
+
+
+## Applies newly earned mastery or upgrades. The weapons in hand and their ammunition stay the same.
+func rebuild() -> void:
+	var melee_index: int = melee_weapons.find(melee)
+	var ranged_index: int = ranged_weapons.find(ranged)
+	_build()
+	melee = melee_weapons[melee_index]
+	ranged = ranged_weapons[ranged_index]
+	melee_changed.emit(melee)
+	ranged_changed.emit(ranged)
+	_emit_ammo()
+
+
+func _build() -> void:
+	for i: int in _melee_bases.size():
+		melee_weapons[i] = _improve(_melee_bases[i])
+	for i: int in _ranged_bases.size():
+		ranged_weapons[i] = _improve(_ranged_bases[i])
+
+
+func _improve(weapon: Resource) -> Resource:
+	return WeaponProgress.build(weapon, SaveManager.get_xp(weapon.id), SaveManager.get_upgrades(weapon.id))
+
+
+## Puts a weapon in his hands.
+func select(id: StringName) -> void:
+	for weapon: MeleeWeaponData in melee_weapons:
+		if weapon.id == id:
+			melee = weapon
+			melee_changed.emit(weapon)
+	for weapon: RangedWeaponData in ranged_weapons:
+		if weapon.id == id:
+			ranged = weapon
+			ranged_changed.emit(weapon)
+			_emit_ammo()
 
 
 func cycle_melee() -> void:

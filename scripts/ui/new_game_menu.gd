@@ -8,11 +8,13 @@ const TEXTS: Array[String] = [
 	"Easy:  calmer enemies, longer warnings", "Medium:  the intended fight", "Hard:  fast, crowded, unforgiving",
 ]
 
-var _notice: Label = Label.new()
+var _notice: Label
 
 
 func open() -> void:
-	_notice.text = "This replaces your saved progress in the level." if SaveManager.data.checkpoint != "" else ""
+	var has_progress: bool = SaveManager.data.checkpoint != "" or not SaveManager.data.levels.is_empty()
+	_notice.text = "This erases your whole campaign: levels, stars, weapons and notes. To replay one level, use Level selection." if has_progress else ""
+	_notice.visible = has_progress
 	super()
 
 
@@ -21,9 +23,8 @@ func _title() -> String:
 
 
 func _build() -> void:
-	_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_notice = add_label()
 	_notice.modulate = ACCENT
-	content.add_child(_notice)
 	for level: int in TEXTS.size():
 		add_button(TEXTS[level], started.emit.bind(level))
 	add_button("Back", close)

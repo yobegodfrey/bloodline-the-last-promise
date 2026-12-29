@@ -56,6 +56,9 @@ static func smooth(points: PackedVector2Array) -> PackedVector2Array:
 
 ## Soft light made of a few see-through rings.
 static func glow(canvas: CanvasItem, at: Vector2, radius: float, color: Color) -> void:
+	if SettingsManager.get_value(&"performance_mode"):
+		canvas.draw_circle(at, radius * 0.6, Color(color, color.a * 0.3))
+		return
 	for i: int in 5:
 		canvas.draw_circle(at, radius * (1.0 - i * 0.18), Color(color, color.a * 0.22))
 

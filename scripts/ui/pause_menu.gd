@@ -3,6 +3,7 @@ extends MenuScreen
 ## Pauses the tree while open.
 
 signal quit_requested
+signal weapons_requested
 
 var _notice: Label
 
@@ -18,7 +19,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _controls.visible:
+	if has_open_submenu():
 		return
 	if visible and event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
@@ -41,19 +42,13 @@ func close() -> void:
 	super()
 
 
-func restore_focus() -> void:
-	if is_node_ready() and not _controls.visible:
-		super()
-
-
 func _title() -> String:
 	return "Paused"
 
 
 func _build() -> void:
-	_notice = Label.new()
-	_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	content.add_child(_notice)
+	_notice = add_label()
 	add_button("Resume", close)
+	add_button("Weapons", weapons_requested.emit)
 	add_button("Settings", func() -> void: _controls.open())
 	add_button("Quit to menu", func() -> void: quit_requested.emit())

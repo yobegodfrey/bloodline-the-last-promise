@@ -3,8 +3,8 @@
 Engine: Godot 4.8 stable, typed GDScript, Mobile renderer. Base canvas 1920×1080, stretch mode
 `canvas_items`, aspect `expand`, sensor landscape.
 
-Input, settings, movement, combat, the camera and the test scenes exist today, as do enemies, bosses, difficulty, audio, dialogue, saving
-and Level 1. The full menus, progression and later levels are the agreed design for later steps and are marked
+Input, settings, movement, combat, the camera and the test scenes exist today, as do enemies, bosses, difficulty, audio, dialogue, saving,
+menus, progression and Level 1. Later levels are the agreed design for later steps and are marked
 **planned**.
 
 ## Principles
@@ -130,6 +130,20 @@ A new enemy type or boss normally needs only a new resource, not code.
 - `Chase` runs the van; `RollingHazard` is what its crew throws.
 - `goal` drives the HUD arrow and the test bot, so if the bot can finish a level, the arrow leads a player there too.
 
+## Progression
+
+- `WeaponProgress.build()` returns a copy of a weapon with mastery and upgrades applied. Weapon files never change.
+- `ProgressTracker` awards mastery and parts, in story levels only. One swing or shot counts once.
+- `Campaign` reads `data/missions/campaign.json`: the twelve levels, their goals, notes and optional objectives. A level
+  without a `scene` shows as "Coming later".
+- Finishing earns one star. Meeting 2 of the 5 goals earns two stars, and 4 of 5 earns three. The numbers need playtesting.
+- "New game" erases the campaign. Level selection replays a level and keeps everything earned.
+
+## Menus
+
+Every screen extends `MenuScreen`. `add_submenu()` stacks one on another: the one behind is hidden, B closes only the
+top one, and focus returns to the button that opened it. `suite_progress` walks through all of them with a D-pad.
+
 ## Art
 
 Everything is drawn by code in one ink-and-flat-colour style. `Cast` holds each character's look, `Pose` the joint
@@ -152,8 +166,8 @@ angles, and `FigureArt` draws them. Fights, portraits and comic panels share the
 ## Save format
 
 JSON in `user://saves/slot_1.json`. `SaveManager.TEMPLATE` is the full list of fields: version, difficulty, level,
-checkpoint, run statistics, loadout with ammunition and gauge, finished levels, and scenes already seen. Weapon
-unlocks, mastery and collectibles join in step 8.
+checkpoint, run statistics, loadout with ammunition and gauge, finished levels, parts, weapon mastery and upgrades,
+notes, and scenes already seen. Fields missing from an older save get their defaults.
 
 - Write to a temporary file, keep the previous save as `.bak`, then rename.
 - On load, check the version and each field's type and range, then migrate old versions one step at a time.

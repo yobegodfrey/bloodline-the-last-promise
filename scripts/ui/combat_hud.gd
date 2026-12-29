@@ -24,8 +24,14 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var combat: PlayerCombat = player.combat
-	var origin: Vector2 = SafeArea.get_rect(get_viewport()).position + Vector2(48, 40)
+	_draw_lock(player.combat.targeting.locked)
+	var hud_scale: float = SettingsManager.get_value(&"hud_scale")
+	draw_set_transform(SafeArea.get_rect(get_viewport()).position + Vector2(48, 40), 0.0, Vector2.ONE * hud_scale)
+	_draw_status(player.combat, Vector2.ZERO)
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_status(combat: PlayerCombat, origin: Vector2) -> void:
 	var health: float = combat.health.current / combat.health.maximum
 	_draw_bar(origin, 34.0, health, Color(0.85, 0.2, 0.2) if health > 0.3 else Color(1.0, 0.45, 0.1))
 	_text(origin + Vector2(12, 27), "%d" % ceili(combat.health.current), 26)
@@ -46,7 +52,6 @@ func _draw() -> void:
 		_text(origin + Vector2(0, 190), "%d HITS" % combat.combo.count, 48, Color(1.0, 0.75, 0.25))
 	if combat.has_counter():
 		_text(origin + Vector2(230, 190), "COUNTER!", 40, READY_COLOR)
-	_draw_lock(combat.targeting.locked)
 
 
 func _draw_fury(at: Vector2, share: float) -> void:

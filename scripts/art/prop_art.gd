@@ -3,7 +3,7 @@ extends Node2D
 ## Small scenery and objects, drawn standing on their own position.
 
 @export_enum(
-	"barrel", "crate", "ammo", "medkit", "table", "chair", "cake", "drawer", "lockbox", "van", "gate", "bin", "hydrant", "car", "sketchbook"
+	"barrel", "crate", "ammo", "medkit", "table", "chair", "cake", "drawer", "lockbox", "van", "gate", "bin", "hydrant", "car", "sketchbook", "note"
 ) var kind: String = "crate":
 	set(value):
 		kind = value
@@ -110,6 +110,11 @@ static func paint(canvas: CanvasItem, place: Transform2D, what: String, is_open:
 		"sketchbook":
 			InkArt.shape(canvas, PackedVector2Array([Vector2(-40, -8), Vector2(26, -20), Vector2(42, 0), Vector2(-26, 14)]), Color(0.98, 0.95, 0.88), 4.0)
 			canvas.draw_line(Vector2(-12, -4), Vector2(14, -8), Color(0.95, 0.75, 0.2), 6.0)
+		"note":
+			InkArt.glow(canvas, Vector2(0, -12), 46.0, Color(1.0, 0.85, 0.4, 0.6))
+			InkArt.shape(canvas, PackedVector2Array([Vector2(-22, -14), Vector2(12, -26), Vector2(26, -2), Vector2(-10, 12)]), Color(0.96, 0.9, 0.74), 3.5)
+			canvas.draw_line(Vector2(-10, -10), Vector2(8, -17), InkArt.INK, 2.5)
+			canvas.draw_line(Vector2(-5, -2), Vector2(14, -9), InkArt.INK, 2.5)
 		"van":
 			_vehicle(canvas, Color(0.2, 0.2, 0.27), true, is_open)
 		"car":

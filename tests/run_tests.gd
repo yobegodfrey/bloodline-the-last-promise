@@ -5,7 +5,7 @@ extends SceneTree
 
 const SUITES: Array[String] = [
 	"input", "player", "ui", "combat", "weapons", "enemies", "boss", "groups",
-	"story", "level_easy", "level_medium", "level_hard",
+	"story", "progress", "level_easy", "level_medium", "level_hard",
 ]
 
 

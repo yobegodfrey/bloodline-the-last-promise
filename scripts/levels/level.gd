@@ -26,7 +26,7 @@ var is_finished: bool = false
 var _area: Vector2 = Vector2.ZERO
 var _idle: float = 0.0
 var _defeat_wait: float = 0.0
-var _last_health: float = 0.0
+var _tracker: ProgressTracker = ProgressTracker.new()
 
 @onready var director: EncounterDirector = $EncounterDirector
 @onready var feedback: ImpactFeedback = $ImpactFeedback
@@ -42,7 +42,7 @@ func _ready() -> void:
 	results.hide()
 	results.closed.connect(_quit)
 	results.replay_requested.connect(func() -> void:
-		SaveManager.start_new(GameSession.difficulty.level)
+		SaveManager.begin_level(level_id, GameSession.difficulty.level)
 		_restart())
 	director.sounded.connect(AudioManager.play)
 	director.enemy_spawned.connect(_on_enemy_spawned)
@@ -59,6 +59,10 @@ func _ready() -> void:
 		barrel.exploded.connect(func(at: Vector2) -> void:
 			feedback.explode(at)
 			AudioManager.play(&"explosion"))
+	add_child(_tracker)
+	_tracker.start(player, director)
+	_tracker.stage_reached.connect(_on_stage_reached)
+	_prepare_notes()
 	_run.call_deferred()
 
 
@@ -80,7 +84,7 @@ func _physics_process(delta: float) -> void:
 func pause(notice: String = "") -> void:
 	if dialogue.is_playing() or results.visible:
 		return
-	super(notice if not notice.is_empty() else "Objective: %s" % hud.objective)
+	super(notice if not notice.is_empty() else _describe_objectives())
 
 
 # --- Building blocks for sections. Each returns when it is over.
@@ -182,18 +186,62 @@ func _save_checkpoint() -> void:
 func _complete() -> void:
 	is_finished = true
 	var run: Dictionary = SaveManager.data.run.duplicate()
-	var stars: int = rate(run)
-	SaveManager.complete_level(level_id, stars, run.time)
+	var info: Dictionary = Campaign.get_level(level_id)
+	var stars: int = Campaign.rate(info, run)
+	var parts: int = SaveManager.complete_level(level_id, stars, run.time)
 	$Hud.hide()
-	results.show_results(stars, run)
+	results.show_results(info, run, stars, parts)
 	completed.emit(stars)
 
 
-## Provisional: finishing gives one star, few defeats a second, and a clean run the third.
-static func rate(run: Dictionary) -> int:
-	if run.defeats > 1:
-		return 1
-	return 3 if run.defeats == 0 and run.damage <= 200.0 else 2
+## Marks an optional objective as done for this run.
+func complete_objective(id: String) -> void:
+	if id in SaveManager.data.run.objectives:
+		return
+	SaveManager.data.run.objectives.append(id)
+	hud.show_notice("Optional objective complete")
+	AudioManager.play(&"fury_ready", -6.0)
+
+
+## Notes are placed in the scene under Actors/Notes, named after their collectible.
+func _prepare_notes() -> void:
+	for item: Interactable in get_tree().get_nodes_in_group(&"notes"):
+		if String(item.name) in SaveManager.data.collectibles:
+			item.queue_free()
+		else:
+			item.interacted.connect(_read_note.bind(item))
+	_check_notes.call_deferred()
+
+
+func _read_note(item: Interactable) -> void:
+	var id: String = item.name
+	SaveManager.collect(id)
+	item.queue_free()
+	AudioManager.play(&"pickup")
+	for note: Dictionary in Campaign.get_level(level_id).collectibles:
+		if note.id == id:
+			dialogue.scenes[id] = [{"text": "%s: %s" % [note.title, note.text]}]
+	await talk(id)
+	_check_notes()
+
+
+func _check_notes() -> void:
+	var notes: Array = Campaign.get_level(level_id).collectibles
+	if notes.all(func(note: Dictionary) -> bool: return note.id in SaveManager.data.collectibles):
+		complete_objective("notes")
+
+
+func _describe_objectives() -> String:
+	var lines: PackedStringArray = ["Objective: %s" % hud.objective]
+	var optional: Dictionary = Campaign.get_level(level_id).objectives
+	for id: String in optional:
+		lines.append("%s  Optional: %s" % ["[x]" if id in SaveManager.data.run.objectives else "[  ]", optional[id]])
+	return "\n".join(lines)
+
+
+func _on_stage_reached(weapon: Resource, stage: int) -> void:
+	hud.show_notice("%s mastery %d: %s" % [weapon.display_name, stage, WeaponProgress.get_rewards(weapon)[stage - 1]])
+	AudioManager.play(&"fury_ready", -4.0)
 
 
 func _on_defeated(_hit: HitData) -> void:

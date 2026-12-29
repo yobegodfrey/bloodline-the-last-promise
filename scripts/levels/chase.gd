@@ -14,6 +14,7 @@ const SPEEDS: Array = [[700.0, 790.0], [1000.0, 655.0], [INF, 610.0]]
 var player: Player
 var actors: Node2D
 var is_running: bool = false
+var drum_hits: int = 0
 
 var _van: Node2D
 var _finish_x: float = 0.0
@@ -61,6 +62,7 @@ func _throw() -> void:
 	var drum: RollingHazard = RollingHazard.new()
 	drum.player = player
 	drum.position = Vector2(_van.position.x - 240.0, clampf(player.position.y + randf_range(-LANE_ERROR, LANE_ERROR), 680.0, 1000.0))
+	drum.struck.connect(func() -> void: drum_hits += 1)
 	actors.add_child(drum)
 	AudioManager.play(&"block", -4.0)
 

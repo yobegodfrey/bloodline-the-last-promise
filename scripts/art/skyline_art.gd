@@ -11,6 +11,8 @@ const WIDTH: float = 2400.0
 
 
 func _draw() -> void:
+	if has_moon and SettingsManager.get_value(&"performance_mode"):
+		return
 	if has_moon:
 		InkArt.glow(self, Vector2(1500, 190), 230.0, Color(0.85, 0.85, 1.0, 0.3))
 		draw_circle(Vector2(1500, 190), 74.0, Color(0.93, 0.92, 0.85))

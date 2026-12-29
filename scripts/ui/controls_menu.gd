@@ -10,6 +10,7 @@ const SLIDERS: Array = [
 	[&"sfx_volume", "Sound effects volume"],
 	[&"dialogue_speed", "Dialogue speed"],
 	[&"subtitle_scale", "Dialogue text size"],
+	[&"hud_scale", "HUD size"],
 	[&"stick_deadzone", "Stick dead zone"],
 	[&"stick_sensitivity", "Stick sensitivity"],
 	[&"touch_stick_sensitivity", "Touch joystick sensitivity"],
@@ -24,9 +25,11 @@ const TOGGLES: Array = [
 	[&"hit_stop", "Freeze on impact"],
 	[&"screen_flash", "Screen flashes"],
 	[&"reduced_effects", "Reduced effects"],
+	[&"performance_mode", "Performance graphics"],
 ]
 
 var _show_pad: bool = true
+var _layout_editor: TouchLayoutMenu = TouchLayoutMenu.new()
 var _device_button: Button
 var _status: Label
 var _binding_buttons: Dictionary = {}
@@ -34,6 +37,11 @@ var _listening: StringName = &""
 var _time_left: float = 0.0
 ## Setting key -> Callable that shows the stored value again.
 var _refreshers: Dictionary = {}
+
+
+func _ready() -> void:
+	super()
+	add_submenu(_layout_editor)
 
 
 func open() -> void:
@@ -61,6 +69,7 @@ func _build() -> void:
 		_add_slider(row[0], row[1])
 	for row: Array in TOGGLES:
 		_add_toggle(row[0], row[1])
+	add_button("Move touch buttons", func() -> void: _layout_editor.open())
 	_device_button = add_button("", _toggle_binding_device)
 	_status = Label.new()
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

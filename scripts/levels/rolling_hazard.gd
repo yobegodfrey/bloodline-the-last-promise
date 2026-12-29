@@ -2,6 +2,8 @@ class_name RollingHazard
 extends Node2D
 ## A drum that rolls down the street. Jump over it or step aside.
 
+signal struck
+
 const HALF_WIDTH: float = 40.0
 const HALF_DEPTH: float = 26.0
 const HEIGHT: float = 58.0
@@ -30,7 +32,8 @@ func _physics_process(delta: float) -> void:
 		hit.knockback = Vector2(-420.0, 0.0)
 		hit.swing_id = HitData.next_swing_id()
 		hit.source = self
-		player.combat.hurtbox.receive(hit)
+		if player.combat.hurtbox.receive(hit) == Hurtbox.Result.HIT:
+			struck.emit()
 	queue_redraw()
 
 

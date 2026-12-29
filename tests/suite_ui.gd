@@ -17,11 +17,12 @@ func _focus() -> Control:
 
 
 func _test_controls_menu_by_pad() -> void:
-	var menu: MenuScreen = (load("res://scenes/main_menu/test_menu.tscn") as PackedScene).instantiate()
+	var menu: MenuScreen = (load("res://scenes/main_menu/main_menu.tscn") as PackedScene).instantiate()
 	add_child(menu)
 	await tap_button(JOY_BUTTON_RIGHT_STICK)
 	check(_focus() is Button and _focus().text == "New game", "a pad gets a focused button")
-	await tap_button(JOY_BUTTON_DPAD_DOWN)
+	for i: int in 4:
+		await tap_button(JOY_BUTTON_DPAD_DOWN)
 	check(_focus().text == "Settings", "D-pad moves focus")
 	await tap_button(JOY_BUTTON_A)
 	var controls: ControlsMenu = menu.get_node("Controls")
@@ -34,8 +35,8 @@ func _test_controls_menu_by_pad() -> void:
 			break
 		reached.append(_focus())
 		await tap_button(JOY_BUTTON_DPAD_DOWN)
-	# 10 sliders, 6 toggles, the device switch, 12 pad bindings, defaults and Back.
-	check(reached.size() == 31, "every control is reachable by pad, reached %d" % reached.size())
+	# 11 sliders, 7 toggles, the layout editor, the device switch, 12 pad bindings, defaults and Back.
+	check(reached.size() == 34, "every control is reachable by pad, reached %d" % reached.size())
 
 	controls._binding_buttons[&"jump"].grab_focus()
 	await tap_button(JOY_BUTTON_A)

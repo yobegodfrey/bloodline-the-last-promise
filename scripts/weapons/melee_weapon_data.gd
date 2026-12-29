@@ -7,6 +7,12 @@ extends Resource
 @export var display_name: String
 @export var color: Color = Color.WHITE
 
+## Set on the copies WeaponProgress makes; the resource files always describe stage 1.
+var mastery_stage: int = 1
+## Stage 2: light after both heavy moves. Stage 4: heavy after the whole light chain.
+var mastery_combo: AttackData
+var mastery_finisher: AttackData
+
 @export_group("Design scores")
 @export_range(0, 100) var damage: float = 50.0
 @export_range(0, 100) var attack_speed: float = 50.0

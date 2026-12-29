@@ -4,15 +4,19 @@ extends Node
 const VERSION: int = 1
 const FILE: String = "slot_1.json"
 const DIFFICULTY_IDS: Array[String] = ["easy", "medium", "hard"]
+const PARTS_PER_STAR: int = 30
 ## Shape and safe defaults of a save. Loaded values of the wrong type fall back to these.
 const TEMPLATE: Dictionary = {
 	"version": VERSION,
 	"difficulty": "medium",
 	"current_level": "level_01",
 	"checkpoint": "",
-	"run": {"time": 0.0, "damage": 0.0, "defeats": 0, "best_combo": 0},
+	"run": {"time": 0.0, "damage": 0.0, "defeats": 0, "best_combo": 0, "objectives": []},
 	"loadout": {"melee": "katana", "ranged": "pistol", "gauge": 0.0, "ammo": {}},
 	"levels": {},
+	"parts": 0,
+	"weapons": {},
+	"collectibles": [],
 	"seen_scenes": [],
 }
 
@@ -27,16 +31,67 @@ func has_save() -> bool:
 	return FileAccess.file_exists(_path()) or FileAccess.file_exists(_path(".bak"))
 
 
-## Starts a campaign. Which story scenes were seen is kept, so they can be skipped.
+## Starts a new campaign and erases the old one. Which story scenes were seen is kept, so they can be skipped.
 func start_new(difficulty_level: int) -> void:
 	var seen: Array = data.seen_scenes
-	var levels: Dictionary = data.levels
 	data = TEMPLATE.duplicate(true)
 	data.seen_scenes = seen
-	data.levels = levels
+	begin_level("level_01", difficulty_level)
+
+
+## Starts one level from its beginning and keeps everything earned.
+func begin_level(level_id: String, difficulty_level: int) -> void:
+	data.current_level = level_id
+	data.checkpoint = ""
+	data.run = TEMPLATE.run.duplicate(true)
+	data.loadout.ammo = {}
+	data.loadout.gauge = 0.0
 	data.difficulty = DIFFICULTY_IDS[difficulty_level]
 	GameSession.set_difficulty(difficulty_level)
 	save()
+
+
+func get_xp(weapon_id: StringName) -> int:
+	return int(data.weapons.get(String(weapon_id), {}).get("xp", 0))
+
+
+func get_upgrades(weapon_id: StringName) -> Array:
+	return data.weapons.get(String(weapon_id), {}).get("upgrades", [])
+
+
+## Returns true when the weapon reached a new mastery stage.
+func add_xp(weapon_id: StringName, amount: int) -> bool:
+	var entry: Dictionary = _get_weapon(weapon_id)
+	var before: int = WeaponProgress.get_stage(int(entry.xp))
+	entry.xp = int(entry.xp) + amount
+	return WeaponProgress.get_stage(entry.xp) > before
+
+
+## Pays for an upgrade. Returns false if it is owned already or too expensive.
+func buy_upgrade(weapon: Resource, upgrade_id: String) -> bool:
+	var price: int = WeaponProgress.get_upgrades(weapon)[upgrade_id][2]
+	if upgrade_id in get_upgrades(weapon.id) or int(data.parts) < price:
+		return false
+	data.parts = int(data.parts) - price
+	_get_weapon(weapon.id).upgrades.append(upgrade_id)
+	save()
+	return true
+
+
+## Returns false if it was found before.
+func collect(collectible_id: String) -> bool:
+	if collectible_id in data.collectibles:
+		return false
+	data.collectibles.append(collectible_id)
+	save()
+	return true
+
+
+func _get_weapon(weapon_id: StringName) -> Dictionary:
+	var key: String = String(weapon_id)
+	if not data.weapons.has(key):
+		data.weapons[key] = {"xp": 0, "upgrades": []}
+	return data.weapons[key]
 
 
 ## Writes a temporary file first and keeps the previous save, so a crash cannot destroy progress.
@@ -84,15 +139,19 @@ func has_seen(scene_id: String) -> bool:
 	return scene_id in data.seen_scenes
 
 
-## Records a finished level, keeping the best result.
-func complete_level(level_id: String, stars: int, seconds: float) -> void:
+## Records a finished level, keeping the best result. Parts are paid for new stars only.
+## Returns the parts earned.
+func complete_level(level_id: String, stars: int, seconds: float) -> int:
 	var old: Dictionary = data.levels.get(level_id, {"stars": 0, "best_time": seconds})
+	var parts: int = PARTS_PER_STAR * maxi(stars - int(old.stars), 0)
+	data.parts = int(data.parts) + parts
 	data.levels[level_id] = {
 		"completed": true, "stars": maxi(stars, int(old.stars)), "best_time": minf(seconds, old.best_time),
 	}
 	data.checkpoint = ""
-	data.run = TEMPLATE.run.duplicate()
+	data.run = TEMPLATE.run.duplicate(true)
 	save()
+	return parts
 
 
 func _read(path: String) -> Dictionary:
@@ -114,7 +173,10 @@ func _clean(raw: Dictionary) -> Dictionary:
 	for key: String in ["time", "damage", "defeats", "best_combo"]:
 		result.run[key] = maxf(result.run[key], 0.0)
 	result.loadout.gauge = clampf(result.loadout.gauge, 0.0, 100.0)
-	result.seen_scenes = result.seen_scenes.filter(func(entry: Variant) -> bool: return entry is String)
+	for list: Array in [result.seen_scenes, result.collectibles, result.run.objectives]:
+		list.assign(list.filter(func(entry: Variant) -> bool: return entry is String))
+	result.parts = maxi(int(result.parts), 0)
+	result.weapons = _clean_weapons(result.weapons)
 	var levels: Dictionary = {}
 	for id: String in result.levels:
 		var entry: Variant = result.levels[id]
@@ -124,6 +186,21 @@ func _clean(raw: Dictionary) -> Dictionary:
 				"best_time": maxf(entry.best_time, 0.0),
 			}
 	result.levels = levels
+	return result
+
+
+func _clean_weapons(raw: Dictionary) -> Dictionary:
+	var known: Array = WeaponProgress.MELEE_UPGRADES.keys() + WeaponProgress.RANGED_UPGRADES.keys()
+	var result: Dictionary = {}
+	for id: String in raw:
+		var entry: Variant = raw[id]
+		if not entry is Dictionary or not (entry.get("xp") is float or entry.get("xp") is int):
+			continue
+		var upgrades: Variant = entry.get("upgrades")
+		result[id] = {
+			"xp": clampi(int(entry.xp), 0, 1_000_000),
+			"upgrades": upgrades.filter(func(item: Variant) -> bool: return item in known) if upgrades is Array else [],
+		}
 	return result
 
 
