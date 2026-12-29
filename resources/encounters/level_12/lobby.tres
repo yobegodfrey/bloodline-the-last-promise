@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_3fbw3"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_aatrl"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_k7ox5"]
+[ext_resource type="Resource" path="res://resources/enemies/elite_fighter.tres" id="4_igxyj"]
+[ext_resource type="Resource" path="res://resources/enemies/rifleman.tres" id="5_cdhjy"]
+[ext_resource type="Resource" path="res://resources/enemies/shield_bearer.tres" id="6_wgq4u"]
+[ext_resource type="Resource" path="res://resources/enemies/bruiser.tres" id="7_mi7vk"]
+[ext_resource type="Resource" path="res://resources/enemies/grenadier.tres" id="8_5wwyu"]
+[ext_resource type="Resource" path="res://resources/enemies/assassin.tres" id="9_0pa1i"]
+
+[sub_resource type="Resource" id="Resource_c3tsp"]
+script = ExtResource("3_k7ox5")
+enemy = ExtResource("4_igxyj")
+count = 2
+
+[sub_resource type="Resource" id="Resource_k4me0"]
+script = ExtResource("2_aatrl")
+entries = Array[ExtResource("3_k7ox5")]([SubResource("Resource_c3tsp")])
+
+[sub_resource type="Resource" id="Resource_4osr6"]
+script = ExtResource("3_k7ox5")
+enemy = ExtResource("5_cdhjy")
+count = 2
+
+[sub_resource type="Resource" id="Resource_ek18k"]
+script = ExtResource("3_k7ox5")
+enemy = ExtResource("6_wgq4u")
+
+[sub_resource type="Resource" id="Resource_1mjsh"]
+script = ExtResource("2_aatrl")
+entries = Array[ExtResource("3_k7ox5")]([SubResource("Resource_4osr6"), SubResource("Resource_ek18k")])
+
+[sub_resource type="Resource" id="Resource_t32vf"]
+script = ExtResource("3_k7ox5")
+enemy = ExtResource("7_mi7vk")
+count = 2
+
+[sub_resource type="Resource" id="Resource_7p8kx"]
+script = ExtResource("3_k7ox5")
+enemy = ExtResource("8_5wwyu")
+
+[sub_resource type="Resource" id="Resource_4xjmv"]
+script = ExtResource("2_aatrl")
+entries = Array[ExtResource("3_k7ox5")]([SubResource("Resource_t32vf"), SubResource("Resource_7p8kx")])
+
+[sub_resource type="Resource" id="Resource_rlvpo"]
+script = ExtResource("3_k7ox5")
+enemy = ExtResource("4_igxyj")
+
+[sub_resource type="Resource" id="Resource_j2kqy"]
+script = ExtResource("3_k7ox5")
+enemy = ExtResource("9_0pa1i")
+count = 2
+
+[sub_resource type="Resource" id="Resource_l0j2j"]
+script = ExtResource("3_k7ox5")
+enemy = ExtResource("5_cdhjy")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_2vyk4"]
+script = ExtResource("2_aatrl")
+entries = Array[ExtResource("3_k7ox5")]([SubResource("Resource_rlvpo"), SubResource("Resource_j2kqy"), SubResource("Resource_l0j2j")])
+
+[resource]
+script = ExtResource("1_3fbw3")
+title = "The front door"
+waves = Array[ExtResource("2_aatrl")]([SubResource("Resource_k4me0"), SubResource("Resource_1mjsh"), SubResource("Resource_4xjmv"), SubResource("Resource_2vyk4")])
+outfit = &"palace"

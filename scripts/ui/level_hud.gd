@@ -8,6 +8,8 @@ var objective: String = ""
 var chase: Chase
 ## Shows an arrow toward the next place: -1 left, 1 right, 0 none.
 var direction: int = 0
+## Seconds left to survive. 0 shows nothing.
+var timer: float = 0.0
 
 var _hint: String = ""
 var _hint_left: float = 0.0
@@ -79,6 +81,8 @@ func _draw() -> void:
 		_caption(Vector2(centre, safe.position.y + 170.0), objective, 30, DialoguePlayer.CAPTION, minf(_objective_left * 2.0, 1.0))
 	if chase != null and chase.is_running:
 		_draw_chase(Vector2(centre - 260.0, safe.position.y + 92.0))
+	if timer > 0.0:
+		InkArt.text(self, Vector2(centre, safe.position.y + 110.0), "SURVIVE  %d:%02d" % [int(timer) / 60, int(timer) % 60], 44, Color(1.0, 0.85, 0.4), 12)
 	if _hint_left > 0.0:
 		_caption(Vector2(centre, safe.position.y + 250.0), expand(_hint), 32, DialoguePlayer.BALLOON, minf(_hint_left * 2.0, 1.0))
 	if _notice_left > 0.0:

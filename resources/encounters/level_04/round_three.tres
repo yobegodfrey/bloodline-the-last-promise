@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_xqkwc"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_6niuh"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_35oho"]
+[ext_resource type="Resource" path="res://resources/enemies/elite_fighter.tres" id="4_m4xwr"]
+[ext_resource type="Resource" path="res://resources/enemies/duelist.tres" id="5_cevcp"]
+[ext_resource type="Resource" path="res://resources/enemies/mini_boss.tres" id="6_4fo1i"]
+
+[sub_resource type="Resource" id="Resource_rll4p"]
+script = ExtResource("3_35oho")
+enemy = ExtResource("4_m4xwr")
+count = 2
+
+[sub_resource type="Resource" id="Resource_nx1db"]
+script = ExtResource("2_6niuh")
+entries = Array[ExtResource("3_35oho")]([SubResource("Resource_rll4p")])
+
+[sub_resource type="Resource" id="Resource_b4wnx"]
+script = ExtResource("3_35oho")
+enemy = ExtResource("5_cevcp")
+
+[sub_resource type="Resource" id="Resource_ka085"]
+script = ExtResource("2_6niuh")
+entries = Array[ExtResource("3_35oho")]([SubResource("Resource_b4wnx")])
+
+[sub_resource type="Resource" id="Resource_sethm"]
+script = ExtResource("3_35oho")
+enemy = ExtResource("6_4fo1i")
+
+[sub_resource type="Resource" id="Resource_ggsxq"]
+script = ExtResource("3_35oho")
+enemy = ExtResource("4_m4xwr")
+lowest_level = 2
+
+[sub_resource type="Resource" id="Resource_wn4dr"]
+script = ExtResource("2_6niuh")
+entries = Array[ExtResource("3_35oho")]([SubResource("Resource_sethm"), SubResource("Resource_ggsxq")])
+
+[resource]
+script = ExtResource("1_xqkwc")
+title = "Round three"
+waves = Array[ExtResource("2_6niuh")]([SubResource("Resource_nx1db"), SubResource("Resource_ka085"), SubResource("Resource_wn4dr")])
+outfit = &"club"

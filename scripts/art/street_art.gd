@@ -1,14 +1,7 @@
 class_name StreetArt
-extends Node2D
+extends SceneryBlock
 ## One stretch of street: buildings, shop fronts, pavement and road. Every shop name is invented.
-## It is drawn when the camera comes near and dropped again behind it, because a whole level of drawn
-## buildings would fill the video memory of a phone.
 
-const BACK_EDGE: float = 616.0
-const BOTTOM: float = 1080.0
-
-@export var width: float = 1600.0
-@export var variant: int = 1
 @export_enum("street", "market", "yard") var theme: String = "street"
 
 const SIGNS: Array[String] = ["LUCKY'S NOODLES", "PAWN & LOAN", "NITE OWL LAUNDRY", "SAL'S BARBER", "RECORD CELLAR", "CORNER GROCER", "HOTEL MERIDIAN", "KEYS CUT 24H"]
@@ -19,30 +12,8 @@ const WALLS: Dictionary = {
 	"yard": [Color(0.25, 0.25, 0.3), Color(0.31, 0.26, 0.25)],
 }
 
-## Distance from the camera to the nearest edge at which a block is drawn, and at which it is dropped.
-const DRAW_DISTANCE: float = 1900.0
-const DROP_DISTANCE: float = 3000.0
 
-var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
-var _is_drawn: bool = false
-
-
-func _process(_delta: float) -> void:
-	var camera: Camera2D = get_viewport().get_camera_2d()
-	if camera == null:
-		return
-	var x: float = camera.global_position.x - global_position.x
-	var distance: float = maxf(maxf(-x, x - width), 0.0)
-	var is_near: bool = distance <= (DROP_DISTANCE if _is_drawn else DRAW_DISTANCE)
-	if is_near != _is_drawn:
-		_is_drawn = is_near
-		queue_redraw()
-
-
-func _draw() -> void:
-	if not _is_drawn:
-		return
-	_rng.seed = variant * 7919
+func _paint() -> void:
 	var x: float = 0.0
 	while x < width:
 		var size: float = minf(_rng.randf_range(380.0, 560.0), width - x)

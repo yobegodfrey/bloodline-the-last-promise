@@ -1,0 +1,41 @@
+{
+	"opening": [
+		{"picture": "steelworks", "text": "Sunday. The steelworks never stops, not even to ask who owns it."},
+		{"picture": "steelworks", "speaker": "mabullet", "mood": "determined", "text": "Rico's convoys leave from the depot. In, through, and onto one of them."}
+	],
+	"foundry": [
+		{"speaker": "thug", "mood": "angry", "text": "You can't be in here! Do you know how hot this is?"},
+		{"speaker": "mabullet", "mood": "neutral", "text": "Getting warmer. That's the idea."}
+	],
+	"convoy": [
+		{"picture": "convoy", "speaker": "mabullet", "mood": "shocked", "text": "Van six. Doors open. Empty."},
+		{"picture": "drawing_ship", "text": "Under the seat, folded small: a boat with a flag."},
+		{"picture": "convoy", "speaker": "mabullet", "mood": "angry", "text": "One hour. I missed her by one hour."},
+		{"picture": "convoy", "speaker": "thug", "mood": "worried", "text": "Last lorry's rolling! Go, go!"},
+		{"picture": "convoy", "speaker": "mabullet", "mood": "determined", "text": "Then somebody on it knows where the boat is."}
+	],
+	"lorry": [
+		{"speaker": "radio", "mood": "angry", "text": "Driver, you've got a passenger on the back. Shake him off."},
+		{"speaker": "mabullet", "mood": "determined", "text": "You can try."}
+	],
+	"crash": [
+		{"picture": "rico_car", "text": "The lorry goes through the gate. The gate goes through the lorry.", "sound": "crash"},
+		{"picture": "rico_car", "speaker": "rico", "mood": "angry", "text": "MY LORRY! You! Stand still so I can park on you!"}
+	],
+	"boss_before": [
+		{"picture": "rico", "speaker": "rico", "mood": "angry", "text": "That car was one of nine in the world. One of NINE!"},
+		{"picture": "rico", "speaker": "mabullet", "mood": "determined", "text": "Where's the boat, Rico?"},
+		{"picture": "rico", "speaker": "rico", "mood": "angry", "text": "Ask it from the bottom of the river!"}
+	],
+	"boss_after": [
+		{"picture": "rico_down", "speaker": "rico", "mood": "worried", "text": "I just drive! The police clear the road for us! Hayes signs the papers!"},
+		{"picture": "rico_down", "speaker": "mabullet", "mood": "angry", "text": "Commander Hayes."},
+		{"picture": "rico_down", "speaker": "rico", "mood": "worried", "text": "There's a file on you in the annex. It says why they took her. I swear!"}
+	],
+	"ending": [
+		{"picture": "steelworks", "speaker": "mabullet", "mood": "worried", "text": "A police file that explains a kidnapping. Before it happened."},
+		{"picture": "victor_call", "speaker": "victor_cross", "mood": "determined", "text": "Hayes? Careful. That's a whole city in one uniform."},
+		{"picture": "victor_call", "speaker": "victor_cross", "mood": "neutral", "text": "Burn the file when you're done, brother. It's safer for her."},
+		{"picture": "victor_call", "speaker": "mabullet", "mood": "neutral", "text": "I'll read it first."}
+	]
+}

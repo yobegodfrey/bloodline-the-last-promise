@@ -1,0 +1,508 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/levels/story_level.tscn" id="1"]
+[ext_resource type="Resource" path="res://resources/encounters/alarm_light.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/levels/level_05.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/art/outdoor_art.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/art/interior_art.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/levels/loop_scroller.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/art/ride_art.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/levels/hazard_zone.gd" id="8"]
+[ext_resource type="Script" path="res://scripts/art/prop_art.gd" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/gameplay/explosive_barrel.tscn" id="10"]
+[ext_resource type="Script" path="res://scripts/managers/pickup.gd" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/gameplay/interactable.tscn" id="12"]
+
+[sub_resource type="RectangleShape2D" id="long"]
+size = Vector2(30000.0, 40)
+
+[sub_resource type="RectangleShape2D" id="end"]
+size = Vector2(40, 480)
+
+[sub_resource type="RectangleShape2D" id="crate"]
+size = Vector2(180, 60)
+
+[node name="ConcreteJungle" instance=ExtResource("1")]
+script = ExtResource("3")
+level_id = "level_05"
+story_path = "res://data/dialogue/level_05.json"
+alarm_wave = ExtResource("2")
+alarm_outfit = &""
+stage_width = 28800.0
+
+[node name="Sky" parent="Backdrop" index="0"]
+color = Color(0.42, 0.24, 0.16, 1)
+
+[node name="Art" parent="FarCity" index="0"]
+color = Color(0.44, 0.28, 0.22, 1)
+has_moon = false
+
+[node name="Art" parent="NearCity" index="0"]
+color = Color(0.27, 0.18, 0.18, 1)
+
+[node name="Shade" parent="Weather" index="0"]
+color = Color(1, 0.45, 0.1, 0.06)
+
+[node name="Rain" parent="Weather" index="1"]
+visible = false
+
+[node name="Factory00" type="Node2D" parent="Scenery"]
+position = Vector2(0, 0)
+script = ExtResource("4")
+variant = 51
+theme = "factory"
+
+[node name="Factory16" type="Node2D" parent="Scenery"]
+position = Vector2(1600, 0)
+script = ExtResource("4")
+variant = 52
+theme = "factory"
+
+[node name="Factory32" type="Node2D" parent="Scenery"]
+position = Vector2(3200, 0)
+script = ExtResource("4")
+variant = 53
+theme = "factory"
+
+[node name="Factory48" type="Node2D" parent="Scenery"]
+position = Vector2(4800, 0)
+script = ExtResource("4")
+variant = 54
+theme = "factory"
+
+[node name="Factory64" type="Node2D" parent="Scenery"]
+position = Vector2(6400, 0)
+script = ExtResource("4")
+variant = 55
+theme = "factory"
+
+[node name="Foundry88" type="Node2D" parent="Scenery"]
+position = Vector2(8800, 0)
+script = ExtResource("5")
+variant = 56
+theme = "foundry"
+
+[node name="Foundry104" type="Node2D" parent="Scenery"]
+position = Vector2(10400, 0)
+script = ExtResource("5")
+variant = 57
+theme = "foundry"
+
+[node name="Foundry120" type="Node2D" parent="Scenery"]
+position = Vector2(12000, 0)
+script = ExtResource("5")
+variant = 58
+theme = "foundry"
+
+[node name="Foundry136" type="Node2D" parent="Scenery"]
+position = Vector2(13600, 0)
+script = ExtResource("5")
+variant = 59
+theme = "foundry"
+
+[node name="Refinery160" type="Node2D" parent="Scenery"]
+position = Vector2(16000, 0)
+script = ExtResource("4")
+variant = 60
+theme = "refinery"
+
+[node name="Refinery176" type="Node2D" parent="Scenery"]
+position = Vector2(17600, 0)
+script = ExtResource("4")
+variant = 61
+theme = "refinery"
+
+[node name="Refinery240" type="Node2D" parent="Scenery"]
+position = Vector2(24000, 0)
+script = ExtResource("4")
+variant = 62
+theme = "refinery"
+
+[node name="Refinery256" type="Node2D" parent="Scenery"]
+position = Vector2(25600, 0)
+script = ExtResource("4")
+variant = 63
+theme = "refinery"
+
+[node name="Refinery272" type="Node2D" parent="Scenery"]
+position = Vector2(27200, 0)
+script = ExtResource("4")
+variant = 64
+theme = "refinery"
+
+[node name="Back" type="CollisionShape2D" parent="Walls"]
+position = Vector2(14400, 640)
+shape = SubResource("long")
+
+[node name="Front" type="CollisionShape2D" parent="Walls"]
+position = Vector2(14400, 1050)
+shape = SubResource("long")
+
+[node name="End1" type="CollisionShape2D" parent="Walls"]
+position = Vector2(20, 830)
+shape = SubResource("end")
+
+[node name="End2" type="CollisionShape2D" parent="Walls"]
+position = Vector2(7980, 830)
+shape = SubResource("end")
+
+[node name="End3" type="CollisionShape2D" parent="Walls"]
+position = Vector2(8820, 830)
+shape = SubResource("end")
+
+[node name="End4" type="CollisionShape2D" parent="Walls"]
+position = Vector2(15180, 830)
+shape = SubResource("end")
+
+[node name="End5" type="CollisionShape2D" parent="Walls"]
+position = Vector2(16020, 830)
+shape = SubResource("end")
+
+[node name="End6" type="CollisionShape2D" parent="Walls"]
+position = Vector2(19180, 830)
+shape = SubResource("end")
+
+[node name="End7" type="CollisionShape2D" parent="Walls"]
+position = Vector2(20020, 830)
+shape = SubResource("end")
+
+[node name="End8" type="CollisionShape2D" parent="Walls"]
+position = Vector2(22380, 830)
+shape = SubResource("end")
+
+[node name="End9" type="CollisionShape2D" parent="Walls"]
+position = Vector2(24020, 830)
+shape = SubResource("end")
+
+[node name="End10" type="CollisionShape2D" parent="Walls"]
+position = Vector2(28780, 830)
+shape = SubResource("end")
+
+[node name="Road" type="Node2D" parent="Scenery"]
+position = Vector2(20000, 0)
+script = ExtResource("6")
+speed = Vector2(-1500, 0)
+period = 3200.0
+
+[node name="Block0" type="Node2D" parent="Scenery/Road"]
+position = Vector2(0, 0)
+script = ExtResource("4")
+variant = 90
+theme = "highway"
+width = 1600.0
+
+[node name="Block1" type="Node2D" parent="Scenery/Road"]
+position = Vector2(1600, 0)
+script = ExtResource("4")
+variant = 91
+theme = "highway"
+width = 1600.0
+
+[node name="Block2" type="Node2D" parent="Scenery/Road"]
+position = Vector2(3200, 0)
+script = ExtResource("4")
+variant = 92
+theme = "highway"
+width = 1600.0
+
+[node name="Block3" type="Node2D" parent="Scenery/Road"]
+position = Vector2(4800, 0)
+script = ExtResource("4")
+variant = 93
+theme = "highway"
+width = 1600.0
+
+[node name="Block4" type="Node2D" parent="Scenery/Road"]
+position = Vector2(6400, 0)
+script = ExtResource("4")
+variant = 94
+theme = "highway"
+width = 1600.0
+
+[node name="Ride1" type="Node2D" parent="Scenery"]
+position = Vector2(20000, 0)
+script = ExtResource("7")
+kind = "lorry"
+width = 2400.0
+
+[node name="Furnace1" type="Node2D" parent="Actors"]
+position = Vector2(10000, 840)
+script = ExtResource("8")
+kind = "fire"
+half = Vector2(105, 180)
+rest_time = 1.7
+warning_time = 0.8
+danger_time = 0.9
+offset = 0.0
+clear_height = 400.0
+is_enabled = true
+
+[node name="Furnace2" type="Node2D" parent="Actors"]
+position = Vector2(10430, 840)
+script = ExtResource("8")
+kind = "fire"
+half = Vector2(105, 180)
+rest_time = 1.7
+warning_time = 0.8
+danger_time = 0.9
+offset = 0.85
+clear_height = 400.0
+is_enabled = true
+
+[node name="Furnace3" type="Node2D" parent="Actors"]
+position = Vector2(10860, 840)
+script = ExtResource("8")
+kind = "fire"
+half = Vector2(105, 180)
+rest_time = 1.7
+warning_time = 0.8
+danger_time = 0.9
+offset = 1.7
+clear_height = 400.0
+is_enabled = true
+
+[node name="Vent1" type="Node2D" parent="Actors"]
+position = Vector2(13900, 840)
+script = ExtResource("8")
+kind = "steam"
+half = Vector2(80, 180)
+rest_time = 1.7
+warning_time = 0.8
+danger_time = 0.9
+offset = 0.0
+clear_height = 400.0
+is_enabled = true
+
+[node name="Vent2" type="Node2D" parent="Actors"]
+position = Vector2(14260, 840)
+script = ExtResource("8")
+kind = "steam"
+half = Vector2(80, 180)
+rest_time = 1.7
+warning_time = 0.8
+danger_time = 0.9
+offset = 0.85
+clear_height = 400.0
+is_enabled = true
+
+[node name="Vent3" type="Node2D" parent="Actors"]
+position = Vector2(14620, 840)
+script = ExtResource("8")
+kind = "steam"
+half = Vector2(80, 180)
+rest_time = 1.7
+warning_time = 0.8
+danger_time = 0.9
+offset = 1.7
+clear_height = 400.0
+is_enabled = true
+
+[node name="Crate1" type="StaticBody2D" parent="Actors"]
+position = Vector2(2300, 720)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/Crate1"]
+shape = SubResource("crate")
+
+[node name="Look" type="Node2D" parent="Actors/Crate1"]
+script = ExtResource("9")
+kind = "crate"
+
+[node name="Crate2" type="StaticBody2D" parent="Actors"]
+position = Vector2(3000, 930)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/Crate2"]
+shape = SubResource("crate")
+
+[node name="Look" type="Node2D" parent="Actors/Crate2"]
+script = ExtResource("9")
+kind = "crate"
+
+[node name="Crate3" type="StaticBody2D" parent="Actors"]
+position = Vector2(5900, 720)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/Crate3"]
+shape = SubResource("crate")
+
+[node name="Look" type="Node2D" parent="Actors/Crate3"]
+script = ExtResource("9")
+kind = "crate"
+
+[node name="Crate4" type="StaticBody2D" parent="Actors"]
+position = Vector2(12700, 930)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/Crate4"]
+shape = SubResource("crate")
+
+[node name="Look" type="Node2D" parent="Actors/Crate4"]
+script = ExtResource("9")
+kind = "crate"
+
+[node name="Barrel1" parent="Actors" instance=ExtResource("10")]
+position = Vector2(1900, 960)
+
+[node name="Barrel2" parent="Actors" instance=ExtResource("10")]
+position = Vector2(2700, 700)
+
+[node name="Barrel3" parent="Actors" instance=ExtResource("10")]
+position = Vector2(5000, 960)
+
+[node name="Barrel4" parent="Actors" instance=ExtResource("10")]
+position = Vector2(6200, 960)
+
+[node name="Barrel5" parent="Actors" instance=ExtResource("10")]
+position = Vector2(12000, 700)
+
+[node name="Pickup1" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(1300, 760)
+script = ExtResource("11")
+kind = 1
+share = 0.4
+player = NodePath("../Player")
+
+[node name="Pickup2" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(1470, 930)
+script = ExtResource("11")
+kind = 0
+share = 0.4
+player = NodePath("../Player")
+
+[node name="Pickup3" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(4300, 760)
+script = ExtResource("11")
+kind = 1
+share = 0.4
+player = NodePath("../Player")
+
+[node name="Pickup4" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(4470, 930)
+script = ExtResource("11")
+kind = 0
+share = 0.4
+player = NodePath("../Player")
+
+[node name="Pickup5" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(9200, 760)
+script = ExtResource("11")
+kind = 1
+share = 0.4
+player = NodePath("../Player")
+
+[node name="Pickup6" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(9370, 930)
+script = ExtResource("11")
+kind = 0
+share = 0.4
+player = NodePath("../Player")
+
+[node name="Pickup7" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(13700, 760)
+script = ExtResource("11")
+kind = 1
+share = 0.4
+player = NodePath("../Player")
+
+[node name="Pickup8" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(13870, 930)
+script = ExtResource("11")
+kind = 0
+share = 0.4
+player = NodePath("../Player")
+
+[node name="Pickup9" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(16500, 760)
+script = ExtResource("11")
+kind = 1
+share = 0.4
+player = NodePath("../Player")
+
+[node name="Pickup10" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(16670, 930)
+script = ExtResource("11")
+kind = 0
+share = 0.4
+player = NodePath("../Player")
+
+[node name="Pickup11" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(21100, 760)
+script = ExtResource("11")
+kind = 1
+share = 0.5
+player = NodePath("../Player")
+
+[node name="Pickup12" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(21270, 930)
+script = ExtResource("11")
+kind = 0
+share = 0.5
+player = NodePath("../Player")
+
+[node name="Pickup13" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(24300, 760)
+script = ExtResource("11")
+kind = 1
+share = 0.6
+player = NodePath("../Player")
+
+[node name="Pickup14" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(24470, 930)
+script = ExtResource("11")
+kind = 0
+share = 0.6
+player = NodePath("../Player")
+
+[node name="Prop1" type="Node2D" parent="Actors"]
+position = Vector2(700, 662)
+script = ExtResource("9")
+kind = "container"
+
+[node name="Prop2" type="Node2D" parent="Actors"]
+position = Vector2(9500, 662)
+script = ExtResource("9")
+kind = "engine_block"
+
+[node name="Prop3" type="Node2D" parent="Actors"]
+position = Vector2(17500, 662)
+script = ExtResource("9")
+kind = "container"
+
+[node name="Prop4" type="Node2D" parent="Actors"]
+position = Vector2(26000, 662)
+script = ExtResource("9")
+kind = "engine_block"
+
+[node name="Lorry" parent="Actors" instance=ExtResource("12")]
+position = Vector2(18600, 740)
+verb = "Jump on"
+
+[node name="Look" type="Node2D" parent="Actors/Lorry"]
+position = Vector2(0, -28)
+script = ExtResource("9")
+kind = "van"
+
+[node name="level_05_note_1" parent="Actors" groups=["notes"] instance=ExtResource("12")]
+position = Vector2(3500, 690)
+verb = "Read the note"
+
+[node name="Look" type="Node2D" parent="Actors/level_05_note_1"]
+script = ExtResource("9")
+kind = "note"
+
+[node name="level_05_note_2" parent="Actors" groups=["notes"] instance=ExtResource("12")]
+position = Vector2(13050, 960)
+verb = "Read the note"
+
+[node name="Look" type="Node2D" parent="Actors/level_05_note_2"]
+script = ExtResource("9")
+kind = "note"
+
+[node name="level_05_note_3" parent="Actors" groups=["notes"] instance=ExtResource("12")]
+position = Vector2(17200, 960)
+verb = "Look at the drawing"
+
+[node name="Look" type="Node2D" parent="Actors/level_05_note_3"]
+script = ExtResource("9")
+kind = "drawing"

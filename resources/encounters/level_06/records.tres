@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_4kofo"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_gacgm"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_f0e0o"]
+[ext_resource type="Resource" path="res://resources/enemies/shield_bearer.tres" id="4_w3ew2"]
+[ext_resource type="Resource" path="res://resources/enemies/rifleman.tres" id="5_cd4hh"]
+[ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="6_c68d0"]
+
+[sub_resource type="Resource" id="Resource_vn5dj"]
+script = ExtResource("3_f0e0o")
+enemy = ExtResource("4_w3ew2")
+
+[sub_resource type="Resource" id="Resource_kphc0"]
+script = ExtResource("3_f0e0o")
+enemy = ExtResource("5_cd4hh")
+
+[sub_resource type="Resource" id="Resource_upspn"]
+script = ExtResource("2_gacgm")
+entries = Array[ExtResource("3_f0e0o")]([SubResource("Resource_vn5dj"), SubResource("Resource_kphc0")])
+
+[sub_resource type="Resource" id="Resource_fuaa5"]
+script = ExtResource("3_f0e0o")
+enemy = ExtResource("6_c68d0")
+count = 2
+
+[sub_resource type="Resource" id="Resource_4dms8"]
+script = ExtResource("3_f0e0o")
+enemy = ExtResource("5_cd4hh")
+
+[sub_resource type="Resource" id="Resource_s53ey"]
+script = ExtResource("2_gacgm")
+entries = Array[ExtResource("3_f0e0o")]([SubResource("Resource_fuaa5"), SubResource("Resource_4dms8")])
+
+[resource]
+script = ExtResource("1_4kofo")
+title = "Records office"
+waves = Array[ExtResource("2_gacgm")]([SubResource("Resource_upspn"), SubResource("Resource_s53ey")])
+outfit = &"police"

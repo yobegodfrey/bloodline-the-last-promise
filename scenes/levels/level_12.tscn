@@ -1,0 +1,705 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/levels/story_level.tscn" id="1"]
+[ext_resource type="Resource" path="res://resources/encounters/alarm_light.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/levels/level_12.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/art/interior_art.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/levels/loop_scroller.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/art/outdoor_art.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/art/ride_art.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/art/home_art.gd" id="8"]
+[ext_resource type="Script" path="res://scripts/levels/hazard_zone.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/managers/pickup.gd" id="10"]
+[ext_resource type="Script" path="res://scripts/art/prop_art.gd" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/gameplay/interactable.tscn" id="12"]
+[ext_resource type="Script" path="res://scripts/levels/companion.gd" id="13"]
+[ext_resource type="Script" path="res://scripts/levels/fire_front.gd" id="14"]
+
+[sub_resource type="RectangleShape2D" id="long"]
+size = Vector2(51200.0, 40)
+
+[sub_resource type="RectangleShape2D" id="end"]
+size = Vector2(40, 480)
+
+[node name="Bloodline" instance=ExtResource("1")]
+script = ExtResource("3")
+level_id = "level_12"
+story_path = "res://data/dialogue/level_12.json"
+alarm_wave = ExtResource("2")
+alarm_outfit = &""
+stage_width = 50000.0
+
+[node name="Sky" parent="Backdrop" index="0"]
+color = Color(0.17, 0.09, 0.2, 1)
+
+[node name="Art" parent="FarCity" index="0"]
+color = Color(0.3, 0.16, 0.3, 1)
+has_moon = false
+
+[node name="Art" parent="NearCity" index="0"]
+color = Color(0.2, 0.11, 0.22, 1)
+
+[node name="Shade" parent="Weather" index="0"]
+color = Color(1, 0.5, 0.3, 0.05)
+
+[node name="Rain" parent="Weather" index="1"]
+visible = false
+
+[node name="Lobby00" type="Node2D" parent="Scenery"]
+position = Vector2(0, 0)
+script = ExtResource("4")
+variant = 121
+theme = "lobby"
+
+[node name="Lobby16" type="Node2D" parent="Scenery"]
+position = Vector2(1600, 0)
+script = ExtResource("4")
+variant = 122
+theme = "lobby"
+
+[node name="Lobby32" type="Node2D" parent="Scenery"]
+position = Vector2(3200, 0)
+script = ExtResource("4")
+variant = 123
+theme = "lobby"
+
+[node name="Penthouse88" type="Node2D" parent="Scenery"]
+position = Vector2(8800, 0)
+script = ExtResource("4")
+variant = 124
+theme = "penthouse"
+
+[node name="Penthouse104" type="Node2D" parent="Scenery"]
+position = Vector2(10400, 0)
+script = ExtResource("4")
+variant = 125
+theme = "penthouse"
+
+[node name="Penthouse120" type="Node2D" parent="Scenery"]
+position = Vector2(12000, 0)
+script = ExtResource("4")
+variant = 126
+theme = "penthouse"
+
+[node name="Penthouse136" type="Node2D" parent="Scenery"]
+position = Vector2(13600, 0)
+script = ExtResource("4")
+variant = 127
+theme = "penthouse"
+
+[node name="Penthouse160" type="Node2D" parent="Scenery"]
+position = Vector2(16000, 0)
+script = ExtResource("4")
+variant = 128
+theme = "penthouse"
+
+[node name="Penthouse176" type="Node2D" parent="Scenery"]
+position = Vector2(17600, 0)
+script = ExtResource("4")
+variant = 129
+theme = "penthouse"
+
+[node name="Penthouse200" type="Node2D" parent="Scenery"]
+position = Vector2(20000, 0)
+script = ExtResource("4")
+variant = 130
+theme = "penthouse"
+
+[node name="Penthouse216" type="Node2D" parent="Scenery"]
+position = Vector2(21600, 0)
+script = ExtResource("4")
+variant = 131
+theme = "penthouse"
+
+[node name="Penthouse372" type="Node2D" parent="Scenery"]
+position = Vector2(37200, 0)
+script = ExtResource("4")
+variant = 132
+theme = "penthouse"
+is_burning = true
+
+[node name="Penthouse388" type="Node2D" parent="Scenery"]
+position = Vector2(38800, 0)
+script = ExtResource("4")
+variant = 133
+theme = "penthouse"
+is_burning = true
+
+[node name="Penthouse404" type="Node2D" parent="Scenery"]
+position = Vector2(40400, 0)
+script = ExtResource("4")
+variant = 134
+theme = "penthouse"
+is_burning = true
+
+[node name="Penthouse420" type="Node2D" parent="Scenery"]
+position = Vector2(42000, 0)
+script = ExtResource("4")
+variant = 135
+theme = "penthouse"
+is_burning = true
+
+[node name="Penthouse436" type="Node2D" parent="Scenery"]
+position = Vector2(43600, 0)
+script = ExtResource("4")
+variant = 136
+theme = "penthouse"
+is_burning = true
+
+[node name="Penthouse452" type="Node2D" parent="Scenery"]
+position = Vector2(45200, 0)
+script = ExtResource("4")
+variant = 137
+theme = "penthouse"
+is_burning = true
+
+[node name="Penthouse468" type="Node2D" parent="Scenery"]
+position = Vector2(46800, 0)
+script = ExtResource("4")
+variant = 138
+theme = "penthouse"
+is_burning = true
+
+[node name="Penthouse484" type="Node2D" parent="Scenery"]
+position = Vector2(48400, 0)
+script = ExtResource("4")
+variant = 139
+theme = "penthouse"
+is_burning = true
+
+[node name="Back" type="CollisionShape2D" parent="Walls"]
+position = Vector2(25000, 640)
+shape = SubResource("long")
+
+[node name="Front" type="CollisionShape2D" parent="Walls"]
+position = Vector2(25000, 1050)
+shape = SubResource("long")
+
+[node name="End1" type="CollisionShape2D" parent="Walls"]
+position = Vector2(20, 830)
+shape = SubResource("end")
+
+[node name="End2" type="CollisionShape2D" parent="Walls"]
+position = Vector2(4780, 830)
+shape = SubResource("end")
+
+[node name="End3" type="CollisionShape2D" parent="Walls"]
+position = Vector2(5620, 830)
+shape = SubResource("end")
+
+[node name="End4" type="CollisionShape2D" parent="Walls"]
+position = Vector2(7980, 830)
+shape = SubResource("end")
+
+[node name="End5" type="CollisionShape2D" parent="Walls"]
+position = Vector2(8820, 830)
+shape = SubResource("end")
+
+[node name="End6" type="CollisionShape2D" parent="Walls"]
+position = Vector2(15180, 830)
+shape = SubResource("end")
+
+[node name="End7" type="CollisionShape2D" parent="Walls"]
+position = Vector2(16020, 830)
+shape = SubResource("end")
+
+[node name="End8" type="CollisionShape2D" parent="Walls"]
+position = Vector2(19180, 830)
+shape = SubResource("end")
+
+[node name="End9" type="CollisionShape2D" parent="Walls"]
+position = Vector2(20020, 830)
+shape = SubResource("end")
+
+[node name="End10" type="CollisionShape2D" parent="Walls"]
+position = Vector2(23180, 830)
+shape = SubResource("end")
+
+[node name="End11" type="CollisionShape2D" parent="Walls"]
+position = Vector2(34020, 830)
+shape = SubResource("end")
+
+[node name="End12" type="CollisionShape2D" parent="Walls"]
+position = Vector2(36380, 830)
+shape = SubResource("end")
+
+[node name="End13" type="CollisionShape2D" parent="Walls"]
+position = Vector2(37220, 830)
+shape = SubResource("end")
+
+[node name="End14" type="CollisionShape2D" parent="Walls"]
+position = Vector2(49980, 830)
+shape = SubResource("end")
+
+[node name="Shaft" type="Node2D" parent="Scenery"]
+position = Vector2(5200, -1200)
+script = ExtResource("5")
+speed = Vector2(0, 700)
+period = 1200.0
+
+[node name="Block0" type="Node2D" parent="Scenery/Shaft"]
+position = Vector2(0, 0)
+script = ExtResource("6")
+variant = 90
+theme = "shaft"
+width = 3200.0
+
+[node name="Block1" type="Node2D" parent="Scenery/Shaft"]
+position = Vector2(0, 1200)
+script = ExtResource("6")
+variant = 90
+theme = "shaft"
+width = 3200.0
+
+[node name="Ride1" type="Node2D" parent="Scenery"]
+position = Vector2(5600, 0)
+script = ExtResource("7")
+kind = "lift"
+width = 2400.0
+
+[node name="Home" type="Node2D" parent="Scenery"]
+position = Vector2(34000, 0)
+script = ExtResource("8")
+
+[node name="Guard1" type="Node2D" parent="Actors"]
+position = Vector2(9900, 840)
+script = ExtResource("9")
+kind = "laser"
+half = Vector2(30, 190)
+rest_time = 1.7
+warning_time = 0.8
+danger_time = 0.9
+offset = 0.0
+clear_height = 400.0
+is_enabled = true
+
+[node name="Guard2" type="Node2D" parent="Actors"]
+position = Vector2(10240, 840)
+script = ExtResource("9")
+kind = "laser"
+half = Vector2(30, 190)
+rest_time = 1.7
+warning_time = 0.8
+danger_time = 0.9
+offset = 0.85
+clear_height = 400.0
+is_enabled = true
+
+[node name="Guard3" type="Node2D" parent="Actors"]
+position = Vector2(10580, 840)
+script = ExtResource("9")
+kind = "laser"
+half = Vector2(30, 190)
+rest_time = 1.7
+warning_time = 0.8
+danger_time = 0.9
+offset = 1.7
+clear_height = 400.0
+is_enabled = true
+
+[node name="Guard4" type="Node2D" parent="Actors"]
+position = Vector2(10920, 840)
+script = ExtResource("9")
+kind = "laser"
+half = Vector2(30, 190)
+rest_time = 1.7
+warning_time = 0.8
+danger_time = 0.9
+offset = 2.55
+clear_height = 400.0
+is_enabled = true
+
+[node name="Blaze1" type="Node2D" parent="Actors"]
+position = Vector2(16700, 740)
+script = ExtResource("9")
+kind = "fire"
+half = Vector2(170, 80)
+rest_time = 2.6
+warning_time = 1.0
+danger_time = 2.4
+offset = 0.0
+clear_height = 170.0
+is_enabled = false
+
+[node name="Blaze2" type="Node2D" parent="Actors"]
+position = Vector2(17600, 930)
+script = ExtResource("9")
+kind = "fire"
+half = Vector2(170, 80)
+rest_time = 2.6
+warning_time = 1.0
+danger_time = 2.4
+offset = 2.0
+clear_height = 170.0
+is_enabled = false
+
+[node name="Blaze3" type="Node2D" parent="Actors"]
+position = Vector2(18500, 740)
+script = ExtResource("9")
+kind = "fire"
+half = Vector2(170, 80)
+rest_time = 2.6
+warning_time = 1.0
+danger_time = 2.4
+offset = 4.0
+clear_height = 170.0
+is_enabled = false
+
+[node name="Beam1" type="Node2D" parent="Actors"]
+position = Vector2(39000, 740)
+script = ExtResource("9")
+kind = "fire"
+half = Vector2(120, 90)
+rest_time = 0.6
+warning_time = 0.6
+danger_time = 2.4
+offset = 0.0
+clear_height = 9999.0
+is_enabled = true
+
+[node name="Beam2" type="Node2D" parent="Actors"]
+position = Vector2(39640, 940)
+script = ExtResource("9")
+kind = "fire"
+half = Vector2(120, 90)
+rest_time = 0.6
+warning_time = 0.6
+danger_time = 2.4
+offset = 0.7
+clear_height = 9999.0
+is_enabled = true
+
+[node name="Beam3" type="Node2D" parent="Actors"]
+position = Vector2(40280, 740)
+script = ExtResource("9")
+kind = "fire"
+half = Vector2(120, 90)
+rest_time = 0.6
+warning_time = 0.6
+danger_time = 2.4
+offset = 1.4
+clear_height = 9999.0
+is_enabled = true
+
+[node name="Beam4" type="Node2D" parent="Actors"]
+position = Vector2(40920, 940)
+script = ExtResource("9")
+kind = "fire"
+half = Vector2(120, 90)
+rest_time = 0.6
+warning_time = 0.6
+danger_time = 2.4
+offset = 2.0999999999999996
+clear_height = 9999.0
+is_enabled = true
+
+[node name="Beam5" type="Node2D" parent="Actors"]
+position = Vector2(41560, 740)
+script = ExtResource("9")
+kind = "fire"
+half = Vector2(120, 90)
+rest_time = 0.6
+warning_time = 0.6
+danger_time = 2.4
+offset = 2.8
+clear_height = 9999.0
+is_enabled = true
+
+[node name="Beam6" type="Node2D" parent="Actors"]
+position = Vector2(42200, 940)
+script = ExtResource("9")
+kind = "fire"
+half = Vector2(120, 90)
+rest_time = 0.6
+warning_time = 0.6
+danger_time = 2.4
+offset = 3.5
+clear_height = 9999.0
+is_enabled = true
+
+[node name="Beam7" type="Node2D" parent="Actors"]
+position = Vector2(42840, 740)
+script = ExtResource("9")
+kind = "fire"
+half = Vector2(120, 90)
+rest_time = 0.6
+warning_time = 0.6
+danger_time = 2.4
+offset = 4.199999999999999
+clear_height = 9999.0
+is_enabled = true
+
+[node name="Beam8" type="Node2D" parent="Actors"]
+position = Vector2(43480, 940)
+script = ExtResource("9")
+kind = "fire"
+half = Vector2(120, 90)
+rest_time = 0.6
+warning_time = 0.6
+danger_time = 2.4
+offset = 4.8999999999999995
+clear_height = 9999.0
+is_enabled = true
+
+[node name="Beam9" type="Node2D" parent="Actors"]
+position = Vector2(44120, 740)
+script = ExtResource("9")
+kind = "fire"
+half = Vector2(120, 90)
+rest_time = 0.6
+warning_time = 0.6
+danger_time = 2.4
+offset = 5.6
+clear_height = 9999.0
+is_enabled = true
+
+[node name="Beam10" type="Node2D" parent="Actors"]
+position = Vector2(44760, 940)
+script = ExtResource("9")
+kind = "fire"
+half = Vector2(120, 90)
+rest_time = 0.6
+warning_time = 0.6
+danger_time = 2.4
+offset = 6.3
+clear_height = 9999.0
+is_enabled = true
+
+[node name="Beam11" type="Node2D" parent="Actors"]
+position = Vector2(45400, 740)
+script = ExtResource("9")
+kind = "fire"
+half = Vector2(120, 90)
+rest_time = 0.6
+warning_time = 0.6
+danger_time = 2.4
+offset = 7.0
+clear_height = 9999.0
+is_enabled = true
+
+[node name="Beam12" type="Node2D" parent="Actors"]
+position = Vector2(46040, 940)
+script = ExtResource("9")
+kind = "fire"
+half = Vector2(120, 90)
+rest_time = 0.6
+warning_time = 0.6
+danger_time = 2.4
+offset = 7.699999999999999
+clear_height = 9999.0
+is_enabled = true
+
+[node name="Beam13" type="Node2D" parent="Actors"]
+position = Vector2(46680, 740)
+script = ExtResource("9")
+kind = "fire"
+half = Vector2(120, 90)
+rest_time = 0.6
+warning_time = 0.6
+danger_time = 2.4
+offset = 8.399999999999999
+clear_height = 9999.0
+is_enabled = true
+
+[node name="Beam14" type="Node2D" parent="Actors"]
+position = Vector2(47320, 940)
+script = ExtResource("9")
+kind = "fire"
+half = Vector2(120, 90)
+rest_time = 0.6
+warning_time = 0.6
+danger_time = 2.4
+offset = 9.1
+clear_height = 9999.0
+is_enabled = true
+
+[node name="Beam15" type="Node2D" parent="Actors"]
+position = Vector2(47960, 740)
+script = ExtResource("9")
+kind = "fire"
+half = Vector2(120, 90)
+rest_time = 0.6
+warning_time = 0.6
+danger_time = 2.4
+offset = 9.799999999999999
+clear_height = 9999.0
+is_enabled = true
+
+[node name="Pickup1" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(1200, 760)
+script = ExtResource("10")
+kind = 1
+share = 0.4
+player = NodePath("../Player")
+
+[node name="Pickup2" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(1370, 930)
+script = ExtResource("10")
+kind = 0
+share = 0.4
+player = NodePath("../Player")
+
+[node name="Pickup3" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(3900, 760)
+script = ExtResource("10")
+kind = 1
+share = 0.4
+player = NodePath("../Player")
+
+[node name="Pickup4" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(4070, 930)
+script = ExtResource("10")
+kind = 0
+share = 0.4
+player = NodePath("../Player")
+
+[node name="Pickup5" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(6300, 760)
+script = ExtResource("10")
+kind = 1
+share = 0.5
+player = NodePath("../Player")
+
+[node name="Pickup6" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(6470, 930)
+script = ExtResource("10")
+kind = 0
+share = 0.5
+player = NodePath("../Player")
+
+[node name="Pickup7" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(9200, 760)
+script = ExtResource("10")
+kind = 1
+share = 0.4
+player = NodePath("../Player")
+
+[node name="Pickup8" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(9370, 930)
+script = ExtResource("10")
+kind = 0
+share = 0.4
+player = NodePath("../Player")
+
+[node name="Pickup9" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(12600, 760)
+script = ExtResource("10")
+kind = 1
+share = 0.4
+player = NodePath("../Player")
+
+[node name="Pickup10" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(12770, 930)
+script = ExtResource("10")
+kind = 0
+share = 0.4
+player = NodePath("../Player")
+
+[node name="Pickup11" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(16300, 760)
+script = ExtResource("10")
+kind = 1
+share = 0.7
+player = NodePath("../Player")
+
+[node name="Pickup12" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(16470, 930)
+script = ExtResource("10")
+kind = 0
+share = 0.7
+player = NodePath("../Player")
+
+[node name="Prop1" type="Node2D" parent="Actors"]
+position = Vector2(600, 662)
+script = ExtResource("11")
+kind = "plant"
+
+[node name="Prop2" type="Node2D" parent="Actors"]
+position = Vector2(2700, 662)
+script = ExtResource("11")
+kind = "plant"
+
+[node name="Prop3" type="Node2D" parent="Actors"]
+position = Vector2(13200, 662)
+script = ExtResource("11")
+kind = "plant"
+
+[node name="Prop4" type="Node2D" parent="Actors"]
+position = Vector2(20500, 662)
+script = ExtResource("11")
+kind = "plant"
+
+[node name="Prop5" type="Node2D" parent="Actors"]
+position = Vector2(34960, 756)
+script = ExtResource("11")
+kind = "table"
+
+[node name="Cakes1" type="Node2D" parent="Actors"]
+position = Vector2(34845, 757)
+
+[node name="Look" type="Node2D" parent="Actors/Cakes1"]
+position = Vector2(0, -118)
+script = ExtResource("11")
+kind = "cake"
+open = true
+
+[node name="Cakes2" type="Node2D" parent="Actors"]
+position = Vector2(34950, 758)
+
+[node name="Look" type="Node2D" parent="Actors/Cakes2"]
+position = Vector2(0, -118)
+script = ExtResource("11")
+kind = "cake"
+open = true
+
+[node name="LiftDoor" parent="Actors" instance=ExtResource("12")]
+position = Vector2(4400, 690)
+verb = "Take the lift"
+
+[node name="NiaDoor" parent="Actors" instance=ExtResource("12")]
+position = Vector2(22700, 740)
+verb = "Open the door"
+
+[node name="Exit" parent="Actors" instance=ExtResource("12")]
+position = Vector2(49500, 760)
+verb = "Get to the roof"
+
+[node name="Cake" parent="Actors" instance=ExtResource("12")]
+position = Vector2(34960, 796)
+verb = "Sit down with Nia"
+
+[node name="Nia" type="Node2D" parent="Actors"]
+position = Vector2(22700, 700)
+script = ExtResource("13")
+look_id = &"nia"
+size = 0.68
+facing = -1
+mood = &"worried"
+
+[node name="Fire" type="Node2D" parent="Actors"]
+script = ExtResource("14")
+speed = 300.0
+
+[node name="level_12_note_1" parent="Actors" groups=["notes"] instance=ExtResource("12")]
+position = Vector2(2000, 965)
+verb = "Read the note"
+
+[node name="Look" type="Node2D" parent="Actors/level_12_note_1"]
+script = ExtResource("11")
+kind = "note"
+
+[node name="level_12_note_2" parent="Actors" groups=["notes"] instance=ExtResource("12")]
+position = Vector2(13600, 965)
+verb = "Read the note"
+
+[node name="Look" type="Node2D" parent="Actors/level_12_note_2"]
+script = ExtResource("11")
+kind = "note"
+
+[node name="level_12_note_3" parent="Actors" groups=["notes"] instance=ExtResource("12")]
+position = Vector2(21200, 690)
+verb = "Look at the drawing"
+
+[node name="Look" type="Node2D" parent="Actors/level_12_note_3"]
+script = ExtResource("11")
+kind = "drawing"

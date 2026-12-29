@@ -1,0 +1,34 @@
+# Level design
+
+One entry per level. Encounters are in `resources/encounters/level_XX/`, story in `data/dialogue/level_XX.json`,
+layout in `scenes/levels/level_XX.tscn`, and the order of events in `scripts/levels/level_XX.gd`. Every section begins
+with a checkpoint.
+
+| # | Place and look | Sections | What only this level has | Boss and what beats them | Music |
+|---|---|---|---|---|---|
+| 1 | Flat, rainy streets, market, depot | home, aftermath, street, chase, market, yard, boss | Chasing a van on foot | Street Enforcer: dodge slow, heavy swings | street |
+| 2 | Orange dawn, pawnshop, elevated railway | trail, ambush, shop, rail, boss | Following drawings; holding a shop for 50 s; a live rail | Gang Lieutenant: shoot or strike when leaning out of cover | rails |
+| 3 | Moonlit yard, warehouse, cells | yard, racks, cells, line, boss | Searchlights and patrols; dropping crane loads; steam | Warehouse Boss: drop a load to break the armour | warehouse |
+| 4 | Red basement and a caged ring | stairs, lockers, three rounds, boss | Survival against the clock, then an electrified floor | The Butcher: only heavy attacks wear the armour down | club |
+| 5 | Steelworks, foundry, motorway | gate, foundry, convoy, lorry, boss | Grenades; a fight on a moving lorry; being run at by a car | Rico: close the distance between bursts | industry |
+| 6 | Rainy police annex, archive, halls | annex, records, halls, motor_pool, boss | Cameras; working out the right file from three clues; squads | Commander Hayes: get past the shield, which returns with each squad | hideout |
+| 7 | Boarded-up old streets and purple roofs | street, block, roofs, tower, boss | Jumping between roofs | Razor: short strings, then parry the answer | rooftops |
+| 8 | Harbour, container yard, ship | pier, barges, stacks, ship, valves, boss | Riding barges; swinging containers; sinking a ship | Dockmaster: fight between lanes of moving cargo | docks |
+| 9 | Red and gold casino, vault, lounge | entrance, floor, vault, lounge, boss | A wheel that changes the rules with every wave | The Collector: attack while the rule favours you | casino |
+| 10 | Grey compound, bunker, cells | wall, courtyard, sector, cells, boss | Wall guns, laser gates, and fighting in the dark | Blackout: watch for eyes, listen for warnings | fortress |
+| 11 | Old garage, fire, bridge in the rain | reunion, ambush, fire, yard, bridge, boss | A peaceful reunion; an ambush with emptied guns; outrunning a fire | Victor Cross: his own moves and Ghost Fury back at him | betrayal |
+| 12 | Marble lobby, lift, burning penthouse, home | lobby, lift, gallery, boss, rescue, escape, home | A fight in a rising lift; leading Nia out; a playable epilogue | Don Alessandro: guards, blade cane, then a burning hall | finale, final_boss, ending |
+
+## Pacing
+
+Each level alternates walking, a rule to learn, a fight that uses it, and a story beat. Difficulty changes who
+appears in a wave, how fast they act and how much is picked up, never enemy health.
+
+**Length.** The test bot, which reads no text, needs 4 to 6 minutes per level. The owner took 9 min 40 s for Level 1, where the bot
+took 4.2. If that ratio holds, a level lasts 9 to 13 minutes and the campaign a little over two hours, plus story scenes. The GDD aims
+for 30 minutes per level but says to lengthen levels only after the shorter version has been reviewed.
+
+## Playtest notes
+
+Only a bot has played Levels 2 to 12. Boss fights were tuned until it won most attempts on Medium and some on Hard.
+Whether the levels are fun, fair and clear to a person is unknown.

@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_move.gd" id="1_wvhy2"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="2_ayh73"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="3_xrem1"]
+
+[sub_resource type="Resource" id="Resource_5ka36"]
+script = ExtResource("2_ayh73")
+startup = 1.0
+active = 0.0
+recovery = 1.0
+knockback = 200.0
+depth_reach = 38.0
+lunge = 120.0
+
+[sub_resource type="Resource" id="Resource_5sytk"]
+script = ExtResource("1_wvhy2")
+kind = 1
+attack = SubResource("Resource_5ka36")
+damage = 5.0
+reach = 0.0
+distance = Vector2(300, 800)
+weight = 2.0
+shots = 6
+shot_interval = 0.13
+shot_speed = 900.0
+
+[sub_resource type="Resource" id="Resource_6cc3p"]
+script = ExtResource("2_ayh73")
+startup = 0.8
+active = 0.0
+recovery = 0.7
+knockback = 200.0
+depth_reach = 38.0
+lunge = 120.0
+
+[sub_resource type="Resource" id="Resource_iog0q"]
+script = ExtResource("1_wvhy2")
+kind = 4
+attack = SubResource("Resource_6cc3p")
+damage = 14.0
+reach = 0.0
+distance = Vector2(250, 800)
+can_parry = false
+needs_line = false
+blast_radius = 210.0
+
+[sub_resource type="Resource" id="Resource_fyauf"]
+script = ExtResource("2_ayh73")
+kind = 1
+startup = 0.85
+active = 0.13
+recovery = 0.9
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 260.0
+
+[sub_resource type="Resource" id="Resource_0i7nn"]
+script = ExtResource("1_wvhy2")
+attack = SubResource("Resource_fyauf")
+damage = 15.0
+reach = 190.0
+distance = Vector2(0, 165)
+can_parry = false
+
+[resource]
+script = ExtResource("3_xrem1")
+id = &"heavy_gunner"
+display_name = "Heavy Gunner"
+moves = Array[ExtResource("1_wvhy2")]([SubResource("Resource_5sytk"), SubResource("Resource_iog0q"), SubResource("Resource_0i7nn")])
+health = 520.0
+armour = 70.0
+poise = 95.0
+stagger_guard = 3.0
+fury_damage_scale = 0.6
+is_boss = true
+shows_boss_bar = true
+walk_speed = 130.0
+run_speed = 230.0
+waiting_distance = 480.0
+cooldown = 1.9
+size = 1.25
+weapon = &"rifle"

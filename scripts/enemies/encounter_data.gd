@@ -4,6 +4,10 @@ extends Resource
 
 @export var title: String
 @export var waves: Array[EncounterWave] = []
+## Clothing of everyone in it, from Cast.OUTFITS. Empty keeps each enemy's own look.
+@export var outfit: StringName
+## Above 0, waves repeat until this many seconds have passed.
+@export var survive_seconds: float = 0.0
 
 
 ## A single enemy, used for practice and tests.

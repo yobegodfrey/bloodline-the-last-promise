@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_fe0ta"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_wb1gv"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_vlnth"]
+[ext_resource type="Resource" path="res://resources/enemies/rifleman.tres" id="4_hlwbh"]
+[ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="5_ia8xe"]
+[ext_resource type="Resource" path="res://resources/enemies/shield_bearer.tres" id="6_wnp5s"]
+
+[sub_resource type="Resource" id="Resource_ucqck"]
+script = ExtResource("3_vlnth")
+enemy = ExtResource("4_hlwbh")
+
+[sub_resource type="Resource" id="Resource_ocvx4"]
+script = ExtResource("3_vlnth")
+enemy = ExtResource("5_ia8xe")
+
+[sub_resource type="Resource" id="Resource_hle62"]
+script = ExtResource("2_wb1gv")
+entries = Array[ExtResource("3_vlnth")]([SubResource("Resource_ucqck"), SubResource("Resource_ocvx4")])
+
+[sub_resource type="Resource" id="Resource_l15dc"]
+script = ExtResource("3_vlnth")
+enemy = ExtResource("4_hlwbh")
+
+[sub_resource type="Resource" id="Resource_hwml8"]
+script = ExtResource("3_vlnth")
+enemy = ExtResource("6_wnp5s")
+
+[sub_resource type="Resource" id="Resource_ba0nk"]
+script = ExtResource("2_wb1gv")
+entries = Array[ExtResource("3_vlnth")]([SubResource("Resource_l15dc"), SubResource("Resource_hwml8")])
+
+[sub_resource type="Resource" id="Resource_226fi"]
+script = ExtResource("3_vlnth")
+enemy = ExtResource("4_hlwbh")
+count = 2
+
+[sub_resource type="Resource" id="Resource_6x0jv"]
+script = ExtResource("3_vlnth")
+enemy = ExtResource("5_ia8xe")
+
+[sub_resource type="Resource" id="Resource_wdhj2"]
+script = ExtResource("2_wb1gv")
+entries = Array[ExtResource("3_vlnth")]([SubResource("Resource_226fi"), SubResource("Resource_6x0jv")])
+
+[resource]
+script = ExtResource("1_fe0ta")
+title = "Gate crew"
+waves = Array[ExtResource("2_wb1gv")]([SubResource("Resource_hle62"), SubResource("Resource_ba0nk"), SubResource("Resource_wdhj2")])
+outfit = &"factory"

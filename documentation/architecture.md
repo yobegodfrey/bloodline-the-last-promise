@@ -106,7 +106,7 @@ speed when the game pauses or the scene ends.
 | `Enemy` | Body: states, movement, stagger, knockdown, shield, death |
 | `EnemyBrain` | Patrol, detection, positioning, choice of move, dodging and blocking |
 | `EnemyAttack` | Warning, strike, recovery and follow-ups of one `EnemyMove` |
-| `Boss` | Adds an introduction and phases. Everything specific to one boss is in its `BossData` |
+| `Boss` | Adds an introduction and phases. Cover, helpers, returning armour, shields and counterattacks are switched on per phase in its `BossData` |
 | `EncounterDirector` | Waves, spawn points, waiting positions, and whose turn it is to attack |
 
 A new enemy type or boss normally needs only a new resource, not code.
@@ -127,15 +127,18 @@ A new enemy type or boss normally needs only a new resource, not code.
   as a plain sequence: `await talk("street")`, `await fight(...)`, `await reach(x)`, `await use(door)`.
 - Restarting reloads the whole scene from the save, so no half-finished state can survive a defeat.
 - `DialoguePlayer` shows scenes from `data/dialogue/<level>.json`: text, speaker, mood, picture and sound.
-- `Chase` runs the van; `RollingHazard` is what its crew throws.
+- Levels 2 to 12 inherit `scenes/levels/story_level.tscn`, which holds the camera, HUD, menus and director. A level scene adds only its own scenery and objects.
+- Reusable pieces, all in `scripts/levels/`: `HazardZone` (steam, lasers, live floor, fire, bullets), `WatchLight`, `FallingLoad`, `RollingHazard`, `Gap`, `MovingPlatform`, `FireFront`, `Darkness`, `RuleWheel`, `Companion`, `LoopScroller` and `Chase`.
+- Every hazard marks its area and warns before it hurts. Falls cost health but never the last of it.
+- `Level.count()` tallies things for the optional objectives. `tallies` and `limits` in `campaign.json` say what completes them.
+- `Cast.OUTFITS` dresses the same enemy types differently in each part of the city.
 - `goal` drives the HUD arrow and the test bot, so if the bot can finish a level, the arrow leads a player there too.
 
 ## Progression
 
 - `WeaponProgress.build()` returns a copy of a weapon with mastery and upgrades applied. Weapon files never change.
 - `ProgressTracker` awards mastery and parts, in story levels only. One swing or shot counts once.
-- `Campaign` reads `data/missions/campaign.json`: the twelve levels, their goals, notes and optional objectives. A level
-  without a `scene` shows as "Coming later".
+- `Campaign` reads `data/missions/campaign.json`: the twelve levels, their goals, notes and optional objectives..
 - Finishing earns one star. Meeting 2 of the 5 goals earns two stars, and 4 of 5 earns three. The numbers need playtesting.
 - "New game" erases the campaign. Level selection replays a level and keeps everything earned.
 
@@ -147,8 +150,9 @@ top one, and focus returns to the button that opened it. `suite_progress` walks 
 ## Art
 
 Everything is drawn by code in one ink-and-flat-colour style. `Cast` holds each character's look, `Pose` the joint
-angles, and `FigureArt` draws them. Fights, portraits and comic panels share these, so clothes and tattoos always match.
-`StreetArt` blocks are drawn near the camera only; keeping them all used 398 MB of video memory instead of 174 MB.
+angles, and `FigureArt` draws them. Pictures for story scenes are described as data in
+`data/dialogue/pictures.json`. Fights, portraits and comic panels share these, so clothes and tattoos always match.
+`SceneryBlock` (streets, rooms and outdoor places) draws near the camera only; keeping them all used 398 MB of video memory instead of 174 MB.
 
 ## Combat data
 

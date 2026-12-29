@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_qdor4"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_3rbtm"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_6bllq"]
+[ext_resource type="Resource" path="res://resources/enemies/dockmaster.tres" id="4_bk88h"]
+
+[sub_resource type="Resource" id="Resource_b4gu7"]
+script = ExtResource("3_6bllq")
+enemy = ExtResource("4_bk88h")
+
+[sub_resource type="Resource" id="Resource_g7ct1"]
+script = ExtResource("2_3rbtm")
+entries = Array[ExtResource("3_6bllq")]([SubResource("Resource_b4gu7")])
+
+[resource]
+script = ExtResource("1_qdor4")
+title = "The Dockmaster"
+waves = Array[ExtResource("2_3rbtm")]([SubResource("Resource_g7ct1")])
+outfit = &"docks"

@@ -41,3 +41,6 @@ enum Slot { MELEE, RANGED }
 @export var color: Color = Color(0.6, 0.4, 0.3)
 @export var size: float = 1.0
 @export var weapon_length: float = 0.0
+@export_group("Look")
+## Weapon from WeaponArt. Empty means bare hands, or the default for this type.
+@export var weapon: StringName

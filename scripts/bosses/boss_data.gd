@@ -5,3 +5,9 @@ extends EnemyData
 @export var phases: Array[BossPhase] = []
 @export var subtitle: String
 @export var defeat_line: String
+
+@export_group("Armour")
+## Light attacks and bullets cannot wear his armour down.
+@export var heavy_armour: bool = false
+## Seconds until broken armour returns. 0 means never.
+@export var armour_return: float = 0.0

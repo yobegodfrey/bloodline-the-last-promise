@@ -1,0 +1,51 @@
+{
+	"opening": [
+		{"picture": "dawn_street", "text": "Saturday. He has not slept. The van left tyre marks, then nothing."},
+		{"picture": "dawn_street", "speaker": "mabullet", "mood": "determined", "text": "Van six. One passenger. Somebody on this street saw it."}
+	],
+	"drawing": [
+		{"picture": "drawing_van", "text": "Yellow crayon, blue crayon. A van, and a number."},
+		{"speaker": "mabullet", "mood": "tender", "text": "Nia. You're drawing me a map."},
+		{"picture": "drawing_tracks", "text": "On the back: a train on stilts."},
+		{"speaker": "mabullet", "mood": "determined", "text": "The elevated line. Good girl."}
+	],
+	"ambush": [
+		{"speaker": "thug", "mood": "angry", "text": "That's him! Lieutenant pays double if he never reaches the tracks!"},
+		{"speaker": "mabullet", "mood": "determined", "text": "Tell him to come and pay it himself."}
+	],
+	"witness": [
+		{"speaker": "witness", "mood": "worried", "text": "I saw nothing. But if I had, I'd have seen it stop at Moreau's."},
+		{"speaker": "mabullet", "mood": "neutral", "text": "The pawnshop. Is it still open?"},
+		{"speaker": "witness", "mood": "worried", "text": "Moreau never closes. Moreau's too curious."}
+	],
+	"dez": [
+		{"picture": "pawnshop", "speaker": "dez", "mood": "worried", "text": "We're clos... oh. Oh no. Mabullet. You look terrible."},
+		{"picture": "pawnshop", "speaker": "mabullet", "mood": "determined", "text": "My daughter, Dez. A van stopped here."},
+		{"picture": "pawnshop", "speaker": "dez", "mood": "worried", "text": "They sold me a phone. It had her drawing in the case. I was going to call you!"},
+		{"picture": "pawnshop", "speaker": "mabullet", "mood": "angry", "text": "When?"},
+		{"picture": "pawnshop", "speaker": "dez", "mood": "shocked", "text": "Is this the best time? There are men at my door.", "sound": "knock"}
+	],
+	"dez_after": [
+		{"picture": "pawnshop", "speaker": "dez", "mood": "shocked", "text": "My clocks! Do you know what a mantel clock costs?"},
+		{"picture": "pawnshop", "speaker": "mabullet", "mood": "neutral", "text": "You owe me a life, Dez. I'll take a name instead."},
+		{"picture": "pawnshop", "speaker": "dez", "mood": "worried", "text": "The Lieutenant. He hires the drivers. His yard is at the end of the tracks."},
+		{"picture": "pawnshop", "speaker": "dez", "mood": "tender", "text": "She drew you with a cape, you know. Go and get her."}
+	],
+	"boss_before": [
+		{"picture": "lieutenant", "speaker": "gang_lieutenant", "mood": "angry", "text": "That's far enough! You know how many people work for me?"},
+		{"picture": "lieutenant", "speaker": "mabullet", "mood": "determined", "text": "Fewer than this morning."},
+		{"picture": "lieutenant", "speaker": "gang_lieutenant", "mood": "angry", "text": "Boys! Somebody earn their money!"}
+	],
+	"boss_after": [
+		{"picture": "lieutenant_down", "speaker": "mabullet", "mood": "angry", "text": "Van six. Where did it go?"},
+		{"picture": "lieutenant_down", "speaker": "gang_lieutenant", "mood": "worried", "text": "The old warehouse by the river! They change vans there!"},
+		{"picture": "lieutenant_down", "speaker": "gang_lieutenant", "mood": "worried", "text": "They asked her about a book. A ledger. She just kept drawing."},
+		{"picture": "lieutenant_down", "speaker": "mabullet", "mood": "worried", "text": "A ledger. Again with the ledger."}
+	],
+	"ending": [
+		{"picture": "taken_dez", "text": "Behind him, across town, a shop bell rings once.", "sound": "door"},
+		{"picture": "taken_dez", "speaker": "thug", "mood": "angry", "text": "Dez Moreau? You talk too much."},
+		{"picture": "dawn_street", "text": "His phone buzzes. No voice. Only clocks, breaking."},
+		{"picture": "dawn_street", "speaker": "mabullet", "mood": "angry", "text": "Dez."}
+	]
+}

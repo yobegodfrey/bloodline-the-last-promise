@@ -48,3 +48,22 @@ static func get_goals(level: Dictionary, run: Dictionary) -> Dictionary:
 static func rate(level: Dictionary, run: Dictionary) -> int:
 	var met: int = get_goals(level, run).values().count(true)
 	return 3 if met >= THREE_STARS else (2 if met >= TWO_STARS else 1)
+
+
+## The built level after this one, or nothing at the end of the campaign.
+static func get_following(id: String) -> Dictionary:
+	for i: int in get_levels().size() - 1:
+		if get_levels()[i].id == id and is_built(get_levels()[i + 1]):
+			return get_levels()[i + 1]
+	return {}
+
+
+## Where Continue leads: the current checkpoint, or else the first open level that is not finished yet.
+static func get_continue() -> Dictionary:
+	if SaveManager.data.checkpoint != "":
+		return get_level(SaveManager.data.current_level)
+	for i: int in get_levels().size():
+		var level: Dictionary = get_levels()[i]
+		if is_built(level) and is_unlocked(i) and not SaveManager.data.levels.has(level.id):
+			return level if i > 0 else {}
+	return {}

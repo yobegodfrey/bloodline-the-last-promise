@@ -10,16 +10,126 @@
 				{"id": "level_01_note_3", "title": "Unsigned letter", "text": "He has the ledger. He always had it. Take the girl and he will bring it to you."}
 			]
 		},
-		{"id": "level_02", "title": "Blood on the Streets", "act": "Act I: The Kidnapping", "boss": "Gang Lieutenant"},
-		{"id": "level_03", "title": "Broken Promises", "act": "Act I: The Kidnapping", "boss": "Warehouse Boss"},
-		{"id": "level_04", "title": "No Way Back", "act": "Act II: The Underworld", "boss": "The Butcher"},
-		{"id": "level_05", "title": "Concrete Jungle", "act": "Act II: The Underworld", "boss": "Rico"},
-		{"id": "level_06", "title": "The Informant", "act": "Act II: The Underworld", "boss": "Commander Hayes"},
-		{"id": "level_07", "title": "Dead City", "act": "Act III: War for the City", "boss": "Razor"},
-		{"id": "level_08", "title": "The Shipment", "act": "Act III: War for the City", "boss": "Dockmaster"},
-		{"id": "level_09", "title": "No Surrender", "act": "Act III: War for the City", "boss": "The Collector"},
-		{"id": "level_10", "title": "The Fortress", "act": "Act IV: The Final Reckoning", "boss": "Blackout"},
-		{"id": "level_11", "title": "The Betrayal", "act": "Act IV: The Final Reckoning", "boss": "Victor Cross"},
-		{"id": "level_12", "title": "Bloodline", "act": "Act IV: The Final Reckoning", "boss": "Don Alessandro"}
+		{
+			"id": "level_02", "title": "Blood on the Streets", "act": "Act I: The Kidnapping", "boss": "Gang Lieutenant",
+			"scene": "res://scenes/levels/level_02.tscn", "par_minutes": 14, "par_damage": 220, "par_combo": 14,
+			"objectives": {"guns": "Defeat 8 enemies with guns", "notes": "Find both notes and Nia's drawing"},
+			"tallies": {"guns": ["ranged", 8]},
+			"collectibles": [
+				{"id": "level_02_note_1", "title": "Lookout's list", "text": "Tall, locs, red bracelet. Do not go near him alone. Do not go near him in twos."},
+				{"id": "level_02_note_2", "title": "Drawing: the driver", "text": "A man with a very big nose. Underneath, in crayon: HE SNORES."},
+				{"id": "level_02_note_3", "title": "Pay sheet", "text": "Drivers, lookouts, one phone for V. Who is V?"}
+			]
+		},
+		{
+			"id": "level_03", "title": "Broken Promises", "act": "Act I: The Kidnapping", "boss": "Warehouse Boss",
+			"scene": "res://scenes/levels/level_03.tscn", "par_minutes": 14, "par_damage": 240, "par_combo": 15,
+			"objectives": {"quiet": "Reach the side door without an alarm", "loads": "Drop loads on 4 enemies", "notes": "Find both notes and Nia's drawing"},
+			"tallies": {"loads": ["loads", 4]}, "limits": {"quiet": ["alarms", 0]},
+			"collectibles": [
+				{"id": "level_03_note_1", "title": "Shift rota", "text": "Nights are double pay. Nobody asks what is in bay seven. Nobody asks who."},
+				{"id": "level_03_note_2", "title": "Drawing: the crane", "text": "A crane drawn as a giraffe. It is smiling. The boxes are not."},
+				{"id": "level_03_note_3", "title": "Crossed-out docket", "text": "One child, yellow coat. Moved on early. Someone rang ahead to say he was coming."}
+			]
+		},
+		{
+			"id": "level_04", "title": "No Way Back", "act": "Act II: The Underworld", "boss": "The Butcher",
+			"scene": "res://scenes/levels/level_04.tscn", "par_minutes": 14, "par_damage": 260, "par_combo": 18,
+			"objectives": {"blades": "Win without firing a gun", "parries": "Parry 8 attacks", "notes": "Find both notes and Nia's drawing"},
+			"tallies": {"parries": ["parries", 8]}, "limits": {"blades": ["shots", 0]},
+			"collectibles": [
+				{"id": "level_04_note_1", "title": "Old fight poster", "text": "MABULLET, eleven years younger, unsmiling. Someone has kept it clean."},
+				{"id": "level_04_note_2", "title": "House rules", "text": "One: no refunds. Two: the winner gets one honest answer. Three: nobody wins."},
+				{"id": "level_04_note_3", "title": "Drawing: a crowd", "text": "Hundreds of round heads with open mouths. One of them is wearing a cape."}
+			]
+		},
+		{
+			"id": "level_05", "title": "Concrete Jungle", "act": "Act II: The Underworld", "boss": "Rico",
+			"scene": "res://scenes/levels/level_05.tscn", "par_minutes": 14, "par_damage": 260, "par_combo": 16,
+			"objectives": {"blasts": "Defeat 4 enemies with explosions", "notes": "Find both notes and Nia's drawing"},
+			"tallies": {"blasts": ["explosive", 4]},
+			"collectibles": [
+				{"id": "level_05_note_1", "title": "Road permit", "text": "Convoy cleared through every checkpoint until dawn. Stamped by the police commander."},
+				{"id": "level_05_note_2", "title": "Rico's rules", "text": "Do not eat in the cars. Do not bleed in the cars. Do not touch THE car."},
+				{"id": "level_05_note_3", "title": "Drawing: smoke", "text": "Five chimneys and a cloud with a frown. She has written: smells like pennies."}
+			]
+		},
+		{
+			"id": "level_06", "title": "The Informant", "act": "Act II: The Underworld", "boss": "Commander Hayes",
+			"scene": "res://scenes/levels/level_06.tscn", "par_minutes": 14, "par_damage": 280, "par_combo": 16,
+			"objectives": {"unseen": "Reach the back door without an alarm", "right_file": "Open the right cabinet first time", "notes": "Find both notes and Nia's drawing"},
+			"tallies": {"right_file": ["right_file", 1]}, "limits": {"unseen": ["alarms", 0]},
+			"collectibles": [
+				{"id": "level_06_note_1", "title": "Camera fault report", "text": "The yard cameras sweep too slowly. Reported nine times. Budget refused nine times."},
+				{"id": "level_06_note_2", "title": "Drawing: a policeman", "text": "He has a badge, a big hat, and money falling out of his pocket."},
+				{"id": "level_06_note_3", "title": "Unsigned complaint", "text": "I joined to help people. I would like to be moved to somewhere that still does."}
+			]
+		},
+		{
+			"id": "level_07", "title": "Dead City", "act": "Act III: War for the City", "boss": "Razor",
+			"scene": "res://scenes/levels/level_07.tscn", "par_minutes": 13, "par_damage": 280, "par_combo": 18,
+			"objectives": {"steady": "Never fall between the roofs", "parries": "Parry 10 attacks", "notes": "Find both notes and Nia's drawing"},
+			"tallies": {"parries": ["parries", 10]}, "limits": {"steady": ["falls", 0]},
+			"collectibles": [
+				{"id": "level_07_note_1", "title": "Eviction notice", "text": "Every flat on the block, one landlord. The address is a casino."},
+				{"id": "level_07_note_2", "title": "Razor's school report", "text": "Bright. Quick. Would do well with somebody to look up to."},
+				{"id": "level_07_note_3", "title": "Drawing: a roof", "text": "The whole city, very small, and a girl looking down at it. She is not scared."}
+			]
+		},
+		{
+			"id": "level_08", "title": "The Shipment", "act": "Act III: War for the City", "boss": "Dockmaster",
+			"scene": "res://scenes/levels/level_08.tscn", "par_minutes": 15, "par_damage": 300, "par_combo": 16,
+			"objectives": {"dry": "Never fall in the water", "shotgun": "Defeat 6 enemies with the shotgun", "notes": "Find both notes and Nia's drawing"},
+			"tallies": {"shotgun": ["shotgun", 6]}, "limits": {"dry": ["falls", 0]},
+			"collectibles": [
+				{"id": "level_08_note_1", "title": "Bill of lading", "text": "400 crates, farm tools. Handle with care. Do not drop. Do not open. Do not smoke."},
+				{"id": "level_08_note_2", "title": "Stevedore's letter", "text": "My son thinks I load bananas. Let him think it a little longer."},
+				{"id": "level_08_note_3", "title": "Drawing: waves", "text": "Fish wearing yellow coats. One of them is holding a tiny pencil."}
+			]
+		},
+		{
+			"id": "level_09", "title": "No Surrender", "act": "Act III: War for the City", "boss": "The Collector",
+			"scene": "res://scenes/levels/level_09.tscn", "par_minutes": 15, "par_damage": 320, "par_combo": 20,
+			"objectives": {"dodges": "Dodge 10 attacks perfectly", "notes": "Find both notes and Nia's drawing"},
+			"tallies": {"dodges": ["dodges", 10]},
+			"collectibles": [
+				{"id": "level_09_note_1", "title": "Dealer's tip", "text": "The wheel is honest. That is the frightening part."},
+				{"id": "level_09_note_2", "title": "Loan slip", "text": "Lent to V.C. nine years ago: one safe key, one hour. Never repaid."},
+				{"id": "level_09_note_3", "title": "Drawing: playing cards", "text": "The king looks like Dad. The queen looks like Mum. The joker has three rings."}
+			]
+		},
+		{
+			"id": "level_10", "title": "The Fortress", "act": "Act IV: The Final Reckoning", "boss": "Blackout",
+			"scene": "res://scenes/levels/level_10.tscn", "par_minutes": 15, "par_damage": 340, "par_combo": 18,
+			"objectives": {"unseen": "Pass the wall without an alarm", "surprise": "Defeat 3 guards before they notice you", "notes": "Find both notes and Nia's drawing"},
+			"tallies": {"surprise": ["unaware", 3]}, "limits": {"unseen": ["alarms", 0]},
+			"collectibles": [
+				{"id": "level_10_note_1", "title": "Standing orders", "text": "If the lights fail, do not call out. Blackout does not like it when you call out."},
+				{"id": "level_10_note_2", "title": "Kitchen note", "text": "The girl in cell nine will not eat peas. Mr Cross says do not make her."},
+				{"id": "level_10_note_3", "title": "Drawing: nine days", "text": "Nine suns in a row. Beside the last one: HE IS NEARLY HERE."}
+			]
+		},
+		{
+			"id": "level_11", "title": "The Betrayal", "act": "Act IV: The Final Reckoning", "boss": "Victor Cross",
+			"scene": "res://scenes/levels/level_11.tscn", "par_minutes": 14, "par_damage": 360, "par_combo": 18,
+			"objectives": {"memories": "Look at all three memories", "unburnt": "Never let the fire catch you", "notes": "Find both notes and Nia's drawing"},
+			"tallies": {"memories": ["memories", 3]}, "limits": {"unburnt": ["burns", 0]},
+			"collectibles": [
+				{"id": "level_11_note_1", "title": "Letter never sent", "text": "Brother, I have written this forty times. It never gets shorter."},
+				{"id": "level_11_note_2", "title": "Garage accounts", "text": "Year one: loss. Year two: loss. Year three: best year of my life. V."},
+				{"id": "level_11_note_3", "title": "Drawing: two boys", "text": "Two boys on a bridge, holding hands, about to jump. He must have told her."}
+			]
+		},
+		{
+			"id": "level_12", "title": "Bloodline", "act": "Act IV: The Final Reckoning", "boss": "Don Alessandro",
+			"scene": "res://scenes/levels/level_12.tscn", "par_minutes": 16, "par_damage": 380, "par_combo": 20,
+			"objectives": {"fury": "Unleash Ghost Fury 3 times", "unburnt": "Never let the fire catch you", "notes": "Find both notes and Nia's drawing"},
+			"tallies": {"fury": ["fury", 3]}, "limits": {"unburnt": ["burns", 0]},
+			"collectibles": [
+				{"id": "level_12_note_1", "title": "Visitor book", "text": "Every judge in the city has signed it. Tonight the last page is blank."},
+				{"id": "level_12_note_2", "title": "The Don's diary", "text": "I had a son once. Then I had soldiers. I cannot say when it changed."},
+				{"id": "level_12_note_3", "title": "Drawing: a list", "text": "THINGS TO DO WHEN DAD COMES. 1. Hug. 2. Cake. 3. Ask him."}
+			]
+		}
 	]
 }

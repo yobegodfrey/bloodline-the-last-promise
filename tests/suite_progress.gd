@@ -237,7 +237,7 @@ func _test_level_select() -> void:
 	menu.open()
 	check(menu._buttons.size() == 12 and "Not finished" in menu._buttons[0].text, "all twelve levels are listed")
 	menu._buttons[1].pressed.emit()
-	check(picked.is_empty() and "still being made" in menu._status.text, "levels in production say so")
+	check(picked.is_empty() and "Finish The Last Night first" in menu._status.text, "a locked level says what opens it")
 	await tap_button(JOY_BUTTON_A)
 	check("Hard" in menu._difficulty_button.text, "the difficulty can be changed")
 	await tap_button(JOY_BUTTON_DPAD_DOWN)

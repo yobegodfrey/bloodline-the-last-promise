@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_4iisf"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_aoy5g"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_4g0hr"]
+[ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="4_hcoj8"]
+[ext_resource type="Resource" path="res://resources/enemies/grenadier.tres" id="5_ksxgx"]
+[ext_resource type="Resource" path="res://resources/enemies/bruiser.tres" id="6_n02td"]
+[ext_resource type="Resource" path="res://resources/enemies/assassin.tres" id="7_mlmyr"]
+[ext_resource type="Resource" path="res://resources/enemies/elite_fighter.tres" id="8_xomm7"]
+[ext_resource type="Resource" path="res://resources/enemies/rifleman.tres" id="9_u727n"]
+
+[sub_resource type="Resource" id="Resource_w7fbh"]
+script = ExtResource("3_4g0hr")
+enemy = ExtResource("4_hcoj8")
+count = 2
+
+[sub_resource type="Resource" id="Resource_ljljq"]
+script = ExtResource("3_4g0hr")
+enemy = ExtResource("5_ksxgx")
+
+[sub_resource type="Resource" id="Resource_jnrfx"]
+script = ExtResource("2_aoy5g")
+entries = Array[ExtResource("3_4g0hr")]([SubResource("Resource_w7fbh"), SubResource("Resource_ljljq")])
+
+[sub_resource type="Resource" id="Resource_8gb6s"]
+script = ExtResource("3_4g0hr")
+enemy = ExtResource("6_n02td")
+
+[sub_resource type="Resource" id="Resource_8dl5p"]
+script = ExtResource("3_4g0hr")
+enemy = ExtResource("7_mlmyr")
+
+[sub_resource type="Resource" id="Resource_ccj1n"]
+script = ExtResource("2_aoy5g")
+entries = Array[ExtResource("3_4g0hr")]([SubResource("Resource_8gb6s"), SubResource("Resource_8dl5p")])
+
+[sub_resource type="Resource" id="Resource_4xwkr"]
+script = ExtResource("3_4g0hr")
+enemy = ExtResource("8_xomm7")
+
+[sub_resource type="Resource" id="Resource_fnjn6"]
+script = ExtResource("3_4g0hr")
+enemy = ExtResource("5_ksxgx")
+
+[sub_resource type="Resource" id="Resource_oasfo"]
+script = ExtResource("3_4g0hr")
+enemy = ExtResource("9_u727n")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_asgbn"]
+script = ExtResource("2_aoy5g")
+entries = Array[ExtResource("3_4g0hr")]([SubResource("Resource_4xwkr"), SubResource("Resource_fnjn6"), SubResource("Resource_oasfo")])
+
+[resource]
+script = ExtResource("1_4iisf")
+title = "Hot work"
+waves = Array[ExtResource("2_aoy5g")]([SubResource("Resource_jnrfx"), SubResource("Resource_ccj1n"), SubResource("Resource_asgbn")])
+outfit = &"factory"

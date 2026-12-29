@@ -4,10 +4,13 @@ extends Node
 
 var checks: int = 0
 var failures: int = 0
+## The name it was started with.
+var suite_name: String = ""
 
 
 ## Runs the suite against default settings in a scratch file, never the player's own.
-func run_isolated(suite_name: String) -> void:
+func run_isolated(new_name: String) -> void:
+	suite_name = new_name
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	SettingsManager.file_path = "user://test_settings_%s.cfg" % suite_name
 	SettingsManager.reset_values()

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_bnrrb"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_d43k1"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_bh27m"]
+[ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="4_ucdnn"]
+[ext_resource type="Resource" path="res://resources/enemies/shield_bearer.tres" id="5_uellr"]
+[ext_resource type="Resource" path="res://resources/enemies/gunman.tres" id="6_8sftp"]
+
+[sub_resource type="Resource" id="Resource_imkki"]
+script = ExtResource("3_bh27m")
+enemy = ExtResource("4_ucdnn")
+count = 2
+
+[sub_resource type="Resource" id="Resource_8ahs1"]
+script = ExtResource("2_d43k1")
+entries = Array[ExtResource("3_bh27m")]([SubResource("Resource_imkki")])
+
+[sub_resource type="Resource" id="Resource_6kbab"]
+script = ExtResource("3_bh27m")
+enemy = ExtResource("5_uellr")
+
+[sub_resource type="Resource" id="Resource_cnb12"]
+script = ExtResource("3_bh27m")
+enemy = ExtResource("6_8sftp")
+
+[sub_resource type="Resource" id="Resource_gm175"]
+script = ExtResource("2_d43k1")
+entries = Array[ExtResource("3_bh27m")]([SubResource("Resource_6kbab"), SubResource("Resource_cnb12")])
+
+[resource]
+script = ExtResource("1_bnrrb")
+title = "Side door"
+waves = Array[ExtResource("2_d43k1")]([SubResource("Resource_8ahs1"), SubResource("Resource_gm175")])
+outfit = &"warehouse"

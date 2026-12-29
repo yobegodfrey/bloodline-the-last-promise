@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_jof7v"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_r2pgo"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_i7i0l"]
+[ext_resource type="Resource" path="res://resources/enemies/don_alessandro.tres" id="4_qhk4b"]
+
+[sub_resource type="Resource" id="Resource_inlkb"]
+script = ExtResource("3_i7i0l")
+enemy = ExtResource("4_qhk4b")
+
+[sub_resource type="Resource" id="Resource_ofkto"]
+script = ExtResource("2_r2pgo")
+entries = Array[ExtResource("3_i7i0l")]([SubResource("Resource_inlkb")])
+
+[resource]
+script = ExtResource("1_jof7v")
+title = "Don Alessandro"
+waves = Array[ExtResource("2_r2pgo")]([SubResource("Resource_ofkto")])
+outfit = &"palace"

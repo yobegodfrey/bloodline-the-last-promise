@@ -1,0 +1,40 @@
+{
+	"opening": [
+		{"picture": "casino_doors", "text": "The Covenant's bank wears chandeliers."},
+		{"picture": "casino_doors", "speaker": "mabullet", "mood": "determined", "text": "Table for one."}
+	],
+	"wheel": [
+		{"picture": "collector", "speaker": "collector", "mood": "laughing", "text": "Welcome! In my house, the wheel makes the rules. New wave, new rule. For everyone!"},
+		{"picture": "collector", "speaker": "mabullet", "mood": "neutral", "text": "I don't gamble."},
+		{"picture": "collector", "speaker": "collector", "mood": "happy", "text": "You walked in. That was the bet."}
+	],
+	"ledger": [
+		{"picture": "debt_book", "speaker": "mabullet", "mood": "neutral", "text": "\"One van, one driver, one month of food for a child. Paid by order of...\""},
+		{"picture": "debt_book", "speaker": "mabullet", "mood": "shocked", "text": "\"...V.C.\""},
+		{"picture": "victor_close", "text": "Rings. Jokes. Third ring of the phone. Brother."},
+		{"picture": "debt_book", "speaker": "mabullet", "mood": "sad", "text": "No. There are other names with those letters. There have to be."}
+	],
+	"lounge": [
+		{"speaker": "dealer", "mood": "neutral", "text": "The gentleman has read the book. Management regrets that nobody leaves."},
+		{"speaker": "mabullet", "mood": "angry", "text": "Management will."}
+	],
+	"lounge_after": [
+		{"speaker": "mabullet", "mood": "determined", "text": "Whoever proposed it, the Collector shook his hand."}
+	],
+	"boss_before": [
+		{"picture": "collector", "speaker": "collector", "mood": "happy", "text": "You read page forty. Good, isn't it? I do love a personal debt."},
+		{"picture": "collector", "speaker": "mabullet", "mood": "angry", "text": "Whose idea was my daughter?"},
+		{"picture": "collector", "speaker": "collector", "mood": "laughing", "text": "A friend of yours sold the idea. The Don only bought it. Shall we play?"}
+	],
+	"boss_after": [
+		{"picture": "collector_down", "speaker": "mabullet", "mood": "angry", "text": "Say the name."},
+		{"picture": "collector_down", "speaker": "collector", "mood": "worried", "text": "He'd kill me! Ask him yourself, he's been calling you for days!"},
+		{"picture": "collector_down", "speaker": "collector", "mood": "worried", "text": "The fortress! She's at the fortress, for one more night! Please!"}
+	],
+	"ending": [
+		{"picture": "casino_doors", "text": "His phone rings. He lets it ring three times.", "sound": "knock"},
+		{"picture": "victor_call", "speaker": "victor_cross", "mood": "happy", "text": "Brother! Tell me you got out."},
+		{"picture": "victor_call", "speaker": "mabullet", "mood": "neutral", "text": "I got out. I'm going for Nia. Alone."},
+		{"picture": "victor_call", "speaker": "victor_cross", "mood": "neutral", "text": "...Of course. Be careful, brother."}
+	]
+}

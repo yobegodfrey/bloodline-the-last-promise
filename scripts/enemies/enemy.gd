@@ -24,6 +24,8 @@ const STAGGER_TIME: float = 0.5
 const DOWN_TIME: float = 0.7
 const GETUP_TIME: float = 0.35
 const DEAD_TIME: float = 1.2
+## Bonus for the first blow on someone who has not noticed him.
+const SURPRISE_DAMAGE: float = 3.0
 const ATTACK_STATES: Array[State] = [State.WINDUP, State.STRIKE, State.RECOVER]
 
 @export var data: EnemyData
@@ -34,8 +36,13 @@ var state: State = State.PATROL
 ## Seconds spent in the current state.
 var time: float = 0.0
 var facing: int = -1
+## False until he has noticed Mabullet.
+var is_aware: bool = false
 var height: float = 0.0
 var shield_left: float = 0.0
+var shield_full: float = 0.0
+## Clothing from Cast.OUTFITS, set by the encounter.
+var outfit: StringName = &""
 ## Side of the player (x) and depth offset (y) where it waits. Set by the director.
 var station: Vector2 = Vector2(1.0, 0.0)
 
@@ -55,7 +62,8 @@ func _ready() -> void:
 	health.maximum = data.health
 	health.maximum_armour = data.armour
 	health.refill()
-	shield_left = data.shield
+	shield_full = data.shield
+	shield_left = shield_full
 	_poise_left = data.poise
 	hurtbox.body_height *= data.size
 	hurtbox.half_width *= data.size
@@ -88,7 +96,15 @@ func steer(direction: Vector2, speed: float) -> void:
 	_wanted = direction.limit_length(1.0) * speed * Vector2(1.0, DEPTH_RATIO)
 
 
+## Runs away, for example when the boss has fallen.
+func give_up() -> void:
+	attack.cancel()
+	hurtbox.remove_from_group(Hurtbox.GROUP)
+	change_state(State.DEAD)
+
+
 func change_state(next: State) -> void:
+	is_aware = is_aware or not next in [State.PATROL, State.DEAD]
 	state = next
 	time = 0.0
 	state_changed.emit(next)
@@ -140,7 +156,7 @@ func get_moves() -> Array[EnemyMove]:
 
 
 func get_speed_scale() -> float:
-	return 1.0
+	return director.speed_scale
 
 
 func get_cooldown() -> float:
@@ -194,6 +210,8 @@ func _intercept(hit: HitData) -> Hurtbox.Result:
 		return Hurtbox.Result.IGNORED
 	if state == State.DODGE:
 		return Hurtbox.Result.DODGED
+	if state == State.PATROL and hit.source is Player:
+		hit.damage *= SURPRISE_DAMAGE
 	if hit.is_fury or hit.kind == HitData.Kind.EXPLOSIVE or not _guards_against(hit):
 		return Hurtbox.Result.HIT
 	if hit.kind != HitData.Kind.HEAVY:

@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_s834k"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_ikoqm"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_ei7s1"]
+[ext_resource type="Resource" path="res://resources/enemies/elite_fighter.tres" id="4_d3osb"]
+[ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="5_jevy1"]
+[ext_resource type="Resource" path="res://resources/enemies/rifleman.tres" id="6_2qybc"]
+[ext_resource type="Resource" path="res://resources/enemies/bruiser.tres" id="7_emleo"]
+[ext_resource type="Resource" path="res://resources/enemies/assassin.tres" id="8_rhj6l"]
+[ext_resource type="Resource" path="res://resources/enemies/gunman.tres" id="9_mlyn0"]
+
+[sub_resource type="Resource" id="Resource_cscb1"]
+script = ExtResource("3_ei7s1")
+enemy = ExtResource("4_d3osb")
+
+[sub_resource type="Resource" id="Resource_ctli8"]
+script = ExtResource("3_ei7s1")
+enemy = ExtResource("5_jevy1")
+
+[sub_resource type="Resource" id="Resource_0p2c3"]
+script = ExtResource("2_ikoqm")
+entries = Array[ExtResource("3_ei7s1")]([SubResource("Resource_cscb1"), SubResource("Resource_ctli8")])
+
+[sub_resource type="Resource" id="Resource_tmghc"]
+script = ExtResource("3_ei7s1")
+enemy = ExtResource("6_2qybc")
+
+[sub_resource type="Resource" id="Resource_x02n7"]
+script = ExtResource("3_ei7s1")
+enemy = ExtResource("7_emleo")
+
+[sub_resource type="Resource" id="Resource_dgyyd"]
+script = ExtResource("2_ikoqm")
+entries = Array[ExtResource("3_ei7s1")]([SubResource("Resource_tmghc"), SubResource("Resource_x02n7")])
+
+[sub_resource type="Resource" id="Resource_2pqwb"]
+script = ExtResource("3_ei7s1")
+enemy = ExtResource("4_d3osb")
+
+[sub_resource type="Resource" id="Resource_1a7n2"]
+script = ExtResource("3_ei7s1")
+enemy = ExtResource("8_rhj6l")
+
+[sub_resource type="Resource" id="Resource_nf41b"]
+script = ExtResource("3_ei7s1")
+enemy = ExtResource("9_mlyn0")
+
+[sub_resource type="Resource" id="Resource_21v2f"]
+script = ExtResource("2_ikoqm")
+entries = Array[ExtResource("3_ei7s1")]([SubResource("Resource_2pqwb"), SubResource("Resource_1a7n2"), SubResource("Resource_nf41b")])
+
+[resource]
+script = ExtResource("1_s834k")
+title = "Doormen in silk"
+waves = Array[ExtResource("2_ikoqm")]([SubResource("Resource_0p2c3"), SubResource("Resource_dgyyd"), SubResource("Resource_21v2f")])
+outfit = &"casino"

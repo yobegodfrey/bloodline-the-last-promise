@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_ymoah"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_lrdaj"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_rim5w"]
+[ext_resource type="Resource" path="res://resources/enemies/assassin.tres" id="4_fml7f"]
+[ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="5_opkml"]
+[ext_resource type="Resource" path="res://resources/enemies/elite_fighter.tres" id="6_m7mpy"]
+
+[sub_resource type="Resource" id="Resource_fsat0"]
+script = ExtResource("3_rim5w")
+enemy = ExtResource("4_fml7f")
+
+[sub_resource type="Resource" id="Resource_5cctn"]
+script = ExtResource("3_rim5w")
+enemy = ExtResource("5_opkml")
+count = 2
+
+[sub_resource type="Resource" id="Resource_xpeos"]
+script = ExtResource("2_lrdaj")
+entries = Array[ExtResource("3_rim5w")]([SubResource("Resource_fsat0"), SubResource("Resource_5cctn")])
+
+[sub_resource type="Resource" id="Resource_xjtfg"]
+script = ExtResource("3_rim5w")
+enemy = ExtResource("6_m7mpy")
+
+[sub_resource type="Resource" id="Resource_xgtk4"]
+script = ExtResource("3_rim5w")
+enemy = ExtResource("4_fml7f")
+
+[sub_resource type="Resource" id="Resource_pruyb"]
+script = ExtResource("2_lrdaj")
+entries = Array[ExtResource("3_rim5w")]([SubResource("Resource_xjtfg"), SubResource("Resource_xgtk4")])
+
+[resource]
+script = ExtResource("1_ymoah")
+title = "Up here"
+waves = Array[ExtResource("2_lrdaj")]([SubResource("Resource_xpeos"), SubResource("Resource_pruyb")])
+outfit = &"razors"

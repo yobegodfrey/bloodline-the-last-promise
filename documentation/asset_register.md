@@ -18,12 +18,12 @@ with Claude (AI) for this project; nothing was sampled or copied. Text uses Godo
 | Asset | File | Status | Notes |
 |---|---|---|---|
 | App icon | `icon.svg` | placeholder | Godot's default icon; must be replaced before release |
-| Mabullet, Nia, Amara, all enemies, the Street Enforcer | `scripts/art/cast.gd`, `figure_art.gd` | in review | Needs the owner's approval as the final style |
-| Portraits and 12 comic pictures | `scripts/art/comic_art.gd` | in review | |
+| Mabullet, Nia, Amara, Dez, Victor, 11 enemy types, 12 bosses, 10 crews' outfits | `scripts/art/cast.gd`, `figure_art.gd` | in review | Needs the owner's approval as the final style |
+| Portraits, 12 comic pictures, and 61 described in data | `scripts/art/comic_art.gd`, `data/dialogue/pictures.json` | in review | |
 | Weapons and props | `scripts/art/weapon_art.gd`, `prop_art.gd` | in review | |
-| Home, street, market and depot | `scripts/art/home_art.gd`, `street_art.gd`, `skyline_art.gd` | in review | Shop names are invented |
-| Six music themes | `assets/music/`, made by `tools/generate_audio.gd` | in review | Never listened to |
-| 40 sound effects | `assets/sound_effects/`, made by the same script | in review | Never listened to |
+| 30 kinds of place | `home_art.gd`, `street_art.gd`, `interior_art.gd`, `outdoor_art.gd`, `skyline_art.gd`, `ride_art.gd` | in review | Shop names are invented |
+| 19 music themes | `assets/music/`, made by `tools/generate_audio.gd` | in review | Never listened to |
+| 50 sound effects | `assets/sound_effects/`, made by the same script | in review | Never listened to |
 | Impact bursts, muzzle flash, trails | drawn in code | placeholder | |
 | Touch buttons | `scripts/ui/touch_button.gd` | placeholder | Text labels instead of icons |
 | Movement test stage | `movement_test.tscn` | placeholder | Development only |

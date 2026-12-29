@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_utkd6"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_leem8"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_jlas6"]
+[ext_resource type="Resource" path="res://resources/enemies/elite_fighter.tres" id="4_h5o6n"]
+[ext_resource type="Resource" path="res://resources/enemies/rifleman.tres" id="5_bregf"]
+[ext_resource type="Resource" path="res://resources/enemies/grenadier.tres" id="6_oxpvq"]
+[ext_resource type="Resource" path="res://resources/enemies/duelist.tres" id="7_i7v5v"]
+[ext_resource type="Resource" path="res://resources/enemies/heavy_gunner.tres" id="8_i1v11"]
+
+[sub_resource type="Resource" id="Resource_luio7"]
+script = ExtResource("3_jlas6")
+enemy = ExtResource("4_h5o6n")
+
+[sub_resource type="Resource" id="Resource_4u54b"]
+script = ExtResource("3_jlas6")
+enemy = ExtResource("5_bregf")
+
+[sub_resource type="Resource" id="Resource_tk81n"]
+script = ExtResource("3_jlas6")
+enemy = ExtResource("6_oxpvq")
+
+[sub_resource type="Resource" id="Resource_p6vkg"]
+script = ExtResource("2_leem8")
+entries = Array[ExtResource("3_jlas6")]([SubResource("Resource_luio7"), SubResource("Resource_4u54b"), SubResource("Resource_tk81n")])
+
+[sub_resource type="Resource" id="Resource_fwvmk"]
+script = ExtResource("3_jlas6")
+enemy = ExtResource("7_i7v5v")
+
+[sub_resource type="Resource" id="Resource_gom16"]
+script = ExtResource("3_jlas6")
+enemy = ExtResource("5_bregf")
+lowest_level = 2
+
+[sub_resource type="Resource" id="Resource_grgbj"]
+script = ExtResource("2_leem8")
+entries = Array[ExtResource("3_jlas6")]([SubResource("Resource_fwvmk"), SubResource("Resource_gom16")])
+
+[sub_resource type="Resource" id="Resource_j1u53"]
+script = ExtResource("3_jlas6")
+enemy = ExtResource("8_i1v11")
+
+[sub_resource type="Resource" id="Resource_g45th"]
+script = ExtResource("3_jlas6")
+enemy = ExtResource("4_h5o6n")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_cet2l"]
+script = ExtResource("2_leem8")
+entries = Array[ExtResource("3_jlas6")]([SubResource("Resource_j1u53"), SubResource("Resource_g45th")])
+
+[resource]
+script = ExtResource("1_utkd6")
+title = "The gallery"
+waves = Array[ExtResource("2_leem8")]([SubResource("Resource_p6vkg"), SubResource("Resource_grgbj"), SubResource("Resource_cet2l")])
+outfit = &"palace"

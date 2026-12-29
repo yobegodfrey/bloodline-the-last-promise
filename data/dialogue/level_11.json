@@ -1,0 +1,54 @@
+{
+	"opening": [
+		{"picture": "garage", "text": "CROSS & M. AUTO REPAIR. The sign still has both names."},
+		{"picture": "garage", "speaker": "victor_cross", "mood": "happy", "text": "There he is. Coffee's bad. It was always bad."},
+		{"picture": "garage", "speaker": "mabullet", "mood": "neutral", "text": "You kept the place."},
+		{"picture": "garage", "speaker": "victor_cross", "mood": "tender", "text": "I keep everything. Look around. I'll wait."}
+	],
+	"memory_1": [
+		{"speaker": "mabullet", "mood": "sad", "text": "Two idiots and a truck. I'm laughing. I'd forgotten I did that."}
+	],
+	"memory_2": [
+		{"speaker": "mabullet", "mood": "neutral", "text": "We never did get this engine to run. Four summers."}
+	],
+	"memory_3": [
+		{"speaker": "mabullet", "mood": "tender", "text": "My locker. Amara's scarf. He never threw it out."}
+	],
+	"confession": [
+		{"picture": "victor_close", "speaker": "mabullet", "mood": "determined", "text": "Nia drew your hand, Victor."},
+		{"picture": "victor_close", "speaker": "victor_cross", "mood": "sad", "text": "She's good, isn't she? She asked me to hold still."},
+		{"picture": "victor_close", "speaker": "mabullet", "mood": "angry", "text": "You took the ledger. That night. You let me carry it."},
+		{"picture": "victor_close", "speaker": "victor_cross", "mood": "sad", "text": "You were leaving! You had Amara, a baby, a way out! I had a key to the Don's safe."},
+		{"picture": "victor_close", "speaker": "victor_cross", "mood": "worried", "text": "He started looking again. He'd have found me. So I pointed at you."},
+		{"picture": "victor_close", "speaker": "mabullet", "mood": "angry", "text": "You pointed at an eleven-year-old girl."},
+		{"picture": "victor_gun", "speaker": "victor_cross", "mood": "sad", "text": "I never let anyone hurt her. I want you to know that."},
+		{"picture": "victor_gun", "speaker": "victor_cross", "mood": "determined", "text": "I emptied your guns while you looked at the pictures. I'm sorry, brother.", "sound": "unlock"}
+	],
+	"burn": [
+		{"picture": "garage_fire", "speaker": "victor_cross", "mood": "sad", "text": "Burn it. All of it. Both names."},
+		{"picture": "garage_fire", "speaker": "mabullet", "mood": "angry", "text": "VICTOR!"}
+	],
+	"phone": [
+		{"speaker": "victor_cross", "mood": "sad", "text": "You're still walking. You were always still walking."},
+		{"speaker": "mabullet", "mood": "angry", "text": "Turn round and see how close."}
+	],
+	"boss_before": [
+		{"picture": "bridge", "speaker": "victor_cross", "mood": "sad", "text": "We used to jump off this bridge. You always went first."},
+		{"picture": "bridge", "speaker": "mabullet", "mood": "determined", "text": "Give me my daughter."},
+		{"picture": "bridge", "speaker": "victor_cross", "mood": "sad", "text": "The Don has her now. I've nothing left to sell but you."},
+		{"picture": "bridge", "speaker": "victor_cross", "mood": "determined", "text": "Come on then. One last time. First one down buys the coffee."}
+	],
+	"boss_after": [
+		{"picture": "victor_down", "speaker": "victor_cross", "mood": "tender", "text": "You held back. At the end. I saw it."},
+		{"picture": "victor_down", "speaker": "mabullet", "mood": "sad", "text": "So did you."},
+		{"picture": "victor_down", "speaker": "victor_cross", "mood": "worried", "text": "Inside pocket. Take it. The real one."},
+		{"picture": "victor_down", "text": "A small black book. Nine years of other people's names."},
+		{"picture": "victor_down", "speaker": "victor_cross", "mood": "sad", "text": "Top floor of the tower. She... likes the window. Go, brother."}
+	],
+	"ending": [
+		{"picture": "bridge", "text": "He stays until the rain has washed the bridge clean."},
+		{"picture": "bridge", "speaker": "mabullet", "mood": "determined", "text": "Dez. How fast can you find an honest newspaper?"},
+		{"speaker": "dez", "mood": "shocked", "text": "Is that... is that the LEDGER? Oh, I'm going to need a bigger coat."},
+		{"speaker": "mabullet", "mood": "determined", "text": "If I'm not down by morning, print it. If I am, print it anyway."}
+	]
+}

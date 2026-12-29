@@ -1,11 +1,75 @@
 extends SceneTree
 ## Makes all music and sound effects from scratch, without samples. Run from the project folder:
 ## Godot --headless --path . --script res://tools/generate_audio.gd -- <theme|effects> ...
-## Themes: home street chase boss sorrow victory. Without arguments it makes everything.
+## Themes: home street chase boss sorrow victory, and every key of THEMES. Without arguments it makes everything.
 
 const RATE: int = 32000
 ## Mabullet and Nia's melody, in semitones above the root, with beats. It returns in every theme.
 const PROMISE: Array = [[0, 1.0], [7, 1.0], [10, 1.5], [8, 0.5], [7, 2.0], [3, 1.0], [5, 1.0], [7, 3.0], [2, 1.0], [3, 2.0], [0, 2.0]]
+## One theme per level, described by numbers. Steps are quarter beats inside a bar of sixteen.
+## roots: bass note of each bar. chord: semitones above the root. arp: steps through the chord, -1 rests.
+const THEMES: Dictionary = {
+	# Restless, half-time, under the railway.
+	"rails": {
+		"bpm": 84.0, "roots": [40, 40, 43, 38, 40, 40, 36, 35], "chord": [12, 15, 19], "bass": [0, 6, 10], "arp": [0, -1, 1, -1, 2, -1, 1, -1], "voice": &"pluck",
+		"kick": [0, 7, 10], "snare": [8], "hats": 2, "riff": [0, 3, 6, 10, 12], "melody": [64, &"keys", 0.08],
+	},
+	# Sparse and watchful.
+	"warehouse": {
+		"bpm": 78.0, "roots": [36, 36, 37, 36, 36, 36, 32, 31], "chord": [12, 15, 18], "bass": [0, 8], "arp": [0, -1, -1, 2, -1, -1, 1, -1], "voice": &"keys",
+		"kick": [0, 6, 8], "snare": [4, 12], "hats": 1, "riff": [0, 2, 8, 10], "melody": [60, &"pluck", 0.09],
+	},
+	# A stamping crowd.
+	"club": {
+		"bpm": 112.0, "roots": [41, 41, 41, 44, 41, 41, 39, 36], "chord": [12, 15, 19], "bass": [0, 3, 6, 8, 11, 14], "arp": [0, 2, -1, 0, 2, -1, 1, -1], "voice": &"brass",
+		"kick": [0, 4, 8, 12], "snare": [4, 12, 15], "hats": 2, "riff": [0, 1, 3, 6, 8, 9, 11, 14], "melody": [53, &"brass", 0.09], "tom": [2, 6, 10, 14],
+	},
+	# Machines keep the time.
+	"industry": {
+		"bpm": 120.0, "roots": [38, 38, 38, 36, 38, 38, 41, 33], "chord": [12, 17, 19], "bass": [0, 2, 4, 6, 8, 10, 12, 14], "arp": [0, 0, 2, 0, 1, 0, 2, 1], "voice": &"grit",
+		"kick": [0, 4, 8, 12], "snare": [4, 12], "hats": 4, "riff": [0, 3, 4, 7, 8, 11, 12, 15], "melody": [62, &"brass", 0.07], "tom": [3, 11],
+	},
+	# Quiet offices and a lie in the files.
+	"hideout": {
+		"bpm": 96.0, "roots": [43, 43, 39, 39, 36, 36, 38, 38], "chord": [12, 15, 22], "bass": [0, 7, 12], "arp": [0, 1, 2, 1, -1, 1, 2, -1], "voice": &"pluck",
+		"kick": [0, 10], "snare": [8], "hats": 2, "riff": [0, 4, 7, 10], "melody": [67, &"keys", 0.09],
+	},
+	# High up and exposed.
+	"rooftops": {
+		"bpm": 126.0, "roots": [45, 45, 41, 43, 45, 45, 48, 40], "chord": [12, 15, 19], "bass": [0, 6, 8, 14], "arp": [0, 1, 2, 0, 1, 2, 0, 2], "voice": &"pluck",
+		"kick": [0, 6, 8], "snare": [4, 12], "hats": 4, "riff": [0, 2, 3, 6, 8, 10, 11, 14], "melody": [69, &"keys", 0.08],
+	},
+	# Heavy swell.
+	"docks": {
+		"bpm": 88.0, "roots": [35, 35, 35, 38, 33, 33, 35, 30], "chord": [12, 19, 24], "bass": [0, 4, 10], "arp": [0, -1, 1, -1, 2, -1, -1, 1], "voice": &"bass",
+		"kick": [0, 3, 8], "snare": [4, 12], "hats": 2, "riff": [0, 3, 6, 8, 11], "melody": [59, &"brass", 0.09], "tom": [10, 13, 14],
+	},
+	# Swagger with a crooked smile.
+	"casino": {
+		"bpm": 132.0, "roots": [36, 41, 36, 43, 44, 41, 38, 43], "chord": [12, 16, 22], "bass": [0, 4, 8, 12], "arp": [-1, 0, -1, 2, -1, 1, -1, 2], "voice": &"brass",
+		"kick": [0, 8], "snare": [4, 12], "hats": 3, "riff": [0, 4, 6, 8, 12, 14], "melody": [72, &"keys", 0.07],
+	},
+	# Marching.
+	"fortress": {
+		"bpm": 100.0, "roots": [34, 34, 34, 34, 37, 37, 33, 33], "chord": [12, 15, 18], "bass": [0, 2, 3, 8, 10, 11], "arp": [0, -1, 0, -1, 1, -1, 0, -1], "voice": &"grit",
+		"kick": [0, 2, 8, 10], "snare": [4, 6, 12, 14], "hats": 2, "riff": [0, 2, 3, 6, 8, 10, 11], "melody": [58, &"brass", 0.08], "tom": [7, 15],
+	},
+	# An old friendship in a minor key.
+	"betrayal": {
+		"bpm": 80.0, "roots": [38, 36, 34, 33, 38, 36, 31, 33], "chord": [12, 15, 19], "bass": [0, 8], "arp": [0, 1, 2, 1, 0, 1, 2, 1], "voice": &"keys",
+		"kick": [0, 3, 8, 11], "snare": [4, 12], "hats": 4, "riff": [0, 3, 6, 8, 11, 14], "melody": [74, &"keys", 0.13],
+	},
+	# Everything returns at once.
+	"finale": {
+		"bpm": 116.0, "roots": [38, 34, 41, 36, 38, 34, 31, 33], "chord": [12, 15, 19], "bass": [0, 3, 6, 8, 11, 14], "arp": [0, 1, 2, 1, 0, 2, 1, 2], "voice": &"pluck",
+		"kick": [0, 6, 8, 14], "snare": [4, 12], "hats": 4, "riff": [0, 1, 3, 6, 8, 9, 11, 14], "melody": [62, &"brass", 0.11],
+	},
+	# Don Alessandro.
+	"final_boss": {
+		"bpm": 108.0, "roots": [38, 38, 39, 39, 34, 34, 33, 37], "chord": [12, 15, 18], "bass": [0, 3, 6, 8, 11, 14], "arp": [0, 2, 1, 2, 0, 2, 1, 0], "voice": &"brass",
+		"kick": [0, 3, 8, 11], "snare": [4, 12, 15], "hats": 4, "riff": [0, 2, 3, 5, 6, 8, 10, 11, 13, 14], "melody": [50, &"brass", 0.12], "tom": [6, 7, 14, 15], "drums_always": true,
+	},
+}
 
 var left: PackedFloat32Array
 var right: PackedFloat32Array
@@ -16,10 +80,14 @@ var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 func _initialize() -> void:
 	var wanted: PackedStringArray = OS.get_cmdline_user_args()
-	for part: String in ["home", "street", "chase", "boss", "sorrow", "victory", "effects"]:
+	for part: String in ["home", "street", "chase", "boss", "sorrow", "victory", "ending", "effects"]:
 		if wanted.is_empty() or part in wanted:
 			rng.seed = hash(part)
 			call("_make_" + part)
+	for id: String in THEMES:
+		if wanted.is_empty() or id in wanted:
+			rng.seed = hash(id)
+			_make_theme(id, THEMES[id])
 	quit()
 
 
@@ -144,6 +212,73 @@ func _make_sorrow() -> void:
 	_finish("sorrow_calm", 0.5)
 
 
+## The promise in a major key, over the end of the story and the credits.
+func _make_ending() -> void:
+	_begin(72.0, 32)
+	var chords: Array = [[41, [57, 60, 65]], [36, [55, 60, 64]], [38, [57, 62, 65]], [34, [58, 62, 65]]]
+	for bar: int in 8:
+		var chord: Array = chords[bar % 4]
+		_note(bar * 4.0, 3.9, chord[0], &"bass", 0.18)
+		for tone: int in chord[1]:
+			_note(bar * 4.0, 4.4, tone, &"pad", 0.06, 0.4 if tone % 2 == 0 else -0.4)
+		for i: int in 8:
+			_note(bar * 4.0 + i * 0.5, 1.4, chord[1][[0, 1, 2, 1, 2, 1, 0, 1][i]] + 12, &"keys", 0.07, 0.5 * sin(i * 1.1))
+		if bar >= 4:
+			_note(bar * 4.0, 3.5, chord[0] + 12, &"brass", 0.07)
+	_melody(0.0, 65, &"keys", 0.2)
+	_melody(16.0, 77, &"keys", 0.16)
+	_finish("ending_calm", 0.5)
+
+
+## Builds the calm layer and the driving layer of a level theme.
+func _make_theme(id: String, spec: Dictionary) -> void:
+	# Fast themes get twice the bars, so every loop lasts long enough not to tire.
+	var bars: int = 16 if spec.bpm > 105.0 else 8
+	_begin(spec.bpm, bars * 4)
+	for bar: int in bars:
+		var root: int = spec.roots[bar % 8]
+		for i: int in spec.chord.size():
+			_note(bar * 4.0, 4.3, root + spec.chord[i] + 12, &"pad", 0.05, [-0.4, 0.0, 0.4][i % 3])
+		for step: int in spec.bass:
+			_note(bar * 4.0 + step * 0.25, 0.9, root, &"bass", 0.24)
+		for i: int in 8:
+			if spec.arp[i] >= 0:
+				_note(bar * 4.0 + i * 0.5, 0.55, root + 24 + spec.chord[spec.arp[i]], spec.voice, 0.06 if spec.voice != &"grit" else 0.035, 0.5 * sin(i * 1.4 + bar))
+		if spec.has("drums_always"):
+			_beat(bar, spec, 0.8)
+	_melody(16.0, spec.melody[0], spec.melody[1], spec.melody[2])
+	if bars == 16:
+		_melody(40.0, spec.melody[0] + 5, spec.melody[1], spec.melody[2] * 0.8)
+	_finish(id + "_calm", 0.35)
+	_begin(spec.bpm, bars * 4)
+	for bar: int in bars:
+		if spec.has("drums_always"):
+			for step: int in 16:
+				_note(bar * 4.0 + step * 0.25, 0.18, spec.roots[bar % 8] + 36 + [0, 0, 3, 0, 7, 0, 6, 3][step % 8], &"pluck", 0.07, 0.7 * sin(step * 1.7))
+		else:
+			_beat(bar, spec, 1.0)
+		for step: int in spec.riff:
+			_note(bar * 4.0 + step * 0.25, 0.3, spec.roots[bar % 8] + (12 if step == spec.riff.back() else 0), &"grit", 0.17)
+		if bar % 2 == 0:
+			for tone: int in spec.chord:
+				_note(bar * 4.0, 0.6, spec.roots[bar % 8] + tone + 12, &"brass", 0.05)
+	_finish(id + "_drive", 0.18)
+
+
+func _beat(bar: int, spec: Dictionary, volume: float) -> void:
+	for step: int in spec.kick:
+		_kick(bar * 4.0 + step * 0.25, 0.58 * volume)
+	for step: int in spec.snare:
+		_snare(bar * 4.0 + step * 0.25, 0.34 * volume)
+	for step: int in spec.get("tom", []):
+		_tom(bar * 4.0 + step * 0.25, 0.22 * volume, 90.0 + step * 4.0)
+	for i: int in spec.hats * 4:
+		_hat(bar * 4.0 + i / float(spec.hats), (0.1 if i % 2 == 1 else 0.06) * volume)
+	if bar % 8 == 7:
+		for i: int in 4:
+			_snare(bar * 4.0 + 3.0 + i * 0.25, (0.14 + i * 0.05) * volume)
+
+
 func _make_victory() -> void:
 	_begin(92.0, 12)
 	for i: int in 4:
@@ -197,11 +332,21 @@ func _make_effects() -> void:
 		"unlock": [["click", 0.0, 0.06, 900, 700, 0.5, 1], ["click", 0.18, 0.09, 500, 300, 0.6, 1], ["tone", 0.2, 0.3, 90, 60, 0.4, 1]],
 		"tyres": [["noise", 0.0, 0.7, 0, 0, 0.35, 0.6], ["grit", 0.0, 0.6, 700, 520, 0.12, 1]],
 		"crash": [["noise", 0.0, 0.5, 0, 0, 0.9, 0.3], ["click", 0.05, 0.3, 300, 120, 0.6, 1], ["tone", 0.0, 0.35, 100, 35, 0.9, 1]],
+		"steam": [["noise", 0.0, 0.8, 0, 0, 0.6, 0.55]],
+		"zap": [["grit", 0.0, 0.4, 900, 160, 0.3, 1], ["noise", 0.0, 0.25, 0, 0, 0.5, 0.95]],
+		"alarm": [["tone", 0.0, 0.32, 720, 980, 0.4, 1], ["tone", 0.36, 0.32, 720, 980, 0.4, 1], ["tone", 0.72, 0.4, 720, 980, 0.4, 1]],
+		"splash": [["noise", 0.0, 0.7, 0, 0, 0.8, 0.22], ["tone", 0.0, 0.2, 220, 70, 0.5, 1], ["noise", 0.15, 0.6, 0, 0, 0.4, 0.6]],
+		"wheel": [["click", 0.0, 0.05, 900, 800, 0.4, 1], ["click", 0.1, 0.05, 900, 800, 0.4, 1], ["click", 0.22, 0.05, 900, 800, 0.4, 1], ["click", 0.36, 0.05, 900, 800, 0.4, 1], ["click", 0.54, 0.05, 900, 800, 0.4, 1], ["click", 0.78, 0.05, 900, 800, 0.4, 1], ["click", 1.1, 0.08, 1100, 900, 0.5, 1]],
+		"train": [["noise", 0.0, 2.4, 0, 0, 0.8, 0.06], ["grit", 0.0, 2.2, 58, 44, 0.2, 1], ["click", 0.5, 0.12, 300, 200, 0.4, 1], ["click", 0.72, 0.12, 300, 200, 0.4, 1], ["click", 1.3, 0.12, 300, 200, 0.4, 1], ["click", 1.52, 0.12, 300, 200, 0.4, 1]],
 		"stamp": [["noise", 0.0, 0.06, 0, 0, 0.6, 0.3], ["tone", 0.0, 0.15, 140, 60, 0.9, 1]],
 	}
 	for id: String in sounds:
 		_make_effect(id, sounds[id])
 	_make_loop("rain", 5.0, func(i: int, low: float) -> float: return low * 0.5 + (0.12 if rng.randf() < 0.002 else 0.0) * rng.randf_range(-1, 1), 0.25)
+	_make_loop("crowd", 4.0, func(i: int, low: float) -> float: return low * (0.7 + 0.3 * sin(TAU * i / (RATE * 2.0))) + 0.03 * sin(TAU * 210.0 * i / RATE) * sin(TAU * 3.0 * i / RATE), 0.12)
+	_make_loop("fire", 4.0, func(i: int, low: float) -> float: return low * 0.7 + (0.5 if rng.randf() < 0.0009 else 0.0) * rng.randf_range(-1, 1), 0.07)
+	_make_loop("water", 6.0, func(i: int, low: float) -> float: return low * (0.5 + 0.45 * sin(TAU * i / (RATE * 3.0))), 0.1)
+	_make_loop("hum", 2.0, func(i: int, low: float) -> float: return low * 0.2 + 0.2 * sin(TAU * 60.0 * i / RATE) + 0.1 * sin(TAU * 120.0 * i / RATE), 0.05)
 	_make_loop("engine", 1.0, func(i: int, low: float) -> float: return low * 0.6 + 0.25 * signf(sin(TAU * 46.0 * i / RATE)) * (0.7 + 0.3 * sin(TAU * 23.0 * i / RATE)), 0.06)
 
 

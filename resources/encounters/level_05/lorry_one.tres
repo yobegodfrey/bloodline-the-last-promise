@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_10omd"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_yccvt"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_kuga1"]
+[ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="4_fvyo6"]
+[ext_resource type="Resource" path="res://resources/enemies/assassin.tres" id="5_4kexa"]
+[ext_resource type="Resource" path="res://resources/enemies/elite_fighter.tres" id="6_y60g5"]
+
+[sub_resource type="Resource" id="Resource_tc22o"]
+script = ExtResource("3_kuga1")
+enemy = ExtResource("4_fvyo6")
+count = 2
+
+[sub_resource type="Resource" id="Resource_vpvcc"]
+script = ExtResource("2_yccvt")
+entries = Array[ExtResource("3_kuga1")]([SubResource("Resource_tc22o")])
+
+[sub_resource type="Resource" id="Resource_lh66n"]
+script = ExtResource("3_kuga1")
+enemy = ExtResource("4_fvyo6")
+
+[sub_resource type="Resource" id="Resource_r8okc"]
+script = ExtResource("3_kuga1")
+enemy = ExtResource("5_4kexa")
+
+[sub_resource type="Resource" id="Resource_gj0cm"]
+script = ExtResource("2_yccvt")
+entries = Array[ExtResource("3_kuga1")]([SubResource("Resource_lh66n"), SubResource("Resource_r8okc")])
+
+[sub_resource type="Resource" id="Resource_pvx43"]
+script = ExtResource("3_kuga1")
+enemy = ExtResource("6_y60g5")
+
+[sub_resource type="Resource" id="Resource_uernk"]
+script = ExtResource("3_kuga1")
+enemy = ExtResource("4_fvyo6")
+
+[sub_resource type="Resource" id="Resource_jckvd"]
+script = ExtResource("2_yccvt")
+entries = Array[ExtResource("3_kuga1")]([SubResource("Resource_pvx43"), SubResource("Resource_uernk")])
+
+[resource]
+script = ExtResource("1_10omd")
+title = "Off my lorry"
+waves = Array[ExtResource("2_yccvt")]([SubResource("Resource_vpvcc"), SubResource("Resource_gj0cm"), SubResource("Resource_jckvd")])
+outfit = &"factory"

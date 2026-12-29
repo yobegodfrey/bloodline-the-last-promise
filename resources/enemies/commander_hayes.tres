@@ -1,0 +1,184 @@
+[gd_resource type="Resource" script_class="BossData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_move.gd" id="1_rvsle"]
+[ext_resource type="Script" path="res://scripts/bosses/boss_phase.gd" id="2_qm026"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="3_xyg3t"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="4_fgty6"]
+[ext_resource type="Resource" path="res://resources/enemies/shield_bearer.tres" id="5_ak1ry"]
+[ext_resource type="Resource" path="res://resources/enemies/rifleman.tres" id="6_2oym2"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="7_jvdt8"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/boss.tscn" id="8_tub5k"]
+[ext_resource type="Script" path="res://scripts/bosses/boss_data.gd" id="9_wr4yx"]
+
+[sub_resource type="Resource" id="Resource_7pdfs"]
+script = ExtResource("3_xyg3t")
+startup = 0.5
+active = 0.1
+recovery = 0.65
+knockback = 200.0
+depth_reach = 38.0
+lunge = 220.0
+
+[sub_resource type="Resource" id="Resource_dpus5"]
+script = ExtResource("3_xyg3t")
+kind = 1
+startup = 0.65
+active = 0.12
+recovery = 0.9
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 340.0
+
+[sub_resource type="Resource" id="Resource_07c03"]
+script = ExtResource("1_rvsle")
+attack = SubResource("Resource_dpus5")
+damage = 12.0
+reach = 160.0
+distance = Vector2(0, 140)
+
+[sub_resource type="Resource" id="Resource_fspqh"]
+script = ExtResource("1_rvsle")
+attack = SubResource("Resource_7pdfs")
+damage = 9.0
+reach = 175.0
+distance = Vector2(0, 150)
+weight = 2.0
+follow_up = SubResource("Resource_07c03")
+follow_up_level = 1
+
+[sub_resource type="Resource" id="Resource_hst64"]
+script = ExtResource("3_xyg3t")
+kind = 1
+startup = 0.85
+active = 0.46
+recovery = 1.1
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 1000.0
+
+[sub_resource type="Resource" id="Resource_ux45n"]
+script = ExtResource("1_rvsle")
+kind = 2
+attack = SubResource("Resource_hst64")
+damage = 15.0
+reach = 120.0
+distance = Vector2(240, 560)
+can_parry = false
+
+[sub_resource type="Resource" id="Resource_7327i"]
+script = ExtResource("2_qm026")
+moves = Array[ExtResource("1_rvsle")]([SubResource("Resource_fspqh"), SubResource("Resource_ux45n")])
+shield = 130.0
+
+[sub_resource type="Resource" id="Resource_akvmx"]
+script = ExtResource("1_rvsle")
+attack = SubResource("Resource_7pdfs")
+damage = 9.0
+reach = 175.0
+distance = Vector2(0, 150)
+weight = 2.0
+follow_up = SubResource("Resource_07c03")
+
+[sub_resource type="Resource" id="Resource_1bipb"]
+script = ExtResource("3_xyg3t")
+startup = 0.9
+active = 0.0
+recovery = 0.8
+knockback = 200.0
+depth_reach = 38.0
+lunge = 120.0
+
+[sub_resource type="Resource" id="Resource_3fxs0"]
+script = ExtResource("1_rvsle")
+kind = 1
+attack = SubResource("Resource_1bipb")
+damage = 6.0
+reach = 0.0
+distance = Vector2(300, 760)
+shots = 2
+shot_interval = 0.28
+
+[sub_resource type="Resource" id="Resource_q3xr5"]
+script = ExtResource("4_fgty6")
+enemy = ExtResource("5_ak1ry")
+
+[sub_resource type="Resource" id="Resource_g1hbp"]
+script = ExtResource("4_fgty6")
+enemy = ExtResource("6_2oym2")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_2qmph"]
+script = ExtResource("7_jvdt8")
+entries = Array[ExtResource("4_fgty6")]([SubResource("Resource_q3xr5"), SubResource("Resource_g1hbp")])
+
+[sub_resource type="Resource" id="Resource_kujkd"]
+script = ExtResource("2_qm026")
+starts_at = 0.6
+moves = Array[ExtResource("1_rvsle")]([SubResource("Resource_akvmx"), SubResource("Resource_ux45n"), SubResource("Resource_3fxs0")])
+cooldown_scale = 0.95
+line = "\"Second squad. With me.\""
+summon = SubResource("Resource_2qmph")
+summon_interval = 36.0
+most_helpers = 1
+shield = 150.0
+
+[sub_resource type="Resource" id="Resource_g7518"]
+script = ExtResource("1_rvsle")
+attack = SubResource("Resource_7pdfs")
+damage = 9.0
+reach = 175.0
+distance = Vector2(0, 150)
+weight = 2.0
+follow_up = SubResource("Resource_07c03")
+
+[sub_resource type="Resource" id="Resource_axh3o"]
+script = ExtResource("1_rvsle")
+attack = SubResource("Resource_7pdfs")
+damage = 9.0
+reach = 175.0
+distance = Vector2(0, 150)
+weight = 2.0
+follow_up = SubResource("Resource_g7518")
+follow_up_level = 1
+
+[sub_resource type="Resource" id="Resource_da2oa"]
+script = ExtResource("1_rvsle")
+kind = 2
+attack = SubResource("Resource_hst64")
+damage = 15.0
+reach = 120.0
+distance = Vector2(240, 560)
+can_parry = false
+follow_up = SubResource("Resource_07c03")
+follow_up_level = 1
+
+[sub_resource type="Resource" id="Resource_pe4r1"]
+script = ExtResource("2_qm026")
+starts_at = 0.25
+moves = Array[ExtResource("1_rvsle")]([SubResource("Resource_axh3o"), SubResource("Resource_da2oa"), SubResource("Resource_3fxs0")])
+speed_scale = 1.25
+cooldown_scale = 0.7
+line = "\"I kept this city standing!\""
+
+[resource]
+script = ExtResource("9_wr4yx")
+phases = Array[ExtResource("2_qm026")]([SubResource("Resource_7327i"), SubResource("Resource_kujkd"), SubResource("Resource_pe4r1")])
+subtitle = "Order, at a price"
+defeat_line = "Order falls with its commander."
+id = &"commander_hayes"
+display_name = "Commander Hayes"
+scene = ExtResource("8_tub5k")
+health = 1300.0
+poise = 110.0
+stagger_guard = 5.0
+fury_damage_scale = 0.45
+is_boss = true
+shows_boss_bar = true
+walk_speed = 185.0
+run_speed = 350.0
+cooldown = 1.65
+block_chance = 0.15
+size = 1.18
+weapon = &"baton"

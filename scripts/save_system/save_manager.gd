@@ -11,7 +11,7 @@ const TEMPLATE: Dictionary = {
 	"difficulty": "medium",
 	"current_level": "level_01",
 	"checkpoint": "",
-	"run": {"time": 0.0, "damage": 0.0, "defeats": 0, "best_combo": 0, "objectives": []},
+	"run": {"time": 0.0, "damage": 0.0, "defeats": 0, "best_combo": 0, "objectives": [], "tally": {}},
 	"loadout": {"melee": "katana", "ranged": "pistol", "gauge": 0.0, "ammo": {}},
 	"levels": {},
 	"parts": 0,
@@ -175,6 +175,9 @@ func _clean(raw: Dictionary) -> Dictionary:
 	result.loadout.gauge = clampf(result.loadout.gauge, 0.0, 100.0)
 	for list: Array in [result.seen_scenes, result.collectibles, result.run.objectives]:
 		list.assign(list.filter(func(entry: Variant) -> bool: return entry is String))
+	for key: String in result.run.tally.keys():
+		if not (result.run.tally[key] is float or result.run.tally[key] is int):
+			result.run.tally.erase(key)
 	result.parts = maxi(int(result.parts), 0)
 	result.weapons = _clean_weapons(result.weapons)
 	var levels: Dictionary = {}

@@ -1,0 +1,363 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/levels/story_level.tscn" id="1"]
+[ext_resource type="Resource" path="res://resources/encounters/alarm_light.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/levels/level_09.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/art/interior_art.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/levels/hazard_zone.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/managers/pickup.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/art/prop_art.gd" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/gameplay/interactable.tscn" id="8"]
+
+[sub_resource type="RectangleShape2D" id="long"]
+size = Vector2(22800.0, 40)
+
+[sub_resource type="RectangleShape2D" id="end"]
+size = Vector2(40, 480)
+
+[node name="NoSurrender" instance=ExtResource("1")]
+script = ExtResource("3")
+level_id = "level_09"
+story_path = "res://data/dialogue/level_09.json"
+alarm_wave = ExtResource("2")
+alarm_outfit = &"casino"
+stage_width = 21600.0
+
+[node name="Sky" parent="Backdrop" index="0"]
+color = Color(0.2, 0.05, 0.12, 1)
+
+[node name="Art" parent="FarCity" index="0"]
+color = Color(0.28, 0.1, 0.18, 1)
+has_moon = false
+
+[node name="Art" parent="NearCity" index="0"]
+color = Color(0.2, 0.07, 0.13, 1)
+
+[node name="Shade" parent="Weather" index="0"]
+color = Color(1, 0.6, 0.2, 0.05)
+
+[node name="Rain" parent="Weather" index="1"]
+visible = false
+
+[node name="Casino00" type="Node2D" parent="Scenery"]
+position = Vector2(0, 0)
+script = ExtResource("4")
+variant = 91
+theme = "casino"
+
+[node name="Casino16" type="Node2D" parent="Scenery"]
+position = Vector2(1600, 0)
+script = ExtResource("4")
+variant = 92
+theme = "casino"
+
+[node name="Casino32" type="Node2D" parent="Scenery"]
+position = Vector2(3200, 0)
+script = ExtResource("4")
+variant = 93
+theme = "casino"
+
+[node name="Casino48" type="Node2D" parent="Scenery"]
+position = Vector2(4800, 0)
+script = ExtResource("4")
+variant = 94
+theme = "casino"
+
+[node name="Casino64" type="Node2D" parent="Scenery"]
+position = Vector2(6400, 0)
+script = ExtResource("4")
+variant = 95
+theme = "casino"
+
+[node name="Vault88" type="Node2D" parent="Scenery"]
+position = Vector2(8800, 0)
+script = ExtResource("4")
+variant = 96
+theme = "vault"
+
+[node name="Vault104" type="Node2D" parent="Scenery"]
+position = Vector2(10400, 0)
+script = ExtResource("4")
+variant = 97
+theme = "vault"
+
+[node name="Vault120" type="Node2D" parent="Scenery"]
+position = Vector2(12000, 0)
+script = ExtResource("4")
+variant = 98
+theme = "vault"
+
+[node name="Lounge144" type="Node2D" parent="Scenery"]
+position = Vector2(14400, 0)
+script = ExtResource("4")
+variant = 99
+theme = "lounge"
+
+[node name="Lounge160" type="Node2D" parent="Scenery"]
+position = Vector2(16000, 0)
+script = ExtResource("4")
+variant = 100
+theme = "lounge"
+
+[node name="Casino184" type="Node2D" parent="Scenery"]
+position = Vector2(18400, 0)
+script = ExtResource("4")
+variant = 101
+theme = "casino"
+
+[node name="Casino200" type="Node2D" parent="Scenery"]
+position = Vector2(20000, 0)
+script = ExtResource("4")
+variant = 102
+theme = "casino"
+
+[node name="Back" type="CollisionShape2D" parent="Walls"]
+position = Vector2(10800, 640)
+shape = SubResource("long")
+
+[node name="Front" type="CollisionShape2D" parent="Walls"]
+position = Vector2(10800, 1050)
+shape = SubResource("long")
+
+[node name="End1" type="CollisionShape2D" parent="Walls"]
+position = Vector2(20, 830)
+shape = SubResource("end")
+
+[node name="End2" type="CollisionShape2D" parent="Walls"]
+position = Vector2(7980, 830)
+shape = SubResource("end")
+
+[node name="End3" type="CollisionShape2D" parent="Walls"]
+position = Vector2(8820, 830)
+shape = SubResource("end")
+
+[node name="End4" type="CollisionShape2D" parent="Walls"]
+position = Vector2(13580, 830)
+shape = SubResource("end")
+
+[node name="End5" type="CollisionShape2D" parent="Walls"]
+position = Vector2(14420, 830)
+shape = SubResource("end")
+
+[node name="End6" type="CollisionShape2D" parent="Walls"]
+position = Vector2(17580, 830)
+shape = SubResource("end")
+
+[node name="End7" type="CollisionShape2D" parent="Walls"]
+position = Vector2(18420, 830)
+shape = SubResource("end")
+
+[node name="End8" type="CollisionShape2D" parent="Walls"]
+position = Vector2(21580, 830)
+shape = SubResource("end")
+
+[node name="Vault1" type="Node2D" parent="Actors"]
+position = Vector2(9900, 840)
+script = ExtResource("5")
+kind = "laser"
+half = Vector2(30, 190)
+rest_time = 1.7
+warning_time = 0.8
+danger_time = 0.9
+offset = 0.0
+clear_height = 400.0
+is_enabled = true
+
+[node name="Vault2" type="Node2D" parent="Actors"]
+position = Vector2(10230, 840)
+script = ExtResource("5")
+kind = "laser"
+half = Vector2(30, 190)
+rest_time = 1.7
+warning_time = 0.8
+danger_time = 0.9
+offset = 0.85
+clear_height = 400.0
+is_enabled = true
+
+[node name="Vault3" type="Node2D" parent="Actors"]
+position = Vector2(10560, 840)
+script = ExtResource("5")
+kind = "laser"
+half = Vector2(30, 190)
+rest_time = 1.7
+warning_time = 0.8
+danger_time = 0.9
+offset = 1.7
+clear_height = 400.0
+is_enabled = true
+
+[node name="Vault4" type="Node2D" parent="Actors"]
+position = Vector2(10890, 840)
+script = ExtResource("5")
+kind = "laser"
+half = Vector2(30, 190)
+rest_time = 1.7
+warning_time = 0.8
+danger_time = 0.9
+offset = 2.55
+clear_height = 400.0
+is_enabled = true
+
+[node name="Vault5" type="Node2D" parent="Actors"]
+position = Vector2(11220, 840)
+script = ExtResource("5")
+kind = "laser"
+half = Vector2(30, 190)
+rest_time = 1.7
+warning_time = 0.8
+danger_time = 0.9
+offset = 3.4
+clear_height = 400.0
+is_enabled = true
+
+[node name="Pickup1" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(1300, 760)
+script = ExtResource("6")
+kind = 1
+share = 0.4
+player = NodePath("../Player")
+
+[node name="Pickup2" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(1470, 930)
+script = ExtResource("6")
+kind = 0
+share = 0.4
+player = NodePath("../Player")
+
+[node name="Pickup3" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(4100, 760)
+script = ExtResource("6")
+kind = 1
+share = 0.4
+player = NodePath("../Player")
+
+[node name="Pickup4" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(4270, 930)
+script = ExtResource("6")
+kind = 0
+share = 0.4
+player = NodePath("../Player")
+
+[node name="Pickup5" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(9100, 760)
+script = ExtResource("6")
+kind = 1
+share = 0.4
+player = NodePath("../Player")
+
+[node name="Pickup6" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(9270, 930)
+script = ExtResource("6")
+kind = 0
+share = 0.4
+player = NodePath("../Player")
+
+[node name="Pickup7" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(12700, 760)
+script = ExtResource("6")
+kind = 1
+share = 0.4
+player = NodePath("../Player")
+
+[node name="Pickup8" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(12870, 930)
+script = ExtResource("6")
+kind = 0
+share = 0.4
+player = NodePath("../Player")
+
+[node name="Pickup9" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(14800, 760)
+script = ExtResource("6")
+kind = 1
+share = 0.5
+player = NodePath("../Player")
+
+[node name="Pickup10" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(14970, 930)
+script = ExtResource("6")
+kind = 0
+share = 0.5
+player = NodePath("../Player")
+
+[node name="Pickup11" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(18700, 760)
+script = ExtResource("6")
+kind = 1
+share = 0.6
+player = NodePath("../Player")
+
+[node name="Pickup12" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
+position = Vector2(18870, 930)
+script = ExtResource("6")
+kind = 0
+share = 0.6
+player = NodePath("../Player")
+
+[node name="Prop1" type="Node2D" parent="Actors"]
+position = Vector2(2600, 664)
+script = ExtResource("7")
+kind = "table_card"
+
+[node name="Prop2" type="Node2D" parent="Actors"]
+position = Vector2(900, 662)
+script = ExtResource("7")
+kind = "plant"
+
+[node name="Prop3" type="Node2D" parent="Actors"]
+position = Vector2(6000, 664)
+script = ExtResource("7")
+kind = "table_card"
+
+[node name="Prop4" type="Node2D" parent="Actors"]
+position = Vector2(14700, 662)
+script = ExtResource("7")
+kind = "plant"
+
+[node name="Prop5" type="Node2D" parent="Actors"]
+position = Vector2(16300, 664)
+script = ExtResource("7")
+kind = "table_card"
+
+[node name="Prop6" type="Node2D" parent="Actors"]
+position = Vector2(20800, 664)
+script = ExtResource("7")
+kind = "table_card"
+
+[node name="Cashier" parent="Actors" instance=ExtResource("8")]
+position = Vector2(7500, 700)
+verb = "Go to the counting room"
+
+[node name="Ledger" parent="Actors" instance=ExtResource("8")]
+position = Vector2(13200, 730)
+verb = "Read the debt book"
+
+[node name="Look" type="Node2D" parent="Actors/Ledger"]
+position = Vector2(0, -28)
+script = ExtResource("7")
+kind = "desk"
+
+[node name="level_09_note_1" parent="Actors" groups=["notes"] instance=ExtResource("8")]
+position = Vector2(3200, 960)
+verb = "Read the note"
+
+[node name="Look" type="Node2D" parent="Actors/level_09_note_1"]
+script = ExtResource("7")
+kind = "note"
+
+[node name="level_09_note_2" parent="Actors" groups=["notes"] instance=ExtResource("8")]
+position = Vector2(12500, 965)
+verb = "Read the note"
+
+[node name="Look" type="Node2D" parent="Actors/level_09_note_2"]
+script = ExtResource("7")
+kind = "note"
+
+[node name="level_09_note_3" parent="Actors" groups=["notes"] instance=ExtResource("8")]
+position = Vector2(16900, 690)
+verb = "Look at the drawing"
+
+[node name="Look" type="Node2D" parent="Actors/level_09_note_3"]
+script = ExtResource("7")
+kind = "drawing"

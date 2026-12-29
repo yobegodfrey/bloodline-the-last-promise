@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_n8s42"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_7gmuh"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_aagm6"]
+[ext_resource type="Resource" path="res://resources/enemies/assassin.tres" id="4_pwjek"]
+[ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="5_by1is"]
+[ext_resource type="Resource" path="res://resources/enemies/elite_fighter.tres" id="6_fb8tl"]
+
+[sub_resource type="Resource" id="Resource_esf6b"]
+script = ExtResource("3_aagm6")
+enemy = ExtResource("4_pwjek")
+
+[sub_resource type="Resource" id="Resource_gxukd"]
+script = ExtResource("3_aagm6")
+enemy = ExtResource("5_by1is")
+
+[sub_resource type="Resource" id="Resource_ydp7a"]
+script = ExtResource("2_7gmuh")
+entries = Array[ExtResource("3_aagm6")]([SubResource("Resource_esf6b"), SubResource("Resource_gxukd")])
+
+[sub_resource type="Resource" id="Resource_gajhy"]
+script = ExtResource("3_aagm6")
+enemy = ExtResource("4_pwjek")
+count = 2
+
+[sub_resource type="Resource" id="Resource_jpwfq"]
+script = ExtResource("2_7gmuh")
+entries = Array[ExtResource("3_aagm6")]([SubResource("Resource_gajhy")])
+
+[sub_resource type="Resource" id="Resource_k2yng"]
+script = ExtResource("3_aagm6")
+enemy = ExtResource("6_fb8tl")
+
+[sub_resource type="Resource" id="Resource_v68rj"]
+script = ExtResource("3_aagm6")
+enemy = ExtResource("4_pwjek")
+
+[sub_resource type="Resource" id="Resource_cmlq7"]
+script = ExtResource("3_aagm6")
+enemy = ExtResource("5_by1is")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_gt8tg"]
+script = ExtResource("2_7gmuh")
+entries = Array[ExtResource("3_aagm6")]([SubResource("Resource_k2yng"), SubResource("Resource_v68rj"), SubResource("Resource_cmlq7")])
+
+[resource]
+script = ExtResource("1_n8s42")
+title = "Razors"
+waves = Array[ExtResource("2_7gmuh")]([SubResource("Resource_ydp7a"), SubResource("Resource_jpwfq"), SubResource("Resource_gt8tg")])
+outfit = &"razors"

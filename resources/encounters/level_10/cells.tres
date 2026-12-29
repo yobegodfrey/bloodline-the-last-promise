@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_u0yxg"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_17yx2"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_4pucm"]
+[ext_resource type="Resource" path="res://resources/enemies/assassin.tres" id="4_gvd77"]
+[ext_resource type="Resource" path="res://resources/enemies/elite_fighter.tres" id="5_ltio6"]
+
+[sub_resource type="Resource" id="Resource_nt23w"]
+script = ExtResource("3_4pucm")
+enemy = ExtResource("4_gvd77")
+count = 2
+
+[sub_resource type="Resource" id="Resource_oisgm"]
+script = ExtResource("2_17yx2")
+entries = Array[ExtResource("3_4pucm")]([SubResource("Resource_nt23w")])
+
+[sub_resource type="Resource" id="Resource_2s7ll"]
+script = ExtResource("3_4pucm")
+enemy = ExtResource("5_ltio6")
+
+[sub_resource type="Resource" id="Resource_duyqt"]
+script = ExtResource("3_4pucm")
+enemy = ExtResource("4_gvd77")
+
+[sub_resource type="Resource" id="Resource_57i1q"]
+script = ExtResource("2_17yx2")
+entries = Array[ExtResource("3_4pucm")]([SubResource("Resource_2s7ll"), SubResource("Resource_duyqt")])
+
+[sub_resource type="Resource" id="Resource_ld2sm"]
+script = ExtResource("3_4pucm")
+enemy = ExtResource("4_gvd77")
+count = 2
+
+[sub_resource type="Resource" id="Resource_mxdrr"]
+script = ExtResource("3_4pucm")
+enemy = ExtResource("5_ltio6")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_5kil8"]
+script = ExtResource("2_17yx2")
+entries = Array[ExtResource("3_4pucm")]([SubResource("Resource_ld2sm"), SubResource("Resource_mxdrr")])
+
+[resource]
+script = ExtResource("1_u0yxg")
+title = "In the dark"
+waves = Array[ExtResource("2_17yx2")]([SubResource("Resource_oisgm"), SubResource("Resource_57i1q"), SubResource("Resource_5kil8")])
+outfit = &"fortress"

@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_faovo"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_ynu4g"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_ddxd8"]
+[ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="4_kr2i4"]
+[ext_resource type="Resource" path="res://resources/enemies/gunman.tres" id="5_0mirg"]
+[ext_resource type="Resource" path="res://resources/enemies/assassin.tres" id="6_oh00r"]
+[ext_resource type="Resource" path="res://resources/enemies/bruiser.tres" id="7_skjp3"]
+
+[sub_resource type="Resource" id="Resource_s2y62"]
+script = ExtResource("3_ddxd8")
+enemy = ExtResource("4_kr2i4")
+count = 2
+
+[sub_resource type="Resource" id="Resource_8vldf"]
+script = ExtResource("2_ynu4g")
+entries = Array[ExtResource("3_ddxd8")]([SubResource("Resource_s2y62")])
+
+[sub_resource type="Resource" id="Resource_wpe2c"]
+script = ExtResource("3_ddxd8")
+enemy = ExtResource("4_kr2i4")
+count = 2
+
+[sub_resource type="Resource" id="Resource_478k3"]
+script = ExtResource("3_ddxd8")
+enemy = ExtResource("5_0mirg")
+
+[sub_resource type="Resource" id="Resource_c8gjh"]
+script = ExtResource("2_ynu4g")
+entries = Array[ExtResource("3_ddxd8")]([SubResource("Resource_wpe2c"), SubResource("Resource_478k3")])
+
+[sub_resource type="Resource" id="Resource_mspek"]
+script = ExtResource("3_ddxd8")
+enemy = ExtResource("6_oh00r")
+
+[sub_resource type="Resource" id="Resource_dl4dl"]
+script = ExtResource("3_ddxd8")
+enemy = ExtResource("4_kr2i4")
+
+[sub_resource type="Resource" id="Resource_613yn"]
+script = ExtResource("2_ynu4g")
+entries = Array[ExtResource("3_ddxd8")]([SubResource("Resource_mspek"), SubResource("Resource_dl4dl")])
+
+[sub_resource type="Resource" id="Resource_mxkn6"]
+script = ExtResource("3_ddxd8")
+enemy = ExtResource("4_kr2i4")
+count = 2
+
+[sub_resource type="Resource" id="Resource_62sle"]
+script = ExtResource("3_ddxd8")
+enemy = ExtResource("7_skjp3")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_endka"]
+script = ExtResource("2_ynu4g")
+entries = Array[ExtResource("3_ddxd8")]([SubResource("Resource_mxkn6"), SubResource("Resource_62sle")])
+
+[resource]
+script = ExtResource("1_faovo")
+title = "Hold the shop"
+waves = Array[ExtResource("2_ynu4g")]([SubResource("Resource_8vldf"), SubResource("Resource_c8gjh"), SubResource("Resource_613yn"), SubResource("Resource_endka")])
+survive_seconds = 50.0

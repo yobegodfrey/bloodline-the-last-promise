@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_pjuhc"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_p6vac"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_4ahy6"]
+[ext_resource type="Resource" path="res://resources/enemies/elite_fighter.tres" id="4_iuur5"]
+[ext_resource type="Resource" path="res://resources/enemies/rifleman.tres" id="5_57lui"]
+[ext_resource type="Resource" path="res://resources/enemies/duelist.tres" id="6_kni6v"]
+
+[sub_resource type="Resource" id="Resource_iidgm"]
+script = ExtResource("3_4ahy6")
+enemy = ExtResource("4_iuur5")
+
+[sub_resource type="Resource" id="Resource_vgyq0"]
+script = ExtResource("3_4ahy6")
+enemy = ExtResource("5_57lui")
+
+[sub_resource type="Resource" id="Resource_20fjm"]
+script = ExtResource("2_p6vac")
+entries = Array[ExtResource("3_4ahy6")]([SubResource("Resource_iidgm"), SubResource("Resource_vgyq0")])
+
+[sub_resource type="Resource" id="Resource_ll28l"]
+script = ExtResource("3_4ahy6")
+enemy = ExtResource("6_kni6v")
+
+[sub_resource type="Resource" id="Resource_7j430"]
+script = ExtResource("3_4ahy6")
+enemy = ExtResource("5_57lui")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_rh0vo"]
+script = ExtResource("2_p6vac")
+entries = Array[ExtResource("3_4ahy6")]([SubResource("Resource_ll28l"), SubResource("Resource_7j430")])
+
+[resource]
+script = ExtResource("1_pjuhc")
+title = "Behind the garage"
+waves = Array[ExtResource("2_p6vac")]([SubResource("Resource_20fjm"), SubResource("Resource_rh0vo")])
+outfit = &"cross"

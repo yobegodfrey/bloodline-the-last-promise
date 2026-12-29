@@ -137,6 +137,41 @@ when barrels are (7 of 192). Step 6 reported 0 of 4, which was too small a sampl
 | Android, real controllers, performance graphics on a phone | **Not tested** |
 | Mastery speed, prices and star goals | **Not playtested** |
 
+## Step 9 results, 29 December 2026
+
+| Test | Result |
+|---|---|
+| 11 rule suites and 36 playthroughs, 5,053 checks (campaign 2,581) | Pass |
+| Bot finishes all twelve levels on Easy, Medium and Hard | Pass |
+| Every section of Levels 2 to 12 starts correctly from its own checkpoint | Pass |
+| Campaign suite repeated six times with different random numbers | Pass |
+| 54 desktop captures of levels, and every new comic picture | Checked by eye |
+| Busiest fight of each level on the PC, 1600 x 900 | 148 to 354 fps, up to 1,384 draw calls, 120 to 248 MB of video memory |
+| Both APKs export and pass signature checks | Pass, 50 and 52 MB |
+| Android, real controllers, phone performance | **Not tested** |
+| Levels 2 to 12 played by a person; the music heard by a person | **Not done** |
+
+### Boss fights won by the bot, out of 8
+
+It reacts to 80% of attacks on Medium and 90% on Hard. These numbers compare bosses with each other; they do not predict how a person does.
+
+| Boss | Medium | Hard |
+|---|---|---|
+| Street Enforcer | 8 | 7 |
+| Gang Lieutenant | 8 | 5 |
+| Warehouse Boss | 7 | 7 |
+| The Butcher | 6 | 4 |
+| Rico | 7 | 3 |
+| Commander Hayes | 8 | 3 |
+| Razor | 4 | 4 |
+| Dockmaster | 8 | 7 |
+| The Collector | 5 | 3 |
+| Blackout | 7 | 5 |
+| Victor Cross | 8 | 4 |
+| Don Alessandro | 6 | 4 |
+
+Some shared moves were weakened after the Warehouse Boss, Butcher, Collector and Blackout were measured, so those four are now slightly easier than shown.
+
 ## Bug tracker
 
 
@@ -159,3 +194,6 @@ Severity: critical, high, medium or low.
 | 11 | High | The street used about 280 MB of video memory | Open Level 1 | Fixed, tested |
 | 12 | High | Controller focus left an open menu for the one behind it | Press down past the last button of a sub-menu | Fixed, tested |
 | 13 | Medium | Shotgun mastery 4 had no effect | Reach stage 4 | Fixed, tested |
+| 14 | High | Three bosses were close to unbeatable on Hard | Fight Rico, Hayes or the Dockmaster | Fixed, measured |
+| 15 | Medium | He stood frozen after a boss when the story moved him elsewhere | Beat Don Alessandro | Fixed, tested |
+| 16 | Low | Razor sometimes dodged instead of answering a long string | Strike four times | Fixed, tested |

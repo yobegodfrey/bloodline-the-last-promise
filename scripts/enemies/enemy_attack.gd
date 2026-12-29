@@ -73,7 +73,7 @@ func _aim() -> Vector2:
 
 func _strike() -> void:
 	enemy.change_state(Enemy.State.STRIKE)
-	if move.kind == EnemyMove.Kind.SHOT:
+	if move.kind in [EnemyMove.Kind.SHOT, EnemyMove.Kind.LOB]:
 		_shots_left = move.shots
 		_next_shot = 0.0
 		return
@@ -84,7 +84,7 @@ func _strike() -> void:
 
 
 func _update_strike(delta: float) -> void:
-	if move.kind == EnemyMove.Kind.SHOT:
+	if move.kind in [EnemyMove.Kind.SHOT, EnemyMove.Kind.LOB]:
 		_update_shots(delta)
 		return
 	if move.kind == EnemyMove.Kind.CHARGE:
@@ -113,6 +113,10 @@ func _update_shots(delta: float) -> void:
 		return
 	_shots_left -= 1
 	_next_shot = move.shot_interval
+	if move.kind == EnemyMove.Kind.LOB:
+		EnemyGrenade.throw(enemy, enemy.player.global_position, move)
+		enemy.sounded.emit(&"swing_light")
+		return
 	EnemyProjectile.spawn(enemy, direction, move)
 	enemy.sounded.emit(&"enemy_shot")
 

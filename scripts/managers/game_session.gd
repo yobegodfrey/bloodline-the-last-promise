@@ -10,6 +10,8 @@ const DIFFICULTIES: Array[DifficultyData] = [
 ]
 
 var difficulty: DifficultyData = DIFFICULTIES[1]
+## Set when the story ends, so the main menu opens with the credits.
+var shows_credits: bool = false
 
 
 ## Takes full effect the next time the player respawns or an encounter starts.

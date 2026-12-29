@@ -1,0 +1,40 @@
+{
+	"opening": [
+		{"picture": "walls", "text": "A grey wall, like she said. Searchlights, guns, and one gate."},
+		{"picture": "walls", "speaker": "mabullet", "mood": "determined", "text": "She's thirty yards from here. Thirty yards and an army."}
+	],
+	"seen": [
+		{"speaker": "guard", "mood": "angry", "text": "Contact at the wall! All lights! All lights!"}
+	],
+	"unseen": [
+		{"speaker": "mabullet", "mood": "determined", "text": "Past the lights. Now the guns."}
+	],
+	"sector": [
+		{"speaker": "radio", "mood": "neutral", "text": "Inner door open. Sector four, report. Sector four?"},
+		{"speaker": "mabullet", "mood": "neutral", "text": "Sector four is lying down."}
+	],
+	"cells": [
+		{"speaker": "radio", "mood": "angry", "text": "He wants the cells? Give him the cells. Cut the lights.", "sound": "power_down"},
+		{"speaker": "mabullet", "mood": "determined", "text": "Dark's fine. I grew up in it."}
+	],
+	"empty_cell": [
+		{"picture": "empty_cell", "speaker": "mabullet", "mood": "worried", "text": "Nia? ...Nia, it's Dad."},
+		{"picture": "empty_cell", "text": "The bed is still warm. Under it, one more page."},
+		{"picture": "drawing_rings", "text": "The same hand. Three rings. This time she drew the face."},
+		{"picture": "victor_close", "text": "She always gets the smile right."},
+		{"picture": "empty_cell", "speaker": "mabullet", "mood": "sad", "text": "Victor. You held her pencil for her, didn't you."}
+	],
+	"boss_before": [
+		{"picture": "blackout", "speaker": "blackout", "mood": "neutral", "text": "He moved the girl when you said \"alone\". You should not have said that."},
+		{"picture": "blackout", "speaker": "mabullet", "mood": "angry", "text": "Where is he?"},
+		{"picture": "blackout", "speaker": "blackout", "mood": "neutral", "text": "Listen. That sound? That is the last light you will hear."}
+	],
+	"boss_after": [
+		{"picture": "blackout_down", "speaker": "blackout", "mood": "worried", "text": "I can't see. I can't... he's at the garage. He said you would know which."},
+		{"picture": "blackout_down", "speaker": "mabullet", "mood": "sad", "text": "I know which."}
+	],
+	"ending": [
+		{"picture": "walls", "text": "Two boys bought that garage once, with stolen money and a real plan."},
+		{"picture": "walls", "speaker": "mabullet", "mood": "sad", "text": "I'm coming, brother."}
+	]
+}

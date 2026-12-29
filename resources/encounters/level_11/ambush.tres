@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_u3tno"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_okhy2"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_6p88d"]
+[ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="4_3ermx"]
+[ext_resource type="Resource" path="res://resources/enemies/elite_fighter.tres" id="5_pvsa0"]
+[ext_resource type="Resource" path="res://resources/enemies/assassin.tres" id="6_neqva"]
+[ext_resource type="Resource" path="res://resources/enemies/bruiser.tres" id="7_gpg4m"]
+[ext_resource type="Resource" path="res://resources/enemies/rifleman.tres" id="8_2i268"]
+
+[sub_resource type="Resource" id="Resource_y42vy"]
+script = ExtResource("3_6p88d")
+enemy = ExtResource("4_3ermx")
+count = 3
+
+[sub_resource type="Resource" id="Resource_gd0f2"]
+script = ExtResource("2_okhy2")
+entries = Array[ExtResource("3_6p88d")]([SubResource("Resource_y42vy")])
+
+[sub_resource type="Resource" id="Resource_283o4"]
+script = ExtResource("3_6p88d")
+enemy = ExtResource("5_pvsa0")
+
+[sub_resource type="Resource" id="Resource_b7gm0"]
+script = ExtResource("3_6p88d")
+enemy = ExtResource("6_neqva")
+
+[sub_resource type="Resource" id="Resource_v14hw"]
+script = ExtResource("2_okhy2")
+entries = Array[ExtResource("3_6p88d")]([SubResource("Resource_283o4"), SubResource("Resource_b7gm0")])
+
+[sub_resource type="Resource" id="Resource_hodb6"]
+script = ExtResource("3_6p88d")
+enemy = ExtResource("7_gpg4m")
+
+[sub_resource type="Resource" id="Resource_ltyrs"]
+script = ExtResource("3_6p88d")
+enemy = ExtResource("4_3ermx")
+count = 2
+
+[sub_resource type="Resource" id="Resource_3ev4v"]
+script = ExtResource("2_okhy2")
+entries = Array[ExtResource("3_6p88d")]([SubResource("Resource_hodb6"), SubResource("Resource_ltyrs")])
+
+[sub_resource type="Resource" id="Resource_3jboq"]
+script = ExtResource("3_6p88d")
+enemy = ExtResource("5_pvsa0")
+count = 2
+
+[sub_resource type="Resource" id="Resource_io4ce"]
+script = ExtResource("2_okhy2")
+entries = Array[ExtResource("3_6p88d")]([SubResource("Resource_3jboq")])
+
+[sub_resource type="Resource" id="Resource_f07sq"]
+script = ExtResource("3_6p88d")
+enemy = ExtResource("6_neqva")
+count = 2
+
+[sub_resource type="Resource" id="Resource_7tb82"]
+script = ExtResource("3_6p88d")
+enemy = ExtResource("8_2i268")
+
+[sub_resource type="Resource" id="Resource_w7m42"]
+script = ExtResource("2_okhy2")
+entries = Array[ExtResource("3_6p88d")]([SubResource("Resource_f07sq"), SubResource("Resource_7tb82")])
+
+[resource]
+script = ExtResource("1_u3tno")
+title = "Victor's crew"
+waves = Array[ExtResource("2_okhy2")]([SubResource("Resource_gd0f2"), SubResource("Resource_v14hw"), SubResource("Resource_3ev4v"), SubResource("Resource_io4ce"), SubResource("Resource_w7m42")])
+outfit = &"cross"
+survive_seconds = 75.0

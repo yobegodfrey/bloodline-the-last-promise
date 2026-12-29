@@ -1,0 +1,50 @@
+{
+	"opening": [
+		{"picture": "precinct", "text": "The annex. Twelve cameras, one bad lock, and a file with his name on it."},
+		{"picture": "precinct", "speaker": "mabullet", "mood": "determined", "text": "Two minutes in, two minutes out. That was always the plan. It never once was."}
+	],
+	"records": [
+		{"speaker": "mabullet", "mood": "neutral", "text": "A thousand cabinets. The desks will tell me which."}
+	],
+	"clue_1": [
+		{"speaker": "mabullet", "mood": "neutral", "text": "Duty roster. \"Commander Hayes seals personal cases in RED. All others black.\""}
+	],
+	"clue_2": [
+		{"speaker": "mabullet", "mood": "worried", "text": "A memo. \"The Mabullet file stays under the date his wife died.\""},
+		{"speaker": "mabullet", "mood": "sad", "text": "They filed my worst night like a parking ticket."}
+	],
+	"clue_3": [
+		{"speaker": "mabullet", "mood": "neutral", "text": "Case notes. \"Subject's wife: Amara. Died 9 March.\""},
+		{"speaker": "mabullet", "mood": "determined", "text": "9 March. Red seal."}
+	],
+	"wrong_file": [
+		{"speaker": "officer", "mood": "angry", "text": "Hey! Who's in the archive?"},
+		{"speaker": "mabullet", "mood": "neutral", "text": "Wrong drawer."}
+	],
+	"file": [
+		{"picture": "case_file", "speaker": "mabullet", "mood": "neutral", "text": "\"Subject stole the ledger the night he resigned. Source: confidential.\""},
+		{"picture": "case_file", "speaker": "mabullet", "mood": "shocked", "text": "\"Recommend pressure through the daughter.\" Dated a month before."},
+		{"picture": "case_file", "speaker": "mabullet", "mood": "angry", "text": "Somebody told them. Somebody who was there that night."},
+		{"picture": "case_file", "speaker": "officer", "mood": "angry", "text": "Freeze! Archive's sealed!"}
+	],
+	"halls": [
+		{"speaker": "radio", "mood": "neutral", "text": "All units. Subject is in the east hall. Commander wants him walking slowly."},
+		{"speaker": "mabullet", "mood": "determined", "text": "The commander can come and count my steps."}
+	],
+	"boss_before": [
+		{"picture": "hayes", "speaker": "commander_hayes", "mood": "neutral", "text": "Do you know what this city was before I managed it?"},
+		{"picture": "hayes", "speaker": "mabullet", "mood": "angry", "text": "You signed for the road they took my daughter down."},
+		{"picture": "hayes", "speaker": "commander_hayes", "mood": "neutral", "text": "I sign for everything. That is what order costs. Put the file down."}
+	],
+	"boss_after": [
+		{"picture": "hayes_down", "speaker": "mabullet", "mood": "angry", "text": "Who was the source? Who said I had the ledger?"},
+		{"picture": "hayes_down", "speaker": "commander_hayes", "mood": "worried", "text": "I never had a name. A voice. Friendly. He called you \"brother\"."},
+		{"picture": "hayes_down", "speaker": "mabullet", "mood": "shocked", "text": "...A lot of people called me brother."}
+	],
+	"ending": [
+		{"picture": "drawing_rings", "text": "In the file, marked \"of no value\": a hand with three rings."},
+		{"picture": "precinct", "speaker": "mabullet", "mood": "worried", "text": "She drew somebody's hand. She drew it three times."},
+		{"speaker": "dez", "mood": "worried", "text": "Mabullet? Razor's people are in your old neighbourhood, asking who hid you."},
+		{"speaker": "mabullet", "mood": "determined", "text": "Then I'm going home."}
+	]
+}

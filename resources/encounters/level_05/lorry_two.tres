@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_qjonc"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_vtwi8"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_c4p8a"]
+[ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="4_sxm0p"]
+[ext_resource type="Resource" path="res://resources/enemies/grenadier.tres" id="5_yhfpw"]
+[ext_resource type="Resource" path="res://resources/enemies/bruiser.tres" id="6_gchdf"]
+[ext_resource type="Resource" path="res://resources/enemies/assassin.tres" id="7_hbl8k"]
+[ext_resource type="Resource" path="res://resources/enemies/mini_boss.tres" id="8_ee6cb"]
+
+[sub_resource type="Resource" id="Resource_6d055"]
+script = ExtResource("3_c4p8a")
+enemy = ExtResource("4_sxm0p")
+count = 2
+
+[sub_resource type="Resource" id="Resource_6uv65"]
+script = ExtResource("3_c4p8a")
+enemy = ExtResource("5_yhfpw")
+
+[sub_resource type="Resource" id="Resource_ihsef"]
+script = ExtResource("2_vtwi8")
+entries = Array[ExtResource("3_c4p8a")]([SubResource("Resource_6d055"), SubResource("Resource_6uv65")])
+
+[sub_resource type="Resource" id="Resource_ifj8t"]
+script = ExtResource("3_c4p8a")
+enemy = ExtResource("6_gchdf")
+
+[sub_resource type="Resource" id="Resource_n50oq"]
+script = ExtResource("3_c4p8a")
+enemy = ExtResource("7_hbl8k")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_xd616"]
+script = ExtResource("2_vtwi8")
+entries = Array[ExtResource("3_c4p8a")]([SubResource("Resource_ifj8t"), SubResource("Resource_n50oq")])
+
+[sub_resource type="Resource" id="Resource_237s6"]
+script = ExtResource("3_c4p8a")
+enemy = ExtResource("8_ee6cb")
+
+[sub_resource type="Resource" id="Resource_shpe8"]
+script = ExtResource("2_vtwi8")
+entries = Array[ExtResource("3_c4p8a")]([SubResource("Resource_237s6")])
+
+[resource]
+script = ExtResource("1_qjonc")
+title = "Everyone aboard"
+waves = Array[ExtResource("2_vtwi8")]([SubResource("Resource_ihsef"), SubResource("Resource_xd616"), SubResource("Resource_shpe8")])
+outfit = &"factory"

@@ -15,6 +15,8 @@ const GROUP: StringName = &"hurtboxes"
 @export var is_boss: bool = false
 ## Bosses lower this so Ghost Fury cannot trivialise them.
 @export var fury_damage_scale: float = 1.0
+## Multiplies every blow taken. Special rules of a fight change it.
+var damage_scale: float = 1.0
 
 ## Height of the owner's feet above the ground.
 var elevation: float = 0.0
@@ -33,7 +35,7 @@ func receive(hit: HitData) -> Result:
 		var result: Result = interceptor.call(hit)
 		if result != Result.HIT:
 			return result
-	health.apply(hit, fury_damage_scale if hit.is_fury else 1.0)
+	health.apply(hit, damage_scale * (fury_damage_scale if hit.is_fury else 1.0))
 	return Result.HIT
 
 

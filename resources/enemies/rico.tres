@@ -1,0 +1,193 @@
+[gd_resource type="Resource" script_class="BossData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_move.gd" id="1_dq3hl"]
+[ext_resource type="Script" path="res://scripts/bosses/boss_phase.gd" id="2_bf6li"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="3_i4q56"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="4_fjpyu"]
+[ext_resource type="Resource" path="res://resources/enemies/grenadier.tres" id="5_vokxu"]
+[ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="6_q4rqk"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="7_6oyd2"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/boss.tscn" id="8_3rljd"]
+[ext_resource type="Script" path="res://scripts/bosses/boss_data.gd" id="9_l0oi0"]
+
+[sub_resource type="Resource" id="Resource_0axau"]
+script = ExtResource("3_i4q56")
+startup = 0.85
+active = 0.0
+recovery = 0.8
+knockback = 200.0
+depth_reach = 38.0
+lunge = 120.0
+
+[sub_resource type="Resource" id="Resource_015xm"]
+script = ExtResource("1_dq3hl")
+kind = 1
+attack = SubResource("Resource_0axau")
+damage = 4.0
+reach = 0.0
+distance = Vector2(320, 850)
+weight = 3.0
+shots = 4
+shot_interval = 0.14
+shot_speed = 1000.0
+
+[sub_resource type="Resource" id="Resource_tqprw"]
+script = ExtResource("3_i4q56")
+startup = 0.7
+active = 0.0
+recovery = 0.6
+knockback = 200.0
+depth_reach = 38.0
+lunge = 120.0
+
+[sub_resource type="Resource" id="Resource_sg4y4"]
+script = ExtResource("1_dq3hl")
+kind = 4
+attack = SubResource("Resource_tqprw")
+damage = 10.0
+reach = 0.0
+distance = Vector2(200, 850)
+weight = 1.5
+can_parry = false
+needs_line = false
+
+[sub_resource type="Resource" id="Resource_38o1x"]
+script = ExtResource("3_i4q56")
+startup = 0.5
+active = 0.1
+recovery = 0.7
+knockback = 200.0
+depth_reach = 38.0
+lunge = 260.0
+
+[sub_resource type="Resource" id="Resource_232ou"]
+script = ExtResource("3_i4q56")
+kind = 1
+startup = 0.8
+active = 0.13
+recovery = 0.9
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 300.0
+
+[sub_resource type="Resource" id="Resource_38d8h"]
+script = ExtResource("1_dq3hl")
+attack = SubResource("Resource_232ou")
+damage = 14.0
+reach = 185.0
+distance = Vector2(0, 165)
+can_parry = false
+
+[sub_resource type="Resource" id="Resource_fc3qg"]
+script = ExtResource("1_dq3hl")
+attack = SubResource("Resource_38o1x")
+damage = 11.0
+reach = 165.0
+distance = Vector2(0, 145)
+follow_up = SubResource("Resource_38d8h")
+follow_up_level = 1
+
+[sub_resource type="Resource" id="Resource_8t6pk"]
+script = ExtResource("2_bf6li")
+moves = Array[ExtResource("1_dq3hl")]([SubResource("Resource_015xm"), SubResource("Resource_sg4y4"), SubResource("Resource_fc3qg")])
+
+[sub_resource type="Resource" id="Resource_v3ybl"]
+script = ExtResource("1_dq3hl")
+kind = 1
+attack = SubResource("Resource_0axau")
+damage = 4.0
+reach = 0.0
+distance = Vector2(320, 850)
+weight = 3.0
+shots = 4
+shot_interval = 0.14
+shot_speed = 1000.0
+follow_up = SubResource("Resource_sg4y4")
+follow_up_level = 1
+
+[sub_resource type="Resource" id="Resource_cefbp"]
+script = ExtResource("1_dq3hl")
+kind = 4
+attack = SubResource("Resource_tqprw")
+damage = 10.0
+reach = 0.0
+distance = Vector2(200, 850)
+weight = 1.5
+can_parry = false
+needs_line = false
+follow_up = SubResource("Resource_sg4y4")
+follow_up_level = 2
+
+[sub_resource type="Resource" id="Resource_5te18"]
+script = ExtResource("1_dq3hl")
+attack = SubResource("Resource_38o1x")
+damage = 11.0
+reach = 165.0
+distance = Vector2(0, 145)
+follow_up = SubResource("Resource_38d8h")
+
+[sub_resource type="Resource" id="Resource_eeuhd"]
+script = ExtResource("3_i4q56")
+kind = 1
+startup = 0.85
+active = 0.44
+recovery = 1.0
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 1080.0
+
+[sub_resource type="Resource" id="Resource_1gkrv"]
+script = ExtResource("1_dq3hl")
+kind = 2
+attack = SubResource("Resource_eeuhd")
+damage = 14.0
+reach = 115.0
+distance = Vector2(260, 580)
+can_parry = false
+
+[sub_resource type="Resource" id="Resource_j3p16"]
+script = ExtResource("4_fjpyu")
+enemy = ExtResource("5_vokxu")
+
+[sub_resource type="Resource" id="Resource_8hoyj"]
+script = ExtResource("4_fjpyu")
+enemy = ExtResource("6_q4rqk")
+
+[sub_resource type="Resource" id="Resource_vfj1j"]
+script = ExtResource("7_6oyd2")
+entries = Array[ExtResource("4_fjpyu")]([SubResource("Resource_j3p16"), SubResource("Resource_8hoyj")])
+
+[sub_resource type="Resource" id="Resource_4gxxs"]
+script = ExtResource("2_bf6li")
+starts_at = 0.55
+moves = Array[ExtResource("1_dq3hl")]([SubResource("Resource_v3ybl"), SubResource("Resource_cefbp"), SubResource("Resource_5te18"), SubResource("Resource_1gkrv")])
+speed_scale = 1.2
+cooldown_scale = 0.75
+line = "\"That was my favourite car!\""
+summon = SubResource("Resource_vfj1j")
+summon_interval = 24.0
+most_helpers = 1
+
+[resource]
+script = ExtResource("9_l0oi0")
+phases = Array[ExtResource("2_bf6li")]([SubResource("Resource_8t6pk"), SubResource("Resource_4gxxs")])
+subtitle = "The road belongs to him"
+defeat_line = "The road is empty now."
+id = &"rico"
+display_name = "Rico"
+scene = ExtResource("8_3rljd")
+health = 1150.0
+poise = 90.0
+stagger_guard = 5.0
+fury_damage_scale = 0.45
+is_boss = true
+shows_boss_bar = true
+walk_speed = 240.0
+run_speed = 430.0
+waiting_distance = 560.0
+cooldown = 1.5
+dodge_chance = 0.2
+size = 1.15
+weapon = &"rifle"

@@ -1,7 +1,7 @@
 # Story Bible
 
 **Status: draft for the owner's review.** Names in the GDD are fixed. Names and backstory marked
-(proposed) are new and can change freely until dialogue production starts.
+(proposed) are new. The campaign now uses them, so a change means editing `scripts/art/cast.gd` and the files in `data/`.
 
 ## Premise
 

@@ -1,0 +1,42 @@
+{
+	"opening": [
+		{"picture": "warehouse_night", "text": "Night. The river smells of rust. Two people in there need him."},
+		{"picture": "warehouse_night", "speaker": "mabullet", "mood": "determined", "text": "Quiet, for once. If they hear me, Dez pays for it."}
+	],
+	"seen": [
+		{"speaker": "thug", "mood": "angry", "text": "He's at the side door! Get out there!"},
+		{"speaker": "mabullet", "mood": "neutral", "text": "So much for quiet."}
+	],
+	"unseen": [
+		{"speaker": "mabullet", "mood": "determined", "text": "Nobody looked up. Amara would be proud."}
+	],
+	"cells": [
+		{"speaker": "mabullet", "mood": "worried", "text": "Two power boxes. Kill both and the locks let go."}
+	],
+	"dez": [
+		{"picture": "cell_dez", "speaker": "dez", "mood": "worried", "text": "You came! I told them nothing. Well, I told them some things."},
+		{"picture": "cell_dez", "speaker": "mabullet", "mood": "determined", "text": "Is she here?"},
+		{"picture": "cell_dez", "speaker": "dez", "mood": "sad", "text": "Gone. An hour before you. But I heard them talk, through that wall."},
+		{"picture": "ledger", "speaker": "dez", "mood": "worried", "text": "Nine years ago the Don's master ledger vanished. The night you walked out."},
+		{"picture": "ledger", "speaker": "mabullet", "mood": "shocked", "text": "He thinks I took it."},
+		{"picture": "cell_dez", "speaker": "dez", "mood": "worried", "text": "Every judge he owns, every badge. He wants it back, and she's the price."},
+		{"picture": "cell_dez", "speaker": "mabullet", "mood": "sad", "text": "I can't trade what I never had."}
+	],
+	"boss_before": [
+		{"picture": "hook", "speaker": "warehouse_boss", "mood": "angry", "text": "Nothing leaves this floor without a docket. You got a docket?"},
+		{"picture": "hook", "speaker": "mabullet", "mood": "determined", "text": "I've got a friend to walk home."},
+		{"picture": "hook", "speaker": "warehouse_boss", "mood": "angry", "text": "Then I'll put you both down as damaged goods."}
+	],
+	"boss_after": [
+		{"picture": "hook_down", "speaker": "mabullet", "mood": "angry", "text": "Who ordered the second van?"},
+		{"picture": "hook_down", "speaker": "warehouse_boss", "mood": "worried", "text": "I only move boxes! Ask at the Pit! The Butcher keeps the names!"},
+		{"picture": "hook_down", "speaker": "mabullet", "mood": "neutral", "text": "The Pit. Of course it's the Pit."}
+	],
+	"ending": [
+		{"picture": "drawing_eye", "text": "On the wall of the empty room, in crayon: a closed eye."},
+		{"picture": "cell_dez", "speaker": "dez", "mood": "sad", "text": "The Covenant's mark. She saw it up close."},
+		{"picture": "cell_dez", "speaker": "mabullet", "mood": "determined", "text": "Go somewhere they don't know, Dez. Stay near a phone."},
+		{"picture": "cell_dez", "speaker": "dez", "mood": "worried", "text": "You can't just walk into the Pit. Nobody walks in. You fight your way in."},
+		{"picture": "cell_dez", "speaker": "mabullet", "mood": "angry", "text": "Then I'll fight."}
+	]
+}

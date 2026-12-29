@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_kog48"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_xw3pl"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_baoum"]
+[ext_resource type="Resource" path="res://resources/enemies/shield_bearer.tres" id="4_ir3h2"]
+[ext_resource type="Resource" path="res://resources/enemies/rifleman.tres" id="5_6io3i"]
+[ext_resource type="Resource" path="res://resources/enemies/elite_fighter.tres" id="6_p31s0"]
+[ext_resource type="Resource" path="res://resources/enemies/bruiser.tres" id="7_bjgpy"]
+[ext_resource type="Resource" path="res://resources/enemies/grenadier.tres" id="8_0y0yj"]
+
+[sub_resource type="Resource" id="Resource_gn4ia"]
+script = ExtResource("3_baoum")
+enemy = ExtResource("4_ir3h2")
+
+[sub_resource type="Resource" id="Resource_u7xy0"]
+script = ExtResource("3_baoum")
+enemy = ExtResource("5_6io3i")
+count = 2
+
+[sub_resource type="Resource" id="Resource_ccbwp"]
+script = ExtResource("2_xw3pl")
+entries = Array[ExtResource("3_baoum")]([SubResource("Resource_gn4ia"), SubResource("Resource_u7xy0")])
+
+[sub_resource type="Resource" id="Resource_50v2r"]
+script = ExtResource("3_baoum")
+enemy = ExtResource("6_p31s0")
+
+[sub_resource type="Resource" id="Resource_gshbu"]
+script = ExtResource("3_baoum")
+enemy = ExtResource("7_bjgpy")
+
+[sub_resource type="Resource" id="Resource_35ab4"]
+script = ExtResource("3_baoum")
+enemy = ExtResource("8_0y0yj")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_odq06"]
+script = ExtResource("2_xw3pl")
+entries = Array[ExtResource("3_baoum")]([SubResource("Resource_50v2r"), SubResource("Resource_gshbu"), SubResource("Resource_35ab4")])
+
+[resource]
+script = ExtResource("1_kog48")
+title = "The counting room"
+waves = Array[ExtResource("2_xw3pl")]([SubResource("Resource_ccbwp"), SubResource("Resource_odq06")])
+outfit = &"casino"

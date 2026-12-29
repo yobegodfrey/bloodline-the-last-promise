@@ -3,7 +3,7 @@ extends RefCounted
 ## What a character looks like. The same look is used in fights, portraits and comic panels, so
 ## clothing, hair and tattoos always match.
 
-enum Hair { NONE, LOCS, SHORT, PUFFS, CAP, HOOD, BEANIE, MOHAWK, SLICK }
+enum Hair { NONE, LOCS, SHORT, PUFFS, CAP, HOOD, BEANIE, MOHAWK, SLICK, HAT }
 
 var skin: Color = Color(0.45, 0.29, 0.2)
 var hair: Hair = Hair.SHORT
@@ -22,6 +22,9 @@ var beard: bool = false
 var brow_scar: bool = false
 var mask: bool = false
 var glasses: bool = false
+## Jacket with lapels, shirt and tie. The tie takes the accent colour.
+var suit: bool = false
+var apron: bool = false
 ## Shoulder width and limb thickness.
 var bulk: float = 1.0
 var head_size: float = 1.0

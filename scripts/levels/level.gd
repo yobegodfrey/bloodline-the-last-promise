@@ -11,10 +11,15 @@ const DEFEAT_DELAY: float = 2.2
 const LOCK_HALF_WIDTH: float = 1300.0
 ## Room a returning player gets behind the checkpoint.
 const BACK_ROOM: float = 1300.0
+## Close enough to a goal counts as there.
+const ARRIVAL_SLACK: float = 20.0
 const IDLE_BEFORE_ARROW: float = 2.5
 
 @export var level_id: String = "level_01"
 @export_file("*.json") var story_path: String
+## Who answers an alarm.
+@export var alarm_wave: EncounterWave
+@export var alarm_outfit: StringName
 
 var sections: Array[StringName] = []
 var section: StringName = &""
@@ -22,6 +27,7 @@ var section: StringName = &""
 var goal: Vector2 = Vector2.ZERO
 var is_fighting: bool = false
 var is_finished: bool = false
+var darkness: Darkness = Darkness.new()
 
 var _area: Vector2 = Vector2.ZERO
 var _idle: float = 0.0
@@ -39,8 +45,10 @@ var _tracker: ProgressTracker = ProgressTracker.new()
 func _ready() -> void:
 	super()
 	dialogue.load_scenes(story_path)
+	dialogue.seen_prefix = "" if level_id == "level_01" else level_id + "/"
 	results.hide()
 	results.closed.connect(_quit)
+	results.next_requested.connect(_go_on)
 	results.replay_requested.connect(func() -> void:
 		SaveManager.begin_level(level_id, GameSession.difficulty.level)
 		_restart())
@@ -59,6 +67,9 @@ func _ready() -> void:
 		barrel.exploded.connect(func(at: Vector2) -> void:
 			feedback.explode(at)
 			AudioManager.play(&"explosion"))
+	_prepare_hazards()
+	player.combat.gun.fired.connect(func(_w: RangedWeaponData, _m: Vector2, _e: PackedVector2Array) -> void: count("shots"))
+	player.combat.evaded.connect(func(result: Hurtbox.Result, _hit: HitData) -> void: count("parries" if result == Hurtbox.Result.PARRIED else "dodges"))
 	add_child(_tracker)
 	_tracker.start(player, director)
 	_tracker.stage_reached.connect(_on_stage_reached)
@@ -71,6 +82,7 @@ func _physics_process(delta: float) -> void:
 		SaveManager.data.run.time += delta
 	if _area != Vector2.ZERO:
 		player.position.x = clampf(player.position.x, _area.x + 50.0, _area.y - 50.0)
+	hud.timer = director.time_left
 	_idle = 0.0 if absf(player.velocity.x) > 60.0 or is_fighting else _idle + delta
 	var ahead: float = goal.x - player.position.x
 	hud.direction = int(signf(ahead)) if _idle > IDLE_BEFORE_ARROW and goal != Vector2.ZERO and absf(ahead) > 260.0 else 0
@@ -105,7 +117,7 @@ func wait(seconds: float) -> void:
 
 func reach(x: float) -> void:
 	goal = Vector2(x, 830.0)
-	while player.position.x < x:
+	while player.position.x < x - ARRIVAL_SLACK:
 		await ticked
 
 
@@ -124,13 +136,14 @@ func disable(item: Interactable) -> void:
 	item.monitorable = false
 
 
-## Locks the view around the player until every wave is beaten.
-func fight(encounter: EncounterData, music_intensity: float = 1.0) -> void:
+## Locks the view around the player, or to `arena`, until every wave is beaten.
+func fight(encounter: EncounterData, music_intensity: float = 1.0, arena: Vector2 = Vector2.ZERO) -> void:
 	var before: Vector2 = _area
 	var middle: float = clampf(player.position.x, _area.x + LOCK_HALF_WIDTH, maxf(_area.y - LOCK_HALF_WIDTH, _area.x + LOCK_HALF_WIDTH))
-	set_area(middle - LOCK_HALF_WIDTH, minf(middle + LOCK_HALF_WIDTH, _area.y))
-	director.bounds = Rect2(_area.x + 60.0, 660.0, _area.y - _area.x - 120.0, 340.0)
-	director.spawn_limits = before + Vector2(40.0, -40.0)
+	if arena == Vector2.ZERO:
+		arena = Vector2(middle - LOCK_HALF_WIDTH, minf(middle + LOCK_HALF_WIDTH, _area.y))
+	set_area(arena.x, arena.y)
+	_set_battlefield(before)
 	is_fighting = true
 	AudioManager.intensity = music_intensity
 	director.start(encounter)
@@ -139,6 +152,69 @@ func fight(encounter: EncounterData, music_intensity: float = 1.0) -> void:
 	AudioManager.intensity = 0.0
 	set_area(before.x, before.y)
 	_idle = IDLE_BEFORE_ARROW
+
+
+## Plays one of this level's own fights by name.
+func fight_wave(id: String, arena: Vector2 = Vector2.ZERO) -> void:
+	await fight(load("res://resources/encounters/%s/%s.tres" % [level_id, id]), 1.0, arena)
+
+
+## A boss fight with its music, his fall and a moment to breathe.
+func fight_boss(id: String, arena: Vector2, theme: StringName = &"boss") -> void:
+	AudioManager.play_music(theme)
+	await fight(load("res://resources/encounters/%s/%s.tres" % [level_id, id]), 0.0, arena)
+	player.state_machine.change_to(&"Victory")
+	AudioManager.play_music(&"victory")
+	await wait(3.2)
+
+
+## Puts guards on patrol who have not noticed him. Each entry is [enemy id, x, depth].
+func place_guards(guards: Array, outfit: StringName) -> void:
+	_set_battlefield(_area)
+	for entry: Array in guards:
+		var data: EnemyData = load("res://resources/enemies/%s.tres" % entry[0])
+		director.spawn(data, Vector2(entry[1], entry[2]), outfit).facing = 1 if player.position.x > entry[1] else -1
+
+
+## Returns when nobody is left to fight.
+func clear_guards() -> void:
+	while not director.enemies.is_empty():
+		goal = director.enemies[0].position
+		await ticked
+
+
+## Moves him elsewhere behind a closed curtain.
+func cut_to(place: Vector2, area: Vector2) -> void:
+	await SceneRouter.cover()
+	player.position = place
+	player.velocity = Vector2.ZERO
+	player.state_machine.change_to(&"Ground")
+	director.clear()
+	set_area(area.x, area.y)
+	camera.snap()
+	SceneRouter.uncover()
+
+
+## Sends something heavy across the arena along one lane.
+func send_rolling(kind: String, y: float, from_right: bool, speed: float) -> RollingHazard:
+	var hazard: RollingHazard = RollingHazard.new()
+	hazard.kind = kind
+	hazard.player = player
+	hazard.speed = speed if from_right else -speed
+	hazard.lifetime = 5200.0 / speed
+	hazard.position = Vector2(camera.global_position.x + (2100.0 if from_right else -2100.0), y)
+	$Actors.add_child(hazard)
+	return hazard
+
+
+## Counts something for the optional objectives in campaign.json.
+func count(what: String, amount: int = 1) -> void:
+	var tally: Dictionary = SaveManager.data.run.tally
+	tally[what] = int(tally.get(what, 0)) + amount
+	var wanted: Dictionary = Campaign.get_level(level_id).get("tallies", {})
+	for id: String in wanted:
+		if wanted[id][0] == what and tally[what] >= int(wanted[id][1]):
+			complete_objective(id)
 
 
 ## Limits where the player and the camera can go.
@@ -154,6 +230,31 @@ func enter(start: Vector2, end_x: float, is_loading: bool, first_x: float) -> vo
 	set_area(maxf(minf(start.x, player.position.x) - BACK_ROOM, first_x), end_x)
 	if is_loading:
 		camera.snap()
+
+
+## Opens a section in a separate place: a cut when he comes from the section before, or a direct start after loading.
+func arrive(start: Vector2, area: Vector2, is_loading: bool) -> void:
+	if not is_loading:
+		await cut_to(start, area)
+		return
+	player.respawn(start)
+	set_area(area.x, area.y)
+	camera.snap()
+
+
+## Walks past guards. Whoever noticed him has to be dealt with before he goes on.
+func sneak_to(x: float) -> void:
+	await reach(x)
+	while true:
+		var awake: Array[Enemy] = director.enemies.filter(func(enemy: Enemy) -> bool: return enemy.is_aware)
+		if awake.is_empty():
+			return
+		goal = awake[0].position
+		await ticked
+
+
+func was_seen() -> bool:
+	return int(SaveManager.data.run.tally.get("alarms", 0)) > 0
 
 
 # --- Flow
@@ -185,6 +286,10 @@ func _save_checkpoint() -> void:
 
 func _complete() -> void:
 	is_finished = true
+	var limits: Dictionary = Campaign.get_level(level_id).get("limits", {})
+	for id: String in limits:
+		if int(SaveManager.data.run.tally.get(limits[id][0], 0)) <= int(limits[id][1]):
+			complete_objective(id)
 	var run: Dictionary = SaveManager.data.run.duplicate()
 	var info: Dictionary = Campaign.get_level(level_id)
 	var stars: int = Campaign.rate(info, run)
@@ -201,6 +306,55 @@ func complete_objective(id: String) -> void:
 	SaveManager.data.run.objectives.append(id)
 	hud.show_notice("Optional objective complete")
 	AudioManager.play(&"fury_ready", -6.0)
+
+
+func _set_battlefield(limits: Vector2) -> void:
+	director.bounds = Rect2(_area.x + 60.0, 660.0, _area.y - _area.x - 120.0, 340.0)
+	director.spawn_limits = limits + Vector2(40.0, -40.0)
+
+
+## Connects every hazard placed in the scene. Levels switch them on and off by section.
+func _prepare_hazards() -> void:
+	darkness.player = player
+	darkness.director = director
+	$Weather.add_child(darkness)
+	for group: StringName in [&"hazards", &"watch_lights", &"gaps", &"platforms", &"companions", &"fire_fronts"]:
+		for node: Node in get_tree().get_nodes_in_group(group):
+			node.player = player
+	for light: WatchLight in get_tree().get_nodes_in_group(&"watch_lights"):
+		light.spotted.connect(_on_spotted)
+	for gap: Gap in get_tree().get_nodes_in_group(&"gaps"):
+		gap.fell.connect(_on_fell)
+	for load_node: FallingLoad in get_tree().get_nodes_in_group(&"loads"):
+		load_node.dropped.connect(func(enemies: int) -> void: count("loads", enemies))
+
+
+func _on_spotted() -> void:
+	if is_fighting or is_finished:
+		return
+	count("alarms")
+	hud.show_notice("Alarm! You were seen")
+	AudioManager.play(&"alarm")
+	_set_battlefield(_area)
+	director.alert_all()
+	director.summon(alarm_wave, alarm_outfit)
+
+
+## Falling costs some health but never the last of it.
+func _on_fell(gap: Gap) -> void:
+	count("falls")
+	AudioManager.play(&"splash" if gap.kind == "water" else &"slam", -4.0)
+	var health: Health = player.combat.health
+	var cost: float = minf(12.0 * GameSession.difficulty.enemy_damage, health.current - 1.0)
+	health.heal(-cost)
+	SaveManager.data.run.damage += cost
+	player.position = gap.get_return_point(player.position.x)
+	player.velocity = Vector2.ZERO
+	player.height = 0.0
+	player.vertical_speed = 0.0
+	player.combat.make_safe(1.2)
+	player.state_machine.change_to(&"Land")
+	camera.shake(0.5)
 
 
 ## Notes are placed in the scene under Actors/Notes, named after their collectible.
@@ -270,10 +424,36 @@ func _quit() -> void:
 	SceneRouter.go_to(MENU)
 
 
+## Straight on to the next level, on the same difficulty.
+func _go_on() -> void:
+	var next: Dictionary = Campaign.get_following(level_id)
+	SaveManager.begin_level(next.id, GameSession.difficulty.level)
+	SceneRouter.go_to(next.scene)
+
+
 func _on_enemy_spawned(enemy: Enemy) -> void:
+	enemy.get_node("Health").died.connect(_on_takedown.bind(enemy))
 	if enemy is Boss:
-		enemy.phase_started.connect(func(_boss: Boss, _phase: BossPhase) -> void: AudioManager.intensity = 1.0)
+		enemy.phase_started.connect(func(boss: Boss, _phase: BossPhase) -> void:
+			AudioManager.intensity = 1.0
+			_on_boss_phase(boss))
 		enemy.defeated.connect(func(_boss: Enemy) -> void:
 			feedback.slow_down(0.9)
 			camera.shake(0.8)
 			titles.show_title("", enemy.data.defeat_line, 2.4))
+
+
+func _on_takedown(hit: HitData, enemy: Enemy) -> void:
+	count("defeated")
+	if not enemy.is_aware:
+		count("unaware")
+	if hit.kind == HitData.Kind.RANGED:
+		count("ranged")
+		count(String(player.combat.loadout.ranged.id))
+	elif hit.kind == HitData.Kind.EXPLOSIVE:
+		count("explosive")
+
+## Levels change their arena here when a boss begins a new phase.
+func _on_boss_phase(_boss: Boss) -> void:
+	pass
+

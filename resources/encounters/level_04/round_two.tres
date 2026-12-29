@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_63qar"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_ta51b"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_88bn4"]
+[ext_resource type="Resource" path="res://resources/enemies/bruiser.tres" id="4_7kosp"]
+[ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="5_vjbtn"]
+[ext_resource type="Resource" path="res://resources/enemies/assassin.tres" id="6_ba48p"]
+[ext_resource type="Resource" path="res://resources/enemies/elite_fighter.tres" id="7_h36jh"]
+
+[sub_resource type="Resource" id="Resource_2jyf8"]
+script = ExtResource("3_88bn4")
+enemy = ExtResource("4_7kosp")
+
+[sub_resource type="Resource" id="Resource_v3v44"]
+script = ExtResource("3_88bn4")
+enemy = ExtResource("5_vjbtn")
+
+[sub_resource type="Resource" id="Resource_absbn"]
+script = ExtResource("2_ta51b")
+entries = Array[ExtResource("3_88bn4")]([SubResource("Resource_2jyf8"), SubResource("Resource_v3v44")])
+
+[sub_resource type="Resource" id="Resource_u2gx4"]
+script = ExtResource("3_88bn4")
+enemy = ExtResource("6_ba48p")
+count = 2
+
+[sub_resource type="Resource" id="Resource_uijyb"]
+script = ExtResource("2_ta51b")
+entries = Array[ExtResource("3_88bn4")]([SubResource("Resource_u2gx4")])
+
+[sub_resource type="Resource" id="Resource_nab5b"]
+script = ExtResource("3_88bn4")
+enemy = ExtResource("4_7kosp")
+count = 2
+
+[sub_resource type="Resource" id="Resource_tvug4"]
+script = ExtResource("2_ta51b")
+entries = Array[ExtResource("3_88bn4")]([SubResource("Resource_nab5b")])
+
+[sub_resource type="Resource" id="Resource_oiviq"]
+script = ExtResource("3_88bn4")
+enemy = ExtResource("7_h36jh")
+
+[sub_resource type="Resource" id="Resource_h17b6"]
+script = ExtResource("3_88bn4")
+enemy = ExtResource("5_vjbtn")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_pwrrv"]
+script = ExtResource("2_ta51b")
+entries = Array[ExtResource("3_88bn4")]([SubResource("Resource_oiviq"), SubResource("Resource_h17b6")])
+
+[resource]
+script = ExtResource("1_63qar")
+title = "Round two"
+waves = Array[ExtResource("2_ta51b")]([SubResource("Resource_absbn"), SubResource("Resource_uijyb"), SubResource("Resource_tvug4"), SubResource("Resource_pwrrv")])
+outfit = &"club"

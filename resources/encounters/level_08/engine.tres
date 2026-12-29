@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_grgcm"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_ltcre"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_02vqv"]
+[ext_resource type="Resource" path="res://resources/enemies/bruiser.tres" id="4_7phlc"]
+[ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="5_insii"]
+[ext_resource type="Resource" path="res://resources/enemies/elite_fighter.tres" id="6_te7a7"]
+
+[sub_resource type="Resource" id="Resource_ri46m"]
+script = ExtResource("3_02vqv")
+enemy = ExtResource("4_7phlc")
+
+[sub_resource type="Resource" id="Resource_ojhh1"]
+script = ExtResource("3_02vqv")
+enemy = ExtResource("5_insii")
+
+[sub_resource type="Resource" id="Resource_ebhh3"]
+script = ExtResource("2_ltcre")
+entries = Array[ExtResource("3_02vqv")]([SubResource("Resource_ri46m"), SubResource("Resource_ojhh1")])
+
+[sub_resource type="Resource" id="Resource_yn8ij"]
+script = ExtResource("3_02vqv")
+enemy = ExtResource("6_te7a7")
+
+[sub_resource type="Resource" id="Resource_co015"]
+script = ExtResource("3_02vqv")
+enemy = ExtResource("4_7phlc")
+
+[sub_resource type="Resource" id="Resource_ge3rg"]
+script = ExtResource("2_ltcre")
+entries = Array[ExtResource("3_02vqv")]([SubResource("Resource_yn8ij"), SubResource("Resource_co015")])
+
+[resource]
+script = ExtResource("1_grgcm")
+title = "The engine crew"
+waves = Array[ExtResource("2_ltcre")]([SubResource("Resource_ebhh3"), SubResource("Resource_ge3rg")])
+outfit = &"docks"

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_6dp7c"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_y73ar"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_h0s8t"]
+[ext_resource type="Resource" path="res://resources/enemies/collector.tres" id="4_brac4"]
+
+[sub_resource type="Resource" id="Resource_yr80f"]
+script = ExtResource("3_h0s8t")
+enemy = ExtResource("4_brac4")
+
+[sub_resource type="Resource" id="Resource_wg31x"]
+script = ExtResource("2_y73ar")
+entries = Array[ExtResource("3_h0s8t")]([SubResource("Resource_yr80f")])
+
+[resource]
+script = ExtResource("1_6dp7c")
+title = "The Collector"
+waves = Array[ExtResource("2_y73ar")]([SubResource("Resource_wg31x")])
+outfit = &"casino"

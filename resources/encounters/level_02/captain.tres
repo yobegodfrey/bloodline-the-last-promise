@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_k46se"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_eq21y"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_j5g6v"]
+[ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="4_lqddw"]
+[ext_resource type="Resource" path="res://resources/enemies/mini_boss.tres" id="5_pptj1"]
+[ext_resource type="Resource" path="res://resources/enemies/gunman.tres" id="6_esl2j"]
+
+[sub_resource type="Resource" id="Resource_hpvvb"]
+script = ExtResource("3_j5g6v")
+enemy = ExtResource("4_lqddw")
+count = 2
+
+[sub_resource type="Resource" id="Resource_likbp"]
+script = ExtResource("2_eq21y")
+entries = Array[ExtResource("3_j5g6v")]([SubResource("Resource_hpvvb")])
+
+[sub_resource type="Resource" id="Resource_oosf0"]
+script = ExtResource("3_j5g6v")
+enemy = ExtResource("5_pptj1")
+
+[sub_resource type="Resource" id="Resource_08jui"]
+script = ExtResource("3_j5g6v")
+enemy = ExtResource("6_esl2j")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_ujnft"]
+script = ExtResource("2_eq21y")
+entries = Array[ExtResource("3_j5g6v")]([SubResource("Resource_oosf0"), SubResource("Resource_08jui")])
+
+[resource]
+script = ExtResource("1_k46se")
+title = "The captain"
+waves = Array[ExtResource("2_eq21y")]([SubResource("Resource_likbp"), SubResource("Resource_ujnft")])

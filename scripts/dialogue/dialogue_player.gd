@@ -15,6 +15,8 @@ const SHORTEST_PANEL: float = 0.15
 
 ## All scenes of the level: id -> Array of lines.
 var scenes: Dictionary = {}
+## Keeps scenes with the same name in different levels apart in the list of seen scenes.
+var seen_prefix: String = ""
 
 var _lines: Array = []
 var _index: int = -1
@@ -57,8 +59,8 @@ func play(id: String) -> void:
 		return
 	_lines = scenes[id]
 	_index = -1
-	_can_skip = SaveManager.has_seen(id)
-	SaveManager.mark_seen(id)
+	_can_skip = SaveManager.has_seen(seen_prefix + id)
+	SaveManager.mark_seen(seen_prefix + id)
 	get_tree().paused = true
 	AudioManager.duck(true)
 	show()

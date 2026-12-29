@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_s6tqq"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_xv1bn"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_jotfc"]
+[ext_resource type="Resource" path="res://resources/enemies/rifleman.tres" id="4_cx1tv"]
+[ext_resource type="Resource" path="res://resources/enemies/shield_bearer.tres" id="5_p5xdm"]
+[ext_resource type="Resource" path="res://resources/enemies/elite_fighter.tres" id="6_220eo"]
+
+[sub_resource type="Resource" id="Resource_y6qyv"]
+script = ExtResource("3_jotfc")
+enemy = ExtResource("4_cx1tv")
+count = 2
+
+[sub_resource type="Resource" id="Resource_svkco"]
+script = ExtResource("2_xv1bn")
+entries = Array[ExtResource("3_jotfc")]([SubResource("Resource_y6qyv")])
+
+[sub_resource type="Resource" id="Resource_n22qu"]
+script = ExtResource("3_jotfc")
+enemy = ExtResource("5_p5xdm")
+
+[sub_resource type="Resource" id="Resource_xlstj"]
+script = ExtResource("3_jotfc")
+enemy = ExtResource("6_220eo")
+
+[sub_resource type="Resource" id="Resource_5dcya"]
+script = ExtResource("3_jotfc")
+enemy = ExtResource("4_cx1tv")
+
+[sub_resource type="Resource" id="Resource_c4dac"]
+script = ExtResource("2_xv1bn")
+entries = Array[ExtResource("3_jotfc")]([SubResource("Resource_n22qu"), SubResource("Resource_xlstj"), SubResource("Resource_5dcya")])
+
+[resource]
+script = ExtResource("1_s6tqq")
+title = "Gatehouse"
+waves = Array[ExtResource("2_xv1bn")]([SubResource("Resource_svkco"), SubResource("Resource_c4dac")])
+outfit = &"fortress"

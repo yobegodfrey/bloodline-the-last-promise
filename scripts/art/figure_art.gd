@@ -122,6 +122,14 @@ static func _torso(canvas: CanvasItem, place: Transform2D, look: FigureLook, tin
 			InkArt.box(canvas, Rect2(12 * b, y, 13 * b, 17), color.lightened(0.12), 2.0)
 			InkArt.box(canvas, Rect2(-10 * b, y, 15 * b, 17), color.lightened(0.05), 2.0)
 		canvas.draw_line(Vector2(-19 * b, -72), Vector2(-15 * b, -50), look.accent.darkened(0.3), 5.0)
+	elif look.suit:
+		canvas.draw_colored_polygon(PackedVector2Array([Vector2(2 * b, -82), Vector2(20 * b, -78), Vector2(11 * b, -34)]), Color(0.93, 0.92, 0.9).lerp(color, 0.1))
+		canvas.draw_line(Vector2(11 * b, -76), Vector2(11 * b, -42), look.accent, 5.0)
+		canvas.draw_polyline(PackedVector2Array([Vector2(1 * b, -82), Vector2(11 * b, -34), Vector2(21 * b, -78)]), InkArt.INK, 3.0)
+		canvas.draw_line(Vector2(11 * b, -34), Vector2(10 * b, 6), InkArt.INK, 2.5)
+	elif look.apron:
+		InkArt.shape(canvas, PackedVector2Array([Vector2(-2 * b, -66), Vector2(23 * b, -66), Vector2(24 * b, 30), Vector2(-8 * b, 34)]), look.accent.lightened(0.25), 3.0)
+		canvas.draw_line(Vector2(-2 * b, -66), Vector2(-12 * b, -80), InkArt.INK, 3.0)
 	elif look.coat:
 		canvas.draw_line(Vector2(7 * b, -82), Vector2(8 * b, 36), InkArt.INK, 2.5)
 		for y: float in [-60.0, -34.0, -8.0]:
@@ -264,6 +272,12 @@ static func _front_hair(canvas: CanvasItem, look: FigureLook, hair: Color, line:
 				Vector2(-0.95, -0.3), Vector2(-0.88, -0.85), Vector2(-0.3, -1.2), Vector2(0.4, -1.1), Vector2(0.82, -0.6), Vector2(0.84, -0.4),
 			]), hair, line)
 			InkArt.shape(canvas, PackedVector2Array([Vector2(0.2, -0.52), Vector2(0.85, -0.6), Vector2(1.35, -0.4), Vector2(1.3, -0.3), Vector2(0.3, -0.34)]), hair.darkened(0.25), line)
+		FigureLook.Hair.HAT:
+			InkArt.shape(canvas, PackedVector2Array([
+				Vector2(-0.85, -0.6), Vector2(-0.72, -1.35), Vector2(-0.2, -1.5), Vector2(0.15, -1.38), Vector2(0.55, -1.46), Vector2(0.75, -0.7),
+			]), hair, line)
+			InkArt.shape(canvas, PackedVector2Array([Vector2(-1.35, -0.42), Vector2(-0.8, -0.72), Vector2(0.75, -0.82), Vector2(1.4, -0.58), Vector2(0.8, -0.5), Vector2(-0.7, -0.4)]), hair.darkened(0.15), line)
+			canvas.draw_line(Vector2(-0.8, -0.8), Vector2(0.74, -0.9), look.accent, 0.13)
 		FigureLook.Hair.HOOD:
 			canvas.draw_arc(Vector2(-0.05, -0.1), 0.98, PI * 0.8, PI * 1.95, 18, look.top.darkened(0.05), 0.3)
 			canvas.draw_arc(Vector2(-0.05, -0.1), 0.82, PI * 0.8, PI * 1.95, 18, InkArt.INK, 0.07)

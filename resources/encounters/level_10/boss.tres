@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_7re80"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_yvxdi"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_w2kvn"]
+[ext_resource type="Resource" path="res://resources/enemies/blackout.tres" id="4_iw2js"]
+
+[sub_resource type="Resource" id="Resource_tp40c"]
+script = ExtResource("3_w2kvn")
+enemy = ExtResource("4_iw2js")
+
+[sub_resource type="Resource" id="Resource_5nkww"]
+script = ExtResource("2_yvxdi")
+entries = Array[ExtResource("3_w2kvn")]([SubResource("Resource_tp40c")])
+
+[resource]
+script = ExtResource("1_7re80")
+title = "Blackout"
+waves = Array[ExtResource("2_yvxdi")]([SubResource("Resource_5nkww")])
+outfit = &"fortress"

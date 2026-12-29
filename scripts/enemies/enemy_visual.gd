@@ -16,10 +16,12 @@ var _clock: float = 0.0
 var _phase: float = 0.0
 var _pose: PackedFloat32Array = Pose.make()
 var _look: FigureLook
+var _weapon: StringName = &""
 
 
 func _ready() -> void:
-	_look = Cast.get_look(enemy.data.id)
+	_look = Cast.get_look(enemy.data.id, enemy.outfit)
+	_weapon = enemy.data.weapon if enemy.data.weapon != &"" else WEAPONS.get(enemy.data.id, &"")
 	_clock = randf() * 5.0
 	enemy.get_node("Health").damaged.connect(func(_hit: HitData, _amount: float) -> void: _flinch = 1.0)
 
@@ -39,6 +41,8 @@ func _get_pose() -> PackedFloat32Array:
 			return _get_windup()
 		Enemy.State.STRIKE:
 			match enemy.attack.move.kind:
+				EnemyMove.Kind.LOB:
+					return Pose.make({"lean": 0.3, "arm_f": 2.0, "elbow_f": 0.1, "arm_b": -0.4, "leg_f": 0.7, "knee_f": 0.4, "leg_b": -0.6})
 				EnemyMove.Kind.SHOT:
 					return Pose.make({"arm_f": 1.75, "elbow_f": 0.0, "weapon": -0.2, "arm_b": 1.1, "leg_f": 0.4, "leg_b": -0.45})
 				EnemyMove.Kind.SLAM:
@@ -67,6 +71,8 @@ func _get_pose() -> PackedFloat32Array:
 func _get_windup() -> PackedFloat32Array:
 	var tremble: float = sin(_clock * 40.0) * 0.03
 	match enemy.attack.move.kind:
+		EnemyMove.Kind.LOB:
+			return Pose.make({"lean": -0.35, "arm_f": -2.4 + tremble, "elbow_f": 0.8, "arm_b": 1.4, "elbow_b": 0.2, "leg_f": 0.5, "leg_b": -0.6, "knee_b": 0.5})
 		EnemyMove.Kind.SHOT:
 			return Pose.make({"arm_f": 1.57 + tremble * 0.4, "elbow_f": 0.0, "weapon": 0.0, "arm_b": 1.1, "elbow_b": 0.7, "leg_f": 0.4, "leg_b": -0.4})
 		EnemyMove.Kind.SLAM:
@@ -92,21 +98,36 @@ func _draw() -> void:
 	var base: Transform2D = Transform2D(0.0, Vector2(enemy.facing * size, size), 0.0, jolt)
 	var pulse: float = 0.18 + 0.18 * sin(_clock * 22.0) if warning else 0.0
 	var mood: StringName = &"shocked" if enemy.state in [Enemy.State.STAGGER, Enemy.State.KNOCKDOWN] else &"angry"
-	FigureArt.draw(self, base, _look, _pose, WEAPONS.get(enemy.data.id, &""), maxf(_flinch * 0.75, pulse), mood)
+	if enemy is Boss:
+		if enemy.get_phase().has_ghosts and enemy.state in [Enemy.State.STRIKE, Enemy.State.WINDUP]:
+			_draw_ghosts()
+	FigureArt.draw(self, base, _look, _pose, _weapon, maxf(_flinch * 0.75, pulse), mood)
 	if enemy.health.armour > 0.0:
 		draw_set_transform_matrix(base * Transform2D(_pose[Pose.LEAN], Vector2(0, -FigureArt.HIP_HEIGHT + _pose[Pose.HIP_DROP])))
 		InkArt.shape(self, PackedVector2Array([Vector2(-26, -70), Vector2(30, -72), Vector2(26, -20), Vector2(4, -6), Vector2(-20, -20)]), Color(0.72, 0.78, 0.88), 4.0)
 		draw_line(Vector2(4, -70), Vector2(4, -10), InkArt.INK, 3.0)
 	if enemy.shield_left > 0.0:
 		_draw_shield(base)
+	if enemy is Boss and enemy.get_phase().holds_cover and absf(enemy.position.x - enemy.cover_spot.x) < Boss.COVER_DISTANCE:
+		PropArt.paint(self, Transform2D(0.0, Vector2(enemy.facing * 90.0, 14.0)), "barricade", false)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 	_draw_overhead(size)
+
+
+## Echoes behind a move that copies Ghost Fury.
+func _draw_ghosts() -> void:
+	for i: int in 3:
+		draw_set_transform_matrix(Transform2D(0.0, Vector2(sin(_clock * 21.0 + i * 2.1) * 120.0, 0.0)))
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(-22, 0), Vector2(-30, -150), Vector2(-14, -212), Vector2(16, -212), Vector2(32, -150), Vector2(22, 0),
+		]), Color(1.0, 0.3, 0.35, 0.26))
+	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 func _draw_shield(base: Transform2D) -> void:
 	var open: bool = enemy.is_attacking() or enemy.state == Enemy.State.STAGGER
 	draw_set_transform_matrix(base * Transform2D(0.0, Vector2(-52 if open else 50, -96)))
-	var damage: float = 1.0 - enemy.shield_left / enemy.data.shield
+	var damage: float = 1.0 - enemy.shield_left / maxf(enemy.shield_full, 1.0)
 	InkArt.shape(self, PackedVector2Array([
 		Vector2(-9, -88), Vector2(14, -78), Vector2(20, 0), Vector2(14, 72), Vector2(-9, 84), Vector2(-3, 0),
 	]), Color(0.5, 0.6, 0.72).lerp(Color(0.7, 0.4, 0.35), damage), 4.5)
@@ -124,6 +145,8 @@ func _draw_ground_warning() -> void:
 	var move: EnemyMove = enemy.attack.move
 	var progress: float = enemy.attack.get_warning_progress()
 	var color: Color = _get_warning_color()
+	if move.kind == EnemyMove.Kind.LOB:
+		return
 	if move.kind == EnemyMove.Kind.SHOT:
 		draw_line(Vector2.ZERO, enemy.attack.direction * 800.0, Color(color, 0.25 + 0.5 * progress), 7.0)
 		return

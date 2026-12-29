@@ -1,0 +1,35 @@
+{
+	"opening": [
+		{"picture": "harbour", "text": "Rain on the water. A ship with no name, and too many crates."},
+		{"picture": "harbour", "speaker": "mabullet", "mood": "determined", "text": "Guns in the crates. My girl on the bridge. One of them is leaving with me."}
+	],
+	"radio": [
+		{"picture": "radio", "speaker": "mabullet", "mood": "determined", "text": "Wheelhouse, come in.", "sound": "blip"},
+		{"picture": "radio_nia", "speaker": "nia", "mood": "worried", "text": "Hello? ...This is Nia. I'm not supposed to touch the radio."},
+		{"picture": "radio_nia", "speaker": "mabullet", "mood": "shocked", "text": "Nia! Baby, it's Dad. Are you hurt?"},
+		{"picture": "radio_nia", "speaker": "nia", "mood": "happy", "text": "I'm fine. I'm bored. Dad, they moved me already. It's grey here. There's a big wall."},
+		{"picture": "radio_nia", "speaker": "nia", "mood": "worried", "text": "There's a man who visits. He's nice. He has rings. Dad, he knows your jokes."},
+		{"picture": "radio_nia", "speaker": "mabullet", "mood": "worried", "text": "What jokes, baby? Nia?"},
+		{"picture": "radio", "text": "Only the rain.", "sound": "power_down"},
+		{"picture": "radio", "speaker": "mabullet", "mood": "angry", "text": "A big wall. All right. But this ship goes nowhere."}
+	],
+	"sinking": [
+		{"picture": "sinking", "text": "Three valves, four hundred crates, one river.", "sound": "explosion"},
+		{"picture": "sinking", "speaker": "mabullet", "mood": "neutral", "text": "Swim, gentlemen."}
+	],
+	"boss_before": [
+		{"picture": "dockmaster", "speaker": "dockmaster", "mood": "angry", "text": "Four hundred crates. You know what I owe on four hundred crates?"},
+		{"picture": "dockmaster", "speaker": "mabullet", "mood": "determined", "text": "Send the bill to the Don."},
+		{"picture": "dockmaster", "speaker": "dockmaster", "mood": "angry", "text": "I'll send him you. In pieces. Priced by weight."}
+	],
+	"boss_after": [
+		{"picture": "dockmaster_down", "speaker": "dockmaster", "mood": "worried", "text": "A grey wall? That's the compound! I only ship there! I never saw a kid!"},
+		{"picture": "dockmaster_down", "speaker": "mabullet", "mood": "angry", "text": "Who pays for the van?"},
+		{"picture": "dockmaster_down", "speaker": "dockmaster", "mood": "worried", "text": "The casino! The Collector pays for everything!"}
+	],
+	"ending": [
+		{"picture": "harbour", "speaker": "mabullet", "mood": "worried", "text": "He knows my jokes. Rings, and he knows my jokes."},
+		{"speaker": "dez", "mood": "worried", "text": "The Collector writes every debt down. Every single one. By hand."},
+		{"speaker": "mabullet", "mood": "determined", "text": "Then I'll read that too."}
+	]
+}

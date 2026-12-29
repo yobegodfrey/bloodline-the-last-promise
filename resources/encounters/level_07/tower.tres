@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_p4n1k"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_skjkd"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_137w8"]
+[ext_resource type="Resource" path="res://resources/enemies/assassin.tres" id="4_fmhei"]
+[ext_resource type="Resource" path="res://resources/enemies/duelist.tres" id="5_jj7js"]
+
+[sub_resource type="Resource" id="Resource_4mqpt"]
+script = ExtResource("3_137w8")
+enemy = ExtResource("4_fmhei")
+count = 3
+
+[sub_resource type="Resource" id="Resource_gx7jf"]
+script = ExtResource("2_skjkd")
+entries = Array[ExtResource("3_137w8")]([SubResource("Resource_4mqpt")])
+
+[sub_resource type="Resource" id="Resource_gjuy7"]
+script = ExtResource("3_137w8")
+enemy = ExtResource("5_jj7js")
+
+[sub_resource type="Resource" id="Resource_phii8"]
+script = ExtResource("3_137w8")
+enemy = ExtResource("4_fmhei")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_i6b22"]
+script = ExtResource("2_skjkd")
+entries = Array[ExtResource("3_137w8")]([SubResource("Resource_gjuy7"), SubResource("Resource_phii8")])
+
+[resource]
+script = ExtResource("1_p4n1k")
+title = "The water tower"
+waves = Array[ExtResource("2_skjkd")]([SubResource("Resource_gx7jf"), SubResource("Resource_i6b22")])
+outfit = &"razors"

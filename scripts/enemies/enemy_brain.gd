@@ -149,7 +149,7 @@ func _distance_x() -> float:
 func _is_in_position() -> bool:
 	var distance: float = _distance_x()
 	var depth: float = absf(enemy.player.global_position.y - enemy.global_position.y)
-	return depth <= ALIGN_DEPTH and distance >= chosen.distance.x and distance <= chosen.distance.y
+	return (depth <= ALIGN_DEPTH or not chosen.needs_line) and distance >= chosen.distance.x and distance <= chosen.distance.y
 
 
 func _get_attack_position() -> Vector2:

@@ -45,6 +45,23 @@ static func draw(canvas: CanvasItem, place: Transform2D, id: StringName) -> void
 		&"machete":
 			InkArt.shape(canvas, PackedVector2Array([Vector2(12, -7), Vector2(80, -15), Vector2(98, -4), Vector2(84, 5), Vector2(12, 5)]), STEEL, 3.0)
 			_bar(canvas, -12, 13, 5.0, WOOD)
+		&"cleaver":
+			InkArt.shape(canvas, PackedVector2Array([Vector2(12, -10), Vector2(78, -14), Vector2(80, 22), Vector2(20, 22), Vector2(12, 6)]), STEEL, 3.5)
+			canvas.draw_circle(Vector2(68, -4), 4.0, InkArt.INK)
+			_bar(canvas, -14, 13, 5.5, WOOD)
+		&"hook":
+			_bar(canvas, -14, 58, 5.0, Color(0.5, 0.52, 0.58))
+			canvas.draw_arc(Vector2(62, 12), 20.0, -PI * 0.6, PI * 0.75, 12, InkArt.INK, 14.0)
+			canvas.draw_arc(Vector2(62, 12), 20.0, -PI * 0.6, PI * 0.75, 12, STEEL, 7.0)
+		&"baton":
+			_bar(canvas, -14, 72, 4.5, Color(0.16, 0.17, 0.22))
+			canvas.draw_circle(Vector2(72, 0), 7.0, Color(0.5, 0.8, 1.0))
+		&"cane":
+			_bar(canvas, -16, 14, 5.0, Color(0.85, 0.68, 0.3))
+			InkArt.shape(canvas, PackedVector2Array([Vector2(14, -3), Vector2(120, -2), Vector2(134, 0), Vector2(120, 3), Vector2(14, 3)]), STEEL, 2.5)
+		&"charge":
+			canvas.draw_circle(Vector2(6, 0), 12.0, InkArt.INK)
+			canvas.draw_circle(Vector2(6, 0), 9.0, Color(0.4, 0.46, 0.34))
 		&"chain":
 			for i: int in 7:
 				canvas.draw_arc(Vector2(12 + i * 13, sin(i * 0.9) * 5.0), 7.5, 0.0, TAU, 10, InkArt.INK, 6.0)

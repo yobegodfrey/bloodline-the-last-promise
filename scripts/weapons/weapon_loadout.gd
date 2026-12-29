@@ -113,6 +113,14 @@ func add_ammo(share: float) -> bool:
 	return added
 
 
+## Takes every round, also from the magazines.
+func empty() -> void:
+	for weapon: RangedWeaponData in ranged_weapons:
+		_magazines[weapon.id] = 0
+		_reserves[weapon.id] = 0
+	_emit_ammo()
+
+
 func refill() -> void:
 	for weapon: RangedWeaponData in ranged_weapons:
 		_magazines[weapon.id] = weapon.magazine

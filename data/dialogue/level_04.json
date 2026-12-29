@@ -1,0 +1,50 @@
+{
+	"opening": [
+		{"speaker": "mabullet", "mood": "determined", "text": "Eleven years since I came down these stairs. Same smell."},
+		{"speaker": "mabullet", "mood": "worried", "text": "A phone. Ringing. In the wall. For who?", "sound": "knock"}
+	],
+	"victor": [
+		{"picture": "victor_call", "speaker": "victor_cross", "mood": "happy", "text": "Hello, brother. You still pick up on the third ring."},
+		{"picture": "victor_call", "speaker": "mabullet", "mood": "shocked", "text": "Victor? Victor Cross?"},
+		{"picture": "victor_call", "speaker": "victor_cross", "mood": "sad", "text": "I heard about your girl. I still have ears in there. Let me help."},
+		{"picture": "victor_call", "speaker": "victor_cross", "mood": "determined", "text": "The Butcher keeps a list of drivers. Win his ring and he has to talk. House rule."},
+		{"picture": "victor_call", "speaker": "mabullet", "mood": "worried", "text": "Why would you help me?"},
+		{"picture": "victor_call", "speaker": "victor_cross", "mood": "tender", "text": "Because you'd do it for me."}
+	],
+	"contenders": [
+		{"speaker": "thug", "mood": "angry", "text": "Hey, grandpa. The queue for fighters starts behind me."},
+		{"speaker": "mabullet", "mood": "neutral", "text": "Then I'm not in the queue."}
+	],
+	"sign": [
+		{"picture": "announcer", "speaker": "announcer", "mood": "laughing", "text": "Name? ...No. No! THE Mabullet? They'll tear the roof off!"},
+		{"picture": "announcer", "speaker": "mabullet", "mood": "neutral", "text": "Three rounds and the champion. Then he answers one question."},
+		{"picture": "announcer", "speaker": "announcer", "mood": "happy", "text": "If you can still ask it, friend."}
+	],
+	"round_one": [
+		{"picture": "announcer", "speaker": "announcer", "mood": "laughing", "text": "He's back from the dead, ladies and gentlemen! Let's see for how long!"}
+	],
+	"round_two": [
+		{"picture": "announcer", "speaker": "announcer", "mood": "happy", "text": "Round two! And tonight we've paid the electricity bill!", "sound": "power_down"},
+		{"speaker": "mabullet", "mood": "worried", "text": "The floor. Cute."}
+	],
+	"round_three": [
+		{"picture": "announcer", "speaker": "announcer", "mood": "shocked", "text": "He's still up! Send in the good ones!"},
+		{"speaker": "mabullet", "mood": "determined", "text": "I hope these are the good ones. I'm in a hurry."}
+	],
+	"boss_before": [
+		{"picture": "pit", "speaker": "butcher", "mood": "angry", "text": "They used to chant your name in here. I had to listen to it."},
+		{"picture": "pit", "speaker": "mabullet", "mood": "determined", "text": "One question. The van. That's all I want."},
+		{"picture": "pit", "speaker": "butcher", "mood": "angry", "text": "I'll carve the answer on you."}
+	],
+	"boss_after": [
+		{"picture": "pit_down", "speaker": "butcher", "mood": "worried", "text": "Rico! Rico drives for them! Out of the steelworks!"},
+		{"picture": "pit_down", "speaker": "butcher", "mood": "worried", "text": "The girl cried once, he said. Then she asked for more paper."},
+		{"picture": "pit_down", "speaker": "mabullet", "mood": "tender", "text": "That's my girl."}
+	],
+	"ending": [
+		{"picture": "announcer", "text": "They chant his name on the way out. He does not turn round."},
+		{"picture": "victor_call", "speaker": "victor_cross", "mood": "happy", "text": "I never doubted you. Steelworks, then. Watch the lorries, brother."},
+		{"picture": "victor_call", "speaker": "mabullet", "mood": "neutral", "text": "You heard that fast, Victor."},
+		{"picture": "victor_call", "speaker": "victor_cross", "mood": "happy", "text": "I told you. Ears."}
+	]
+}

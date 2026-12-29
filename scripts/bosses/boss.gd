@@ -1,22 +1,52 @@
 class_name Boss
 extends Enemy
 ## Shared boss behaviour: an introduction, phases that cannot be skipped, and a defeat.
-## What makes each boss different lives in its BossData.
+## What makes each boss different lives in its BossData and BossPhases.
 
 signal introduced(boss: Boss)
 signal phase_started(boss: Boss, phase: BossPhase)
 
 const INTRO_TIME: float = 2.2
 const PHASE_TIME: float = 1.6
+const COVER_DISTANCE: float = 60.0
+const COUNTER_RANGE: float = 330.0
+## Swings further apart than this do not count as one string.
+const SWING_MEMORY: float = 1.6
+const COUNTER_HURRY: float = 0.7
+const COUNTER_PAUSE: float = 3.0
 
 var phase_index: int = 0
+## Where he takes cover during a phase that uses it.
+var cover_spot: Vector2 = Vector2.ZERO
+
+var _summon_wait: float = 0.0
+var _armour_wait: float = 0.0
+var _swings: int = 0
+var _swing_time: float = 0.0
+var _counter_wait: float = 0.0
 
 
 func _ready() -> void:
 	super()
 	_set_phase(0)
+	health.armour_broken.connect(func() -> void: _armour_wait = data.armour_return)
+	player.combat.swing_started.connect(_on_player_swing)
 	change_state(State.SCRIPTED)
 	_announce.call_deferred()
+
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	if state in [State.SCRIPTED, State.DEAD]:
+		return
+	_swing_time += delta
+	_counter_wait = maxf(_counter_wait - delta, 0.0)
+	_update_helpers(delta)
+	if _armour_wait > 0.0:
+		_armour_wait -= delta
+		if _armour_wait <= 0.0:
+			health.armour = health.maximum_armour
+			sounded.emit(&"block")
 
 
 func get_phase() -> BossPhase:
@@ -28,16 +58,33 @@ func get_moves() -> Array[EnemyMove]:
 
 
 func get_speed_scale() -> float:
-	return get_phase().speed_scale
+	return get_phase().speed_scale * super()
 
 
 func get_cooldown() -> float:
 	return super() * get_phase().cooldown_scale
 
 
+func is_in_cover() -> bool:
+	return get_phase().holds_cover and absf(position.x - cover_spot.x) < COVER_DISTANCE and not is_attacking()
+
+
 func _announce() -> void:
 	introduced.emit(self)
 	sounded.emit(&"roar")
+
+
+func _update_helpers(delta: float) -> void:
+	var phase: BossPhase = get_phase()
+	if phase.summon == null:
+		return
+	_summon_wait -= delta
+	if _summon_wait > 0.0 or director.enemies.size() > phase.most_helpers:
+		return
+	_summon_wait = phase.summon_interval
+	director.summon(phase.summon)
+	shield_left = phase.shield
+	sounded.emit(&"alert")
 
 
 func _update_state(delta: float) -> void:
@@ -47,6 +94,33 @@ func _update_state(delta: float) -> void:
 	face_player()
 	if time >= (INTRO_TIME if phase_index == 0 else PHASE_TIME):
 		change_state(State.ENGAGE)
+
+
+func _intercept(hit: HitData) -> Hurtbox.Result:
+	if data.heavy_armour and hit.kind in [HitData.Kind.LIGHT, HitData.Kind.RANGED]:
+		hit.armour_damage = 0.0
+	if state != State.SCRIPTED and is_in_cover() and not hit.is_fury and hit.kind != HitData.Kind.EXPLOSIVE:
+		sounded.emit(&"block")
+		return Hurtbox.Result.BLOCKED
+	return super(hit)
+
+
+func _on_player_swing(_attack: AttackData) -> void:
+	var phase: BossPhase = get_phase()
+	if phase.counter == null or not is_instance_valid(player):
+		return
+	var offset: Vector2 = player.global_position - global_position
+	if offset.length() > COUNTER_RANGE:
+		return
+	_swings = _swings + 1 if _swing_time < SWING_MEMORY else 1
+	_swing_time = 0.0
+	if _swings >= phase.counter_after and _counter_wait <= 0.0 and state in [State.ENGAGE, State.BLOCK, State.DODGE, State.STAGGER]:
+		_swings = 0
+		_counter_wait = COUNTER_PAUSE
+		_guard_left = data.stagger_guard
+		if not self in director.attackers:
+			director.attackers.append(self)
+		attack.start(phase.counter, COUNTER_HURRY)
 
 
 func _on_damaged(hit: HitData, amount: float) -> void:
@@ -61,5 +135,17 @@ func _on_damaged(hit: HitData, amount: float) -> void:
 
 func _set_phase(index: int) -> void:
 	phase_index = index
+	var phase: BossPhase = get_phase()
 	var is_last: bool = index + 1 >= data.phases.size()
 	health.lower_limit = 0.0 if is_last else data.phases[index + 1].starts_at * health.maximum
+	health.maximum_armour = maxf(phase.armour, data.armour if index == 0 else 0.0)
+	health.armour = health.maximum_armour
+	shield_full = phase.shield
+	shield_left = phase.shield
+	_armour_wait = 0.0
+	_summon_wait = 1.0
+	if phase.holds_cover:
+		# The far end of the arena, so the player has to cross it or shoot.
+		var bounds: Rect2 = director.bounds
+		var is_right: bool = player.position.x < bounds.get_center().x
+		cover_spot = Vector2(bounds.end.x - 260.0 if is_right else bounds.position.x + 260.0, 770.0)

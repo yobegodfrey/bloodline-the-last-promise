@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_dt67h"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_vlmgl"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_poms5"]
+[ext_resource type="Resource" path="res://resources/enemies/razor.tres" id="4_4qosi"]
+
+[sub_resource type="Resource" id="Resource_rapyc"]
+script = ExtResource("3_poms5")
+enemy = ExtResource("4_4qosi")
+
+[sub_resource type="Resource" id="Resource_ala4b"]
+script = ExtResource("2_vlmgl")
+entries = Array[ExtResource("3_poms5")]([SubResource("Resource_rapyc")])
+
+[resource]
+script = ExtResource("1_dt67h")
+title = "Razor"
+waves = Array[ExtResource("2_vlmgl")]([SubResource("Resource_ala4b")])
+outfit = &"razors"

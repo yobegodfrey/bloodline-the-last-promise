@@ -1,0 +1,51 @@
+{
+	"opening": [
+		{"picture": "tower", "text": "The Alessandro tower. Fifty floors of other people's money."},
+		{"picture": "tower", "speaker": "mabullet", "mood": "determined", "text": "One light on at the top. Hold on, baby. I'm in the building."}
+	],
+	"lift": [
+		{"speaker": "radio", "mood": "angry", "text": "He is in the lift! Get on the roof of it! All of you!"},
+		{"speaker": "mabullet", "mood": "neutral", "text": "Fifty floors. Better get comfortable."}
+	],
+	"gallery": [
+		{"picture": "drawing_tower", "text": "Pinned to the gallery wall like a painting: her tower, one window yellow."},
+		{"speaker": "mabullet", "mood": "tender", "text": "Best thing in the room."}
+	],
+	"boss_before": [
+		{"picture": "don", "speaker": "don_alessandro", "mood": "neutral", "text": "Sit. You have made a great deal of noise in my house."},
+		{"picture": "don", "speaker": "mabullet", "mood": "determined", "text": "My daughter."},
+		{"picture": "don", "speaker": "don_alessandro", "mood": "tender", "text": "I called you son once. Do you remember? I meant it."},
+		{"picture": "don", "speaker": "mabullet", "mood": "angry", "text": "You put a price on it. That's not family. That's a leash."},
+		{"picture": "don", "speaker": "don_alessandro", "mood": "angry", "text": "Then I will do as one does with a dog that bites."}
+	],
+	"boss_after": [
+		{"picture": "don_down", "speaker": "don_alessandro", "mood": "worried", "text": "The ledger. Give it to me, and take her. A clean trade. Nobody follows you."},
+		{"picture": "don_down", "speaker": "mabullet", "mood": "neutral", "text": "It's on a printing press."},
+		{"picture": "don_down", "speaker": "don_alessandro", "mood": "shocked", "text": "You could have bought your freedom with it!"},
+		{"picture": "don_down", "speaker": "mabullet", "mood": "determined", "text": "I'm not buying anything from you again."}
+	],
+	"rescue": [
+		{"picture": "reunion", "speaker": "nia", "mood": "shocked", "text": "DAD!"},
+		{"picture": "reunion", "speaker": "mabullet", "mood": "tender", "text": "Hey, baby. I'm late. I'm so sorry I'm late."},
+		{"picture": "reunion", "speaker": "nia", "mood": "happy", "text": "I knew you'd get the drawings. Did you see the cape?"},
+		{"picture": "reunion", "speaker": "mabullet", "mood": "happy", "text": "I saw the cape."},
+		{"picture": "reunion", "speaker": "nia", "mood": "worried", "text": "Dad, is that smoke?"},
+		{"picture": "reunion", "speaker": "mabullet", "mood": "determined", "text": "Yes. Stay right behind me. Don't look at the fire, look at my back."}
+	],
+	"roof": [
+		{"picture": "rooftop", "text": "The sun comes up over a city that is about to read the news."},
+		{"picture": "rooftop", "speaker": "nia", "mood": "happy", "text": "Can we go home now?"},
+		{"picture": "rooftop", "speaker": "mabullet", "mood": "tender", "text": "Yes, boss."}
+	],
+	"ending": [
+		{"picture": "newspaper", "speaker": "dez", "mood": "laughing", "text": "Front page! Page two! Pages three to NINE! They ran out of ink!"},
+		{"picture": "dinner_again", "text": "One week late. Two cakes: one falling over, one bought just in case."},
+		{"picture": "dinner_again", "speaker": "nia", "mood": "tender", "text": "Dad? Who were you, before me?"},
+		{"picture": "dinner_again", "speaker": "mabullet", "mood": "neutral", "text": "...Somebody who hurt people. For money. I was good at it."},
+		{"picture": "dinner_again", "speaker": "mabullet", "mood": "sad", "text": "Your mother asked me to stop. So I did. I should have told you."},
+		{"picture": "dinner_again", "speaker": "nia", "mood": "neutral", "text": "Is that why Mrs Okoro lights the candles?"},
+		{"picture": "dinner_again", "speaker": "mabullet", "mood": "tender", "text": "Yes. We're going on Sunday. I'm bringing the matches."},
+		{"picture": "dinner_again", "speaker": "nia", "mood": "happy", "text": "Can I draw you now? Properly? No cape."},
+		{"picture": "drawing_family", "text": "BLOODLINE: THE LAST PROMISE. The promise was kept."}
+	]
+}

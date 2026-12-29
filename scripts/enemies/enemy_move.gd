@@ -2,7 +2,7 @@ class_name EnemyMove
 extends Resource
 ## One thing an enemy can do on its turn. `attack` holds timing and shape; startup is the warning.
 
-enum Kind { MELEE, SHOT, CHARGE, SLAM }
+enum Kind { MELEE, SHOT, CHARGE, SLAM, LOB }
 
 @export var kind: Kind = Kind.MELEE
 @export var attack: AttackData
@@ -15,11 +15,17 @@ enum Kind { MELEE, SHOT, CHARGE, SLAM }
 @export var weight: float = 1.0
 ## Red warnings cannot be parried, only dodged. Yellow ones can.
 @export var can_parry: bool = true
+## Off for shots fired from cover, which are aimed instead of lined up.
+@export var needs_line: bool = true
 
 @export_group("Shots")
 @export var shots: int = 1
 @export var shot_interval: float = 0.2
 @export var shot_speed: float = 850.0
+
+@export_group("Thrown")
+@export var blast_radius: float = 190.0
+@export var flight_time: float = 1.0
 
 @export_group("Combination")
 @export var follow_up: EnemyMove

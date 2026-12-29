@@ -5,8 +5,11 @@ extends SceneTree
 
 const SUITES: Array[String] = [
 	"input", "player", "ui", "combat", "weapons", "enemies", "boss", "groups",
-	"story", "progress", "level_easy", "level_medium", "level_hard",
+	"story", "progress", "campaign",
 ]
+## One playthrough for every level on every difficulty is added to these: level_01_easy to level_12_hard.
+const LEVELS: int = 12
+const DIFFICULTIES: Array[String] = ["easy", "medium", "hard"]
 
 
 func _initialize() -> void:
@@ -14,11 +17,14 @@ func _initialize() -> void:
 	await process_frame
 	var chosen: PackedStringArray = OS.get_cmdline_user_args()
 	var names: Array[String] = SUITES.duplicate()
+	for level: int in LEVELS:
+		for difficulty: String in DIFFICULTIES:
+			names.append("level_%02d_%s" % [level + 1, difficulty])
 	if not chosen.is_empty():
 		names.assign(Array(chosen))
 	var failures: int = 0
 	for suite_name: String in names:
-		var script: GDScript = load("res://tests/suite_%s.gd" % suite_name)
+		var script: GDScript = load("res://tests/suite_%s.gd" % ("level" if suite_name.begins_with("level_") else suite_name))
 		if script == null or not script.can_instantiate():
 			printerr("FAIL: suite '%s' does not load" % suite_name)
 			failures += 1

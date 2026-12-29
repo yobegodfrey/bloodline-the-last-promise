@@ -20,7 +20,10 @@ func _ready() -> void:
 	super()
 	_notice.text = SaveManager.notice
 	_notice.visible = not SaveManager.notice.is_empty()
-	_continue.visible = loaded and SaveManager.data.checkpoint != ""
+	var target: Dictionary = Campaign.get_continue() if loaded else {}
+	_continue.visible = not target.is_empty()
+	if _continue.visible:
+		_continue.text = "Continue: %s" % target.title
 	for menu: MenuScreen in [_new_game, _levels, _weapons, _collection, _credits, _practice]:
 		add_submenu(menu)
 	# The shared frame is created last, so bring the scene's own sub-menu back on top of it.
@@ -34,9 +37,12 @@ func _ready() -> void:
 		SaveManager.begin_level(level_id, difficulty)
 		_play())
 	AudioManager.stop_ambience()
-	AudioManager.play_music(&"sorrow")
+	AudioManager.play_music(&"ending" if GameSession.shows_credits else &"sorrow")
 	_last_focus = null
 	restore_focus()
+	if GameSession.shows_credits:
+		GameSession.shows_credits = false
+		_credits.open()
 
 
 func _process(delta: float) -> void:
@@ -48,6 +54,14 @@ func _draw() -> void:
 	var view: Vector2 = get_viewport_rect().size
 	var ratio: float = maxf(view.x / ComicArt.PAGE.x, view.y / ComicArt.PAGE.y)
 	ComicArt.draw(self, Transform2D(0.0, Vector2.ONE * ratio, 0.0, (view - ComicArt.PAGE * ratio) * Vector2(0.5, 1.0)), &"title", _time)
+
+
+## Resumes a checkpoint, or opens the next level of the story.
+func _resume() -> void:
+	var target: Dictionary = Campaign.get_continue()
+	if SaveManager.data.checkpoint == "":
+		SaveManager.begin_level(target.id, GameSession.difficulty.level)
+	_play()
 
 
 func _play() -> void:
@@ -64,7 +78,7 @@ func _title() -> String:
 
 func _build() -> void:
 	_notice = add_label()
-	_continue = add_button("Continue", _play)
+	_continue = add_button("Continue", _resume)
 	add_button("New game", _new_game.open)
 	add_button("Level selection", _levels.open)
 	add_button("Weapons", _weapons.open)

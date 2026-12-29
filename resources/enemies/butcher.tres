@@ -1,0 +1,201 @@
+[gd_resource type="Resource" script_class="BossData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_move.gd" id="1_6vi21"]
+[ext_resource type="Script" path="res://scripts/bosses/boss_phase.gd" id="2_0mpx1"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="3_e6ybi"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/boss.tscn" id="4_ltbig"]
+[ext_resource type="Script" path="res://scripts/bosses/boss_data.gd" id="5_rikio"]
+
+[sub_resource type="Resource" id="Resource_p2cly"]
+script = ExtResource("3_e6ybi")
+startup = 0.55
+active = 0.1
+recovery = 0.65
+knockback = 200.0
+depth_reach = 38.0
+lunge = 240.0
+
+[sub_resource type="Resource" id="Resource_f2ta6"]
+script = ExtResource("3_e6ybi")
+startup = 0.5
+active = 0.1
+recovery = 0.65
+knockback = 200.0
+depth_reach = 38.0
+lunge = 280.0
+
+[sub_resource type="Resource" id="Resource_ia41s"]
+script = ExtResource("3_e6ybi")
+kind = 1
+startup = 0.95
+active = 0.14
+recovery = 1.05
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 320.0
+
+[sub_resource type="Resource" id="Resource_y3g2a"]
+script = ExtResource("1_6vi21")
+attack = SubResource("Resource_ia41s")
+damage = 19.0
+reach = 205.0
+distance = Vector2(0, 175)
+can_parry = false
+
+[sub_resource type="Resource" id="Resource_sa7dr"]
+script = ExtResource("1_6vi21")
+attack = SubResource("Resource_f2ta6")
+damage = 10.0
+reach = 185.0
+distance = Vector2(0, 160)
+follow_up = SubResource("Resource_y3g2a")
+follow_up_level = 1
+
+[sub_resource type="Resource" id="Resource_g74km"]
+script = ExtResource("1_6vi21")
+attack = SubResource("Resource_p2cly")
+damage = 10.0
+reach = 180.0
+distance = Vector2(0, 155)
+follow_up = SubResource("Resource_sa7dr")
+
+[sub_resource type="Resource" id="Resource_750dc"]
+script = ExtResource("3_e6ybi")
+kind = 1
+startup = 1.0
+active = 0.6
+recovery = 1.3
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 980.0
+
+[sub_resource type="Resource" id="Resource_qpxcb"]
+script = ExtResource("1_6vi21")
+kind = 2
+attack = SubResource("Resource_750dc")
+damage = 18.0
+reach = 135.0
+distance = Vector2(280, 700)
+weight = 1.5
+can_parry = false
+
+[sub_resource type="Resource" id="Resource_htcke"]
+script = ExtResource("2_0mpx1")
+moves = Array[ExtResource("1_6vi21")]([SubResource("Resource_g74km"), SubResource("Resource_y3g2a"), SubResource("Resource_qpxcb")])
+armour = 180.0
+
+[sub_resource type="Resource" id="Resource_m05p2"]
+script = ExtResource("1_6vi21")
+attack = SubResource("Resource_f2ta6")
+damage = 10.0
+reach = 185.0
+distance = Vector2(0, 160)
+follow_up = SubResource("Resource_y3g2a")
+
+[sub_resource type="Resource" id="Resource_2yh81"]
+script = ExtResource("1_6vi21")
+attack = SubResource("Resource_p2cly")
+damage = 10.0
+reach = 180.0
+distance = Vector2(0, 155)
+follow_up = SubResource("Resource_m05p2")
+
+[sub_resource type="Resource" id="Resource_x4fyc"]
+script = ExtResource("3_e6ybi")
+kind = 1
+startup = 1.05
+active = 0.12
+recovery = 1.15
+knockback = 340.0
+knocks_down = true
+depth_reach = 120.0
+low = 0.0
+high = 45.0
+both_sides = true
+lunge = 0.0
+
+[sub_resource type="Resource" id="Resource_jsyt2"]
+script = ExtResource("1_6vi21")
+kind = 3
+attack = SubResource("Resource_x4fyc")
+damage = 11.0
+reach = 400.0
+distance = Vector2(0, 320)
+can_parry = false
+
+[sub_resource type="Resource" id="Resource_y2wwu"]
+script = ExtResource("2_0mpx1")
+starts_at = 0.6
+moves = Array[ExtResource("1_6vi21")]([SubResource("Resource_2yh81"), SubResource("Resource_y3g2a"), SubResource("Resource_jsyt2"), SubResource("Resource_qpxcb")])
+speed_scale = 1.15
+cooldown_scale = 0.85
+line = "\"They paid to see the bone!\""
+armour = 200.0
+
+[sub_resource type="Resource" id="Resource_3w41v"]
+script = ExtResource("1_6vi21")
+attack = SubResource("Resource_p2cly")
+damage = 10.0
+reach = 180.0
+distance = Vector2(0, 155)
+follow_up = SubResource("Resource_y3g2a")
+
+[sub_resource type="Resource" id="Resource_ghlty"]
+script = ExtResource("1_6vi21")
+attack = SubResource("Resource_f2ta6")
+damage = 10.0
+reach = 185.0
+distance = Vector2(0, 160)
+follow_up = SubResource("Resource_3w41v")
+follow_up_level = 1
+
+[sub_resource type="Resource" id="Resource_m7k5i"]
+script = ExtResource("1_6vi21")
+attack = SubResource("Resource_p2cly")
+damage = 10.0
+reach = 180.0
+distance = Vector2(0, 155)
+follow_up = SubResource("Resource_ghlty")
+
+[sub_resource type="Resource" id="Resource_masgu"]
+script = ExtResource("1_6vi21")
+kind = 3
+attack = SubResource("Resource_x4fyc")
+damage = 11.0
+reach = 400.0
+distance = Vector2(0, 320)
+can_parry = false
+follow_up = SubResource("Resource_jsyt2")
+follow_up_level = 2
+
+[sub_resource type="Resource" id="Resource_bfj6w"]
+script = ExtResource("2_0mpx1")
+starts_at = 0.28
+moves = Array[ExtResource("1_6vi21")]([SubResource("Resource_m7k5i"), SubResource("Resource_masgu"), SubResource("Resource_qpxcb")])
+speed_scale = 1.35
+cooldown_scale = 0.7
+line = "\"No apron. No rules.\""
+
+[resource]
+script = ExtResource("5_rikio")
+phases = Array[ExtResource("2_0mpx1")]([SubResource("Resource_htcke"), SubResource("Resource_y2wwu"), SubResource("Resource_bfj6w")])
+subtitle = "Undefeated. Nobody checks how"
+defeat_line = "The Pit goes quiet."
+heavy_armour = true
+armour_return = 16.0
+id = &"butcher"
+display_name = "The Butcher"
+scene = ExtResource("4_ltbig")
+health = 1500.0
+poise = 140.0
+stagger_guard = 5.0
+fury_damage_scale = 0.45
+is_boss = true
+shows_boss_bar = true
+walk_speed = 190.0
+run_speed = 350.0
+cooldown = 1.65
+size = 1.42
+weapon = &"cleaver"

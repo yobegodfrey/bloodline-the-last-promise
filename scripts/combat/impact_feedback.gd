@@ -27,6 +27,7 @@ func _ready() -> void:
 	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_flash.color = Color(1, 1, 1, 0)
 	add_child(_flash)
+	add_to_group(&"blast_effects")
 	var combat: PlayerCombat = player.combat
 	combat.hit_landed.connect(_on_hit_landed)
 	combat.evaded.connect(_on_evaded)

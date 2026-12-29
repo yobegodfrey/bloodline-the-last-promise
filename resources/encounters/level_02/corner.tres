@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_jbsj2"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_lfund"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_k3yw1"]
+[ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="4_7i35o"]
+[ext_resource type="Resource" path="res://resources/enemies/gunman.tres" id="5_bxbh2"]
+
+[sub_resource type="Resource" id="Resource_ymaad"]
+script = ExtResource("3_k3yw1")
+enemy = ExtResource("4_7i35o")
+count = 2
+
+[sub_resource type="Resource" id="Resource_rj4o7"]
+script = ExtResource("2_lfund")
+entries = Array[ExtResource("3_k3yw1")]([SubResource("Resource_ymaad")])
+
+[sub_resource type="Resource" id="Resource_5mkxq"]
+script = ExtResource("3_k3yw1")
+enemy = ExtResource("4_7i35o")
+
+[sub_resource type="Resource" id="Resource_5kudb"]
+script = ExtResource("3_k3yw1")
+enemy = ExtResource("5_bxbh2")
+
+[sub_resource type="Resource" id="Resource_bjrjr"]
+script = ExtResource("2_lfund")
+entries = Array[ExtResource("3_k3yw1")]([SubResource("Resource_5mkxq"), SubResource("Resource_5kudb")])
+
+[sub_resource type="Resource" id="Resource_ueyst"]
+script = ExtResource("3_k3yw1")
+enemy = ExtResource("4_7i35o")
+count = 2
+
+[sub_resource type="Resource" id="Resource_x3eom"]
+script = ExtResource("3_k3yw1")
+enemy = ExtResource("5_bxbh2")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_aoewx"]
+script = ExtResource("2_lfund")
+entries = Array[ExtResource("3_k3yw1")]([SubResource("Resource_ueyst"), SubResource("Resource_x3eom")])
+
+[resource]
+script = ExtResource("1_jbsj2")
+title = "Lookouts"
+waves = Array[ExtResource("2_lfund")]([SubResource("Resource_rj4o7"), SubResource("Resource_bjrjr"), SubResource("Resource_aoewx")])

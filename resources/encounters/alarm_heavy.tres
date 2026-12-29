@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EncounterWave" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="1_1trqm"]
+[ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="2_yloy5"]
+[ext_resource type="Resource" path="res://resources/enemies/rifleman.tres" id="3_i42s8"]
+[ext_resource type="Resource" path="res://resources/enemies/shield_bearer.tres" id="4_0y43n"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="5_y11hp"]
+
+[sub_resource type="Resource" id="Resource_5p6mm"]
+script = ExtResource("1_1trqm")
+enemy = ExtResource("2_yloy5")
+
+[sub_resource type="Resource" id="Resource_53h11"]
+script = ExtResource("1_1trqm")
+enemy = ExtResource("3_i42s8")
+
+[sub_resource type="Resource" id="Resource_lr7lo"]
+script = ExtResource("1_1trqm")
+enemy = ExtResource("4_0y43n")
+lowest_level = 2
+
+[resource]
+script = ExtResource("5_y11hp")
+entries = Array[ExtResource("1_1trqm")]([SubResource("Resource_5p6mm"), SubResource("Resource_53h11"), SubResource("Resource_lr7lo")])

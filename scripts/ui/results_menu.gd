@@ -3,11 +3,13 @@ extends MenuScreen
 ## Shown when a level is finished: stars, the goals behind them, and what was earned.
 
 signal replay_requested
+signal next_requested
 
 var _stars: int = 0
 var _star_row: Control = Control.new()
 var _summary: Label
 var _goals: Label
+var _next: Button
 
 
 func show_results(level: Dictionary, run: Dictionary, stars: int, parts: int) -> void:
@@ -20,6 +22,10 @@ func show_results(level: Dictionary, run: Dictionary, stars: int, parts: int) ->
 	var goals: Dictionary = Campaign.get_goals(level, run)
 	for goal: String in goals:
 		lines.append("%s  %s" % ["[x]" if goals[goal] else "[  ]", goal])
+	var following: Dictionary = Campaign.get_following(level.id)
+	_next.visible = not following.is_empty()
+	if _next.visible:
+		_next.text = "Next level: %s" % following.title
 	_goals.text = "\n".join(lines)
 	get_tree().paused = true
 	open()
@@ -35,6 +41,7 @@ func _build() -> void:
 	content.add_child(_star_row)
 	_summary = add_label()
 	_goals = add_label()
+	_next = add_button("Next level", next_requested.emit)
 	add_button("Return to menu", close)
 	add_button("Play again", replay_requested.emit)
 

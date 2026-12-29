@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_w0557"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_rcq0a"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_htrfi"]
+[ext_resource type="Resource" path="res://resources/enemies/gang_lieutenant.tres" id="4_kjljg"]
+
+[sub_resource type="Resource" id="Resource_axifd"]
+script = ExtResource("3_htrfi")
+enemy = ExtResource("4_kjljg")
+
+[sub_resource type="Resource" id="Resource_dvqir"]
+script = ExtResource("2_rcq0a")
+entries = Array[ExtResource("3_htrfi")]([SubResource("Resource_axifd")])
+
+[resource]
+script = ExtResource("1_w0557")
+title = "The Gang Lieutenant"
+waves = Array[ExtResource("2_rcq0a")]([SubResource("Resource_dvqir")])

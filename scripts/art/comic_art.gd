@@ -7,10 +7,28 @@ const PAGE: Vector2 = Vector2(1200, 620)
 const PICTURES: Array[StringName] = [
 	&"city", &"dinner", &"cake", &"promise", &"dark", &"broken", &"van", &"box", &"gate", &"fallen", &"walk", &"title",
 ]
+## Pictures described as data: a backdrop, people, props and sound balloons.
+const PATH: String = "res://data/dialogue/pictures.json"
+
+static var _described: Dictionary = {}
+
+
+static func get_described() -> Dictionary:
+	if _described.is_empty():
+		_described = (load(PATH) as JSON).data
+	return _described
+
+
+static func has_picture(id: StringName) -> bool:
+	return id in PICTURES or get_described().has(String(id))
 
 
 static func draw(canvas: CanvasItem, page: Transform2D, id: StringName, time: float) -> void:
 	canvas.draw_set_transform_matrix(page)
+	if get_described().has(String(id)):
+		_draw_described(canvas, page, get_described()[String(id)], time)
+		canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+		return
 	match id:
 		&"city":
 			_sky(canvas, Color(0.13, 0.12, 0.28), Color(0.42, 0.2, 0.38))
@@ -101,6 +119,101 @@ static func draw(canvas: CanvasItem, page: Transform2D, id: StringName, time: fl
 			canvas.draw_colored_polygon(PackedVector2Array([Vector2(520, 520), Vector2(680, 520), Vector2(800, 620), Vector2(380, 620)]), Color(0.9, 0.5, 0.35, 0.25))
 			_person(canvas, page, &"mabullet", Vector2(600 if id == &"walk" else 1010, 600), Vector2(1.8, 1.8), &"determined", {"leg_f": 0.5, "leg_b": -0.5, "arm_f": -0.3, "elbow_f": 0.4, "arm_b": 0.4, "weapon": 1.9}, 0.0, &"katana")
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+static func _draw_described(canvas: CanvasItem, page: Transform2D, spec: Dictionary, time: float) -> void:
+	_backdrop(canvas, spec.set, time)
+	for prop: Array in spec.get("props", []):
+		_prop(canvas, page, prop[0], Vector2(prop[1], prop[2]), prop[3], prop.size() > 4 and prop[4])
+	for person: Array in spec.get("people", []):
+		var pose: Dictionary = person[5] if person.size() > 5 else {}
+		var weapon: StringName = StringName(person[6]) if person.size() > 6 else &""
+		_person(canvas, page, StringName(person[0]), Vector2(person[1], person[2]), Vector2(person[3], absf(person[3])), StringName(person[4]), pose, 0.0, weapon)
+	for bust: Array in spec.get("busts", []):
+		_bust(canvas, page, StringName(bust[0]), Vector2(bust[1], bust[2]), Vector2(bust[3], absf(bust[3])), StringName(bust[4]))
+	canvas.draw_set_transform_matrix(page)
+	if spec.get("rain", false):
+		_rain(canvas, time)
+	if spec.has("burst"):
+		_burst(canvas, Vector2(spec.burst[0], spec.burst[1]), 120.0, spec.burst[2], Color(1.0, 0.8, 0.25))
+
+
+## Kinds: sky (top, bottom, ground), room (wall), spot (light), fire, and paper (one of Nia's drawings).
+static func _backdrop(canvas: CanvasItem, parts: Array, time: float) -> void:
+	var page: Rect2 = Rect2(Vector2.ZERO, PAGE)
+	match parts[0]:
+		"sky":
+			_sky(canvas, Color(parts[1]), Color(parts[2]))
+			_towers(canvas, hash(parts[1]) % 50, Color(parts[1]).lerp(Color(parts[2]), 0.3), 190)
+			canvas.draw_rect(Rect2(0, 480, 1200, 140), Color(parts[3]))
+			canvas.draw_line(Vector2(0, 480), Vector2(1200, 480), InkArt.INK, 6.0)
+		"room":
+			_room(canvas, Color(parts[1]))
+		"spot":
+			canvas.draw_rect(page, Color(0.04, 0.035, 0.08))
+			canvas.draw_colored_polygon(PackedVector2Array([Vector2(500, 0), Vector2(700, 0), Vector2(1080, 620), Vector2(120, 620)]), Color(Color(parts[1]), 0.28))
+		"fire":
+			_sky(canvas, Color(0.3, 0.08, 0.06), Color(0.95, 0.42, 0.1))
+			for i: int in 13:
+				var x: float = i * 100.0
+				var height: float = 210.0 + 90.0 * sin(i * 2.1 + time * 5.0)
+				canvas.draw_colored_polygon(PackedVector2Array([Vector2(x - 80, 620), Vector2(x - 50, 620 - height * 0.5), Vector2(x, 620 - height), Vector2(x + 46, 620 - height * 0.42), Vector2(x + 80, 620)]), Color(1.0, 0.62 if i % 2 == 0 else 0.42, 0.12, 0.85))
+		"paper":
+			canvas.draw_rect(page, Color(0.2, 0.16, 0.22))
+			InkArt.shape(canvas, PackedVector2Array([Vector2(210, 60), Vector2(1010, 30), Vector2(1040, 570), Vector2(180, 590)]), Color(0.97, 0.95, 0.88), 8.0)
+			_doodle(canvas, parts[1])
+
+
+## Crayon drawings in a child's hand. Each one is a clue.
+static func _doodle(canvas: CanvasItem, kind: String) -> void:
+	var red: Color = Color(0.85, 0.25, 0.25)
+	var blue: Color = Color(0.25, 0.4, 0.8)
+	var yellow: Color = Color(0.95, 0.72, 0.15)
+	var dark: Color = Color(0.2, 0.2, 0.28)
+	match kind:
+		"van":
+			canvas.draw_polyline(PackedVector2Array([Vector2(360, 420), Vector2(364, 220), Vector2(720, 210), Vector2(800, 310), Vector2(870, 320), Vector2(868, 424), Vector2(360, 420)]), dark, 14.0)
+			for x: float in [470.0, 760.0]:
+				canvas.draw_arc(Vector2(x, 430), 46.0, 0.0, TAU, 20, dark, 13.0)
+			InkArt.text(canvas, Vector2(560, 350), "6", 120, red, 0, 200.0)
+		"tracks":
+			canvas.draw_line(Vector2(280, 250), Vector2(930, 230), dark, 14.0)
+			for i: int in 5:
+				canvas.draw_line(Vector2(330 + i * 135, 250), Vector2(336 + i * 135, 480), dark, 13.0)
+			canvas.draw_polyline(PackedVector2Array([Vector2(400, 235), Vector2(400, 140), Vector2(780, 130), Vector2(784, 226)]), red, 14.0)
+		"eye":
+			canvas.draw_arc(Vector2(610, 280), 190.0, 0.12 * PI, 0.88 * PI, 24, red, 17.0)
+			for i: int in 5:
+				canvas.draw_line(Vector2(470 + i * 70, 440 + (22 if i in [1, 2, 3] else 0)), Vector2(445 + i * 82, 520 + (14 if i in [1, 2, 3] else 0)), red, 14.0)
+		"ship":
+			canvas.draw_polyline(PackedVector2Array([Vector2(300, 350), Vector2(400, 470), Vector2(820, 465), Vector2(920, 340), Vector2(300, 350)]), dark, 14.0)
+			canvas.draw_polyline(PackedVector2Array([Vector2(480, 345), Vector2(480, 210), Vector2(690, 205), Vector2(694, 342)]), blue, 13.0)
+			for i: int in 4:
+				canvas.draw_arc(Vector2(350 + i * 170, 520), 50.0, PI, TAU, 14, blue, 12.0)
+		"rings":
+			var hand: Color = Color(0.72, 0.5, 0.36)
+			canvas.draw_line(Vector2(430, 440), Vector2(330, 330), hand, 44.0)
+			for i: int in 4:
+				canvas.draw_line(Vector2(480 + i * 72, 420), Vector2(450 + i * 92, 150 + absi(i - 1) * 34), hand, 46.0)
+			canvas.draw_circle(Vector2(590, 450), 130.0, hand)
+			canvas.draw_line(Vector2(590, 480), Vector2(600, 590), Color(0.42, 0.16, 0.26), 170.0)
+			for i: int in 3:
+				canvas.draw_arc(Vector2(466 + i * 84, 296 + i * 6), 33.0, 0.0, TAU, 18, Color(0.45, 0.5, 0.62), 15.0)
+				canvas.draw_circle(Vector2(466 + i * 84, 262 + i * 6), 12.0, blue)
+		"tower":
+			canvas.draw_polyline(PackedVector2Array([Vector2(480, 540), Vector2(500, 130), Vector2(720, 125), Vector2(738, 540)]), dark, 14.0)
+			for i: int in 8:
+				canvas.draw_rect(Rect2(530 + (i % 2) * 90, 170 + int(i / 2.0) * 90, 50, 50), yellow if i == 0 else blue)
+			canvas.draw_circle(Vector2(555, 195), 13.0, red)
+		"family":
+			for figure: Array in [[Vector2(500, 260), 58.0, dark, 210.0], [Vector2(700, 350), 42.0, yellow, 130.0]]:
+				var at: Vector2 = figure[0]
+				canvas.draw_arc(at, figure[1], 0.0, TAU, 20, Color(0.4, 0.26, 0.18), 14.0)
+				canvas.draw_line(at + Vector2(0, figure[1]), at + Vector2(0, figure[1] + figure[3] * 0.6), figure[2], 22.0)
+				for side: float in [-1.0, 1.0]:
+					canvas.draw_line(at + Vector2(0, figure[1] + figure[3] * 0.6), at + Vector2(side * 36, figure[1] + figure[3]), figure[2], 13.0)
+			canvas.draw_line(Vector2(510, 370), Vector2(690, 420), red, 11.0)
+			canvas.draw_arc(Vector2(890, 150), 52.0, 0.0, TAU, 20, yellow, 17.0)
 
 
 static func _sky(canvas: CanvasItem, top: Color, bottom: Color) -> void:

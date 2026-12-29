@@ -1,0 +1,36 @@
+{
+	"opening": [
+		{"picture": "old_street", "text": "He was born two doors down. Nobody waves."},
+		{"picture": "old_street", "speaker": "mabullet", "mood": "sad", "text": "I did this. Not all of it. Enough."}
+	],
+	"neighbour": [
+		{"picture": "neighbour", "speaker": "neighbour", "mood": "sad", "text": "You left, and the wolves came to your door. It was our door too."},
+		{"picture": "neighbour", "speaker": "mabullet", "mood": "sad", "text": "I know, Mrs Okoro."},
+		{"picture": "neighbour", "speaker": "neighbour", "mood": "angry", "text": "Do you? Eleven candles on that step. I light them. Not you."},
+		{"picture": "neighbour", "speaker": "mabullet", "mood": "sad", "text": "No excuses. When this is over I'll carry the matches."},
+		{"picture": "neighbour", "speaker": "neighbour", "mood": "tender", "text": "...They crossed the roofs with a little girl. Yellow coat. Bring her home first."}
+	],
+	"candles": [
+		{"picture": "old_street", "text": "He lights the last candle himself."},
+		{"picture": "old_street", "speaker": "mabullet", "mood": "determined", "text": "Up, then."}
+	],
+	"tower": [
+		{"speaker": "thug", "mood": "angry", "text": "Razor says the old man can't jump any more!"},
+		{"speaker": "mabullet", "mood": "neutral", "text": "The old man noticed the drop. Did you?"}
+	],
+	"boss_before": [
+		{"picture": "razor", "speaker": "razor", "mood": "laughing", "text": "I grew up on stories about you. The great Mabullet. You move like a story."},
+		{"picture": "razor", "speaker": "mabullet", "mood": "determined", "text": "I'm not here for you."},
+		{"picture": "razor", "speaker": "razor", "mood": "angry", "text": "You never were. You walked past all of us on your way out."}
+	],
+	"boss_after": [
+		{"picture": "razor_down", "speaker": "razor", "mood": "sad", "text": "You could have finished it."},
+		{"picture": "razor_down", "speaker": "mabullet", "mood": "sad", "text": "I walked past you once. Go down and help Mrs Okoro with her door."},
+		{"picture": "razor_down", "speaker": "razor", "mood": "worried", "text": "...The docks. Tonight's ship. They kept her in the wheelhouse. Go."}
+	],
+	"ending": [
+		{"picture": "old_street", "text": "Below, somebody takes the boards off a window."},
+		{"picture": "victor_call", "speaker": "victor_cross", "mood": "happy", "text": "The docks! I was about to tell you, brother."},
+		{"picture": "victor_call", "speaker": "mabullet", "mood": "neutral", "text": "You're always about to, Victor."}
+	]
+}

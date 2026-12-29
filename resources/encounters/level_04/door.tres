@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_4acku"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_jrjs5"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_g0wu8"]
+[ext_resource type="Resource" path="res://resources/enemies/bruiser.tres" id="4_i68c0"]
+[ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="5_4dhpm"]
+
+[sub_resource type="Resource" id="Resource_sqe7s"]
+script = ExtResource("3_g0wu8")
+enemy = ExtResource("4_i68c0")
+
+[sub_resource type="Resource" id="Resource_jexdp"]
+script = ExtResource("2_jrjs5")
+entries = Array[ExtResource("3_g0wu8")]([SubResource("Resource_sqe7s")])
+
+[sub_resource type="Resource" id="Resource_vn2hl"]
+script = ExtResource("3_g0wu8")
+enemy = ExtResource("5_4dhpm")
+count = 2
+
+[sub_resource type="Resource" id="Resource_v1dai"]
+script = ExtResource("3_g0wu8")
+enemy = ExtResource("4_i68c0")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_fr0di"]
+script = ExtResource("2_jrjs5")
+entries = Array[ExtResource("3_g0wu8")]([SubResource("Resource_vn2hl"), SubResource("Resource_v1dai")])
+
+[resource]
+script = ExtResource("1_4acku")
+title = "Doormen"
+waves = Array[ExtResource("2_jrjs5")]([SubResource("Resource_jexdp"), SubResource("Resource_fr0di")])
+outfit = &"club"

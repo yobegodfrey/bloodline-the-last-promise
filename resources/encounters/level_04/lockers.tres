@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_e4fo4"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_cxje7"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_0s76c"]
+[ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="4_xgfid"]
+[ext_resource type="Resource" path="res://resources/enemies/elite_fighter.tres" id="5_2mvuq"]
+[ext_resource type="Resource" path="res://resources/enemies/bruiser.tres" id="6_ll4qc"]
+
+[sub_resource type="Resource" id="Resource_e3ea6"]
+script = ExtResource("3_0s76c")
+enemy = ExtResource("4_xgfid")
+count = 3
+
+[sub_resource type="Resource" id="Resource_018wo"]
+script = ExtResource("2_cxje7")
+entries = Array[ExtResource("3_0s76c")]([SubResource("Resource_e3ea6")])
+
+[sub_resource type="Resource" id="Resource_pprow"]
+script = ExtResource("3_0s76c")
+enemy = ExtResource("5_2mvuq")
+
+[sub_resource type="Resource" id="Resource_nt2wo"]
+script = ExtResource("3_0s76c")
+enemy = ExtResource("4_xgfid")
+
+[sub_resource type="Resource" id="Resource_4df2f"]
+script = ExtResource("2_cxje7")
+entries = Array[ExtResource("3_0s76c")]([SubResource("Resource_pprow"), SubResource("Resource_nt2wo")])
+
+[sub_resource type="Resource" id="Resource_eul6v"]
+script = ExtResource("3_0s76c")
+enemy = ExtResource("6_ll4qc")
+
+[sub_resource type="Resource" id="Resource_mutam"]
+script = ExtResource("3_0s76c")
+enemy = ExtResource("5_2mvuq")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_jwu77"]
+script = ExtResource("3_0s76c")
+enemy = ExtResource("4_xgfid")
+
+[sub_resource type="Resource" id="Resource_uixo4"]
+script = ExtResource("2_cxje7")
+entries = Array[ExtResource("3_0s76c")]([SubResource("Resource_eul6v"), SubResource("Resource_mutam"), SubResource("Resource_jwu77")])
+
+[resource]
+script = ExtResource("1_e4fo4")
+title = "Other contenders"
+waves = Array[ExtResource("2_cxje7")]([SubResource("Resource_018wo"), SubResource("Resource_4df2f"), SubResource("Resource_uixo4")])
+outfit = &"club"

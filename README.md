@@ -3,8 +3,8 @@
 A 2D side-scrolling action-adventure for Android, made with Godot 4.8 and GDScript. Mabullet, a
 former gangster, fights through the criminal underworld to bring his daughter home.
 
-**Status:** step 8, menus and progression. Level 1, "The Last Night", is playable from start to end, with weapon
-mastery, upgrades, collectibles, star ratings, level selection and full settings. Nothing since step 4 has run on
+**Status:** step 9, campaign production. All twelve levels are playable from the first scene to the epilogue, each with its
+own place, rules, boss, story and music. Only a bot has played Levels 2 to 12. Nothing since step 4 has run on
 Android yet, and the art and audio await the owner's approval.
 
 ## Requirements
@@ -26,8 +26,8 @@ Run these from the project folder in PowerShell.
 ```
 
 Add `-- input`, `-- player`, `-- ui`, `-- combat`, `-- weapons`,
-`-- enemies`, `-- boss`, `-- groups`, `-- story`, `-- progress`, `-- level_easy`, `-- level_medium` or `-- level_hard` to run one suite. They can run at the
-same time.
+`-- enemies`, `-- boss`, `-- groups`, `-- story`, `-- progress`, `-- campaign`, or a level and difficulty such as `-- level_05_hard`, to run one suite. Suites can run at the
+same time, which is much faster than running everything in one go.
 
 ```powershell
 & "C:\Program Files\Godot\Godot.exe" --headless --path . --export-debug "Android" builds/bloodline-debug.apk
@@ -44,6 +44,7 @@ After a fresh clone, run Godot once with `--headless --path . --import` before t
 
 - [Game design document](documentation/GDD.md)
 - [Story bible](documentation/story_bible.md)
+- [Level design](documentation/level_design.md)
 - [Architecture](documentation/architecture.md)
 - [Controls](documentation/controls.md)
 - [Asset register](documentation/asset_register.md)
