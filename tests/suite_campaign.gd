@@ -9,6 +9,7 @@ func run() -> void:
 	_test_data()
 	_test_boss_data()
 	await _test_checkpoints()
+	await _test_arrivals()
 	await _test_stealth()
 	await _test_gaps()
 	await _test_hazards()
@@ -120,7 +121,7 @@ func _test_checkpoints() -> void:
 			check(level.section == section, "level %d %s: resumes there" % [id, section])
 			check(player.position.x > level._area.x and player.position.x < level._area.y, "level %d %s: inside its area" % [id, section])
 			check(level.goal != Vector2.ZERO or level.is_fighting, "level %d %s: shows where to go" % [id, section])
-			var drawn: Array = level.get_node("Scenery").find_children("*", "Node2D", true, false).filter(func(node: Node) -> bool: return node is SceneryBlock and node._is_drawn)
+			var drawn: Array = level.get_node("Scenery").find_children("*", "Node2D", true, false).filter(func(node: Node) -> bool: return node is SceneryBlock and node._is_drawn and node.is_visible_in_tree())
 			var left: float = INF
 			var right: float = -INF
 			for block: SceneryBlock in drawn:
@@ -130,7 +131,43 @@ func _test_checkpoints() -> void:
 			check(home or left <= level._area.x + 1.0 or left <= level.camera.global_position.x - 1200.0, "level %d %s: scenery on the left" % [id, section])
 			check(home or right >= level._area.y - 1.0 or right >= level.camera.global_position.x + 1200.0, "level %d %s: scenery on the right" % [id, section])
 			check(drawn.size() <= 9, "level %d %s: only nearby scenery is drawn, %d" % [id, section, drawn.size()])
+			_check_moving_scenery("level %d %s" % [id, section])
 			await close_level()
+
+
+## Moving scenery stays out of the still scenery, and its restart cannot be seen.
+func _check_moving_scenery(where: String) -> void:
+	for road: LoopScroller in level.get_node("Scenery").find_children("*", "Node2D", true, false).filter(func(node: Node) -> bool: return node is LoopScroller):
+		var step: Vector2 = road.speed.normalized() * road.period
+		var pairs: int = 0
+		var from: float = INF
+		var to: float = -INF
+		for one: SceneryBlock in road.get_children():
+			from = minf(from, road._home.x + one.position.x + minf(step.x, 0.0))
+			to = maxf(to, road._home.x + one.position.x + one.width + maxf(step.x, 0.0))
+			for other: SceneryBlock in road.get_children():
+				if other.position.is_equal_approx(one.position + step):
+					pairs += 1
+					check(other.variant == one.variant and other.theme == one.theme and other.width == one.width, "%s: %s and %s look the same" % [where, one.name, other.name])
+		check(pairs > 0, "%s: the moving scenery repeats" % where)
+		if not road.is_visible_in_tree():
+			continue
+		for still: Node in level.get_node("Scenery").get_children():
+			if still is SceneryBlock and still.position.x < minf(to, level._area.y) and still.position.x + still.width > maxf(from, level._area.x):
+				check(false, "%s: the moving scenery covers %s" % [where, still.name])
+
+
+## Story scenes pause the game at once. The place has to be there all the same.
+func _test_arrivals() -> void:
+	await _open(5, "convoy")
+	level.player.position = Vector2(24500, 860)
+	level.set_area(24000, 28800)
+	level.camera.snap()
+	get_tree().paused = true
+	await frames(3)
+	check(SceneryBlock.find_at(get_tree(), level.camera.global_position.x) != null, "scenery is drawn while the game is paused")
+	get_tree().paused = false
+	await close_level()
 
 
 func _test_stealth() -> void:

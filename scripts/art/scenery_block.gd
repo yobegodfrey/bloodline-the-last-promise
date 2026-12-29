@@ -19,6 +19,8 @@ var _is_drawn: bool = false
 
 func _ready() -> void:
 	add_to_group(&"scenery")
+	# Story scenes pause the game as soon as he arrives somewhere, before the place has been drawn.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
 ## The block at this place, or null outside all of them.

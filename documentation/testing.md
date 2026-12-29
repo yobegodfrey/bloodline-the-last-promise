@@ -276,3 +276,6 @@ Severity: critical, high, medium or low.
 | 24 | High | Menus did the same | Pause with a thumb on the stick, tap Resume | Fixed, tested |
 | 25 | Medium | No vibration permission on Android | Use a controller on a phone | Fixed; needs a real controller to confirm |
 | 26 | Low | Development stage reachable from Practice | Open Practice | Fixed |
+| 27 | High | Level 5: the moving road slid across the depot and Rico's wreck, then jumped back every 2 seconds. Reported by the owner | Stand still in either place | Fixed, tested |
+| 28 | Medium | Level 5: the skyline behind the lorry changed at every restart of the road | Stand still on the lorry | Fixed, tested |
+| 29 | Medium | Scenery missing behind a story scene that starts on arrival | Finish the lorry in Level 5 | Fixed for all levels, tested |

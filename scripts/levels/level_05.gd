@@ -11,11 +11,14 @@ const LANES: Array[float] = [720.0, 930.0, 720.0, 930.0]
 
 var _drum_wait: float = 0.0
 
+@onready var _road: LoopScroller = $Scenery/Road
+
 
 func _ready() -> void:
 	sections = [&"gate", &"foundry", &"convoy", &"lorry", &"boss"]
 	super()
 	disable($Actors/Lorry)
+	_road.hide()
 
 
 ## The driver kicks drums loose while they fight on the trailer.
@@ -72,6 +75,8 @@ func _play_convoy(is_loading: bool) -> void:
 
 func _play_lorry(is_loading: bool) -> void:
 	await arrive(Vector2(20900, 860), LORRY, is_loading)
+	# It is longer than the lorry and would slide through the depot and the wreck beside it.
+	_road.show()
 	AudioManager.play_music(&"chase")
 	AudioManager.play_ambience(&"engine", -14.0)
 	director.drops_in = true
@@ -88,6 +93,7 @@ func _play_lorry(is_loading: bool) -> void:
 
 func _play_boss(is_loading: bool) -> void:
 	await arrive(Vector2(24500, 860), WRECK, is_loading)
+	_road.hide()
 	AudioManager.play_music(&"industry")
 	AudioManager.play_ambience(&"fire", -16.0)
 	await talk("crash")
