@@ -16,6 +16,7 @@ func _title() -> String:
 func _build() -> void:
 	_add_paragraph("BLOODLINE: THE LAST PROMISE\nAn original game. All characters, places and organisations are invented.")
 	_add_paragraph("Art, music and sound effects were generated for this game by its own code, written with Claude, an AI model by Anthropic.")
+	_add_paragraph("This game is open source under the MIT licence.")
 	_add_paragraph("Made with Godot Engine %s" % Engine.get_version_info().string)
 	_add_text(Engine.get_license_text())
 	add_button("Show notices of the software inside Godot", _show_notices)

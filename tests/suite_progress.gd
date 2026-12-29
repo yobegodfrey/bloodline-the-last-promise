@@ -337,6 +337,7 @@ func _test_every_menu_by_pad() -> void:
 	for label: Control in _get_focusable(main._credits.content):
 		text += label.text
 	check("Permission is hereby granted" in text and "FreeType" in text, "the licence notices are complete")
+	check("open source under the MIT licence" in text, "the credits name the licence of the game")
 	main.queue_free()
 	await frames(2)
 

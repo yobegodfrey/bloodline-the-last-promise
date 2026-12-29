@@ -7,7 +7,6 @@ No critical or high-severity bug is known. These are limits and open questions.
 - Never used with a physical controller. Vibration is unconfirmed.
 - Music and sound have not been approved.
 - No AAB with the owner's key exists yet, and none has been uploaded to a store.
-- No licence has been chosen for the project.
 
 ## Differences from the design document
 - Levels last an estimated 5 to 13 minutes instead of about 30. The owner took 9:40 for Level 1 and 6:28 for Level 2.
