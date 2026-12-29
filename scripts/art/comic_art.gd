@@ -269,12 +269,16 @@ static func _bust(canvas: InkBatch, page: Transform2D, id: StringName, at: Vecto
 	var neck: float = FigureArt.TORSO + 6.0 + 27.0 * lerpf(1.0, look.head_size, 0.6)
 	var place: Transform2D = page * Transform2D(0.0, Vector2(body * signf(size.x), body), 0.0, at + Vector2(0, body * neck))
 	canvas.draw_set_transform_matrix(place)
-	FigureArt._torso(canvas, place, look, func(color: Color) -> Color: return color)
-	InkArt.limb(canvas, place, Vector2(2, -70), Vector2(4, -neck), 13.0 * look.bulk, 11.0 * look.bulk, look.skin.darkened(0.12))
+	TorsoArt.paint(canvas, place, look)
+	canvas.draw_set_transform_matrix(place * Transform2D(-PI * 0.5, Vector2(1, -78)))
+	FigureArt._neck(canvas, look, 0.0)
 	if look.tattoos:
 		canvas.draw_set_transform_matrix(place)
 		canvas.draw_polyline(PackedVector2Array([Vector2(-8, -80), Vector2(-2, -88), Vector2(3, -79), Vector2(9, -87)]), Color(0.1, 0.12, 0.2, 0.8), 2.0)
 	FigureArt.draw_head(canvas, page * Transform2D(0.0, size, 0.0, at), look, mood)
+	canvas.draw_set_transform_matrix(place)
+	TorsoArt.paint_collar(canvas, look, 0.0)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 static func _rain(canvas: InkBatch, time: float) -> void:

@@ -15,22 +15,22 @@ with Claude (AI) for this project; nothing was sampled or copied. Text uses Godo
 
 ## Current assets
 
-Everything here was made for this game by its own code, written with Claude (Anthropic). No third-party asset is used. The owner approved the art
-on 29 December 2026. "In review" means finished, but not yet approved. Nothing that players see is a placeholder any more.
+Everything here was made for this game by its own code, written with Claude (Anthropic). No third-party asset is used. The owner approved the first
+design of the art on 29 December 2026, then asked for bolder characters and stronger sound. The new characters, icon and audio are in review. "In review" means finished, but not yet approved. Nothing that players see is a placeholder any more.
 
 | Asset | File | Status | Notes |
 |---|---|---|---|
-| App icon, Android launcher icons, loading picture | `assets/ui/icon/`, made by `tools/render_art.tscn` | approved | |
-| Mabullet | `scripts/art/cast.gd`, `figure_art.gd`, `scripts/player/player_visual.gd` | approved | See [model sheet](model_sheet_mabullet.png). One three-quarter view; there are no front, side or back views |
+| App icon, Android launcher icons, loading picture | `assets/ui/icon/`, made by `tools/render_art.tscn` | in review | |
+| Mabullet | `scripts/art/cast.gd`, `figure_art.gd`, `head_art.gd`, `torso_art.gd`, `scripts/player/player_visual.gd` | in review | See [model sheet](model_sheet_mabullet.png). One three-quarter view; there are no front, side or back views |
 | Mabullet's animation | `player_visual.gd` | approved | A stance per blade, three combo finishers, three mastery finishers, reloads per gun, three forms of Ghost Fury |
-| Nia, Dez, Victor and others, 11 enemy types, 12 bosses, 10 crews' outfits | `cast.gd`, `enemy_visual.gd` | approved | See [model sheet](model_sheet_cast.png) |
-| Portraits, 12 comic pictures, and 61 described in data | `comic_art.gd`, `data/dialogue/pictures.json` | approved | |
+| Nia, Dez, Victor and others, 11 enemy types, 12 bosses, 10 crews' outfits | `cast.gd`, `enemy_visual.gd` | in review | See [model sheet](model_sheet_cast.png) |
+| Portraits, 12 comic pictures, and 61 described in data | `comic_art.gd`, `data/dialogue/pictures.json` | in review | |
 | Weapons and props | `weapon_art.gd`, `prop_art.gd` | approved | |
 | 30 kinds of place, with embers, dust, mist, smoke, ash or glitter in the air | `*_art.gd`, `air_layer.gd` | approved | Shop names are invented |
 | Impacts, muzzle flashes, explosions, dust, speed lines, comic words | `impact_effect.gd`, `shot_effect.gd`, `speed_lines.gd` | approved | |
 | Touch buttons, HUD, key and button prompts, menus, ink wipe | `icon_art.gd`, `prompt_art.gd`, `combat_hud.gd`, `menu_screen.gd` | approved | |
-| 20 music themes | `assets/music/`, made by `tools/generate_audio.gd` | in review | Synthesised. Never heard by a person involved in making them |
-| 60 sound effects | `assets/sound_effects/`, made by the same script | in review | As above |
+| 20 music themes | `assets/music/`, made by `tools/generate_audio.gd` | in review | Synthesised guitars, bass, drums, brass and whistle. Made without hearing them: only measured |
+| 64 sound effects, 21 of them in three takes | `assets/sound_effects/`, made by `tools/generate_effects.gd` | in review | As above |
 | Lettering | Godot's built-in Open Sans, slanted and thickened by code | approved | Licence notice is in Credits |
 | Movement test stage | `movement_test.tscn` | development only | Reachable from Practice in debug builds only |
 
@@ -51,3 +51,10 @@ on 29 December 2026. "In review" means finished, but not yet approved. Nothing t
 ```
 Godot --path . res://tools/render_art.tscn
 ```
+
+## Influences
+
+The owner asked for the energy of the video game *Shank 2* as an inspiration. Only general qualities of its genre were taken: heavy, uneven ink,
+large shadows, angular bodies with broad shoulders, muted colour with one strong accent, a mix with deep bass, and drums that stand out. No character,
+picture, melody, recording or name was copied, and no file from it was used. Mabullet has no headband and wears no red apart from the bracelet,
+to stay clearly apart from its hero. All melodies are written in `tools/generate_audio.gd`.

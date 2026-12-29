@@ -23,12 +23,12 @@ for his past. The kidnapping breaks that promise. The game is his attempt to kee
 ## Main cast
 
 ### Mabullet
-- **Look:** Black man, late thirties, muscular and athletic. Short locs tied back, trimmed beard, scar
-  through the left eyebrow. Tattoos on neck, shoulders and both arms. Sleeveless dark tactical vest,
-  charcoal combat trousers, worn brown boots, and Nia's braided red-thread bracelet on his left wrist.
+- **Look:** Black man, late thirties, muscular and athletic. Thick locs bound at the back with brass rings, shaved at the
+  side; full beard; a scar through one eyebrow. Tattoos on neck, shoulders and both arms. A torn, sleeveless coat of dark teal over a vest, with an
+  ochre lining that shows when he moves; grey trousers, laced brown boots, and Nia's braided red-thread bracelet on his left wrist.
 - **Wants:** Nia home. **Needs:** to stop hiding who he was from her.
 - **Voice:** few words, dry humour, never boasts. Softens completely around Nia.
-- **Continuity:** the red bracelet is his colour accent and must appear in every animation.
+- **Continuity:** the red bracelet is his colour accent and must appear in every animation. He wears nothing else that is red.
 
 ### Nia (proposed name)
 - Eleven, observant, stubborn, always drawing. Yellow raincoat, sketchbook.

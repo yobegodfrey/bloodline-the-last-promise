@@ -7,6 +7,9 @@ const SOUND_CALLS: String = "(?:AudioManager\\.play|sounded\\.emit|(?<![\\w.])pl
 func run() -> void:
 	_test_files()
 	_test_sounds()
+	_test_takes()
+	_test_music()
+	_test_cast()
 	_test_prompts()
 	await load_arena()
 	await _test_effects()
@@ -45,6 +48,86 @@ func _test_sounds() -> void:
 	for sound: String in found:
 		check(AudioManager.get_sound(StringName(sound)) != null, "sound %s, used in %s, exists" % [sound, found[sound]])
 	check(ResourceLoader.exists("res://assets/music/menu_calm.res"), "the main menu has its own theme")
+
+
+## Sounds heard often vary, and all of them are strong enough to be heard.
+func _test_takes() -> void:
+	for sound: StringName in [&"swing_light", &"hit_katana", &"hit_axe", &"hit_knives", &"grunt", &"shout", &"step", &"shotgun"]:
+		var last: AudioStream = AudioManager._pick_take(sound)
+		check(AudioManager._takes[sound].size() == 3, "%s has three takes" % sound)
+		var repeats: int = 0
+		for i: int in 20:
+			var next: AudioStream = AudioManager._pick_take(sound)
+			repeats += 1 if next == last else 0
+			last = next
+		check(repeats == 0, "%s never repeats a take at once" % sound)
+	for sound: StringName in [&"hit_katana", &"hit_axe", &"hit_knives", &"impact", &"shotgun", &"explosion", &"stinger"]:
+		check(_measure(AudioManager.get_sound(sound)).average > -16.0, "%s has body" % sound)
+	check(AudioServer.get_bus_effect_count(AudioServer.get_bus_index(&"Music")) >= 1 and AudioServer.get_bus_effect_count(0) >= 1, "blows cut through the music, and a limiter prevents distortion")
+
+
+## Every theme is loud enough, does not click where it repeats, and its two layers have the same length.
+func _test_music() -> void:
+	for file: String in ResourceLoader.list_directory("res://assets/music/"):
+		if not file.ends_with(".res"):
+			continue
+		var music: AudioStreamWAV = load("res://assets/music/" + file)
+		var found: Dictionary = _measure(music)
+		check(found.average > -17.0 and found.average < -8.0, "%s: loudness %.1f dB" % [file, found.average])
+		check(found.peak < 1.0, "%s: does not distort" % file)
+		if music.loop_mode == AudioStreamWAV.LOOP_FORWARD:
+			check(found.seam <= found.steepest * 1.1, "%s: no click where it repeats, %.2f of %.2f" % [file, found.seam, found.steepest])
+
+
+## Average level, peak, and the step from the last sample to the first compared with the steepest one elsewhere.
+func _measure(stream: AudioStreamWAV) -> Dictionary:
+	var playback: AudioStreamPlayback = stream.instantiate_playback()
+	playback.start(0.0)
+	var frames_: PackedVector2Array = playback.mix_audio(1.0, int(stream.get_length() * AudioServer.get_mix_rate()) + 400)
+	var energy: float = 0.0
+	var peak: float = 0.0
+	var steepest: float = 0.0
+	var seam: float = 0.0
+	var end: int = frames_.size() - 400
+	for i: int in range(1, frames_.size()):
+		var step: float = absf(frames_[i].x - frames_[i - 1].x)
+		if i > end - 20:
+			seam = maxf(seam, step)
+		else:
+			steepest = maxf(steepest, step)
+			energy += frames_[i].x * frames_[i].x
+			peak = maxf(peak, absf(frames_[i].x))
+	return {"average": linear_to_db(sqrt(energy / end)), "peak": peak, "seam": seam, "steepest": steepest}
+
+
+## Everyone can be drawn in every mood, nobody looks like anybody else, and only Mabullet wears the bracelet.
+func _test_cast() -> void:
+	var paper: Node2D = Node2D.new()
+	var ink: InkBatch = InkBatch.new()
+	ink.begin(paper)
+	var seen: Dictionary = {}
+	for id: StringName in Cast.get_ids():
+		var look: FigureLook = Cast.get_look(id)
+		var features: int = hash([look.skin, look.hair, look.hair_color, look.top, look.bulk, look.tails, look.scarf, look.pauldron])
+		check(not seen.has(features), "%s has a design of their own" % id)
+		seen[features] = id
+		check(look.bracelet == (id == &"mabullet"), "%s: the bracelet belongs to Mabullet" % id)
+		for mood: StringName in HeadArt.MOODS:
+			FigureArt.draw(ink, Transform2D.IDENTITY, look, Pose.make(), &"katana", 0.0, mood)
+	for outfit: StringName in Cast.OUTFITS:
+		for id: StringName in [&"street_fighter", &"gunman", &"bruiser", &"assassin", &"heavy_gunner"]:
+			FigureArt.draw(ink, Transform2D.IDENTITY, Cast.get_look(id, outfit), Pose.make())
+	check(ink._points.size() > 1000, "all of them were drawn")
+	# Both hands stay on a two-handed weapon in any swing.
+	var bulk: float = Cast.get_look(&"mabullet").bulk
+	var worst: float = 0.0
+	for turn: int in 24:
+		var pose: PackedFloat32Array = Pose.make({"weapon": turn * 0.26 - 3.0, "arm_f": PI * 0.5 - (turn * 0.26 - 3.0), "elbow_f": 0.5})
+		FigureArt.hold_with_both(pose, bulk, -13.0)
+		check(is_finite(pose[Pose.ARM_B]) and is_finite(pose[Pose.ELBOW_B]), "swing %d: the far arm can reach" % turn)
+		worst = maxf(worst, absf(pose[Pose.ARM_B] - pose[Pose.ARM_F]))
+	check(worst < PI + 1.0, "the far arm never swings the long way round, %.2f" % worst)
+	paper.free()
 
 
 func _get_scripts(folder: String) -> PackedStringArray:

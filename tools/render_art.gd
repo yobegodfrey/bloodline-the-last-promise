@@ -9,6 +9,7 @@ const BOSSES: Array[StringName] = [
 	&"street_enforcer", &"gang_lieutenant", &"warehouse_boss", &"butcher", &"rico", &"commander_hayes", &"razor", &"dockmaster", &"collector", &"blackout",
 	&"victor_cross", &"don_alessandro",
 ]
+const GRIPS: Dictionary = {&"katana": -13.0, &"pistol": -3.0, &"rifle": 42.0, &"shotgun": 42.0}
 const WEAPONS: Array[StringName] = [&"chain", &"pistol", &"hook", &"cleaver", &"rifle", &"baton", &"machete", &"hook", &"cane", &"baton", &"katana", &"cane"]
 
 var ink: InkBatch = InkBatch.new()
@@ -69,7 +70,7 @@ func _icon_front(size: Vector2, share: float) -> void:
 func _icon_mark(size: Vector2) -> void:
 	var unit: float = size.x * 0.6
 	ink.draw_set_transform(size * 0.5, 0.0, Vector2.ONE * unit / 2.4)
-	ink.draw_colored_polygon(FigureArt._face(), Color.WHITE)
+	ink.draw_colored_polygon(HeadArt.get_face(), Color.WHITE)
 	ink.draw_line(Vector2(-0.95, -0.42), Vector2(0.9, -0.6), Color.WHITE, 0.42)
 	for i: int in 4:
 		ink.draw_line(Vector2(-0.8, -0.4), Vector2(-1.25 + i * 0.13, 0.45 + i * 0.16), Color.WHITE, 0.15)
@@ -95,7 +96,10 @@ func _sheet_mabullet(size: Vector2) -> void:
 	]
 	for i: int in poses.size():
 		var at: Vector2 = Vector2(200 + (i % 4) * 500, 400 + int(i / 4.0) * 400) if i < 4 else Vector2(300 + (i - 4) * 640, 800)
-		FigureArt.draw(ink, Transform2D(0.0, Vector2(1.45, 1.45), 0.0, at), look, Pose.make(poses[i][1]), poses[i][2], 0.0, &"determined", &"knife" if poses[i][2] == &"knives" else &"")
+		var pose: PackedFloat32Array = Pose.make(poses[i][1])
+		if GRIPS.has(poses[i][2]):
+			FigureArt.hold_with_both(pose, look.bulk, GRIPS[poses[i][2]])
+		FigureArt.draw(ink, Transform2D(0.0, Vector2(1.45, 1.45), 0.0, at), look, pose, poses[i][2], 0.0, &"determined", &"knife" if poses[i][2] == &"knives" else &"")
 		InkArt.text(ink, at + Vector2(0, 54), poses[i][0], 30, DARK, 0, 260.0)
 	for i: int in 6:
 		var stride: PackedFloat32Array = Pose.stride(i * PI / 3.0, 0.95, 0.3)

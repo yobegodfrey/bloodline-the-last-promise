@@ -81,6 +81,8 @@ func _strike() -> void:
 	hitbox.open(move.attack, move.damage * GameSession.difficulty.enemy_damage, move.reach, move.stagger, 0.0)
 	hitbox.can_parry = move.can_parry
 	enemy.sounded.emit(&"slam" if move.kind == EnemyMove.Kind.SLAM else &"swing_heavy")
+	if randf() < 0.45:
+		enemy.sounded.emit(&"grunt_heavy" if enemy.data.size > 1.2 else &"shout")
 
 
 func _update_strike(delta: float) -> void:

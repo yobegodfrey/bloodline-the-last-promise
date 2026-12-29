@@ -1,11 +1,11 @@
-# Known issues, version 0.9.0
+# Known issues, version 0.9.1
 
 No critical or high-severity bug is known. These are limits and open questions.
 
 ## Must be settled before publishing
 - Never run on a physical phone. Speed, heat, battery and real touch are unknown.
 - Never used with a physical controller. Vibration is unconfirmed.
-- Music and sound have not been approved.
+- The new characters, music and sound have not been approved. The audio was measured, but its maker cannot hear it.
 - No AAB with the owner's key exists yet, and none has been uploaded to a store.
 
 ## Differences from the design document

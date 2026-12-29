@@ -241,6 +241,24 @@ Measurements and how to repeat them are in [performance.md](performance.md).
 The full report is in [test_report.md](test_report.md). Final run: 77 suites, 6097 checks, no failures. 19 of the 24 acceptance criteria pass.
 The rest need a phone, controllers, people, or longer levels.
 
+## New characters and audio (0.9.1), 29 December 2026
+
+Full run: 77 suites, 6,357 checks, no failures. It was the first run with the new figures, and includes 60 playthroughs and three whole campaigns.
+
+The real output of the game was recorded during the same scripted scene, before and after. "Phone" leaves out everything below 250 Hz, which
+small speakers can hardly play.
+
+| Scene | Before | After |
+|---|---|---|
+| Walking, average | -17.5 dB | -14.4 dB |
+| Walking, phone | -23.4 dB | -18.6 dB |
+| Fighting, average | -14.0 dB | -11.1 dB |
+| Fighting, phone | -20.1 dB | -15.5 dB |
+| Fighting, highest peak | 1.19, distorted | 0.94 |
+
+Drawing nine figures takes 0.28 ms on the PC, as against 0.26 ms before. The new version starts and plays on the Android emulator.
+**Nobody has judged the sound by ear yet.** Tuning, balance, loop points and loudness were measured, not heard.
+
 ## Bug tracker
 
 

@@ -18,7 +18,9 @@ var _walked: float = 0.0
 func _ready() -> void:
 	var combat: PlayerCombat = player.combat
 	combat.swing_started.connect(func(attack: AttackData) -> void:
-		play(&"swing_light" if attack.kind == HitData.Kind.LIGHT else &"swing_heavy"))
+		play(&"swing_light" if attack.kind == HitData.Kind.LIGHT else &"swing_heavy")
+		if attack.kind != HitData.Kind.LIGHT or randf() < 0.25:
+			play(&"effort"))
 	combat.hit_landed.connect(_on_hit)
 	combat.gun.fired.connect(func(weapon: RangedWeaponData, _m: Vector2, _e: PackedVector2Array) -> void: play(weapon.id))
 	combat.evaded.connect(func(_r: Hurtbox.Result, _h: HitData) -> void: play(&"evade"))
@@ -49,6 +51,8 @@ func play(sound: StringName) -> void:
 func _on_hit(_target: Hurtbox, hit: HitData, result: Hurtbox.Result) -> void:
 	if result != Hurtbox.Result.HIT:
 		return
+	if hit.knocks_down:
+		play(&"impact")
 	if hit.is_fury:
 		play(&"hit_fury")
 	if hit.kind == HitData.Kind.RANGED:

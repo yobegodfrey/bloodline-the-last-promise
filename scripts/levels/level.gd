@@ -150,6 +150,7 @@ func fight(encounter: EncounterData, music_intensity: float = 1.0, arena: Vector
 	_set_battlefield(before)
 	is_fighting = true
 	AudioManager.intensity = music_intensity
+	AudioManager.play(&"stinger", -3.0)
 	director.start(encounter)
 	await director.finished
 	is_fighting = false

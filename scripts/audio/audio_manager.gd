@@ -4,11 +4,12 @@ extends Node
 
 const MUSIC_FOLDER: String = "res://assets/music/"
 const SOUND_FOLDER: String = "res://assets/sound_effects/"
-const VOICES: int = 14
+const VOICES: int = 20
 const SILENT_DB: float = -60.0
 const DUCKED_DB: float = -9.0
 const FADE_SPEED: float = 0.9
-const INTENSITY_SPEED: float = 0.7
+const INTENSITY_SPEED: float = 1.4
+const MOST_TAKES: int = 3
 
 ## Id of the music that is playing or fading in, or empty.
 var music: StringName = &""
@@ -16,6 +17,9 @@ var music: StringName = &""
 var intensity: float = 0.0
 
 var _sounds: Dictionary = {}
+## Sound -> all its takes, and which one was heard last.
+var _takes: Dictionary = {}
+var _last_take: Dictionary = {}
 var _voices: Array[AudioStreamPlayer] = []
 var _next_voice: int = 0
 ## Two decks, so one theme can fade out while the next fades in.
@@ -33,6 +37,7 @@ func _ready() -> void:
 	for bus: StringName in [&"Music", &"SFX"]:
 		AudioServer.add_bus()
 		AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
+	_add_mastering()
 	for i: int in 2:
 		_decks.append(_add_player(&"Music"))
 	for i: int in VOICES:
@@ -98,7 +103,7 @@ func duck(on: bool) -> void:
 
 
 func play(sound: StringName, volume_db: float = 0.0, variation: float = 0.06) -> void:
-	var stream: AudioStream = get_sound(sound)
+	var stream: AudioStream = _pick_take(sound)
 	if stream == null:
 		return
 	var voice: AudioStreamPlayer = _voices[_next_voice]
@@ -126,6 +131,38 @@ func get_sound(sound: StringName) -> AudioStream:
 		if _sounds[sound] == null:
 			push_warning("No sound called %s" % sound)
 	return _sounds[sound]
+
+
+## Sounds that are heard often come in several takes. The same one never plays twice in a row.
+func _pick_take(sound: StringName) -> AudioStream:
+	if not _takes.has(sound):
+		var takes: Array[AudioStream] = [get_sound(sound)]
+		for i: int in range(2, MOST_TAKES + 1):
+			var path: String = "%s%s_%d.res" % [SOUND_FOLDER, sound, i]
+			if ResourceLoader.exists(path):
+				takes.append(load(path))
+		_takes[sound] = takes
+	var count: int = _takes[sound].size()
+	if count == 1:
+		return _takes[sound][0]
+	var take: int = (int(_last_take.get(sound, 0)) + randi_range(1, count - 1)) % count
+	_last_take[sound] = take
+	return _takes[sound][take]
+
+
+## Blows push the music down for a moment, so they cut through. A limiter keeps the sum from distorting.
+func _add_mastering() -> void:
+	var dip: AudioEffectCompressor = AudioEffectCompressor.new()
+	dip.sidechain = &"SFX"
+	dip.threshold = -15.0
+	dip.ratio = 3.0
+	dip.attack_us = 4000.0
+	dip.release_ms = 220.0
+	AudioServer.add_bus_effect(AudioServer.get_bus_index(&"Music"), dip)
+	var limiter: AudioEffectHardLimiter = AudioEffectHardLimiter.new()
+	limiter.pre_gain_db = 3.0
+	limiter.ceiling_db = -0.5
+	AudioServer.add_bus_effect(0, limiter)
 
 
 func _add_player(bus: StringName) -> AudioStreamPlayer:

@@ -1,7 +1,8 @@
 class_name FigureArt
 extends RefCounted
 ## Draws any character from a FigureLook and a Pose. The figure stands on (0, 0), faces right and is
-## about 215 pixels tall at scale 1.
+## about 215 pixels tall at scale 1. The body is cut in hard planes: ink that is thicker on the dark side,
+## one deep shadow and a thin edge of light. Heads are drawn by HeadArt.
 
 const HIP_HEIGHT: float = 104.0
 const THIGH: float = 50.0
@@ -9,7 +10,34 @@ const SHIN: float = 50.0
 const TORSO: float = 74.0
 const UPPER_ARM: float = 38.0
 const FOREARM: float = 36.0
-const HEAD_RADIUS: float = 25.0
+const HEAD_RADIUS: float = 23.5
+## The chest is turned toward the viewer, so the near shoulder sits further back than the far one.
+const NEAR_SHOULDER: Vector2 = Vector2(-13, 4)
+const FAR_SHOULDER: Vector2 = Vector2(14, 3)
+
+## Outlines along a limb, from its joint at the origin toward +x. Negative y is the front.
+const UPPER_ARM_SHAPE: Array[Vector2] = [
+	Vector2(-10, -5), Vector2(-5, -14), Vector2(7, -17), Vector2(20, -14.5), Vector2(31, -10), Vector2(40, -8.5),
+	Vector2(42, 6), Vector2(30, 8.5), Vector2(17, 13), Vector2(4, 14), Vector2(-7, 9),
+]
+const FOREARM_SHAPE: Array[Vector2] = [
+	Vector2(-6, -6), Vector2(2, -11), Vector2(11, -13.5), Vector2(22, -10.5), Vector2(33, -7), Vector2(38, -6.5),
+	Vector2(38, 6.5), Vector2(28, 8.5), Vector2(15, 12), Vector2(4, 10.5), Vector2(-5, 6),
+]
+const THIGH_SHAPE: Array[Vector2] = [
+	Vector2(-9, -10), Vector2(2, -17.5), Vector2(18, -18.5), Vector2(36, -14.5), Vector2(49, -13), Vector2(57, -6),
+	Vector2(55, 8), Vector2(43, 11), Vector2(25, 15.5), Vector2(8, 17), Vector2(-7, 12),
+]
+const SHIN_SHAPE: Array[Vector2] = [
+	Vector2(-7, -7), Vector2(1, -12), Vector2(14, -10.5), Vector2(34, -9), Vector2(48, -8.5),
+	Vector2(48, 9), Vector2(35, 11), Vector2(20, 15.5), Vector2(8, 14), Vector2(-5, 8),
+]
+const FIST: Array[Vector2] = [
+	Vector2(-7, -8), Vector2(3, -11), Vector2(12, -9), Vector2(15, -2), Vector2(14, 6), Vector2(7, 11), Vector2(-4, 10), Vector2(-9, 3),
+]
+const BOOT: Array[Vector2] = [
+	Vector2(-10, -14), Vector2(9, -14), Vector2(12, -6), Vector2(25, -1), Vector2(29, 7), Vector2(28, 11), Vector2(-11, 11), Vector2(-13, 2),
+]
 
 
 ## Draws the figure. `weapon` is an id from WeaponArt or empty, and `off_weapon` goes in the other hand.
@@ -20,174 +48,269 @@ static func draw(
 	# Few steps of brightness, so stored parts can be reused.
 	flash = snappedf(flash, 0.125)
 	base = base * Transform2D(pose[Pose.ROOT], Vector2(0.0, pose[Pose.ROOT_Y]))
-	var tint: Callable = func(color: Color) -> Color: return color.lerp(Color.WHITE, flash)
-	var bulk: float = look.bulk
 	var hip: Vector2 = Vector2(0.0, -HIP_HEIGHT + pose[Pose.HIP_DROP])
 	var up: Vector2 = Vector2.UP.rotated(pose[Pose.LEAN])
 	var shoulder: Vector2 = hip + up * TORSO
-	var arm_color: Color = tint.call(look.skin if look.bare_arms else look.top)
-	var trousers: Color = tint.call(look.trousers)
-	var boots: Color = tint.call(look.boots)
-	var back_hand: Vector2 = _arm(canvas, base, look, shoulder + Vector2(-9, 2), pose[Pose.ARM_B], pose[Pose.ELBOW_B], arm_color.darkened(0.22), tint)
+	var far: Vector2 = shoulder + _get_shoulder(FAR_SHOULDER, look, pose)
+	var far_hand: Vector2 = _arm(canvas, base, look, far, pose[Pose.ARM_B], pose[Pose.ELBOW_B], true, flash)
 	if off_weapon != &"":
-		WeaponArt.draw(canvas, base * Transform2D(pose[Pose.WEAPON], back_hand), off_weapon)
-	_leg(canvas, base, hip + Vector2(-7, 0), pose[Pose.LEG_B], pose[Pose.KNEE_B], bulk, trousers.darkened(0.22), boots.darkened(0.2))
-	_leg(canvas, base, hip + Vector2(7, 0), pose[Pose.LEG_F], pose[Pose.KNEE_F], bulk, trousers, boots)
-	var key: int = hash(["torso", look.get_instance_id(), flash])
+		WeaponArt.draw(canvas, base * Transform2D(pose[Pose.WEAPON], far_hand), off_weapon)
+	# Cloth trails behind whichever leg is further back.
+	var sway: float = clampf(minf(pose[Pose.LEG_B], pose[Pose.LEG_F]) * 0.75 - pose[Pose.LEAN] * 0.35, -1.3, 0.3)
+	if look.tails > 0.0:
+		_part(canvas, base * Transform2D(-sway, hip + Vector2(-5, 0)), look, &"tail", flash, func() -> void: _tail(canvas, look, flash))
+	_leg(canvas, base, look, hip + Vector2(7, 0), pose[Pose.LEG_B], pose[Pose.KNEE_B], true, flash)
+	_leg(canvas, base, look, hip + Vector2(-6, 0), pose[Pose.LEG_F], pose[Pose.KNEE_F], false, flash)
+	if FigureLook.has_color(look.scarf):
+		_part(canvas, base * Transform2D(1.05 - sway * 0.6, shoulder + up * 8.0 + Vector2(-8, 0)), look, &"scarf", flash, func() -> void: _scarf_end(canvas, look, flash))
 	var place: Transform2D = base * Transform2D(pose[Pose.LEAN], hip)
-	if not canvas.reuse(key, place):
-		canvas.stamp(key, place, func() -> void: _torso(canvas, Transform2D.IDENTITY, look, tint))
+	_part(canvas, place, look, &"torso", flash, func() -> void: TorsoArt.paint(canvas, Transform2D.IDENTITY, look, flash))
+	if look.tails > 0.0:
+		_part(canvas, base * Transform2D(-pose[Pose.LEG_F] * 0.55, hip + Vector2(4, 2)), look, &"flap", flash, func() -> void: _flap(canvas, look, flash))
 	var neck: Vector2 = shoulder + up * 6.0
-	var head: Vector2 = neck + up.rotated(pose[Pose.HEAD]) * 27.0 * lerpf(1.0, look.head_size, 0.6) + Vector2(4, 0)
-	InkArt.limb(canvas, base, neck - up * 6.0, head, 11.0 * bulk, 10.0 * bulk, tint.call(look.skin.darkened(0.12)))
-	var size: float = HEAD_RADIUS * look.head_size
-	draw_head(canvas, base * Transform2D(pose[Pose.LEAN] * 0.4 + pose[Pose.HEAD], Vector2.ONE * size, 0.0, head), look, mood, flash)
-	var hand: Vector2 = _arm(canvas, base, look, shoulder + Vector2(5, 4), pose[Pose.ARM_F], pose[Pose.ELBOW_F], arm_color, tint, weapon, pose[Pose.WEAPON])
-	if look.bracelet:
-		canvas.draw_set_transform_matrix(base * Transform2D(0.0, hand))
-		canvas.draw_circle(Vector2(-3, -4), 7.0, InkArt.INK)
-		canvas.draw_circle(Vector2(-3, -4), 5.0, look.accent)
+	var head: Vector2 = neck + up.rotated(pose[Pose.HEAD]) * 27.0 * lerpf(1.0, look.head_size, 0.6) + Vector2(5, 0)
+	_part(canvas, base * Transform2D((head - neck).angle(), neck), look, &"neck", flash, func() -> void: _neck(canvas, look, flash))
+	draw_head(canvas, base * Transform2D(pose[Pose.LEAN] * 0.4 + pose[Pose.HEAD], Vector2.ONE * HEAD_RADIUS * look.head_size, 0.0, head), look, mood, flash)
+	if look.collar or FigureLook.has_color(look.fur) or FigureLook.has_color(look.scarf):
+		_part(canvas, place, look, &"collar", flash, func() -> void: TorsoArt.paint_collar(canvas, look, flash))
+	var near: Vector2 = shoulder + _get_shoulder(NEAR_SHOULDER, look, pose)
+	_arm(canvas, base, look, near, pose[Pose.ARM_F], pose[Pose.ELBOW_F], false, flash, weapon, pose[Pose.WEAPON])
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## Draws a head of radius 1 around the origin in `place`, turned three quarters to the right.
+static func draw_head(canvas: InkBatch, place: Transform2D, look: FigureLook, mood: StringName, flash: float = 0.0) -> void:
+	_part(canvas, place, look, mood, flash, func() -> void: HeadArt.paint(canvas, look, mood, flash))
 
 
 ## Where the front hand is, so effects can start there.
 static func get_hand(pose: PackedFloat32Array) -> Vector2:
 	var hip: Vector2 = Vector2(0.0, -HIP_HEIGHT + pose[Pose.HIP_DROP])
-	var shoulder: Vector2 = hip + Vector2.UP.rotated(pose[Pose.LEAN]) * TORSO + Vector2(5, 4)
+	var shoulder: Vector2 = hip + Vector2.UP.rotated(pose[Pose.LEAN]) * TORSO + NEAR_SHOULDER.rotated(pose[Pose.LEAN])
 	var elbow: Vector2 = shoulder + _down(pose[Pose.ARM_F]) * UPPER_ARM
 	return elbow + _down(pose[Pose.ARM_F] + pose[Pose.ELBOW_F]) * FOREARM
+
+
+## Bends the far arm so that its hand lands `along` the weapon from the near one.
+static func hold_with_both(pose: PackedFloat32Array, bulk: float, along: float) -> void:
+	var lean: float = pose[Pose.LEAN]
+	var near: Vector2 = Vector2(NEAR_SHOULDER.x * bulk, NEAR_SHOULDER.y).rotated(lean) + _down(pose[Pose.ARM_F]) * UPPER_ARM + _down(pose[Pose.ARM_F] + pose[Pose.ELBOW_F]) * FOREARM
+	var way: Vector2 = near + Vector2.from_angle(pose[Pose.WEAPON]) * along - Vector2(FAR_SHOULDER.x * bulk, FAR_SHOULDER.y).rotated(lean)
+	var reach: float = clampf(way.length(), 14.0, UPPER_ARM + FOREARM - 1.0)
+	var turn: float = acos(clampf((UPPER_ARM * UPPER_ARM + reach * reach - FOREARM * FOREARM) / (2.0 * UPPER_ARM * reach), -1.0, 1.0))
+	var corner: float = acos(clampf((UPPER_ARM * UPPER_ARM + FOREARM * FOREARM - reach * reach) / (2.0 * UPPER_ARM * FOREARM), -1.0, 1.0))
+	# The turn closest to the near arm, so that eased poses never swing the long way round.
+	var aim: float = pose[Pose.ARM_F] + wrapf(atan2(way.x, way.y) - pose[Pose.ARM_F], -PI, PI)
+	pose[Pose.ARM_B] = aim - turn
+	pose[Pose.ELBOW_B] = PI - corner
+
+
+## A cut-out plane: ink around it, a shadow on the side `dark` points to, and a thin light on the other side.
+static func solid(canvas: InkBatch, points: PackedVector2Array, color: Color, dark: Vector2, ink: float = 3.2, light: float = 0.22) -> void:
+	if ink > 0.0:
+		var line: PackedVector2Array = _grow(points, ink)
+		canvas.draw_colored_polygon(Transform2D(0.0, dark.normalized() * ink * 0.42) * line, Color(InkArt.INK, color.a))
+	canvas.draw_colored_polygon(points, color)
+	if dark == Vector2.ZERO:
+		return
+	for shadow: PackedVector2Array in Geometry2D.intersect_polygons(points, Transform2D(0.0, dark) * points):
+		_fill(canvas, shadow, deep(color))
+	if light > 0.0:
+		for edge: PackedVector2Array in Geometry2D.clip_polygons(points, Transform2D(0.0, dark.normalized() * maxf(ink, 0.03) * 0.8) * points):
+			_fill(canvas, edge, color.lerp(Color(1.0, 0.93, 0.8), light))
+
+
+## A short stroke of ink that starts thick and ends in a point.
+static func stroke(canvas: InkBatch, from: Vector2, to: Vector2, width: float, color: Color = InkArt.INK) -> void:
+	var side: Vector2 = (to - from).normalized().orthogonal() * width * 0.5
+	canvas.draw_colored_polygon(PackedVector2Array([from + side, from - side, to]), color)
+
+
+## Shadows lean toward violet, so dark clothes keep some colour.
+static func deep(color: Color) -> Color:
+	return Color(color.r * 0.5, color.g * 0.46, color.b * 0.62, color.a)
+
+
+static func lit(color: Color, flash: float) -> Color:
+	return color.lerp(Color.WHITE, flash)
+
+
+static func scaled(shape: Array[Vector2], across: float, along: float = 1.0) -> PackedVector2Array:
+	var points: PackedVector2Array = []
+	for point: Vector2 in shape:
+		points.append(Vector2(point.x * along, point.y * across))
+	return points
+
+
+static func _grow(points: PackedVector2Array, amount: float) -> PackedVector2Array:
+	# The engine's own offset works on whole units, so tiny shapes such as heads are enlarged first.
+	var factor: float = 100.0 if amount < 1.0 else 1.0
+	var grown: Array[PackedVector2Array] = Geometry2D.offset_polygon(Transform2D(0.0, Vector2.ONE * factor, 0.0, Vector2.ZERO) * points, amount * factor, Geometry2D.JOIN_MITER)
+	return points if grown.is_empty() else Transform2D(0.0, Vector2.ONE / factor, 0.0, Vector2.ZERO) * grown[0]
+
+
+static func _fill(canvas: InkBatch, points: PackedVector2Array, color: Color) -> void:
+	if points.size() > 2 and not Geometry2D.triangulate_polygon(points).is_empty():
+		canvas.draw_colored_polygon(points, color)
+
+
+## Draws a part of a figure once and moves the stored copy afterwards.
+static func _part(canvas: InkBatch, place: Transform2D, look: FigureLook, part: StringName, flash: float, painter: Callable) -> void:
+	var key: int = hash([part, look.get_instance_id(), flash])
+	if not canvas.reuse(key, place):
+		canvas.stamp(key, place, painter)
+
+
+static func _get_shoulder(at: Vector2, look: FigureLook, pose: PackedFloat32Array) -> Vector2:
+	return Vector2(at.x * look.bulk, at.y).rotated(pose[Pose.LEAN])
 
 
 static func _down(angle: float) -> Vector2:
 	return Vector2.DOWN.rotated(-angle)
 
 
-static func _leg(
-	canvas: InkBatch, base: Transform2D, hip: Vector2, angle: float, bend: float, bulk: float, color: Color, boots: Color
-) -> void:
+static func _leg(canvas: InkBatch, base: Transform2D, look: FigureLook, hip: Vector2, angle: float, bend: float, is_far: bool, flash: float) -> void:
 	var knee: Vector2 = hip + _down(angle) * THIGH
 	var ankle: Vector2 = knee + _down(angle - bend) * SHIN
-	InkArt.limb(canvas, base, ankle + Vector2(-2, -3), ankle + Vector2(17, 0).rotated(-(angle - bend) * 0.4), 9.0, 7.0, boots)
-	InkArt.limb(canvas, base, knee, ankle, 12.0 * bulk, 9.0 * bulk, color)
-	InkArt.limb(canvas, base, ankle + (knee - ankle) * 0.35, ankle, 10.0 * bulk, 9.5, boots)
-	InkArt.limb(canvas, base, hip, knee, 15.0 * bulk, 12.0 * bulk, color)
+	var side: String = "far" if is_far else "near"
+	_part(canvas, base * Transform2D(-(angle - bend) * 0.4, ankle), look, StringName("boot_" + side), flash, func() -> void: _boot(canvas, look, is_far, flash))
+	_part(canvas, base * Transform2D((ankle - knee).angle(), knee), look, StringName("shin_" + side), flash, func() -> void: _shin(canvas, look, is_far, flash))
+	_part(canvas, base * Transform2D((knee - hip).angle(), hip), look, StringName("thigh_" + side), flash, func() -> void: _thigh(canvas, look, is_far, flash))
 
 
 static func _arm(
-	canvas: InkBatch, base: Transform2D, look: FigureLook, shoulder: Vector2, angle: float, bend: float, color: Color,
-	tint: Callable, weapon: StringName = &"", weapon_angle: float = 0.0
+	canvas: InkBatch, base: Transform2D, look: FigureLook, shoulder: Vector2, angle: float, bend: float, is_far: bool, flash: float,
+	weapon: StringName = &"", weapon_angle: float = 0.0
 ) -> Vector2:
 	var elbow: Vector2 = shoulder + _down(angle) * UPPER_ARM
 	var hand: Vector2 = elbow + _down(angle + bend) * FOREARM
 	if weapon != &"":
 		WeaponArt.draw(canvas, base * Transform2D(weapon_angle, hand), weapon)
-	InkArt.limb(canvas, base, shoulder, elbow, 13.0 * look.bulk, 10.0 * look.bulk, color)
-	InkArt.limb(canvas, base, elbow, hand, 10.5 * look.bulk, 7.5 * look.bulk, color)
-	if look.tattoos:
-		_tattoos(canvas, base * Transform2D((elbow - shoulder).angle(), shoulder), UPPER_ARM, 9.0 * look.bulk)
-		_tattoos(canvas, base * Transform2D((hand - elbow).angle(), elbow), FOREARM - 9.0, 7.0 * look.bulk)
-	canvas.draw_set_transform_matrix(base * Transform2D(0.0, hand))
-	canvas.draw_circle(Vector2.ZERO, 9.5 * look.bulk + InkArt.OUTLINE, InkArt.INK)
-	canvas.draw_circle(Vector2.ZERO, 9.5 * look.bulk, tint.call(look.skin))
+	var side: String = "far" if is_far else "near"
+	# The shadow stays underneath when an arm is raised.
+	var upper: String = side + ("_up" if elbow.y < shoulder.y else "")
+	var lower: String = side + ("_up" if hand.y < elbow.y else "")
+	_part(canvas, base * Transform2D((elbow - shoulder).angle(), shoulder), look, StringName("arm_" + upper), flash, func() -> void: _upper_arm(canvas, look, is_far, elbow.y < shoulder.y, flash))
+	_part(canvas, base * Transform2D((hand - elbow).angle(), elbow), look, StringName("forearm_" + lower), flash, func() -> void: _forearm(canvas, look, is_far, hand.y < elbow.y, flash))
 	return hand
 
 
-static func _tattoos(canvas: InkBatch, place: Transform2D, length: float, half: float) -> void:
-	var key: int = hash(["tattoo", length, half])
-	if not canvas.reuse(key, place):
-		canvas.stamp(key, place, func() -> void: _tattoo_lines(canvas, length, half))
+static func _tone(color: Color, is_far: bool, flash: float) -> Color:
+	return lit(color.darkened(0.28) if is_far else color, flash)
 
 
-static func _tattoo_lines(canvas: InkBatch, length: float, half: float) -> void:
-	var ink: Color = Color(0.1, 0.12, 0.2, 0.75)
-	canvas.draw_line(Vector2(length * 0.28, -half), Vector2(length * 0.28, half), ink, 3.0)
-	canvas.draw_line(Vector2(length * 0.4, -half), Vector2(length * 0.4, half), ink, 1.5)
-	canvas.draw_polyline(PackedVector2Array([
-		Vector2(length * 0.55, -half * 0.8), Vector2(length * 0.72, 0), Vector2(length * 0.55, half * 0.8),
-	]), ink, 2.2)
-	canvas.draw_line(Vector2(length * 0.72, 0), Vector2(length * 0.95, 0), ink, 2.2)
+static func _thigh(canvas: InkBatch, look: FigureLook, is_far: bool, flash: float) -> void:
+	var color: Color = _tone(look.trousers, is_far, flash)
+	solid(canvas, scaled(THIGH_SHAPE, look.bulk), color, Vector2(0, 13.0 * look.bulk))
+	if FigureLook.has_color(look.stripe):
+		canvas.draw_line(Vector2(0, -4 * look.bulk), Vector2(50, -3 * look.bulk), _tone(look.stripe, is_far, flash), 5.0)
+	stroke(canvas, Vector2(2, -12 * look.bulk), Vector2(20, -2), 5.0)
+	stroke(canvas, Vector2(50, 7 * look.bulk), Vector2(33, 1), 4.0)
 
 
-## Drawn with the hip at the origin and up toward -y.
-static func _torso(canvas: InkBatch, place: Transform2D, look: FigureLook, tint: Callable) -> void:
-	canvas.draw_set_transform_matrix(place)
+static func _shin(canvas: InkBatch, look: FigureLook, is_far: bool, flash: float) -> void:
 	var b: float = look.bulk
-	var color: Color = tint.call(look.top)
-	var points: PackedVector2Array = [
-		Vector2(-17 * b, 8), Vector2(-20 * b, -20), Vector2(-28 * b, -58), Vector2(-20 * b, -80), Vector2(8, -86),
-		Vector2(24 * b, -76), Vector2(29 * b, -55), Vector2(20 * b, -18), Vector2(18 * b, 8),
-	]
-	if look.coat:
-		points = PackedVector2Array([
-			Vector2(-27 * b, 38), Vector2(-20 * b, -14), Vector2(-28 * b, -58), Vector2(-20 * b, -80), Vector2(8, -86),
-			Vector2(24 * b, -76), Vector2(29 * b, -55), Vector2(21 * b, -14), Vector2(26 * b, 36),
-		])
-	InkArt.shape(canvas, points, color, 5.0)
-	canvas.draw_colored_polygon(PackedVector2Array([
-		points[0], points[1], points[2], points[3], Vector2(-7 * b, -78), Vector2(-12 * b, -50), Vector2(-6 * b, -18), Vector2(-5 * b, points[0].y),
-	]), InkArt.shade(color))
-	if look.vest:
-		canvas.draw_line(Vector2(9 * b, -80), Vector2(8 * b, 6), InkArt.INK, 2.5)
-		for y: float in [-50.0, -24.0]:
-			InkArt.box(canvas, Rect2(12 * b, y, 13 * b, 17), color.lightened(0.12), 2.0)
-			InkArt.box(canvas, Rect2(-10 * b, y, 15 * b, 17), color.lightened(0.05), 2.0)
-		canvas.draw_line(Vector2(-19 * b, -72), Vector2(-15 * b, -50), look.accent.darkened(0.3), 5.0)
-	elif look.suit:
-		canvas.draw_colored_polygon(PackedVector2Array([Vector2(2 * b, -82), Vector2(20 * b, -78), Vector2(11 * b, -34)]), Color(0.93, 0.92, 0.9).lerp(color, 0.1))
-		canvas.draw_line(Vector2(11 * b, -76), Vector2(11 * b, -42), look.accent, 5.0)
-		canvas.draw_polyline(PackedVector2Array([Vector2(1 * b, -82), Vector2(11 * b, -34), Vector2(21 * b, -78)]), InkArt.INK, 3.0)
-		canvas.draw_line(Vector2(11 * b, -34), Vector2(10 * b, 6), InkArt.INK, 2.5)
-	elif look.apron:
-		InkArt.shape(canvas, PackedVector2Array([Vector2(-2 * b, -66), Vector2(23 * b, -66), Vector2(24 * b, 30), Vector2(-8 * b, 34)]), look.accent.lightened(0.25), 3.0)
-		canvas.draw_line(Vector2(-2 * b, -66), Vector2(-12 * b, -80), InkArt.INK, 3.0)
-	elif look.coat:
-		canvas.draw_line(Vector2(7 * b, -82), Vector2(8 * b, 36), InkArt.INK, 2.5)
-		for y: float in [-60.0, -34.0, -8.0]:
-			canvas.draw_circle(Vector2(13 * b, y), 2.6, InkArt.INK)
+	var color: Color = _tone(look.trousers, is_far, flash)
+	solid(canvas, scaled(SHIN_SHAPE, b), color, Vector2(0, 11.0 * b))
+	stroke(canvas, Vector2(1, 9 * b), Vector2(18, 0), 4.5)
+	# The boot's shaft, with trousers bunched above it.
+	solid(canvas, PackedVector2Array([Vector2(22, -11 * b), Vector2(27, -11.5 * b), Vector2(50, -9), Vector2(50, 10), Vector2(28, 14 * b), Vector2(22, 14.5 * b)]), _tone(look.boots, is_far, flash), Vector2(0, 11))
+	canvas.draw_line(Vector2(27, -11 * b), Vector2(28, 13 * b), InkArt.INK, 2.5)
+	for i: int in 3:
+		canvas.draw_line(Vector2(33 + i * 5, -10), Vector2(35 + i * 5, -2), InkArt.INK, 2.0)
+	if look.knee_pads:
+		solid(canvas, PackedVector2Array([Vector2(-10, -8 * b), Vector2(-3, -16 * b), Vector2(9, -15 * b), Vector2(13, -7 * b), Vector2(6, 1), Vector2(-7, 1)]), _tone(Color(0.24, 0.25, 0.28), is_far, flash), Vector2(0, 7), 2.6)
+
+
+static func _boot(canvas: InkBatch, look: FigureLook, is_far: bool, flash: float) -> void:
+	solid(canvas, scaled(BOOT, 1.0), _tone(look.boots, is_far, flash), Vector2(-3, 9))
+	canvas.draw_colored_polygon(PackedVector2Array([Vector2(-11, 8), Vector2(29, 8), Vector2(28, 13), Vector2(-11, 13)]), InkArt.INK)
+
+
+static func _upper_arm(canvas: InkBatch, look: FigureLook, is_far: bool, is_raised: bool, flash: float) -> void:
+	var b: float = look.bulk
+	var color: Color = _tone(look.skin if look.bare_arms else look.top, is_far, flash)
+	solid(canvas, scaled(UPPER_ARM_SHAPE, b), color, Vector2(0, (-11.0 if is_raised else 11.0) * b))
+	if look.bare_arms:
+		# The edge between shoulder and biceps.
+		stroke(canvas, Vector2(13, 4 * b), Vector2(17, -9 * b), 3.0)
+		if look.tattoos:
+			_tattoo(canvas, UPPER_ARM, 10.0 * b)
 	else:
-		canvas.draw_line(Vector2(-14 * b, -46), Vector2(24 * b, -50), Color(look.accent, 0.9), 6.0)
-	# Belt.
-	canvas.draw_line(Vector2(-18 * b, 2), Vector2(18 * b, 2), InkArt.INK, 8.0)
-	canvas.draw_rect(Rect2(5 * b, -1, 8, 6), Color(0.75, 0.68, 0.5))
+		stroke(canvas, Vector2(34, -8 * b), Vector2(24, 2), 4.0)
+		stroke(canvas, Vector2(38, 5 * b), Vector2(26, 3), 3.5)
+	if FigureLook.has_color(look.stripe):
+		canvas.draw_line(Vector2(-6, -2), Vector2(39, -1), _tone(look.stripe, is_far, flash), 5.0)
+	if FigureLook.has_color(look.pauldron) and not is_far:
+		solid(canvas, PackedVector2Array([Vector2(-15, -4 * b), Vector2(-8, -20 * b), Vector2(9, -22 * b), Vector2(23, -13 * b), Vector2(24, 9 * b), Vector2(8, 18 * b), Vector2(-10, 13 * b)]), lit(look.pauldron, flash), Vector2(0, 13 * b))
+		for at: Vector2 in [Vector2(12, -12), Vector2(17, 1), Vector2(10, 10)]:
+			stroke(canvas, at * Vector2(1, b), at * Vector2(1, b) + Vector2(11, 0), 7.0, lit(Color(0.85, 0.86, 0.9), flash))
 
 
-## Draws a head of radius 1 around the origin in `place`, turned three quarters to the right.
-static func draw_head(canvas: InkBatch, place: Transform2D, look: FigureLook, mood: StringName, flash: float = 0.0) -> void:
-	var key: int = hash(["head", look.get_instance_id(), mood, flash])
-	if not canvas.reuse(key, place):
-		canvas.stamp(key, place, func() -> void: _head(canvas, look, mood, flash))
+static func _forearm(canvas: InkBatch, look: FigureLook, is_far: bool, is_raised: bool, flash: float) -> void:
+	var b: float = look.bulk
+	var is_bare: bool = look.bare_arms or look.rolled
+	var dark: Vector2 = Vector2(0, (-9.0 if is_raised else 9.0) * b)
+	solid(canvas, scaled(FOREARM_SHAPE, b), _tone(look.skin if is_bare else look.top, is_far, flash), dark)
+	if look.rolled and not look.bare_arms:
+		solid(canvas, PackedVector2Array([Vector2(-8, -9 * b), Vector2(6, -14 * b), Vector2(9, -14 * b), Vector2(8, 13 * b), Vector2(-7, 9 * b)]), _tone(look.top, is_far, flash), dark)
+	if FigureLook.has_color(look.wraps):
+		var cloth: Color = _tone(look.wraps, is_far, flash)
+		solid(canvas, PackedVector2Array([Vector2(8, -14 * b), Vector2(22, -11.5 * b), Vector2(38, -7.5 * b), Vector2(38, 7.5 * b), Vector2(15, 13 * b), Vector2(8, 12 * b)]), cloth, dark, 2.6)
+		for i: int in 4:
+			canvas.draw_line(Vector2(12 + i * 7, -11 * b), Vector2(8 + i * 8, 10 * b), InkArt.INK, 1.8)
+	elif look.tattoos and is_bare:
+		_tattoo(canvas, FOREARM - 7.0, 8.5 * b)
+	elif not is_bare:
+		canvas.draw_line(Vector2(31, -8 * b), Vector2(31, 8 * b), InkArt.INK, 2.5)
+	if FigureLook.has_color(look.stripe) and not is_bare:
+		canvas.draw_line(Vector2(-2, -1), Vector2(30, 0), _tone(look.stripe, is_far, flash), 5.0)
+	# The fist, with the fingers cut by two strokes.
+	var hand: Color = look.gloves if FigureLook.has_color(look.gloves) else look.skin
+	var place: PackedVector2Array = Transform2D(0.0, Vector2(FOREARM, 0)) * scaled(FIST, lerpf(1.0, b, 0.7), lerpf(1.0, b, 0.7))
+	solid(canvas, place, _tone(hand, is_far, flash), dark * 0.8)
+	for i: int in 2:
+		stroke(canvas, Vector2(FOREARM + 14 * b, -4 + i * 6), Vector2(FOREARM + 3, -3 + i * 5), 2.4)
+	if look.bracelet and is_far == false:
+		canvas.draw_line(Vector2(FOREARM - 6, -9 * b), Vector2(FOREARM - 6, 9 * b), InkArt.INK, 8.0)
+		canvas.draw_line(Vector2(FOREARM - 6, -8 * b), Vector2(FOREARM - 6, 8 * b), lit(look.accent, flash), 5.0)
 
 
-static func _head(canvas: InkBatch, look: FigureLook, mood: StringName, flash: float) -> void:
-	var skin: Color = look.skin.lerp(Color.WHITE, flash)
-	var hair: Color = look.hair_color.lerp(Color.WHITE, flash)
-	var line: float = 0.09
-	_back_hair(canvas, look, hair, line)
-	# Ear.
-	InkArt.shape(canvas, _oval(Vector2(-0.72, 0.1), Vector2(0.17, 0.26)), InkArt.shade(skin), line)
-	InkArt.shape(canvas, _face(), skin, line * 1.3)
-	canvas.draw_colored_polygon(PackedVector2Array([
-		Vector2(-0.8, -0.2), Vector2(-0.35, -0.3), Vector2(-0.38, 0.35), Vector2(0.0, 0.85), Vector2(-0.12, 0.96), Vector2(-0.52, 0.72), Vector2(-0.76, 0.25),
-	]), InkArt.shade(skin))
-	if look.beard:
-		canvas.draw_colored_polygon(PackedVector2Array([
-			Vector2(-0.72, 0.18), Vector2(-0.5, 0.28), Vector2(-0.18, 0.5), Vector2(0.12, 0.42), Vector2(0.4, 0.36), Vector2(0.68, 0.42),
-			Vector2(0.74, 0.5), Vector2(0.6, 0.78), Vector2(0.3, 1.02), Vector2(-0.1, 1.02), Vector2(-0.5, 0.74),
-		]), hair)
-	if look.mask:
-		InkArt.shape(canvas, PackedVector2Array([
-			Vector2(-0.76, 0.12), Vector2(0.0, 0.18), Vector2(0.5, 0.08), Vector2(0.84, 0.16), Vector2(0.72, 0.62), Vector2(0.3, 1.04),
-			Vector2(-0.12, 1.04), Vector2(-0.54, 0.74),
-		]), look.top.darkened(0.45).lerp(Color.WHITE, flash), line)
-	_features(canvas, look, skin, mood, line)
-	_front_hair(canvas, look, hair, line)
+static func _tattoo(canvas: InkBatch, length: float, half: float) -> void:
+	var color: Color = Color(0.07, 0.08, 0.15, 0.82)
+	canvas.draw_colored_polygon(PackedVector2Array([Vector2(length * 0.2, -half), Vector2(length * 0.34, -half), Vector2(length * 0.48, 0), Vector2(length * 0.34, half * 0.7), Vector2(length * 0.2, half * 0.7), Vector2(length * 0.33, 0)]), color)
+	canvas.draw_colored_polygon(PackedVector2Array([Vector2(length * 0.5, -half * 0.9), Vector2(length * 0.62, -half * 0.8), Vector2(length * 0.8, 0), Vector2(length * 0.62, half * 0.6), Vector2(length * 0.5, half * 0.6), Vector2(length * 0.65, 0)]), color)
+	stroke(canvas, Vector2(length * 0.78, 0), Vector2(length, -half * 0.3), 4.0, color)
 
 
-static func _face() -> PackedVector2Array:
-	return InkArt.smooth(PackedVector2Array([
-		Vector2(-0.1, -1.0), Vector2(0.45, -0.9), Vector2(0.78, -0.5), Vector2(0.82, 0.05), Vector2(0.78, 0.4),
-		Vector2(0.58, 0.82), Vector2(0.25, 1.04), Vector2(-0.12, 1.0), Vector2(-0.52, 0.72), Vector2(-0.78, 0.2), Vector2(-0.84, -0.3), Vector2(-0.62, -0.78),
-	]))
+static func _neck(canvas: InkBatch, look: FigureLook, flash: float) -> void:
+	var b: float = look.bulk * (0.8 if look.soft else 1.0)
+	solid(canvas, PackedVector2Array([Vector2(-12, -14 * b), Vector2(24, -11 * b), Vector2(24, 11 * b), Vector2(-12, 17 * b)]), lit(look.skin.darkened(0.12), flash), Vector2(0, -11 * b), 3.0, 0.0)
+
+
+## Torn cloth hanging behind the legs, from the waist at the origin down +y.
+static func _tail(canvas: InkBatch, look: FigureLook, flash: float) -> void:
+	var b: float = look.bulk
+	var long: float = 96.0 * look.tails
+	var inside: Color = look.lining if FigureLook.has_color(look.lining) else look.top.darkened(0.35)
+	solid(canvas, PackedVector2Array([
+		Vector2(-15 * b, -8), Vector2(17 * b, -8), Vector2(21 * b, long * 0.5), Vector2(16 * b, long * 0.86), Vector2(9 * b, long * 0.74), Vector2(3 * b, long * 0.98),
+		Vector2(-6 * b, long * 0.82), Vector2(-15 * b, long * 1.04), Vector2(-21 * b, long * 0.84), Vector2(-28 * b, long * 0.92), Vector2(-25 * b, long * 0.4),
+	]), lit(inside, flash), Vector2(-9 * b, 0))
+
+
+static func _flap(canvas: InkBatch, look: FigureLook, flash: float) -> void:
+	var b: float = look.bulk
+	var long: float = 74.0 * look.tails
+	solid(canvas, PackedVector2Array([
+		Vector2(-19 * b, -8), Vector2(-3 * b, -8), Vector2(-4 * b, long * 0.5), Vector2(-9 * b, long * 0.94), Vector2(-14 * b, long * 0.8), Vector2(-21 * b, long), Vector2(-24 * b, long * 0.45),
+	]), lit(look.top, flash), Vector2(-7 * b, 0))
+
+
+static func _scarf_end(canvas: InkBatch, look: FigureLook, flash: float) -> void:
+	solid(canvas, PackedVector2Array([
+		Vector2(-6, -4), Vector2(6, -4), Vector2(9, 26), Vector2(3, 48), Vector2(7, 70), Vector2(-3, 62), Vector2(-9, 74), Vector2(-8, 46), Vector2(-3, 24),
+	]), lit(look.scarf, flash), Vector2(-5, 0), 2.8)
 
 
 static func _oval(centre: Vector2, radii: Vector2) -> PackedVector2Array:
@@ -195,109 +318,3 @@ static func _oval(centre: Vector2, radii: Vector2) -> PackedVector2Array:
 	for i: int in 14:
 		points.append(centre + Vector2.from_angle(TAU * i / 14.0) * radii)
 	return points
-
-
-static func _features(canvas: InkBatch, look: FigureLook, skin: Color, mood: StringName, line: float) -> void:
-	# Brow tilt (positive is angry), eye height, mouth curve (positive smiles), mouth opening.
-	var face: Array = {
-		&"neutral": [0.03, 0.13, 0.02, 0.0], &"determined": [0.1, 0.11, -0.03, 0.0], &"happy": [-0.05, 0.12, 0.13, 0.08],
-		&"laughing": [-0.06, 0.0, 0.15, 0.17], &"tender": [-0.07, 0.07, 0.08, 0.0], &"worried": [-0.13, 0.17, -0.08, 0.05],
-		&"sad": [-0.15, 0.09, -0.11, 0.0], &"angry": [0.2, 0.1, -0.1, 0.12], &"shocked": [-0.1, 0.21, -0.03, 0.18],
-	}.get(mood, [0.03, 0.13, 0.0, 0.0])
-	for eye: Vector2 in [Vector2(0.08, -0.08), Vector2(0.56, -0.08)]:
-		var width: float = 0.17 if eye.x < 0.3 else 0.14
-		if face[1] <= 0.0:
-			canvas.draw_arc(eye + Vector2(0, 0.06), width, PI * 1.1, PI * 1.9, 8, InkArt.INK, line)
-		else:
-			canvas.draw_colored_polygon(_oval(eye, Vector2(width, face[1])), Color(0.97, 0.95, 0.9))
-			canvas.draw_circle(eye + Vector2(0.04, 0.01), minf(face[1] * 0.85, 0.095), InkArt.INK)
-			canvas.draw_line(eye + Vector2(-width, -face[1] * 0.6), eye + Vector2(width, -face[1] * 0.75), InkArt.INK, line * 0.9)
-		var inner: float = 1.0 if eye.x < 0.3 else -1.0
-		var brow: Vector2 = eye + Vector2(0, -0.27)
-		var brow_color: Color = look.hair_color.darkened(0.3) if look.hair != FigureLook.Hair.BEANIE else InkArt.INK
-		canvas.draw_line(brow + Vector2(-0.2, -face[0] * inner), brow + Vector2(0.2, face[0] * inner), brow_color, line * 1.7)
-	if look.brow_scar:
-		canvas.draw_line(Vector2(0.62, -0.52), Vector2(0.54, -0.2), skin.lightened(0.35), line * 0.8)
-	if look.glasses:
-		for x: float in [0.08, 0.56]:
-			canvas.draw_arc(Vector2(x, -0.06), 0.22, 0.0, TAU, 14, InkArt.INK, line * 0.7)
-	if look.mask:
-		return
-	canvas.draw_polyline(PackedVector2Array([Vector2(0.36, -0.02), Vector2(0.5, 0.24), Vector2(0.33, 0.29)]), InkArt.shade(skin).darkened(0.35), line)
-	var mouth: Vector2 = Vector2(0.34, 0.56)
-	if face[3] > 0.03:
-		canvas.draw_colored_polygon(PackedVector2Array([
-			mouth + Vector2(-0.24, -face[2]), mouth + Vector2(0, -face[2] * 0.3), mouth + Vector2(0.22, -face[2]),
-			mouth + Vector2(0.14, face[3] + maxf(-face[2], 0.0)), mouth + Vector2(-0.14, face[3] + maxf(-face[2], 0.0)),
-		]), Color(0.28, 0.07, 0.09))
-		if face[2] > 0.0:
-			canvas.draw_line(mouth + Vector2(-0.18, -face[2] * 0.5), mouth + Vector2(0.17, -face[2] * 0.5), Color(0.96, 0.94, 0.9), line)
-	else:
-		var lips: Color = InkArt.INK if not look.beard else skin.lightened(0.05)
-		canvas.draw_polyline(PackedVector2Array([
-			mouth + Vector2(-0.22, -face[2]), mouth + Vector2(0, face[2] * 0.4), mouth + Vector2(0.2, -face[2]),
-		]), lips, line)
-
-
-static func _back_hair(canvas: InkBatch, look: FigureLook, hair: Color, line: float) -> void:
-	match look.hair:
-		FigureLook.Hair.LOCS:
-			# Tied back, with the ends falling behind the neck.
-			for i: int in 5:
-				var end: Vector2 = Vector2(-1.3 + i * 0.12, 0.35 + i * 0.17)
-				canvas.draw_polyline(PackedVector2Array([Vector2(-0.6, -0.45), Vector2(-1.12 + i * 0.07, -0.25 + i * 0.08), end]), InkArt.INK, 0.36)
-			for i: int in 5:
-				var end: Vector2 = Vector2(-1.3 + i * 0.12, 0.35 + i * 0.17)
-				canvas.draw_polyline(PackedVector2Array([Vector2(-0.6, -0.45), Vector2(-1.12 + i * 0.07, -0.25 + i * 0.08), end]), hair.lightened(0.06 if i % 2 == 0 else 0.14), 0.2)
-		FigureLook.Hair.PUFFS:
-			for at: Vector2 in [Vector2(-0.8, -0.72), Vector2(0.62, -0.92)]:
-				canvas.draw_circle(at, 0.5, InkArt.INK)
-				canvas.draw_circle(at, 0.42, hair)
-				canvas.draw_circle(at + Vector2(0.1, -0.12), 0.16, hair.lightened(0.12))
-		FigureLook.Hair.HOOD:
-			InkArt.shape(canvas, InkArt.smooth(PackedVector2Array([
-				Vector2(-0.2, -1.35), Vector2(0.6, -1.15), Vector2(0.95, -0.4), Vector2(0.7, 0.9), Vector2(-0.4, 1.25), Vector2(-1.15, 0.5), Vector2(-1.1, -0.6),
-			])), look.top.darkened(0.15), line)
-
-
-static func _front_hair(canvas: InkBatch, look: FigureLook, hair: Color, line: float) -> void:
-	var cap: PackedVector2Array = [
-		Vector2(-0.82, 0.08), Vector2(-0.92, -0.45), Vector2(-0.62, -0.92), Vector2(-0.05, -1.13), Vector2(0.5, -1.0), Vector2(0.82, -0.55),
-		Vector2(0.55, -0.62), Vector2(0.1, -0.68), Vector2(-0.35, -0.55), Vector2(-0.58, -0.2),
-	]
-	match look.hair:
-		FigureLook.Hair.LOCS:
-			InkArt.shape(canvas, cap, hair, line)
-			for i: int in 5:
-				canvas.draw_polyline(PackedVector2Array([Vector2(0.62 - i * 0.26, -0.7), Vector2(0.2 - i * 0.22, -0.98), Vector2(-0.6, -0.5)]), hair.lightened(0.22), 0.05)
-			canvas.draw_line(Vector2(-0.88, -0.62), Vector2(-0.66, -0.2), look.accent, 0.14)
-		FigureLook.Hair.SHORT, FigureLook.Hair.PUFFS, FigureLook.Hair.SLICK:
-			InkArt.shape(canvas, cap, hair, line)
-			if look.hair == FigureLook.Hair.SLICK:
-				canvas.draw_line(Vector2(0.5, -0.85), Vector2(-0.7, -0.6), hair.lightened(0.3), 0.06)
-			elif look.hair == FigureLook.Hair.PUFFS:
-				canvas.draw_line(Vector2(0.0, -1.1), Vector2(0.1, -0.7), hair.lightened(0.25), 0.05)
-		FigureLook.Hair.BEANIE:
-			InkArt.shape(canvas, PackedVector2Array([
-				Vector2(-0.95, -0.3), Vector2(-0.9, -0.85), Vector2(-0.4, -1.28), Vector2(0.3, -1.24), Vector2(0.8, -0.8), Vector2(0.9, -0.42),
-			]), hair, line)
-			InkArt.shape(canvas, PackedVector2Array([Vector2(-1.0, -0.55), Vector2(0.92, -0.66), Vector2(0.93, -0.36), Vector2(-0.98, -0.22)]), hair.lightened(0.15), line)
-		FigureLook.Hair.CAP:
-			InkArt.shape(canvas, PackedVector2Array([
-				Vector2(-0.95, -0.3), Vector2(-0.88, -0.85), Vector2(-0.3, -1.2), Vector2(0.4, -1.1), Vector2(0.82, -0.6), Vector2(0.84, -0.4),
-			]), hair, line)
-			InkArt.shape(canvas, PackedVector2Array([Vector2(0.2, -0.52), Vector2(0.85, -0.6), Vector2(1.35, -0.4), Vector2(1.3, -0.3), Vector2(0.3, -0.34)]), hair.darkened(0.25), line)
-		FigureLook.Hair.HAT:
-			InkArt.shape(canvas, PackedVector2Array([
-				Vector2(-0.85, -0.6), Vector2(-0.72, -1.35), Vector2(-0.2, -1.5), Vector2(0.15, -1.38), Vector2(0.55, -1.46), Vector2(0.75, -0.7),
-			]), hair, line)
-			InkArt.shape(canvas, PackedVector2Array([Vector2(-1.35, -0.42), Vector2(-0.8, -0.72), Vector2(0.75, -0.82), Vector2(1.4, -0.58), Vector2(0.8, -0.5), Vector2(-0.7, -0.4)]), hair.darkened(0.15), line)
-			canvas.draw_line(Vector2(-0.8, -0.8), Vector2(0.74, -0.9), look.accent, 0.13)
-		FigureLook.Hair.HOOD:
-			canvas.draw_arc(Vector2(-0.05, -0.1), 0.98, PI * 0.8, PI * 1.95, 18, look.top.darkened(0.05), 0.3)
-			canvas.draw_arc(Vector2(-0.05, -0.1), 0.82, PI * 0.8, PI * 1.95, 18, InkArt.INK, 0.07)
-		FigureLook.Hair.MOHAWK:
-			InkArt.shape(canvas, PackedVector2Array([
-				Vector2(0.62, -0.72), Vector2(0.72, -1.2), Vector2(0.4, -1.12), Vector2(0.22, -1.5), Vector2(-0.08, -1.2), Vector2(-0.38, -1.42),
-				Vector2(-0.52, -1.0), Vector2(-0.9, -0.95), Vector2(-0.78, -0.5), Vector2(-0.3, -0.85), Vector2(0.2, -0.92),
-			]), hair, line)

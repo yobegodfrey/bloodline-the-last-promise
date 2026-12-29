@@ -1,0 +1,280 @@
+extends SceneTree
+## Makes all sound effects from scratch, without samples. Run from the project folder:
+## Godot --headless --path . --script res://tools/generate_effects.gd -- <effect> ...    (without names: all)
+##
+## Each layer is [kind, start, seconds, a, b, volume, extra]:
+## boom   a drum-like body falling from pitch a to b, `extra` is how hard it is driven
+## noise  hiss between a and b hertz, dying away
+## swish  hiss sweeping from a to b hertz that swells and fades, `extra` is how narrow it is
+## metal  a ringing piece of steel at pitch a, `extra` is how fast it dies
+## wet    irregular tearing between a and b hertz
+## voice  a throat gliding from pitch a to b, `extra` picks the vowel
+## tone   a clean glide from pitch a to b        grit  the same, overdriven
+
+const Synth: GDScript = preload("res://tools/audio_synth.gd")
+## Resonances of the mouth for "uh", "ah", "oh", "eh".
+const VOWELS: Array = [[600.0, 1050.0, 2400.0], [760.0, 1250.0, 2600.0], [480.0, 850.0, 2400.0], [560.0, 1750.0, 2500.0]]
+## Sounds heard again and again come in three takes.
+const TAKES: Array[String] = [
+	"swing_light", "swing_heavy", "hit_katana", "hit_axe", "hit_knives", "hit_shot", "grunt", "grunt_heavy", "shout", "effort", "hurt", "step", "step_metal",
+	"step_wood", "step_soft", "block", "fall", "pistol", "rifle", "shotgun", "enemy_shot",
+]
+## Interface sounds stay below the fight.
+const QUIET: Dictionary = {
+	"grunt": 0.62, "grunt_heavy": 0.68, "shout": 0.55, "effort": 0.5, "hurt": 0.85, "fall": 0.75, "swing_light": 0.7, "swing_heavy": 0.8, "stinger": 0.8, "evade": 0.7,
+	"ui_move": 0.35, "ui_accept": 0.45, "blip": 0.3, "page": 0.5, "pickup": 0.6, "checkpoint": 0.7, "warning": 0.5, "alert": 0.6, "denied": 0.45, "steam": 0.7, "alarm": 0.6,
+}
+## Size of the room around a sound, and how much of it is heard.
+const ROOMS: Dictionary = {
+	"pistol": [0.8, 0.55], "rifle": [0.7, 0.5], "shotgun": [0.9, 0.7], "enemy_shot": [0.8, 0.45], "explosion": [1.0, 0.8], "slam": [0.8, 0.5], "crash": [0.8, 0.6], "roar": [0.8, 0.6],
+	"boss_fall": [0.9, 0.7], "stinger": [0.9, 0.7], "fury": [0.8, 0.6], "impact": [0.7, 0.45], "door": [0.7, 0.5], "train": [0.8, 0.4], "guard_break": [0.6, 0.4], "shout": [0.5, 0.25], "zap": [0.5, 0.3],
+}
+const SOUNDS: Dictionary = {
+	# Blades and blows: air, contact, body, and something that gives way.
+	"swing_light": [["swish", 0.0, 0.17, 900, 3800, 1.0, 1.4]],
+	"swing_heavy": [["swish", 0.0, 0.3, 350, 1900, 1.0, 1.2], ["swish", 0.03, 0.24, 1500, 4200, 0.35, 1.6]],
+	"hit_katana": [["noise", 0.0, 0.06, 2800, 14000, 1.5, 0], ["wet", 0.01, 0.2, 700, 4200, 0.6, 0], ["metal", 0.0, 0.4, 1650, 0, 0.16, 9.0], ["boom", 0.0, 0.22, 230, 62, 1.0, 2.4]],
+	"hit_axe": [["noise", 0.0, 0.07, 1200, 9000, 1.4, 0], ["wet", 0.015, 0.26, 250, 2200, 0.8, 0], ["noise", 0.04, 0.05, 1500, 4000, 0.45, 0], ["boom", 0.0, 0.38, 190, 42, 1.3, 3.2]],
+	"hit_knives": [["noise", 0.0, 0.045, 3000, 14000, 1.4, 0], ["wet", 0.005, 0.12, 900, 5200, 0.7, 0], ["boom", 0.0, 0.14, 290, 90, 0.85, 2.2]],
+	"hit_shot": [["noise", 0.0, 0.03, 1500, 9000, 0.6, 0], ["wet", 0.0, 0.14, 500, 3000, 0.7, 0], ["boom", 0.0, 0.17, 240, 70, 0.9, 2.2]],
+	"hit_fury": [["noise", 0.0, 0.16, 1200, 12000, 0.7, 0], ["tone", 0.0, 0.5, 880, 220, 0.35, 0], ["metal", 0.0, 0.7, 980, 0, 0.3, 5.0], ["boom", 0.0, 0.4, 240, 44, 1.2, 3.4]],
+	# Under every blow that sends someone flying.
+	"impact": [["boom", 0.0, 0.62, 170, 33, 1.3, 3.8], ["noise", 0.0, 0.1, 500, 6000, 0.6, 0], ["noise", 0.05, 0.4, 120, 900, 0.45, 0]],
+	"block": [["metal", 0.0, 0.45, 890, 0, 0.7, 7.0], ["noise", 0.0, 0.04, 2500, 12000, 0.7, 0], ["boom", 0.0, 0.14, 260, 110, 0.6, 2.0]],
+	"guard_break": [["metal", 0.0, 0.8, 520, 0, 0.7, 4.0], ["noise", 0.0, 0.3, 900, 9000, 0.7, 0], ["boom", 0.0, 0.42, 210, 45, 1.1, 3.0]],
+	"evade": [["swish", 0.0, 0.3, 600, 5200, 0.9, 1.5], ["tone", 0.03, 0.34, 880, 1320, 0.16, 0]],
+	"stamp": [["boom", 0.0, 0.3, 180, 52, 1.0, 2.6], ["noise", 0.0, 0.06, 700, 5000, 0.5, 0]],
+	# Guns: crack, body, and the street answering.
+	"pistol": [["noise", 0.0, 0.03, 1500, 15000, 1.3, 0], ["boom", 0.0, 0.2, 330, 62, 1.1, 3.4], ["noise", 0.01, 0.42, 200, 2600, 0.6, 0], ["metal", 0.05, 0.12, 2300, 0, 0.06, 26.0]],
+	"rifle": [["noise", 0.0, 0.025, 2000, 15000, 1.3, 0], ["boom", 0.0, 0.15, 400, 80, 0.95, 3.2], ["noise", 0.008, 0.28, 250, 3400, 0.6, 0]],
+	"shotgun": [["noise", 0.0, 0.06, 700, 14000, 1.4, 0], ["boom", 0.0, 0.5, 210, 34, 1.4, 4.4], ["noise", 0.01, 0.8, 90, 1700, 0.8, 0], ["metal", 0.44, 0.09, 1300, 0, 0.16, 30.0], ["noise", 0.44, 0.05, 1200, 7000, 0.3, 0], ["metal", 0.56, 0.1, 950, 0, 0.2, 26.0], ["noise", 0.56, 0.06, 900, 6000, 0.35, 0]],
+	"enemy_shot": [["noise", 0.0, 0.03, 1200, 12000, 1.1, 0], ["boom", 0.0, 0.18, 270, 56, 1.0, 3.0], ["noise", 0.01, 0.36, 200, 2000, 0.5, 0]],
+	"empty": [["metal", 0.0, 0.07, 2100, 0, 0.6, 40.0], ["noise", 0.0, 0.015, 2500, 9000, 0.4, 0]],
+	"reload": [["noise", 0.0, 0.05, 900, 5000, 0.5, 0], ["metal", 0.0, 0.1, 1150, 0, 0.4, 30.0], ["swish", 0.08, 0.12, 900, 2400, 0.3, 1.5], ["metal", 0.22, 0.12, 1700, 0, 0.55, 26.0], ["noise", 0.22, 0.04, 1500, 8000, 0.7, 0], ["boom", 0.22, 0.07, 300, 160, 0.5, 1.6]],
+	"explosion": [["noise", 0.0, 0.14, 300, 13000, 1.3, 0], ["boom", 0.0, 1.3, 130, 24, 1.6, 5.0], ["noise", 0.02, 1.7, 40, 900, 1.2, 0], ["wet", 0.25, 1.1, 500, 5000, 0.3, 0]],
+	# Throats.
+	"grunt": [["voice", 0.0, 0.22, 175, 118, 1.0, 0], ["noise", 0.0, 0.1, 400, 2600, 0.18, 0]],
+	"grunt_heavy": [["voice", 0.0, 0.34, 108, 70, 1.0, 2], ["noise", 0.0, 0.16, 300, 1800, 0.2, 0]],
+	"shout": [["voice", 0.0, 0.26, 165, 235, 1.0, 1], ["noise", 0.0, 0.14, 700, 3600, 0.16, 0]],
+	"effort": [["voice", 0.0, 0.2, 128, 98, 0.9, 0], ["noise", 0.0, 0.16, 600, 3200, 0.3, 0]],
+	"hurt": [["voice", 0.0, 0.28, 152, 92, 0.8, 1], ["boom", 0.0, 0.2, 200, 60, 1.0, 2.4], ["noise", 0.0, 0.04, 800, 6000, 0.5, 0]],
+	"fall": [["voice", 0.0, 0.42, 172, 82, 0.8, 2], ["boom", 0.3, 0.24, 130, 46, 1.0, 2.4], ["noise", 0.3, 0.12, 200, 2400, 0.6, 0]],
+	"roar": [["voice", 0.0, 1.15, 84, 56, 1.0, 1], ["voice", 0.02, 1.1, 126, 80, 0.6, 2], ["grit", 0.0, 1.0, 62, 44, 0.35, 0], ["noise", 0.0, 0.9, 250, 2600, 0.25, 0]],
+	"boss_fall": [["voice", 0.0, 0.9, 118, 48, 0.9, 1], ["boom", 0.66, 1.1, 120, 26, 1.5, 4.2], ["noise", 0.66, 0.6, 60, 1500, 0.8, 0], ["metal", 0.66, 1.6, 196, 0, 0.25, 2.0]],
+	# Weight.
+	"slam": [["boom", 0.0, 0.8, 140, 28, 1.5, 4.4], ["noise", 0.0, 0.5, 60, 1600, 0.9, 0], ["wet", 0.06, 0.4, 600, 4000, 0.35, 0]],
+	"step": [["boom", 0.0, 0.07, 180, 85, 0.6, 1.4], ["noise", 0.0, 0.05, 500, 3800, 0.5, 0], ["noise", 0.035, 0.05, 900, 5000, 0.25, 0]],
+	"step_metal": [["metal", 0.0, 0.22, 430, 0, 0.5, 16.0], ["noise", 0.0, 0.04, 900, 6000, 0.5, 0], ["boom", 0.0, 0.07, 200, 110, 0.5, 1.4]],
+	"step_wood": [["boom", 0.0, 0.1, 270, 135, 0.9, 1.6], ["noise", 0.0, 0.04, 500, 3000, 0.4, 0]],
+	"step_soft": [["noise", 0.0, 0.09, 200, 1500, 0.6, 0], ["boom", 0.0, 0.07, 120, 70, 0.5, 1.2]],
+	"land": [["boom", 0.0, 0.2, 170, 52, 1.0, 2.2], ["noise", 0.0, 0.12, 250, 3000, 0.6, 0]],
+	# Fury.
+	"fury_ready": [["metal", 0.0, 1.0, 440, 0, 0.35, 3.0], ["tone", 0.0, 0.5, 440, 440, 0.25, 0], ["tone", 0.1, 0.5, 660, 660, 0.25, 0], ["tone", 0.2, 0.9, 880, 880, 0.3, 0], ["swish", 0.0, 0.7, 700, 6000, 0.3, 1.2]],
+	"fury": [["boom", 0.0, 1.1, 190, 28, 1.4, 4.0], ["swish", 0.0, 1.0, 300, 6500, 0.8, 1.0], ["voice", 0.05, 0.8, 112, 150, 0.7, 1], ["metal", 0.0, 1.2, 660, 0, 0.25, 2.5], ["grit", 0.0, 0.9, 60, 240, 0.25, 0]],
+	"denied": [["grit", 0.0, 0.09, 150, 140, 0.4, 0], ["grit", 0.11, 0.1, 118, 108, 0.4, 0]],
+	# A guitar slammed into the ground at the start of a fight.
+	"stinger": [["boom", 0.0, 0.9, 150, 36, 1.2, 3.6], ["grit", 0.0, 1.3, 73.4, 73.0, 0.4, 0], ["grit", 0.0, 1.3, 110.0, 109.5, 0.35, 0], ["grit", 0.01, 1.2, 146.8, 146.0, 0.22, 0], ["noise", 0.0, 1.0, 3000, 14000, 0.4, 0]],
+	# Signals.
+	"alert": [["tone", 0.0, 0.1, 500, 520, 0.4, 0], ["tone", 0.09, 0.16, 760, 780, 0.4, 0]],
+	"warning": [["tone", 0.0, 0.13, 1050, 1000, 0.4, 0], ["metal", 0.0, 0.14, 1575, 0, 0.12, 18.0]],
+	"pickup": [["tone", 0.0, 0.12, 660, 660, 0.4, 0], ["tone", 0.08, 0.24, 990, 990, 0.4, 0], ["metal", 0.0, 0.3, 1320, 0, 0.12, 9.0]],
+	"checkpoint": [["tone", 0.0, 0.5, 294, 294, 0.3, 0], ["tone", 0.12, 0.5, 440, 440, 0.3, 0], ["tone", 0.24, 0.9, 587, 587, 0.3, 0], ["metal", 0.24, 1.0, 587, 0, 0.12, 3.0]],
+	"ui_move": [["boom", 0.0, 0.05, 620, 430, 0.6, 1.2]],
+	"ui_accept": [["boom", 0.0, 0.1, 430, 200, 0.8, 1.8], ["metal", 0.0, 0.16, 1250, 0, 0.2, 18.0]],
+	"blip": [["boom", 0.0, 0.035, 380, 300, 0.5, 1.2]],
+	"page": [["swish", 0.0, 0.24, 1800, 5200, 0.9, 1.1]],
+	"alarm": [["grit", 0.0, 0.32, 720, 980, 0.25, 0], ["grit", 0.36, 0.32, 720, 980, 0.25, 0], ["grit", 0.72, 0.4, 720, 980, 0.25, 0]],
+	# Things.
+	"door": [["boom", 0.0, 0.5, 170, 40, 1.3, 3.4], ["noise", 0.0, 0.1, 700, 7000, 0.9, 0], ["wet", 0.03, 0.4, 500, 4500, 0.7, 0], ["metal", 0.14, 0.4, 420, 0, 0.25, 8.0]],
+	"knock": [["boom", 0.0, 0.12, 210, 120, 1.0, 2.0], ["boom", 0.25, 0.12, 210, 120, 1.0, 2.0], ["boom", 0.5, 0.13, 195, 108, 1.1, 2.0], ["noise", 0.0, 0.02, 600, 3000, 0.3, 0], ["noise", 0.25, 0.02, 600, 3000, 0.3, 0], ["noise", 0.5, 0.02, 600, 3000, 0.3, 0]],
+	"power_down": [["grit", 0.0, 1.0, 180, 28, 0.4, 0], ["boom", 0.0, 0.2, 240, 60, 0.7, 2.0]],
+	"unlock": [["metal", 0.0, 0.12, 1050, 0, 0.6, 24.0], ["metal", 0.18, 0.3, 560, 0, 0.7, 12.0], ["boom", 0.18, 0.2, 180, 70, 0.7, 2.0]],
+	"tyres": [["swish", 0.0, 0.9, 1100, 1700, 0.9, 3.0], ["grit", 0.0, 0.8, 760, 520, 0.12, 0], ["noise", 0.0, 0.7, 300, 2000, 0.3, 0]],
+	"crash": [["boom", 0.0, 0.7, 150, 32, 1.4, 4.0], ["noise", 0.0, 0.4, 500, 11000, 0.9, 0], ["metal", 0.02, 0.9, 340, 0, 0.45, 5.0], ["wet", 0.12, 0.8, 2500, 12000, 0.45, 0]],
+	"steam": [["noise", 0.0, 1.0, 2200, 12000, 0.9, 0], ["swish", 0.0, 0.8, 3000, 5000, 0.4, 1.0]],
+	"zap": [["wet", 0.0, 0.5, 1500, 12000, 0.9, 0], ["grit", 0.0, 0.42, 900, 130, 0.3, 0], ["boom", 0.0, 0.16, 300, 70, 0.7, 2.6]],
+	"splash": [["noise", 0.0, 0.7, 300, 6000, 0.8, 0], ["boom", 0.0, 0.3, 240, 60, 0.9, 2.0], ["wet", 0.12, 0.7, 1200, 7000, 0.6, 0]],
+	"wheel": [["metal", 0.0, 0.07, 1500, 0, 0.5, 34.0], ["metal", 0.1, 0.07, 1500, 0, 0.5, 34.0], ["metal", 0.22, 0.07, 1500, 0, 0.5, 34.0], ["metal", 0.36, 0.07, 1500, 0, 0.5, 34.0], ["metal", 0.54, 0.07, 1500, 0, 0.5, 34.0], ["metal", 0.78, 0.07, 1500, 0, 0.5, 34.0], ["metal", 1.1, 0.2, 1800, 0, 0.7, 14.0]],
+	"train": [["noise", 0.0, 2.6, 40, 700, 1.2, 0], ["grit", 0.0, 2.4, 58, 44, 0.3, 0], ["metal", 0.5, 0.3, 410, 0, 0.35, 12.0], ["metal", 0.72, 0.3, 410, 0, 0.35, 12.0], ["metal", 1.3, 0.3, 410, 0, 0.35, 12.0], ["metal", 1.52, 0.3, 410, 0, 0.35, 12.0], ["swish", 0.0, 2.5, 500, 2200, 0.5, 1.2]],
+	"whoosh": [["swish", 0.0, 0.42, 250, 2600, 1.0, 1.1], ["boom", 0.22, 0.22, 120, 50, 0.6, 2.0]],
+}
+const LOOPS: Array[String] = ["rain", "crowd", "fire", "water", "hum", "engine"]
+
+var s: RefCounted = Synth.new()
+
+
+func _initialize() -> void:
+	s.rate = 44100
+	var wanted: PackedStringArray = OS.get_cmdline_user_args()
+	for id: String in SOUNDS:
+		if wanted.is_empty() or id in wanted:
+			for take: int in 3 if id in TAKES else 1:
+				s.rng.seed = hash(id) + take * 977
+				_make(id, take)
+	s.rate = 32000
+	for id: String in LOOPS:
+		if wanted.is_empty() or id in wanted:
+			s.rng.seed = hash(id)
+			_make_loop(id)
+	quit()
+
+
+func _make(id: String, take: int) -> void:
+	var seconds: float = 0.0
+	for layer: Array in SOUNDS[id]:
+		seconds = maxf(seconds, layer[1] + layer[2])
+	var room: Array = ROOMS.get(id, [0.25, 0.14])
+	s.begin_seconds(seconds + (0.7 * room[0] if ROOMS.has(id) else 0.06))
+	s.beat = 1.0
+	# Other takes are a little higher or lower and not quite as long.
+	var shift: float = [1.0, 0.93, 1.07][take]
+	for layer: Array in SOUNDS[id]:
+		s.mix(_get_layer(layer, shift), layer[1] * lerpf(1.0, shift, 0.4), layer[5] * (1.0 if take == 0 else s.rng.randf_range(0.8, 1.15)), 0.0)
+	if ROOMS.has(id):
+		s.add_room(room[1], room[0], false)
+	var loudest: float = 0.0001
+	for value: float in s.left:
+		loudest = maxf(loudest, absf(value))
+	# Pushed into a soft ceiling: short sounds need body, not just a tall first peak.
+	var peak: float = 0.94 * float(QUIET.get(id, 1.0))
+	for i: int in s.frames:
+		s.left[i] = tanh(s.left[i] / loudest * 1.9) / tanh(1.9) * peak * minf((s.frames - i) / 400.0, 1.0)
+	s.save("res://assets/sound_effects/%s%s.res" % [id, "" if take == 0 else "_%d" % (take + 1)], false, false)
+
+
+func _get_layer(layer: Array, shift: float) -> PackedFloat32Array:
+	var seconds: float = layer[2]
+	var a: float = layer[3] * shift
+	var b: float = layer[4] * shift
+	match layer[0]:
+		"boom":
+			return s._sweep(seconds, a, b, 9.0 / seconds, 5.0 / seconds, layer[6])
+		"noise":
+			return s._noise(seconds, a, b, 5.0 / seconds)
+		"metal":
+			return s._bell(seconds, a, layer[6])
+		"swish":
+			return _swish(seconds, a, b, layer[6])
+		"wet":
+			return _tear(seconds, a, b)
+		"voice":
+			return _voice(seconds, a, b, VOWELS[int(layer[6])], shift)
+	var result: PackedFloat32Array = []
+	result.resize(int(seconds * s.rate))
+	var phase: float = 0.0
+	for i: int in result.size():
+		var share: float = float(i) / result.size()
+		phase += TAU * lerpf(a, b, sqrt(share)) / s.rate
+		result[i] = (sin(phase) if layer[0] == "tone" else tanh(3.0 * sin(phase) + sin(phase * 0.5))) * minf(i / 60.0, 1.0) * pow(1.0 - share, 1.7)
+	return result
+
+
+## Hiss through a moving, resonant filter, louder in the middle.
+func _swish(seconds: float, from: float, to: float, narrow: float) -> PackedFloat32Array:
+	var result: PackedFloat32Array = []
+	result.resize(int(seconds * s.rate))
+	var low: float = 0.0
+	var band: float = 0.0
+	for i: int in result.size():
+		var share: float = float(i) / result.size()
+		var tune: float = 2.0 * sin(PI * minf(from * pow(to / from, sin(share * PI * 0.75)), s.rate * 0.16) / s.rate)
+		low += tune * band
+		var high: float = s.rng.randf_range(-1.0, 1.0) - low - band / narrow
+		band += tune * high
+		result[i] = band * pow(sin(share * PI), 1.6)
+	return s._level(result, 0.95)
+
+
+## Many tiny bursts, as when cloth, flesh or wood gives way.
+func _tear(seconds: float, low: float, high: float) -> PackedFloat32Array:
+	var result: PackedFloat32Array = []
+	result.resize(int(seconds * s.rate))
+	var force: float = 1.0
+	for i: int in result.size():
+		if s.rng.randf() < 130.0 / s.rate:
+			force = s.rng.randf_range(0.3, 1.0)
+		force *= 1.0 - 210.0 / s.rate
+		result[i] = s.rng.randf_range(-1.0, 1.0) * force
+	s._low_pass(result, high)
+	s._high_pass(result, low)
+	for i: int in result.size():
+		result[i] *= pow(1.0 - float(i) / result.size(), 1.5)
+	return s._level(result, 0.95)
+
+
+## Pulses from the vocal cords, shaped by three resonances of the mouth.
+func _voice(seconds: float, from: float, to: float, vowel: Array, shift: float) -> PackedFloat32Array:
+	var result: PackedFloat32Array = []
+	result.resize(int(seconds * s.rate))
+	var lows: PackedFloat32Array = [0.0, 0.0, 0.0]
+	var bands: PackedFloat32Array = [0.0, 0.0, 0.0]
+	var tunes: PackedFloat32Array = []
+	for k: int in 3:
+		tunes.append(2.0 * sin(PI * vowel[k] * lerpf(1.0, shift, 0.6) / s.rate))
+	var phase: float = 0.0
+	var roughness: float = 0.0
+	for i: int in result.size():
+		var share: float = float(i) / result.size()
+		roughness += (s.rng.randf_range(-1.0, 1.0) - roughness) * 0.02
+		phase = fposmod(phase + lerpf(from, to, share) * (1.0 + roughness * 0.9) / s.rate, 1.0)
+		var source: float = pow(1.0 - phase, 3.0) * 2.0 - 0.5 + s.rng.randf_range(-0.22, 0.22)
+		var value: float = 0.0
+		for k: int in 3:
+			lows[k] += tunes[k] * bands[k]
+			bands[k] += tunes[k] * (source - lows[k] - bands[k] * 0.16)
+			value += bands[k] * [1.0, 0.7, 0.35][k]
+		result[i] = tanh(value * 0.9) * minf(share / 0.08, 1.0) * pow(1.0 - share, 0.8)
+	return s._level(result, 0.95)
+
+
+# --- Ambience. The end is blended into the start.
+
+func _make_loop(id: String) -> void:
+	var seconds: float = {"rain": 6.0, "crowd": 8.0, "fire": 6.0, "water": 6.0, "hum": 4.0, "engine": 4.0}[id]
+	var total: int = int(seconds * s.rate)
+	var seam: int = int(total * 0.12)
+	var sides: Array[PackedFloat32Array] = []
+	for side: int in 2:
+		var raw: PackedFloat32Array = _get_ambience(id, float(total + seam) / s.rate, side)
+		raw.resize(total + seam)
+		var line: PackedFloat32Array = raw.slice(0, total)
+		for i: int in seam:
+			var blend: float = float(i) / seam
+			line[i] = raw[i] * sqrt(blend) + raw[total + i] * sqrt(1.0 - blend)
+		sides.append(line)
+	s.begin_seconds(seconds)
+	s.left = sides[0]
+	s.right = sides[1]
+	s.master(-20.0, 0.8)
+	s.save("res://assets/sound_effects/%s.res" % id, true, true)
+
+
+func _get_ambience(id: String, seconds: float, side: int) -> PackedFloat32Array:
+	var bed: PackedFloat32Array = {
+		"rain": func() -> PackedFloat32Array: return s._noise(seconds, 1200.0, 9000.0, 0.0), "crowd": func() -> PackedFloat32Array: return s._noise(seconds, 250.0, 1300.0, 0.0),
+		"fire": func() -> PackedFloat32Array: return s._noise(seconds, 50.0, 600.0, 0.0), "water": func() -> PackedFloat32Array: return s._noise(seconds, 120.0, 1600.0, 0.0),
+		"hum": func() -> PackedFloat32Array: return s._noise(seconds, 60.0, 400.0, 0.0), "engine": func() -> PackedFloat32Array: return s._noise(seconds, 60.0, 700.0, 0.0),
+	}[id].call()
+	for i: int in bed.size():
+		var time: float = float(i) / s.rate
+		match id:
+			"water":
+				bed[i] *= 0.55 + 0.45 * sin(TAU * time / 3.0 + side)
+			"crowd":
+				bed[i] *= 0.35 + 0.12 * sin(TAU * time / 4.0 + side)
+			"hum":
+				bed[i] = bed[i] * 0.2 + 0.4 * sin(TAU * 60.0 * time) + 0.22 * sin(TAU * 120.0 * time) + 0.1 * sin(TAU * 240.25 * time)
+			"engine":
+				bed[i] = tanh(bed[i] * 0.5 + 0.9 * sin(TAU * 46.0 * time) + 0.6 * sin(TAU * 23.0 * time) + 0.4 * sin(TAU * 92.0 * time))
+			"rain", "fire":
+				bed[i] *= 0.3
+	# Single events on top: drops, crackles, voices.
+	var events: int = {"rain": 260, "fire": 70, "crowd": 46}.get(id, 0)
+	for n: int in events:
+		var spot: Array = {"rain": ["noise", 0, 0.03, 2500, 12000, 0, 0], "fire": ["noise", 0, 0.02, 1200, 9000, 0, 0]}.get(id, ["voice", 0, s.rng.randf_range(0.25, 0.7), s.rng.randf_range(110, 210), s.rng.randf_range(120, 280), 0, s.rng.randi() % 4])
+		var sound: PackedFloat32Array = _get_layer(spot, 1.0)
+		var at: int = s.rng.randi() % maxi(bed.size() - sound.size(), 1)
+		var volume: float = s.rng.randf_range(0.05, 0.3 if id != "crowd" else 0.16)
+		for i: int in sound.size():
+			bed[at + i] += sound[i] * volume
+	return bed

@@ -83,8 +83,7 @@ func _apply_grip(pose: PackedFloat32Array) -> void:
 	match melee.id:
 		&"katana":
 			if is_swing or is_resting:
-				pose[Pose.ARM_B] = pose[Pose.ARM_F] - 0.12
-				pose[Pose.ELBOW_B] = pose[Pose.ELBOW_F] + 0.25
+				FigureArt.hold_with_both(pose, _look.bulk, -13.0)
 		&"axe":
 			if is_resting:
 				pose[Pose.ARM_F] = 0.75
@@ -92,10 +91,9 @@ func _apply_grip(pose: PackedFloat32Array) -> void:
 				pose[Pose.WEAPON] = -2.3
 				pose[Pose.LEAN] -= 0.05
 			elif is_swing:
-				pose[Pose.ARM_B] = pose[Pose.ARM_F] - 0.2
-				pose[Pose.ELBOW_B] = 0.1
 				pose[Pose.LEAN] *= 1.5
 				pose[Pose.HIP_DROP] += 8.0
+				FigureArt.hold_with_both(pose, _look.bulk, 30.0)
 		&"knives":
 			if is_resting:
 				pose[Pose.HIP_DROP] += 11.0
@@ -142,7 +140,10 @@ func _get_body_pose(progress: float) -> PackedFloat32Array:
 				pose.merge({"arm_f": 1.25 + kick, "elbow_f": 0.35, "weapon": -kick * 0.7, "arm_b": 1.45 + kick, "elbow_b": 0.1, "lean": 0.12 - kick * 0.5}, true)
 			if animation == &"reload":
 				pose.merge(_get_reload(progress), true)
-			return Pose.make(pose)
+			var result: PackedFloat32Array = Pose.make(pose)
+			if animation != &"reload":
+				FigureArt.hold_with_both(result, _look.bulk, -3.0 if ranged == null or ranged.id == &"pistol" else 42.0)
+			return result
 		&"parry":
 			return Pose.make({"lean": -0.14, "arm_f": 1.7, "elbow_f": 0.9, "weapon": -1.25, "arm_b": 1.6, "elbow_b": 1.0, "leg_b": -0.55, "leg_f": 0.5})
 		&"hurt":

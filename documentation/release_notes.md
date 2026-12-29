@@ -1,5 +1,13 @@
 # Release notes
 
+## 0.9.1, 29 December 2026
+
+- Every character redrawn with bolder shapes, heavier ink and moving cloth. Each boss has a design of their own.
+- All music made again with guitars, bass, drums, brass and whistle, and all sound effects with more body. Frequent sounds vary.
+- Shouts, effort, a deep impact when someone is knocked down, and a strike of the guitar when a fight begins.
+- Blows cut through the music, and loud moments no longer distort.
+- Level 5: the background no longer jumps. Scenery no longer goes missing behind story scenes.
+
 ## 0.9.0, release candidate, 29 December 2026
 
 The first complete version of BLOODLINE: THE LAST PROMISE.
