@@ -18,7 +18,7 @@ Create it once, outside the project folder. Only you should ever have it or its 
 Keep two backups in different places. If you lose it, you may no longer be able to update the game.
 
 ## Before the first release
-1. Decide the package name. Change `package/unique_name` in all three presets of `export_presets.cfg`.
+1. The package name is final: `com.bloodline.thelastpromise`, in all three presets of `export_presets.cfg`. Do not change it, or stores and phones will treat the game as a different app.
 2. Raise `version/code` in all presets for every upload, and `config/version` in `project.godot` for every version people see.
 
 ## Signed APK and AAB

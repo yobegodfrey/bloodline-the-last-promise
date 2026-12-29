@@ -3,7 +3,7 @@
 Ticked items were checked on the 0.9.0 release build on the emulator.
 
 ## Decisions for the owner
-- [ ] Final package name. `com.bloodline.thelastpromise` is provisional and cannot change after publishing.
+- [x] Final package name: `com.bloodline.thelastpromise`, confirmed by the owner on 29 December 2026.
 - [ ] Project licence and credits.
 - [ ] Reference device for the 60 FPS target.
 - [ ] Age rating questionnaire.

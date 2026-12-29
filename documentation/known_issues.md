@@ -6,7 +6,6 @@ No critical or high-severity bug is known. These are limits and open questions.
 - Never run on a physical phone. Speed, heat, battery and real touch are unknown.
 - Never used with a physical controller. Vibration is unconfirmed.
 - Music and sound have not been approved.
-- The package name `com.bloodline.thelastpromise` is provisional. It can never change after publishing.
 - No AAB with the owner's key exists yet, and none has been uploaded to a store.
 - No licence has been chosen for the project.
 
