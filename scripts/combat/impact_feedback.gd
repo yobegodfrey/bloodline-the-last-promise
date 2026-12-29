@@ -8,8 +8,8 @@ const SLOW: float = 0.35
 const FURY_SLOW_TIME: float = 0.35
 ## Per hit kind: freeze seconds, shake strength, burst colour, burst radius.
 const STYLES: Dictionary = {
-	HitData.Kind.LIGHT: [0.045, 0.15, Color(1.0, 0.95, 0.8), 46.0],
-	HitData.Kind.HEAVY: [0.1, 0.45, Color(1.0, 0.6, 0.2), 84.0],
+	HitData.Kind.LIGHT: [0.035, 0.12, Color(1.0, 0.95, 0.8), 46.0],
+	HitData.Kind.HEAVY: [0.085, 0.4, Color(1.0, 0.6, 0.2), 84.0],
 	HitData.Kind.RANGED: [0.0, 0.1, Color(1.0, 0.85, 0.35), 34.0],
 	HitData.Kind.EXPLOSIVE: [0.12, 1.0, Color(1.0, 0.4, 0.1), 150.0],
 }
@@ -37,6 +37,10 @@ func _ready() -> void:
 	combat.health.died.connect(_on_player_hurt)
 	combat.gun.fired.connect(_on_fired)
 	combat.fury.activated.connect(_on_fury)
+	combat.finisher_started.connect(func(_weapon: StringName, _target: Enemy) -> void: camera.punch_in(0.9))
+	combat.finisher_struck.connect(_on_finisher)
+	var blood: BloodLayer = BloodLayer.new()
+	player.get_parent().add_child.call_deferred(blood)
 
 
 func _notification(what: int) -> void:
@@ -74,6 +78,35 @@ func explode(at: Vector2) -> void:
 	InputManager.rumble(0.6, 1.0, 0.3)
 
 
+## Someone driven into the ground from above.
+func slam(at: Vector2) -> void:
+	freeze(0.06)
+	camera.shake(0.6)
+	ImpactEffect.spawn(player.get_parent(), at, ImpactEffect.Style.DUST, Color(0.85, 0.8, 0.76), 130.0)
+	ImpactEffect.spawn(player.get_parent(), at + Vector2(0, -20), ImpactEffect.Style.CHOP, Color(1.0, 0.75, 0.4), 70.0)
+	InputManager.rumble(0.4, 0.9, 0.16)
+
+
+func _on_finisher(weapon: StringName, target: Enemy, beat: Array, is_last: bool) -> void:
+	var at: Vector2 = target.global_position + Vector2(0.0, -target.height - (60.0 if weapon == &"rifle" else 118.0))
+	camera.shake(beat[2])
+	if is_last:
+		freeze(0.12)
+		slow_down(0.16)
+		_lines.burst(target.get_global_transform_with_canvas().origin + Vector2(0, -target.height - 118.0), InkArt.INK)
+		InputManager.rumble(0.7, 1.0, 0.25)
+	else:
+		freeze(0.03)
+		_spill(at, Vector2(player.facing, -0.15), weapon, 0.6)
+		InputManager.rumble(0.2, 0.5, 0.08)
+	if weapon in [&"pistol", &"rifle", &"shotgun"] and beat[1] != &"impact":
+		ShotEffect.spawn(player.get_parent(), at - Vector2(player.facing * 44.0, 26.0), PackedVector2Array([at]), weapon)
+
+
+func _spill(at: Vector2, way: Vector2, weapon: StringName, force: float) -> void:
+	get_tree().call_group(&"blood", &"spill", at, way, weapon, force)
+
+
 func _play(kind: HitData.Kind, at: Vector2, look: ImpactEffect.Style, with_word: bool = false, angle: float = 0.0) -> void:
 	var style: Array = STYLES[kind]
 	freeze(style[0])
@@ -85,8 +118,14 @@ func _on_hit_landed(target: Hurtbox, hit: HitData, result: Hurtbox.Result) -> vo
 	if result == Hurtbox.Result.HIT:
 		var chest: Vector2 = Vector2(0.0, -target.elevation - target.body_height * 0.6)
 		var is_shot: bool = hit.kind == HitData.Kind.RANGED
-		var look: ImpactEffect.Style = ImpactEffect.Style.BULLET if is_shot else ImpactEffect.WEAPON_STYLES.get(player.combat.loadout.melee.id, ImpactEffect.Style.STRIKE)
+		var look: ImpactEffect.Style = ImpactEffect.Style.BULLET if is_shot else ImpactEffect.WEAPON_STYLES.get(hit.weapon, ImpactEffect.Style.STRIKE)
 		var is_big: bool = hit.knocks_down and not is_shot
+		if target.team == Hurtbox.Team.ENEMY and target.health.armour <= 0.0:
+			var force: float = 1.7 if hit.is_execution else (1.25 if target.health.is_dead() else (0.8 if is_big or hit.kind == HitData.Kind.HEAVY else 0.45))
+			var way: Vector2 = Vector2(signf(hit.knockback.x) if hit.knockback.x != 0.0 else float(player.facing), -1.2 if hit.launch > 0.0 else (0.9 if hit.slams else -0.2))
+			_spill(target.global_position + chest, way, hit.weapon, force)
+			if target.health.is_dead():
+				get_tree().create_timer(0.75).timeout.connect(_leave_pool.bind(target.global_position + Vector2(signf(hit.knockback.x) * 40.0, 14.0)))
 		var angle: float = 0.0 if player.facing > 0 else PI
 		_play(hit.kind, target.global_position + chest, look, is_big, angle)
 		if is_big and target.health.is_dead():
@@ -95,14 +134,19 @@ func _on_hit_landed(target: Hurtbox, hit: HitData, result: Hurtbox.Result) -> vo
 		if hit.kind != HitData.Kind.RANGED:
 			InputManager.rumble(0.2, 0.5 if hit.kind == HitData.Kind.HEAVY else 0.2, 0.1)
 	elif result == Hurtbox.Result.BLOCKED:
-		var guard: Vector2 = target.global_position.lerp(player.global_position, 0.3) + Vector2(0.0, -130.0)
+		var guard: Vector2 = target.global_position.lerp(player.global_position, 0.3) + Vector2(0.0, -130.0 - target.elevation)
 		ImpactEffect.spawn(player.get_parent(), guard, ImpactEffect.Style.GUARD, Color(0.6, 0.75, 0.95), 46.0, PI if player.facing > 0 else 0.0)
+
+
+func _leave_pool(at: Vector2) -> void:
+	if is_inside_tree():
+		get_tree().call_group(&"blood", &"pool", at, randf_range(46.0, 74.0))
 
 
 func _on_evaded(result: Hurtbox.Result, _hit: HitData) -> void:
 	freeze(0.08)
 	var color: Color = Color(0.5, 0.9, 1.0) if result == Hurtbox.Result.DODGED else Color(1.0, 0.95, 0.6)
-	ImpactEffect.spawn(player.get_parent(), player.global_position + Vector2(40 * player.facing, -140), ImpactEffect.Style.EVADE, color, 90.0)
+	ImpactEffect.spawn(player.get_parent(), player.global_position + Vector2(40 * player.facing, -140 - player.height), ImpactEffect.Style.EVADE, color, 90.0)
 
 
 func _on_player_hurt(hit: HitData) -> void:

@@ -26,19 +26,19 @@ func toggle_lock() -> void:
 	_set_locked(find_nearest(LOCK_RANGE, PI) if locked == null else null)
 
 
-## Turns the player when needed and returns a direction on the plane.
+## Turns the player when needed and returns a direction. Up means higher.
 func get_shot_direction(weapon_range: float) -> Vector2:
 	var aim: Vector2 = player.input.get_aim()
 	if aim.length() >= MANUAL_THRESHOLD:
 		player.face_towards(aim.x)
 		return _limit(aim)
 	if locked != null:
-		var offset: Vector2 = locked.global_position - player.global_position
+		var offset: Vector2 = _get_offset(locked)
 		player.face_towards(offset.x)
 		return _limit(offset)
 	var target: Hurtbox = find_nearest(weapon_range, ASSIST_ANGLE)
 	if target != null:
-		return _limit(target.global_position - player.global_position)
+		return _limit(_get_offset(target))
 	return Vector2(player.facing, 0.0)
 
 
@@ -48,7 +48,7 @@ func find_nearest(distance: float, angle: float) -> Hurtbox:
 	for target: Hurtbox in get_tree().get_nodes_in_group(Hurtbox.GROUP):
 		if target.team != Hurtbox.Team.ENEMY or not _is_valid(target, distance):
 			continue
-		var offset: Vector2 = target.global_position - player.global_position
+		var offset: Vector2 = _get_offset(target)
 		if angle < PI and absf(offset.angle_to(Vector2(player.facing, 0.0))) > angle:
 			continue
 		nearest = target
@@ -58,7 +58,12 @@ func find_nearest(distance: float, angle: float) -> Hurtbox:
 
 func _is_valid(target: Hurtbox, distance: float) -> bool:
 	return is_instance_valid(target) and target.is_inside_tree() and not target.health.is_dead() \
-			and target.global_position.distance_to(player.global_position) <= distance
+			and _get_offset(target).length() <= distance
+
+
+## Sideways distance, and height as the second value. Up is negative, as on screen.
+func _get_offset(target: Hurtbox) -> Vector2:
+	return Vector2(target.global_position.x - player.global_position.x, player.height - target.elevation)
 
 
 func _set_locked(target: Hurtbox) -> void:

@@ -175,7 +175,7 @@ func _test_stealth() -> void:
 	var guard: Enemy = level.director.enemies[0]
 	check(not level.director.enemies.any(func(enemy: Enemy) -> bool: return enemy.is_aware), "guards start unaware")
 	var hit: HitData = HitData.new()
-	hit.damage = 25.0
+	hit.damage = 38.0
 	hit.source = level.player
 	guard.hurtbox.receive(hit)
 	check(guard.health.is_dead() and int(SaveManager.data.run.tally.get("unaware", 0)) == 1, "a blow on an unaware guard does triple damage")
@@ -184,7 +184,7 @@ func _test_stealth() -> void:
 	var light: WatchLight = level.get_node("Actors/Light1")
 	level.player.input.clear()
 	for i: int in 90:
-		level.player.position = light.get_pool().clamp(Vector2(0, 670), Vector2(9000, 1000))
+		level.player.position = Vector2(light.get_pool().x, Ledge.PLANE_Y)
 		await get_tree().physics_frame
 	check(level.was_seen(), "standing in the light raises the alarm")
 	check(level.director.enemies.size() >= 4, "and brings guards")
@@ -275,7 +275,7 @@ func _test_load() -> void:
 	load_node._health.apply(hit)
 	check(not load_node.is_ready_to_drop(), "striking the lever releases the load")
 	await frames(45)
-	check(enemy.health.current <= 60.0, "it crushes whoever stands under it")
+	check(enemy.health.current <= enemy.health.maximum - 100.0, "it crushes whoever stands under it")
 	check(int(SaveManager.data.run.tally.loads) >= 1, "and that is counted")
 	await frames(60 * 11)
 	check(load_node.is_ready_to_drop(), "it is winched up again")

@@ -142,7 +142,7 @@ func _test_mastery_moves() -> void:
 			chain.resize(built.light_combo.size())
 			chain.fill(JOY_BUTTON_X)
 			seen = await _play_moves(combat, chain + [JOY_BUTTON_Y])
-			check(seen.back() == (built.mastery_finisher if stage >= 4 else built.combo_finisher), "%s stage %d: the finisher after a full chain" % [weapon.id, stage])
+			check(seen.back() == (built.mastery_finisher if stage >= 4 else built.enders.back()), "%s stage %d: the finisher after a full chain" % [weapon.id, stage])
 			arena.queue_free()
 			await frames(2)
 

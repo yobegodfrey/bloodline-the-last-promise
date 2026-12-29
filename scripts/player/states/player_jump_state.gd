@@ -4,9 +4,16 @@ extends PlayerState
 
 
 func enter() -> void:
-	if not player.is_airborne():
-		player.launch(player.movement.jump_velocity)
-		player.visual.play(&"jump")
+	if player.is_airborne():
+		return
+	player.launch(player.movement.jump_velocity)
+	player.visual.play(&"jump")
+	# Jumping right after a launcher carries him toward whoever is up there.
+	var launched: Enemy = player.combat.get_launched()
+	if launched != null:
+		var gap: float = launched.global_position.x - player.global_position.x
+		player.face_towards(signf(gap))
+		player.velocity.x = clampf(gap * 2.2, -640.0, 640.0)
 
 
 func physics_update(delta: float) -> StringName:
@@ -18,9 +25,14 @@ func physics_update(delta: float) -> StringName:
 	player.move_on_plane(direction, speed, delta, player.movement.air_control)
 	if player.vertical_speed < 0.0:
 		player.visual.play(&"fall")
-	if not player.combat.air_attack_used:
-		for button: Array in [[&"attack_light", &"air_light"], [&"attack_heavy", &"air_heavy"]]:
-			if player.input.consume(button[0]):
-				player.combat.attack_request = button[1]
-				return &"Attack"
+	if PlayerClimbState.can_climb(player):
+		return &"Climb"
+	if not player.combat.is_armed:
+		return &""
+	if player.combat.air_steps < player.combat.loadout.melee.air_combo.size() and player.input.consume(&"attack_light"):
+		player.combat.attack_request = &"air_light"
+		return &"Attack"
+	if player.input.consume(&"attack_heavy"):
+		player.combat.attack_request = &"air_heavy"
+		return &"Attack"
 	return &""

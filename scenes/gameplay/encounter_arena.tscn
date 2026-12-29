@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://scripts/audio/combat_sounds.gd" id="12"]
 [ext_resource type="Script" path="res://scripts/combat/combat_debug_draw.gd" id="13"]
 [ext_resource type="Script" path="res://scripts/art/prop_art.gd" id="20"]
+[ext_resource type="Script" path="res://scripts/levels/ledge.gd" id="ledge"]
 
 [sub_resource type="RectangleShape2D" id="long_wall"]
 size = Vector2(5600, 40)
@@ -99,36 +100,41 @@ shape = SubResource("end_wall")
 y_sort_enabled = true
 
 [node name="Player" parent="Actors" instance=ExtResource("2")]
-position = Vector2(1500, 820)
+position = Vector2(1500, 860)
 
-[node name="CrateA" type="StaticBody2D" parent="Actors"]
-position = Vector2(2050, 780)
-collision_mask = 0
+[node name="CrateA" type="Node2D" parent="Actors"]
+position = Vector2(2950, 858)
+script = ExtResource("ledge")
+kind = &"crate"
+width = 180.0
+height = 130.0
+is_solid = true
 
-[node name="Shape" type="CollisionShape2D" parent="Actors/CrateA"]
-shape = SubResource("crate")
-
-[node name="Look" type="Node2D" parent="Actors/CrateA"]
-script = ExtResource("20")
-kind = "crate"
+[node name="Scaffold" type="Node2D" parent="Actors"]
+position = Vector2(620, 858)
+script = ExtResource("ledge")
+kind = &"scaffold"
+width = 440.0
+height = 168.0
+is_solid = false
 
 [node name="BarrelA" parent="Actors" instance=ExtResource("8")]
-position = Vector2(1400, 960)
+position = Vector2(1400, 857)
 respawn_time = 6.0
 
 [node name="BarrelB" parent="Actors" instance=ExtResource("8")]
-position = Vector2(2500, 700)
+position = Vector2(2500, 857)
 respawn_time = 6.0
 
 [node name="Ammo" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(250, 700)
+position = Vector2(250, 884)
 script = ExtResource("9")
 kind = 0
 respawn_time = 8.0
 player = NodePath("../Player")
 
 [node name="Medkit" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(250, 940)
+position = Vector2(250, 884)
 script = ExtResource("9")
 kind = 1
 respawn_time = 8.0

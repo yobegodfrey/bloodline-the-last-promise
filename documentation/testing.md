@@ -259,6 +259,31 @@ small speakers can hardly play.
 Drawing nine figures takes 0.28 ms on the PC, as against 0.26 ms before. The new version starts and plays on the Android emulator.
 **Nobody has judged the sound by ear yet.** Tuning, balance, loop points and loudness were measured, not heard.
 
+## New combat (0.10.0), 29 December 2026
+
+Full run: 78 suites, about 7,980 checks. One check failed, because a boss's slam no longer set off barrels. That was corrected, and the three suites
+it touches passed afterwards. The run includes 60 playthroughs and three whole campaigns.
+
+`suite_brawl` covers what the owner asked to have verified:
+
+| Rule | Result |
+|---|---|
+| Light chains of 4 to 6 moves, two more at 8 hits, and a different ender after 2, 3 and 4 lights, for each blade | Pass |
+| Launch, follow, 2 or more hits in the air, slam, landing, for each blade | Pass |
+| Nobody stays in the air for ever, even when hit ten times a second. Heavy enemies, shields and bosses are harder or impossible to launch | Pass |
+| Constant heavy blows knock someone down 2 to 6 times in 20 seconds, not with every blow | Pass |
+| Four quick hits make an enemy flinch; after that he strikes back | Pass |
+| All six finishers, standing and lying: they begin, stay in step, kill, give health back and let him go. Interrupted ones release the enemy | Pass |
+| Seven enemy types under 12 seconds of random blows always return to fighting | Pass |
+| Blood differs by weapon, flies away from the blow, has limits and can be turned off | Pass |
+| Bullets are small and golden, still hit, and stop at crates | Pass |
+| Every ledge can be reached. Solid ones keep clear of hazards, gaps and things to use | Pass |
+
+Balance, measured with the bot: hammering one button beats the first boss in 1 of 24 fights. It needed no retries on Easy or Medium, and 14 over all twelve levels on Hard.
+
+A crowd of eight with blood flying takes 1.9 ms of game logic per tick on the PC (1.5 ms before), with 26 draw calls. Played with touch on the Android
+emulator without errors. **No person has played it yet, and no phone has run it.**
+
 ## Bug tracker
 
 
@@ -297,3 +322,5 @@ Severity: critical, high, medium or low.
 | 27 | High | Level 5: the moving road slid across the depot and Rico's wreck, then jumped back every 2 seconds. Reported by the owner | Stand still in either place | Fixed, tested |
 | 28 | Medium | Level 5: the skyline behind the lorry changed at every restart of the road | Stand still on the lorry | Fixed, tested |
 | 29 | Medium | Scenery missing behind a story scene that starts on arrival | Finish the lorry in Level 5 | Fixed for all levels, tested |
+| 30 | High | Barrels stood on the fighting line and quick swings set them off beside Mabullet | Fight next to a barrel | Fixed: only heavy blows, shots, blasts and boss slams light them |
+| 31 | Medium | The turret yard and the lorry were unfair on Hard once nobody could step aside | Levels 5 and 10 on Hard | Eased, tested |

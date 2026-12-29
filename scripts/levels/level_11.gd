@@ -58,7 +58,7 @@ func _play_fire(is_loading: bool) -> void:
 	AudioManager.play_music(&"chase")
 	AudioManager.play_ambience(&"fire", -4.0)
 	hud.set_objective("Get out before the roof comes down")
-	hud.show_hint("Run with {sprint}. Go around the flames", 10.0)
+	hud.show_hint("Run with {sprint}. Jump the flames", 10.0)
 	_fire.start(25700.0)
 	await reach(37900.0)
 	_fire.stop()

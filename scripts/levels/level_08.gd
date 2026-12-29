@@ -27,7 +27,7 @@ func _physics_process(delta: float) -> void:
 	_cargo_wait -= delta
 	if _cargo_wait <= 0.0:
 		_cargo_wait = CARGO_TIME
-		send_rolling("container", clampf(player.position.y, 735.0, 925.0), _from_right or on_pier, 760.0)
+		send_rolling("container", _from_right or on_pier, 800.0)
 		_from_right = not _from_right
 		AudioManager.play(&"warning")
 
@@ -43,7 +43,7 @@ func _play_pier(is_loading: bool) -> void:
 	hud.show_hint("Shotgun in hand. {shoot} up close clears a crowd", 11.0)
 	await reach(1900.0)
 	await fight_wave("pier")
-	hud.show_hint("Containers swing along the red lane. Step out of it", 10.0)
+	hud.show_hint("Cargo swings low along the red line. Jump it", 10.0)
 	await reach(4600.0)
 
 
@@ -104,7 +104,7 @@ func _play_boss(is_loading: bool) -> void:
 	await reach(23800.0)
 	await talk("boss_before")
 	hud.set_objective("Beat the Dockmaster")
-	hud.show_hint("His crane swings cargo at you. Watch the red lane", 12.0)
+	hud.show_hint("His crane swings cargo at you. Jump it, or climb out of its way", 12.0)
 	await fight_boss("boss", QUAY)
 	await talk("boss_after")
 	AudioManager.play_music(&"sorrow")

@@ -12,8 +12,9 @@ const FALL_TIME: float = 0.16
 
 var ink: InkBatch = InkBatch.new()
 
-@export var radii: Vector2 = Vector2(230, 120)
-@export var lever_offset: Vector2 = Vector2(-430, 60)
+## Half the width of the marked spot, and half the height of its ring.
+@export var radii: Vector2 = Vector2(230, 34)
+@export var lever_offset: Vector2 = Vector2(-430, 0)
 @export var reset_time: float = 11.0
 
 var _left: float = -1.0
@@ -85,7 +86,7 @@ func _land() -> void:
 	var swing: int = HitData.next_swing_id()
 	var enemies: int = 0
 	for target: Hurtbox in get_tree().get_nodes_in_group(Hurtbox.GROUP):
-		if target.team == Hurtbox.Team.NEUTRAL or ((target.global_position - global_position) / radii).length() > 1.0:
+		if target.team == Hurtbox.Team.NEUTRAL or absf(target.global_position.x - global_position.x) > radii.x:
 			continue
 		var hit: HitData = HitData.new()
 		hit.kind = HitData.Kind.EXPLOSIVE

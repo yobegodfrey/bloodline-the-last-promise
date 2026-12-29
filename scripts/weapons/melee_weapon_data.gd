@@ -28,6 +28,19 @@ var mastery_finisher: AttackData
 @export var air_heavy: AttackData
 @export var dodge_attack: AttackData
 @export var fury_attack: AttackData
+## Added to the end of the light chain while the combo is hot.
+@export var combo_extensions: Array[AttackData] = []
+## Heavy after three light hits, and after four or more. After two it is the combo finisher.
+@export var enders: Array[AttackData] = []
+## Up and heavy: throws someone into the air.
+@export var launcher: AttackData
+## Down and light, or down and heavy.
+@export var low_attack: AttackData
+## For someone lying at his feet.
+@export var ground_attack: AttackData
+## Answers someone behind him.
+@export var back_attack: AttackData
+@export var air_combo: Array[AttackData] = []
 
 @export_group("Armour")
 @export var armour_damage: float = 10.0
@@ -53,3 +66,4 @@ func get_time_scale() -> float:
 func open(hitbox: Hitbox, attack: AttackData, damage_bonus: float = 1.0) -> void:
 	var breaks: float = 1.0 if attack.kind == HitData.Kind.LIGHT else 1.5
 	hitbox.open(attack, get_damage() * damage_bonus, get_reach(), get_stagger(), armour_damage * breaks)
+	hitbox.weapon = id

@@ -13,6 +13,7 @@ const LOCK_HALF_WIDTH: float = 1300.0
 const BACK_ROOM: float = 1300.0
 ## Close enough to a goal counts as there.
 const ARRIVAL_SLACK: float = 20.0
+const TERRAIN: String = "res://data/levels/terrain.json"
 const IDLE_BEFORE_ARROW: float = 2.5
 
 @export var level_id: String = "level_01"
@@ -47,6 +48,7 @@ func _ready() -> void:
 	darkness = Darkness.new()
 	_tracker = ProgressTracker.new()
 	super()
+	_build_terrain()
 	dialogue.load_scenes(story_path)
 	dialogue.seen_prefix = "" if level_id == "level_01" else level_id + "/"
 	results.hide()
@@ -103,6 +105,18 @@ func pause(notice: String = "") -> void:
 	super(notice if not notice.is_empty() else _describe_objectives())
 
 
+## Everything that can be climbed in this level comes from one table: kind, middle, width, height, solid or not.
+func _build_terrain() -> void:
+	for entry: Array in (load(TERRAIN) as JSON).data.get(level_id, []):
+		var ledge: Ledge = Ledge.new()
+		ledge.kind = StringName(entry[0])
+		ledge.width = entry[2]
+		ledge.height = entry[3]
+		ledge.is_solid = entry[4]
+		ledge.position.x = entry[1]
+		$Actors.add_child(ledge)
+
+
 # --- Building blocks for sections. Each returns when it is over.
 
 func talk(scene_id: String) -> void:
@@ -120,7 +134,7 @@ func wait(seconds: float) -> void:
 
 
 func reach(x: float) -> void:
-	goal = Vector2(x, 830.0)
+	goal = Vector2(x, Ledge.PLANE_Y)
 	while player.position.x < x - ARRIVAL_SLACK:
 		await ticked
 
@@ -173,12 +187,12 @@ func fight_boss(id: String, arena: Vector2, theme: StringName = &"boss") -> void
 	await wait(3.2)
 
 
-## Puts guards on patrol who have not noticed him. Each entry is [enemy id, x, depth].
+## Puts guards on patrol who have not noticed him. Each entry is [enemy id, x].
 func place_guards(guards: Array, outfit: StringName) -> void:
 	_set_battlefield(_area)
 	for entry: Array in guards:
 		var data: EnemyData = load("res://resources/enemies/%s.tres" % entry[0])
-		director.spawn(data, Vector2(entry[1], entry[2]), outfit).facing = 1 if player.position.x > entry[1] else -1
+		director.spawn(data, Vector2(entry[1], Ledge.PLANE_Y), outfit).facing = 1 if player.position.x > entry[1] else -1
 
 
 ## Returns when nobody is left to fight.
@@ -191,7 +205,9 @@ func clear_guards() -> void:
 ## Moves him elsewhere behind a closed curtain.
 func cut_to(place: Vector2, area: Vector2) -> void:
 	await SceneRouter.cover()
-	player.position = place
+	player.position = Vector2(place.x, Ledge.PLANE_Y)
+	player.height = 0.0
+	player.vertical_speed = 0.0
 	player.velocity = Vector2.ZERO
 	player.state_machine.change_to(&"Ground")
 	director.clear()
@@ -200,14 +216,14 @@ func cut_to(place: Vector2, area: Vector2) -> void:
 	SceneRouter.uncover()
 
 
-## Sends something heavy across the arena along one lane.
-func send_rolling(kind: String, y: float, from_right: bool, speed: float) -> RollingHazard:
+## Sends something heavy across the arena.
+func send_rolling(kind: String, from_right: bool, speed: float) -> RollingHazard:
 	var hazard: RollingHazard = RollingHazard.new()
 	hazard.kind = kind
 	hazard.player = player
 	hazard.speed = speed if from_right else -speed
 	hazard.lifetime = 5200.0 / speed
-	hazard.position = Vector2(camera.global_position.x + (2100.0 if from_right else -2100.0), y)
+	hazard.position = Vector2(camera.global_position.x + (2100.0 if from_right else -2100.0), Ledge.PLANE_Y)
 	$Actors.add_child(hazard)
 	return hazard
 

@@ -10,6 +10,8 @@ const DOWN_TIME: float = 1.0
 const FRICTION: float = 1600.0
 const ATTACK_DAMAGE: float = 12.0
 const ATTACK_REACH: float = 190.0
+const GRAVITY: float = 1700.0
+const JUGGLE_LIFT: float = 280.0
 
 var ink: InkBatch = InkBatch.new()
 
@@ -25,6 +27,8 @@ var ink: InkBatch = InkBatch.new()
 
 var state: State = State.IDLE
 var facing: int = -1
+var height: float = 0.0
+var vertical_speed: float = 0.0
 
 var _time: float = 0.0
 var _poise_left: float
@@ -78,6 +82,13 @@ func _physics_process(delta: float) -> void:
 		State.DEAD:
 			if _time >= respawn_time:
 				reset()
+	if height > 0.0 or vertical_speed > 0.0:
+		_time = 0.0
+		vertical_speed -= GRAVITY * delta
+		height = maxf(height + vertical_speed * delta, 0.0)
+		if height == 0.0:
+			vertical_speed = 0.0
+	hurtbox.elevation = height
 	move_and_slide()
 	queue_redraw()
 
@@ -91,6 +102,8 @@ func on_parried() -> void:
 func reset() -> void:
 	position = _home
 	velocity = Vector2.ZERO
+	height = 0.0
+	vertical_speed = 0.0
 	_poise_left = poise
 	health.refill()
 	_enter(State.IDLE)
@@ -108,6 +121,14 @@ func _on_damaged(hit: HitData, _amount: float) -> void:
 	_flinch = 1.0
 	# Armour shrugs off everything except the damage that leaks through.
 	if health.armour > 0.0:
+		return
+	if height > 0.0:
+		vertical_speed = -1700.0 if hit.slams else JUGGLE_LIFT
+		return
+	if hit.launch > 0.0:
+		vertical_speed = hit.launch
+		velocity = hit.knockback * 0.2
+		_enter(State.DOWN)
 		return
 	_poise_left -= hit.stagger
 	if hit.knocks_down and state != State.DOWN:
@@ -138,7 +159,7 @@ func _paint() -> void:
 	var tilt: float = -0.35 * facing if state == State.STAGGER else 0.0
 	if state in [State.DOWN, State.DEAD]:
 		tilt = -PI * 0.5 * facing * minf(_time / 0.2, 1.0)
-	ink.draw_set_transform(Vector2(randf_range(-6, 6) * _flinch, 0.0), tilt)
+	ink.draw_set_transform(Vector2(randf_range(-6, 6) * _flinch, -height), tilt)
 	ink.draw_line(Vector2(0, 0), Vector2(0, -90), tint.darkened(0.3), 30.0)
 	ink.draw_line(Vector2(0, -80), Vector2(0, -170), tint, 62.0)
 	ink.draw_circle(Vector2(0, -192), 26.0, tint)

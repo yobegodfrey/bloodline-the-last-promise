@@ -45,17 +45,17 @@ Prompts come from `InputPrompts.for_action(action)`.
   or taken.
 - `PlayerVisual` turns animation names into poses. Sprites could replace it behind the same `play(animation)` call.
 - Tuning lives in `resources/player/mabullet_movement.tres`.
-- Obstacles block at any height for now; jumping onto or over them is not supported.
 
-## Fighting plane
+## One line
 
-An actor has a ground position `(x, depth)` and a separate `height`. Screen y is depth minus height.
+Since version 0.10 the game is strictly side-scrolling. Everybody stands on `Ledge.PLANE_Y`; only `position.x` and `height` differ. Nothing can move
+into or out of the screen.
 
-- Movement and collision use a `CharacterBody2D` footprint on the ground plane, with no gravity.
-- Jumping changes only `height`, which offsets the sprite and its hit volumes.
-- A hit lands only when the volumes overlap **and** the depth difference is within the attack's
-  `depth_reach` **and** the height ranges overlap. This stops hits on enemies who only look close.
-- Actors are y-sorted by ground position.
+- `Ledge` is anything to stand on. Solid ones block, stop bullets and are climbed; thin ones are jumped onto from below and left with down and jump.
+  `Ledge.find_floor`, `find_wall`, `push_out` and `trace` answer every question about ground, walls and shots.
+- Each level's ledges are rows in `data/levels/terrain.json`: kind, middle, width, height, solid or not.
+- A hit lands when the volumes overlap along the line and in height.
+- Things in the background, such as doors and people, are used from the line in front of them.
 
 ## Planned scene ownership
 
@@ -79,7 +79,7 @@ Player (CharacterBody2D)
 ## Combat contract
 
 1. A state opens the attacker's `Hitbox` with an `AttackData` resource. That gives the swing a new ID.
-2. While open, the state ticks the hitbox. It checks x, depth and height against every `Hurtbox`.
+2. While open, the state ticks the hitbox. It checks x and height against every `Hurtbox`.
 3. Each target is hit at most `max_hits_per_target` times per swing (default 1). Dodged and parried blows
    count, so a long swing cannot catch the end of a dodge.
 4. `Hurtbox.receive(hit)` first asks its owner's `interceptor` (dodge, parry, safety), then `Health`.
@@ -87,9 +87,9 @@ Player (CharacterBody2D)
 6. `exit()` of every attacking state closes the hitbox, even when a hit interrupts it.
 
 Volumes are compared with plain arithmetic instead of `Area2D`. Results arrive in the same physics tick,
-in a fixed order, and depth is handled exactly. With a few dozen actors this is also cheap.
+in a fixed order. With a few dozen actors this is also cheap.
 
-**Guns** are instant traces along the plane. World collision is cover. Pellets on one target are merged into
+**Guns** are instant traces along the line, up or down to higher or lower targets. Solid ledges are cover. Pellets on one target are merged into
 one hit, so a shotgun cannot multiply gauge or hit reactions.
 
 **Ghost Fury** clamps the gauge to 0–100, activates only at 100, resets on activation, and gains nothing
@@ -98,6 +98,26 @@ cooldown. Bosses take a reduced share through `Hurtbox.fury_damage_scale`.
 
 **Time:** `ImpactFeedback` is the only script that may change `Engine.time_scale`. It restores normal
 speed when the game pauses or the scene ends.
+
+## The brawl
+
+**Moves** are data. `MeleeWeaponData` lists the light chain, its extensions, heavies, enders, launcher, low, ground, back and air attacks and the slam.
+`SwingArt` holds the matching body movement. `PlayerAttackState` picks the next move from the button, the stick, the length of the chain and what the
+enemy is doing. Recovery can be cancelled into nearly anything; startup only by a dodge.
+
+**Combo tiers** (`ComboCounter`): 8 hits lengthen the light chain, 18 and 32 strengthen the enders.
+
+**In the air:** a launcher puts a light enemy into `LAUNCHED`. Each hit holds him up a little less, `juggle_limit` and 2.6 seconds end it, and a slam ends
+it at once. Heavy enemies fly only when off balance. Bosses and shields never do.
+
+**On the ground:** after getting up, `fall_guard` seconds must pass before he can be knocked down again. After four quick light hits in a row he stops
+flinching for a moment and strikes back, so one button is never enough. Heavy attacks and launchers still move him.
+
+**Finishers:** `Enemy.is_finishable()` is true for a moment when someone weak is off balance or lying down. `PlayerExecuteState` plays the entry of the
+weapon from `FinisherLibrary`, which holds the poses of both people, the distances, and the beats with their sounds. Both read the same clock.
+If anything interrupts it, `exit()` lets the enemy go, and an enemy held too long frees himself.
+
+**Blood** (`BloodLayer`) is one node with two meshes and fixed limits. It can be turned off in Settings.
 
 ## Enemies and bosses
 
@@ -115,7 +135,7 @@ A new enemy type or boss normally needs only a new resource, not code.
 
 - An enemy attacks only while holding a slot. Melee and ranged slots are limited, and turns are spaced in time.
 - No warning is shorter than 0.35 seconds, follow-ups included.
-- Every move can be avoided by stepping aside in depth.
+- Every blow can be dodged, and every bullet can be sent back with a parry.
 - A boss phase cannot be skipped by a large hit. Bosses resist stagger for a while after each opening, except
   from a parry or from crashing into a wall.
 - Difficulty changes damage, warnings, pauses, combinations, slots, defence, group make-up and pickups. It never

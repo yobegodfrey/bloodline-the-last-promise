@@ -28,7 +28,7 @@ func _play_annex(is_loading: bool) -> void:
 	titles.show_title("Level 6", "The Informant", 3.0)
 	hud.set_objective("Get to the back door unseen")
 	hud.show_hint("The cameras sweep in a rhythm. Go when the light turns away", 11.0)
-	place_guards([["street_fighter", 1500, 760], ["rifleman", 2700, 900], ["shield_bearer", 3900, 780]], &"police")
+	place_guards([["street_fighter", 1500], ["rifleman", 2700], ["shield_bearer", 3900]], &"police")
 	await sneak_to(4200.0)
 	await use($Actors/BackDoor)
 	AudioManager.play(&"unlock")

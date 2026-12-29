@@ -7,14 +7,15 @@ const PATROL_WIDTH: float = 200.0
 const PATROL_PAUSE: float = 1.2
 const CLOSE_RANGE: float = 220.0
 const ARRIVE_DISTANCE: float = 14.0
-const ALIGN_DEPTH: float = 22.0
+## Difference in height at which a blow still connects.
+const SAME_HEIGHT: float = 70.0
+const LEAP_DISTANCE: float = 300.0
+const LEAP_PAUSE: float = 0.8
 const RUN_DISTANCE: float = 330.0
 ## Gives the slot back when the player keeps out of reach this long.
 const COMMIT_LIMIT: float = 3.0
 const PERSONAL_SPACE: float = 95.0
 const REACT_COOLDOWN: float = 1.4
-const DETOUR_TIME: float = 0.55
-const MIDDLE_DEPTH: float = 830.0
 
 @export var enemy: Enemy
 
@@ -26,8 +27,7 @@ var _react_cooldown: float = 0.0
 var _home: Vector2
 var _patrol_side: int = 1
 var _patrol_wait: float = 0.0
-var _detour_time: float = 0.0
-var _detour_side: float = 0.0
+var _leap_wait: float = 0.0
 
 
 func _ready() -> void:
@@ -37,6 +37,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_react_cooldown = maxf(_react_cooldown - delta, 0.0)
+	_leap_wait = maxf(_leap_wait - delta, 0.0)
 
 
 func update(delta: float) -> void:
@@ -52,11 +53,16 @@ func rest() -> void:
 	_cooldown = enemy.get_cooldown() * randf_range(0.75, 1.25)
 
 
+## Strikes back as soon as a turn is free.
+func hurry() -> void:
+	_cooldown = 0.0
+
+
 func on_player_swing(_attack: AttackData) -> void:
 	if enemy.state != Enemy.State.ENGAGE or _react_cooldown > 0.0:
 		return
 	var offset: Vector2 = enemy.global_position - enemy.player.global_position
-	if offset.x * enemy.player.facing < -20.0 or absf(offset.x) > CLOSE_RANGE + 60.0 or absf(offset.y) > 70.0:
+	if offset.x * enemy.player.facing < -20.0 or absf(offset.x) > CLOSE_RANGE + 60.0 or absf(enemy.height - enemy.player.height) > SAME_HEIGHT * 1.5:
 		return
 	var scale: float = GameSession.difficulty.defence_scale
 	var roll: float = randf()
@@ -111,7 +117,7 @@ func _engage(delta: float) -> void:
 		chosen = _pick_move()
 		_commit_time = 0.0
 	if chosen == null:
-		_walk_to(enemy.director.get_station(enemy), delta)
+		_walk_to(enemy.director.get_station(enemy))
 		return
 	_commit_time += delta
 	if _is_in_position():
@@ -122,7 +128,7 @@ func _engage(delta: float) -> void:
 		chosen = null
 		_cooldown = 0.5
 	else:
-		_walk_to(_get_attack_position(), delta)
+		_walk_to(_get_attack_position())
 
 
 ## Weighted choice that favours moves usable from where he already stands.
@@ -148,8 +154,9 @@ func _distance_x() -> float:
 
 func _is_in_position() -> bool:
 	var distance: float = _distance_x()
-	var depth: float = absf(enemy.player.global_position.y - enemy.global_position.y)
-	return (depth <= ALIGN_DEPTH or not chosen.needs_line) and distance >= chosen.distance.x and distance <= chosen.distance.y
+	var rise: float = absf(enemy.player.floor_height - enemy.height)
+	var is_shot: bool = chosen.kind in [EnemyMove.Kind.SHOT, EnemyMove.Kind.LOB]
+	return (is_shot or rise <= SAME_HEIGHT) and distance >= chosen.distance.x and distance <= chosen.distance.y
 
 
 func _get_attack_position() -> Vector2:
@@ -163,36 +170,43 @@ func _get_attack_position() -> Vector2:
 	return goal
 
 
-func _walk_to(goal: Vector2, delta: float) -> void:
-	var offset: Vector2 = goal - enemy.global_position
-	if offset.length() < ARRIVE_DISTANCE:
+func _walk_to(goal: Vector2) -> void:
+	var offset: float = goal.x - enemy.global_position.x
+	if _leap_wait <= 0.0 and _try_leap(offset):
+		_leap_wait = LEAP_PAUSE
 		return
-	var speed: float = enemy.data.run_speed if offset.length() > RUN_DISTANCE else enemy.data.walk_speed
-	if chosen != null:
-		speed = enemy.data.run_speed
-	var direction: Vector2 = offset.normalized() + _get_separation()
-	enemy.steer(_detour(direction, delta), speed * enemy.get_speed_scale())
+	var push: float = _get_separation()
+	if absf(offset) < ARRIVE_DISTANCE:
+		if absf(push) > 0.3 and chosen == null:
+			enemy.steer(Vector2(push, 0.0), enemy.data.walk_speed)
+		return
+	var speed: float = enemy.data.run_speed if chosen != null or absf(offset) > RUN_DISTANCE else enemy.data.walk_speed
+	enemy.steer(Vector2(signf(offset) + clampf(push, -0.6, 0.6), 0.0), speed * enemy.get_speed_scale())
 
 
-func _get_separation() -> Vector2:
-	var push: Vector2 = Vector2.ZERO
+## Jumps over whatever blocks the way, and up to a player who stands on something.
+func _try_leap(offset: float) -> bool:
+	var player: Player = enemy.player
+	if enemy.wall != null and signf(enemy.wall.position.x - enemy.position.x) == signf(offset):
+		enemy.leap(enemy.wall.position.x, enemy.wall.height)
+		return true
+	var gap: float = player.global_position.x - enemy.global_position.x
+	if enemy.data.slot == EnemyData.Slot.MELEE and player.floor_height > enemy.height + SAME_HEIGHT and absf(gap) < LEAP_DISTANCE:
+		enemy.leap(player.global_position.x - signf(gap) * 95.0, player.floor_height)
+		return true
+	# Somebody under a platform he stands on: step off its nearer edge.
+	if enemy.height > player.floor_height + SAME_HEIGHT and absf(gap) < 60.0:
+		enemy.steer(Vector2(enemy.facing, 0.0), enemy.data.run_speed)
+	return false
+
+
+## Keeps a crowd from standing in one spot. Whoever attacks pushes through.
+func _get_separation() -> float:
+	var push: float = 0.0
 	for other: Enemy in enemy.director.enemies:
-		if other == enemy:
+		if other == enemy or absf(other.height - enemy.height) > SAME_HEIGHT:
 			continue
-		var offset: Vector2 = enemy.global_position - other.global_position
-		var distance: float = maxf(offset.length(), 1.0)
-		if distance < PERSONAL_SPACE:
-			push += offset / distance * (1.0 - distance / PERSONAL_SPACE)
-	return push
-
-
-## Walks around a crate by moving toward the wider side of the street for a moment.
-func _detour(direction: Vector2, delta: float) -> Vector2:
-	_detour_time -= delta
-	if _detour_time <= 0.0 and enemy.get_slide_collision_count() > 0 and absf(enemy.get_real_velocity().x) < 20.0 \
-			and absf(direction.x) > 0.3:
-		var blocker: Node2D = enemy.get_slide_collision(0).get_collider() as Node2D
-		if blocker != null:
-			_detour_time = DETOUR_TIME
-			_detour_side = 1.0 if blocker.global_position.y < MIDDLE_DEPTH else -1.0
-	return Vector2(direction.x * 0.25, _detour_side) if _detour_time > 0.0 else direction
+		var offset: float = enemy.global_position.x - other.global_position.x
+		if absf(offset) < PERSONAL_SPACE:
+			push += (signf(offset) if offset != 0.0 else enemy.station.x) * (1.0 - absf(offset) / PERSONAL_SPACE)
+	return push * (0.35 if chosen != null else 1.1)

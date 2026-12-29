@@ -310,300 +310,300 @@ clear_height = 400.0
 is_enabled = true
 
 [node name="Blaze1" type="Node2D" parent="Actors"]
-position = Vector2(16700, 740)
+position = Vector2(16700, 862)
 script = ExtResource("9")
 kind = "fire"
-half = Vector2(170, 80)
+half = Vector2(95, 60)
 rest_time = 2.6
 warning_time = 1.0
 danger_time = 2.4
 offset = 0.0
-clear_height = 170.0
+clear_height = 55.0
 is_enabled = false
 
 [node name="Blaze2" type="Node2D" parent="Actors"]
-position = Vector2(17600, 930)
+position = Vector2(17600, 862)
 script = ExtResource("9")
 kind = "fire"
-half = Vector2(170, 80)
+half = Vector2(95, 60)
 rest_time = 2.6
 warning_time = 1.0
 danger_time = 2.4
 offset = 2.0
-clear_height = 170.0
+clear_height = 55.0
 is_enabled = false
 
 [node name="Blaze3" type="Node2D" parent="Actors"]
-position = Vector2(18500, 740)
+position = Vector2(18500, 862)
 script = ExtResource("9")
 kind = "fire"
-half = Vector2(170, 80)
+half = Vector2(95, 60)
 rest_time = 2.6
 warning_time = 1.0
 danger_time = 2.4
 offset = 4.0
-clear_height = 170.0
+clear_height = 55.0
 is_enabled = false
 
 [node name="Beam1" type="Node2D" parent="Actors"]
-position = Vector2(39000, 740)
+position = Vector2(39000, 862)
 script = ExtResource("9")
 kind = "fire"
-half = Vector2(120, 90)
+half = Vector2(95, 60)
 rest_time = 0.6
 warning_time = 0.6
 danger_time = 2.4
 offset = 0.0
-clear_height = 9999.0
+clear_height = 55.0
 is_enabled = true
 
 [node name="Beam2" type="Node2D" parent="Actors"]
-position = Vector2(39640, 940)
+position = Vector2(39640, 862)
 script = ExtResource("9")
 kind = "fire"
-half = Vector2(120, 90)
+half = Vector2(95, 60)
 rest_time = 0.6
 warning_time = 0.6
 danger_time = 2.4
 offset = 0.7
-clear_height = 9999.0
+clear_height = 55.0
 is_enabled = true
 
 [node name="Beam3" type="Node2D" parent="Actors"]
-position = Vector2(40280, 740)
+position = Vector2(40280, 862)
 script = ExtResource("9")
 kind = "fire"
-half = Vector2(120, 90)
+half = Vector2(95, 60)
 rest_time = 0.6
 warning_time = 0.6
 danger_time = 2.4
 offset = 1.4
-clear_height = 9999.0
+clear_height = 55.0
 is_enabled = true
 
 [node name="Beam4" type="Node2D" parent="Actors"]
-position = Vector2(40920, 940)
+position = Vector2(40920, 862)
 script = ExtResource("9")
 kind = "fire"
-half = Vector2(120, 90)
+half = Vector2(95, 60)
 rest_time = 0.6
 warning_time = 0.6
 danger_time = 2.4
 offset = 2.0999999999999996
-clear_height = 9999.0
+clear_height = 55.0
 is_enabled = true
 
 [node name="Beam5" type="Node2D" parent="Actors"]
-position = Vector2(41560, 740)
+position = Vector2(41560, 862)
 script = ExtResource("9")
 kind = "fire"
-half = Vector2(120, 90)
+half = Vector2(95, 60)
 rest_time = 0.6
 warning_time = 0.6
 danger_time = 2.4
 offset = 2.8
-clear_height = 9999.0
+clear_height = 55.0
 is_enabled = true
 
 [node name="Beam6" type="Node2D" parent="Actors"]
-position = Vector2(42200, 940)
+position = Vector2(42200, 862)
 script = ExtResource("9")
 kind = "fire"
-half = Vector2(120, 90)
+half = Vector2(95, 60)
 rest_time = 0.6
 warning_time = 0.6
 danger_time = 2.4
 offset = 3.5
-clear_height = 9999.0
+clear_height = 55.0
 is_enabled = true
 
 [node name="Beam7" type="Node2D" parent="Actors"]
-position = Vector2(42840, 740)
+position = Vector2(42840, 862)
 script = ExtResource("9")
 kind = "fire"
-half = Vector2(120, 90)
+half = Vector2(95, 60)
 rest_time = 0.6
 warning_time = 0.6
 danger_time = 2.4
 offset = 4.199999999999999
-clear_height = 9999.0
+clear_height = 55.0
 is_enabled = true
 
 [node name="Beam8" type="Node2D" parent="Actors"]
-position = Vector2(43480, 940)
+position = Vector2(43480, 862)
 script = ExtResource("9")
 kind = "fire"
-half = Vector2(120, 90)
+half = Vector2(95, 60)
 rest_time = 0.6
 warning_time = 0.6
 danger_time = 2.4
 offset = 4.8999999999999995
-clear_height = 9999.0
+clear_height = 55.0
 is_enabled = true
 
 [node name="Beam9" type="Node2D" parent="Actors"]
-position = Vector2(44120, 740)
+position = Vector2(44120, 862)
 script = ExtResource("9")
 kind = "fire"
-half = Vector2(120, 90)
+half = Vector2(95, 60)
 rest_time = 0.6
 warning_time = 0.6
 danger_time = 2.4
 offset = 5.6
-clear_height = 9999.0
+clear_height = 55.0
 is_enabled = true
 
 [node name="Beam10" type="Node2D" parent="Actors"]
-position = Vector2(44760, 940)
+position = Vector2(44760, 862)
 script = ExtResource("9")
 kind = "fire"
-half = Vector2(120, 90)
+half = Vector2(95, 60)
 rest_time = 0.6
 warning_time = 0.6
 danger_time = 2.4
 offset = 6.3
-clear_height = 9999.0
+clear_height = 55.0
 is_enabled = true
 
 [node name="Beam11" type="Node2D" parent="Actors"]
-position = Vector2(45400, 740)
+position = Vector2(45400, 862)
 script = ExtResource("9")
 kind = "fire"
-half = Vector2(120, 90)
+half = Vector2(95, 60)
 rest_time = 0.6
 warning_time = 0.6
 danger_time = 2.4
 offset = 7.0
-clear_height = 9999.0
+clear_height = 55.0
 is_enabled = true
 
 [node name="Beam12" type="Node2D" parent="Actors"]
-position = Vector2(46040, 940)
+position = Vector2(46040, 862)
 script = ExtResource("9")
 kind = "fire"
-half = Vector2(120, 90)
+half = Vector2(95, 60)
 rest_time = 0.6
 warning_time = 0.6
 danger_time = 2.4
 offset = 7.699999999999999
-clear_height = 9999.0
+clear_height = 55.0
 is_enabled = true
 
 [node name="Beam13" type="Node2D" parent="Actors"]
-position = Vector2(46680, 740)
+position = Vector2(46680, 862)
 script = ExtResource("9")
 kind = "fire"
-half = Vector2(120, 90)
+half = Vector2(95, 60)
 rest_time = 0.6
 warning_time = 0.6
 danger_time = 2.4
 offset = 8.399999999999999
-clear_height = 9999.0
+clear_height = 55.0
 is_enabled = true
 
 [node name="Beam14" type="Node2D" parent="Actors"]
-position = Vector2(47320, 940)
+position = Vector2(47320, 862)
 script = ExtResource("9")
 kind = "fire"
-half = Vector2(120, 90)
+half = Vector2(95, 60)
 rest_time = 0.6
 warning_time = 0.6
 danger_time = 2.4
 offset = 9.1
-clear_height = 9999.0
+clear_height = 55.0
 is_enabled = true
 
 [node name="Beam15" type="Node2D" parent="Actors"]
-position = Vector2(47960, 740)
+position = Vector2(47960, 862)
 script = ExtResource("9")
 kind = "fire"
-half = Vector2(120, 90)
+half = Vector2(95, 60)
 rest_time = 0.6
 warning_time = 0.6
 danger_time = 2.4
 offset = 9.799999999999999
-clear_height = 9999.0
+clear_height = 55.0
 is_enabled = true
 
 [node name="Pickup1" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(1200, 760)
+position = Vector2(1200, 884)
 script = ExtResource("10")
 kind = 1
 share = 0.4
 player = NodePath("../Player")
 
 [node name="Pickup2" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(1370, 930)
+position = Vector2(1370, 884)
 script = ExtResource("10")
 kind = 0
 share = 0.4
 player = NodePath("../Player")
 
 [node name="Pickup3" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(3900, 760)
+position = Vector2(3900, 884)
 script = ExtResource("10")
 kind = 1
 share = 0.4
 player = NodePath("../Player")
 
 [node name="Pickup4" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(4070, 930)
+position = Vector2(4070, 884)
 script = ExtResource("10")
 kind = 0
 share = 0.4
 player = NodePath("../Player")
 
 [node name="Pickup5" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(6300, 760)
+position = Vector2(6300, 884)
 script = ExtResource("10")
 kind = 1
 share = 0.5
 player = NodePath("../Player")
 
 [node name="Pickup6" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(6470, 930)
+position = Vector2(6470, 884)
 script = ExtResource("10")
 kind = 0
 share = 0.5
 player = NodePath("../Player")
 
 [node name="Pickup7" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(9200, 760)
+position = Vector2(9200, 884)
 script = ExtResource("10")
 kind = 1
 share = 0.4
 player = NodePath("../Player")
 
 [node name="Pickup8" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(9370, 930)
+position = Vector2(9370, 884)
 script = ExtResource("10")
 kind = 0
 share = 0.4
 player = NodePath("../Player")
 
 [node name="Pickup9" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(12600, 760)
+position = Vector2(12600, 884)
 script = ExtResource("10")
 kind = 1
 share = 0.4
 player = NodePath("../Player")
 
 [node name="Pickup10" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(12770, 930)
+position = Vector2(12770, 884)
 script = ExtResource("10")
 kind = 0
 share = 0.4
 player = NodePath("../Player")
 
 [node name="Pickup11" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(16300, 760)
+position = Vector2(16300, 884)
 script = ExtResource("10")
 kind = 1
 share = 0.7
 player = NodePath("../Player")
 
 [node name="Pickup12" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(16470, 930)
+position = Vector2(16470, 884)
 script = ExtResource("10")
 kind = 0
 share = 0.7

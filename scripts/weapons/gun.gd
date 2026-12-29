@@ -1,6 +1,6 @@
 class_name Gun
 extends Node
-## Fires the active ranged weapon. Shots are instant and travel along the fighting plane.
+## Fires the active ranged weapon. Shots are instant. Aiming up or down reaches people on ledges and in the air.
 
 signal fired(weapon: RangedWeaponData, muzzle: Vector2, ends: PackedVector2Array)
 signal landed(target: Hurtbox, hit: HitData, result: Hurtbox.Result)
@@ -31,7 +31,7 @@ func is_ready() -> bool:
 	return _cooldown <= 0.0
 
 
-## Direction is on the plane. Returns false if the gun is cooling down or empty.
+## Up in `direction` is up in the world. Returns false if the gun is cooling down or empty.
 func fire(direction: Vector2) -> bool:
 	if not is_ready() or not loadout.take_round():
 		return false
@@ -45,7 +45,7 @@ func fire(direction: Vector2) -> bool:
 	for i: int in weapon.pellets:
 		var aim: Vector2 = direction.rotated(randf_range(-spread, spread))
 		ends.append(_trace(aim, weapon, damage_by_target))
-	var lift: Vector2 = Vector2(0.0, -MUZZLE_HEIGHT)
+	var lift: Vector2 = Vector2(0.0, -MUZZLE_HEIGHT - shooter.height)
 	for i: int in ends.size():
 		ends[i] += lift
 	fired.emit(weapon, shooter.global_position + direction * weapon.muzzle_forward + lift, ends)
@@ -55,24 +55,25 @@ func fire(direction: Vector2) -> bool:
 	return true
 
 
-## Finds the first thing on the line and returns where the shot stops on the plane.
+## Finds the first thing on the line and returns where the shot stops.
 func _trace(aim: Vector2, weapon: RangedWeaponData, damage_by_target: Dictionary) -> Vector2:
 	var from: Vector2 = shooter.global_position
+	var altitude: float = shooter.height + SHOT_HEIGHT
 	var distance: float = weapon.get_range()
 	var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(
-		from, from + aim * distance, WORLD_LAYER
+		from, from + Vector2(aim.x * distance, 0.0), WORLD_LAYER
 	)
 	var wall: Dictionary = shooter.get_world_2d().direct_space_state.intersect_ray(query)
 	if not wall.is_empty():
-		distance = from.distance_to(wall.position)
+		distance = from.distance_to(wall.position) / maxf(absf(aim.x), 0.1)
+	distance = Ledge.trace(from.x, altitude, aim, distance)
 	var nearest: Hurtbox = null
 	for target: Hurtbox in get_tree().get_nodes_in_group(Hurtbox.GROUP):
 		if not target.is_hostile_to(Hurtbox.Team.PLAYER) or target.health.is_dead():
 			continue
-		var offset: Vector2 = target.global_position - from
-		var along: float = offset.dot(aim)
-		if along > 0.0 and along < distance and absf(offset.cross(aim)) <= target.half_width \
-				and target.elevation <= SHOT_HEIGHT and target.elevation + target.body_height >= SHOT_HEIGHT:
+		var along: float = (target.global_position.x - from.x) / aim.x if absf(aim.x) > 0.05 else INF
+		var level: float = altitude - aim.y * along
+		if along > 0.0 and along < distance and level >= target.elevation - 12.0 and level <= target.elevation + target.body_height + 12.0:
 			nearest = target
 			distance = along
 	if nearest != null:
@@ -93,6 +94,7 @@ func _deliver(
 	hit.armour_damage = weapon.armour_damage * strength
 	hit.knockback = direction * weapon.knockback * strength
 	hit.knocks_down = weapon.knocks_down and strength > 0.6
+	hit.weapon = weapon.id
 	hit.swing_id = swing_id
 	hit.source = shooter
 	landed.emit(target, hit, target.receive(hit))

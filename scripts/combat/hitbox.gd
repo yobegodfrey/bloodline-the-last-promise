@@ -2,7 +2,7 @@ class_name Hitbox
 extends Node
 ## Delivers an attack while it is open. The attacker's state opens it, ticks it and closes it.
 ##
-## Overlap is tested in three axes: x, depth and height. Being close on screen is not enough.
+## Overlap is tested along the ground and in height.
 
 signal landed(target: Hurtbox, hit: HitData, result: Hurtbox.Result)
 
@@ -19,6 +19,8 @@ var facing: int = 1
 var elevation: float = 0.0
 var is_fury: bool = false
 var can_parry: bool = true
+## Id of the weapon, for blood, sound and the way someone falls.
+var weapon: StringName = &""
 
 var _damage: float = 0.0
 var _stagger: float = 0.0
@@ -52,6 +54,7 @@ func close() -> void:
 	is_open = false
 	is_fury = false
 	can_parry = true
+	weapon = &""
 	_hits.clear()
 
 
@@ -95,6 +98,10 @@ func _strike(target: Hurtbox) -> void:
 	hit.knocks_down = attack.knocks_down
 	hit.can_parry = can_parry and not is_fury
 	hit.is_fury = is_fury
+	hit.launch = attack.launch
+	hit.slams = attack.slams
+	hit.hits_downed = attack.hits_downed
+	hit.weapon = weapon
 	hit.swing_id = _swing_id
 	hit.source = attacker
 	var side: float = signf(target.global_position.x - attacker.global_position.x)

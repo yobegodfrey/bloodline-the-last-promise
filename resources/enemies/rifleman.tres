@@ -44,6 +44,7 @@ reach = 145.0
 script = ExtResource("3_o0snj")
 id = &"rifleman"
 display_name = "Rifleman"
+health = 104.0
 slot = 1
 moves = Array[ExtResource("1_a3021")]([SubResource("Resource_mm1l7"), SubResource("Resource_78psv")])
 poise = 22.0

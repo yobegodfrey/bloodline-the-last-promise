@@ -204,303 +204,270 @@ position = Vector2(38380, 830)
 shape = SubResource("end")
 
 [node name="Beam1" type="Node2D" parent="Actors"]
-position = Vector2(27400, 740)
+position = Vector2(27400, 862)
 script = ExtResource("7")
 kind = "fire"
-half = Vector2(120, 90)
+half = Vector2(95, 60)
 rest_time = 0.6
 warning_time = 0.6
 danger_time = 2.4
 offset = 0.0
-clear_height = 9999.0
+clear_height = 55.0
 is_enabled = true
 
 [node name="Beam2" type="Node2D" parent="Actors"]
-position = Vector2(28040, 940)
+position = Vector2(28040, 862)
 script = ExtResource("7")
 kind = "fire"
-half = Vector2(120, 90)
+half = Vector2(95, 60)
 rest_time = 0.6
 warning_time = 0.6
 danger_time = 2.4
 offset = 0.7
-clear_height = 9999.0
+clear_height = 55.0
 is_enabled = true
 
 [node name="Beam3" type="Node2D" parent="Actors"]
-position = Vector2(28680, 740)
+position = Vector2(28680, 862)
 script = ExtResource("7")
 kind = "fire"
-half = Vector2(120, 90)
+half = Vector2(95, 60)
 rest_time = 0.6
 warning_time = 0.6
 danger_time = 2.4
 offset = 1.4
-clear_height = 9999.0
+clear_height = 55.0
 is_enabled = true
 
 [node name="Beam4" type="Node2D" parent="Actors"]
-position = Vector2(29320, 940)
+position = Vector2(29320, 862)
 script = ExtResource("7")
 kind = "fire"
-half = Vector2(120, 90)
+half = Vector2(95, 60)
 rest_time = 0.6
 warning_time = 0.6
 danger_time = 2.4
 offset = 2.0999999999999996
-clear_height = 9999.0
+clear_height = 55.0
 is_enabled = true
 
 [node name="Beam5" type="Node2D" parent="Actors"]
-position = Vector2(29960, 740)
+position = Vector2(29960, 862)
 script = ExtResource("7")
 kind = "fire"
-half = Vector2(120, 90)
+half = Vector2(95, 60)
 rest_time = 0.6
 warning_time = 0.6
 danger_time = 2.4
 offset = 2.8
-clear_height = 9999.0
+clear_height = 55.0
 is_enabled = true
 
 [node name="Beam6" type="Node2D" parent="Actors"]
-position = Vector2(30600, 940)
+position = Vector2(30600, 862)
 script = ExtResource("7")
 kind = "fire"
-half = Vector2(120, 90)
+half = Vector2(95, 60)
 rest_time = 0.6
 warning_time = 0.6
 danger_time = 2.4
 offset = 3.5
-clear_height = 9999.0
+clear_height = 55.0
 is_enabled = true
 
 [node name="Beam7" type="Node2D" parent="Actors"]
-position = Vector2(31240, 740)
+position = Vector2(31240, 862)
 script = ExtResource("7")
 kind = "fire"
-half = Vector2(120, 90)
+half = Vector2(95, 60)
 rest_time = 0.6
 warning_time = 0.6
 danger_time = 2.4
 offset = 4.199999999999999
-clear_height = 9999.0
+clear_height = 55.0
 is_enabled = true
 
 [node name="Beam8" type="Node2D" parent="Actors"]
-position = Vector2(31880, 940)
+position = Vector2(31880, 862)
 script = ExtResource("7")
 kind = "fire"
-half = Vector2(120, 90)
+half = Vector2(95, 60)
 rest_time = 0.6
 warning_time = 0.6
 danger_time = 2.4
 offset = 4.8999999999999995
-clear_height = 9999.0
+clear_height = 55.0
 is_enabled = true
 
 [node name="Beam9" type="Node2D" parent="Actors"]
-position = Vector2(32520, 740)
+position = Vector2(32520, 862)
 script = ExtResource("7")
 kind = "fire"
-half = Vector2(120, 90)
+half = Vector2(95, 60)
 rest_time = 0.6
 warning_time = 0.6
 danger_time = 2.4
 offset = 5.6
-clear_height = 9999.0
+clear_height = 55.0
 is_enabled = true
 
 [node name="Beam10" type="Node2D" parent="Actors"]
-position = Vector2(33160, 940)
+position = Vector2(33160, 862)
 script = ExtResource("7")
 kind = "fire"
-half = Vector2(120, 90)
+half = Vector2(95, 60)
 rest_time = 0.6
 warning_time = 0.6
 danger_time = 2.4
 offset = 6.3
-clear_height = 9999.0
+clear_height = 55.0
 is_enabled = true
 
 [node name="Beam11" type="Node2D" parent="Actors"]
-position = Vector2(33800, 740)
+position = Vector2(33800, 862)
 script = ExtResource("7")
 kind = "fire"
-half = Vector2(120, 90)
+half = Vector2(95, 60)
 rest_time = 0.6
 warning_time = 0.6
 danger_time = 2.4
 offset = 7.0
-clear_height = 9999.0
+clear_height = 55.0
 is_enabled = true
 
 [node name="Beam12" type="Node2D" parent="Actors"]
-position = Vector2(34440, 940)
+position = Vector2(34440, 862)
 script = ExtResource("7")
 kind = "fire"
-half = Vector2(120, 90)
+half = Vector2(95, 60)
 rest_time = 0.6
 warning_time = 0.6
 danger_time = 2.4
 offset = 7.699999999999999
-clear_height = 9999.0
+clear_height = 55.0
 is_enabled = true
 
 [node name="Beam13" type="Node2D" parent="Actors"]
-position = Vector2(35080, 740)
+position = Vector2(35080, 862)
 script = ExtResource("7")
 kind = "fire"
-half = Vector2(120, 90)
+half = Vector2(95, 60)
 rest_time = 0.6
 warning_time = 0.6
 danger_time = 2.4
 offset = 8.399999999999999
-clear_height = 9999.0
+clear_height = 55.0
 is_enabled = true
 
 [node name="Beam14" type="Node2D" parent="Actors"]
-position = Vector2(35720, 940)
+position = Vector2(35720, 862)
 script = ExtResource("7")
 kind = "fire"
-half = Vector2(120, 90)
+half = Vector2(95, 60)
 rest_time = 0.6
 warning_time = 0.6
 danger_time = 2.4
 offset = 9.1
-clear_height = 9999.0
+clear_height = 55.0
 is_enabled = true
 
 [node name="Beam15" type="Node2D" parent="Actors"]
-position = Vector2(36360, 740)
+position = Vector2(36360, 862)
 script = ExtResource("7")
 kind = "fire"
-half = Vector2(120, 90)
+half = Vector2(95, 60)
 rest_time = 0.6
 warning_time = 0.6
 danger_time = 2.4
 offset = 9.799999999999999
-clear_height = 9999.0
+clear_height = 55.0
 is_enabled = true
 
-[node name="Crate1" type="StaticBody2D" parent="Actors"]
-position = Vector2(12700, 930)
-collision_mask = 0
-
-[node name="Shape" type="CollisionShape2D" parent="Actors/Crate1"]
-shape = SubResource("crate")
-
-[node name="Look" type="Node2D" parent="Actors/Crate1"]
-script = ExtResource("8")
-kind = "crate"
-
-[node name="Crate2" type="StaticBody2D" parent="Actors"]
-position = Vector2(17100, 720)
-collision_mask = 0
-
-[node name="Shape" type="CollisionShape2D" parent="Actors/Crate2"]
-shape = SubResource("crate")
-
-[node name="Look" type="Node2D" parent="Actors/Crate2"]
-script = ExtResource("8")
-kind = "crate"
-
-[node name="Crate3" type="StaticBody2D" parent="Actors"]
-position = Vector2(18500, 930)
-collision_mask = 0
-
-[node name="Shape" type="CollisionShape2D" parent="Actors/Crate3"]
-shape = SubResource("crate")
-
-[node name="Look" type="Node2D" parent="Actors/Crate3"]
-script = ExtResource("8")
-kind = "crate"
-
 [node name="Barrel1" parent="Actors" instance=ExtResource("9")]
-position = Vector2(13100, 700)
+position = Vector2(13100, 857)
 
 [node name="Barrel2" parent="Actors" instance=ExtResource("9")]
-position = Vector2(17800, 960)
+position = Vector2(17800, 857)
 
 [node name="Pickup1" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(900, 760)
+position = Vector2(900, 884)
 script = ExtResource("10")
 kind = 1
 share = 0.5
 player = NodePath("../Player")
 
 [node name="Pickup2" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(1070, 930)
+position = Vector2(1070, 884)
 script = ExtResource("10")
 kind = 0
 share = 0.5
 player = NodePath("../Player")
 
 [node name="Pickup3" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(2300, 760)
+position = Vector2(2300, 884)
 script = ExtResource("10")
 kind = 1
 share = 0.5
 player = NodePath("../Player")
 
 [node name="Pickup4" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(2470, 930)
+position = Vector2(2470, 884)
 script = ExtResource("10")
 kind = 0
 share = 0.5
 player = NodePath("../Player")
 
 [node name="Pickup5" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(11600, 760)
+position = Vector2(11600, 884)
 script = ExtResource("10")
 kind = 1
 share = 0.4
 player = NodePath("../Player")
 
 [node name="Pickup6" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(11770, 930)
+position = Vector2(11770, 884)
 script = ExtResource("10")
 kind = 0
 share = 0.4
 player = NodePath("../Player")
 
 [node name="Pickup7" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(13600, 760)
+position = Vector2(13600, 884)
 script = ExtResource("10")
 kind = 1
 share = 0.4
 player = NodePath("../Player")
 
 [node name="Pickup8" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(13770, 930)
+position = Vector2(13770, 884)
 script = ExtResource("10")
 kind = 0
 share = 0.4
 player = NodePath("../Player")
 
 [node name="Pickup9" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(16000, 760)
+position = Vector2(16000, 884)
 script = ExtResource("10")
 kind = 1
 share = 0.4
 player = NodePath("../Player")
 
 [node name="Pickup10" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(16170, 930)
+position = Vector2(16170, 884)
 script = ExtResource("10")
 kind = 0
 share = 0.4
 player = NodePath("../Player")
 
 [node name="Pickup11" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(21400, 760)
+position = Vector2(21400, 884)
 script = ExtResource("10")
 kind = 1
 share = 0.7
 player = NodePath("../Player")
 
 [node name="Pickup12" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(21570, 930)
+position = Vector2(21570, 884)
 script = ExtResource("10")
 kind = 0
 share = 0.7

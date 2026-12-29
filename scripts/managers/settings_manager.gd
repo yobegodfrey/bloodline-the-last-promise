@@ -20,6 +20,7 @@ const DEFAULTS: Dictionary = {
 	&"camera_shake": 0.6,
 	&"hit_stop": true,
 	&"screen_flash": true,
+	&"blood": true,
 	&"touch_always_visible": false,
 	&"touch_scale": 1.0,
 	&"touch_opacity": 0.6,

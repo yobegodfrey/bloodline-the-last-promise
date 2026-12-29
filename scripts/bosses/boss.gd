@@ -148,4 +148,4 @@ func _set_phase(index: int) -> void:
 		# The far end of the arena, so the player has to cross it or shoot.
 		var bounds: Rect2 = director.bounds
 		var is_right: bool = player.position.x < bounds.get_center().x
-		cover_spot = Vector2(bounds.end.x - 260.0 if is_right else bounds.position.x + 260.0, 770.0)
+		cover_spot = Vector2(bounds.end.x - 260.0 if is_right else bounds.position.x + 260.0, Ledge.PLANE_Y)

@@ -6,6 +6,10 @@ Game code reads InputMap actions only. Default bindings live in `project.godot`,
 **Status:** touch, keyboard and controller input, chords, remapping, dead zones and prompts are built
 and tested. Every action works.
 
+## One line
+
+Up and down never move Mabullet into or out of the screen. They choose attacks, and down with jump drops off a platform.
+
 ## Default bindings
 
 | Action | Keyboard | Xbox | PlayStation |
@@ -61,18 +65,27 @@ Mouse buttons are deliberately unbound. Godot emulates a mouse click from each t
 
 | Input | Move |
 |---|---|
-| Light, repeated | The weapon's light chain: katana 4, axe 3, knives 6 |
+| Light, repeated | The weapon's light chain: katana 5, axe 4, knives 6. Two more once the combo reaches 8 hits |
 | Heavy, repeated | The weapon's two heavy moves |
-| Light, light, heavy | Combo finisher |
-| Light or heavy in the air | Air slash, or a plunging attack. One per jump |
+| 2, 3 or 4 lights, then heavy | Three different enders. The third launches (katana, knives) or shakes the ground (axe) |
+| Up and heavy | Launcher. Light then follows him into the air |
+| Down and light or heavy | A low attack that also reaches people on the ground |
+| Light beside someone on the ground | Ground attack |
+| Light with an enemy only behind him | Turns and strikes |
+| Heavy or shoot beside a red mark | Finisher of the blade or of the gun |
+| Light in the air, repeated | Air chain: katana 3, axe 2, knives 4 |
+| Heavy in the air | Plunge. Slams anyone in the air into the ground |
+| Walk against a crate, or jump at its edge | Climb |
+| Down and jump on a thin platform | Drop through |
+| Switch weapon during a chain | The next move uses the new weapon |
 | Light late in a dodge | Dodge attack |
 | Dodge just before a hit | Perfect dodge: 5% gauge and a counter window |
 | Parry just before a hit from the front | Staggers the attacker, 5% gauge and a counter window |
 | Any melee attack during a counter window | 1.5x damage |
 | Shoot held | The assault rifle keeps firing; pistol and shotgun fire once per press |
 
-Only the recovery of a swing can be cancelled. Weapons cannot change mid-swing, and the HUD dims their
-names while they are locked.
+A dodge can cut in at the very start of a swing. After that only its recovery can be cancelled. A weapon changed during a chain comes in with
+the next move, and the HUD dims the names while they are locked.
 
 ## Mastery moves
 

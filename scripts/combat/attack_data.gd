@@ -18,6 +18,12 @@ extends Resource
 ## Deliberate multi-hit moves raise this. Everything else hits each target once.
 @export var max_hits_per_target: int = 1
 @export var hit_interval: float = 0.1
+## Upward speed given to whoever is light enough, or already off balance.
+@export var launch: float = 0.0
+## Drives someone in the air into the ground.
+@export var slams: bool = false
+## Reaches those who already lie on the ground.
+@export var hits_downed: bool = false
 
 @export_group("Shape in pixels")
 @export var reach: float = 1.0
@@ -30,6 +36,8 @@ extends Resource
 @export var lunge: float = 200.0
 ## Downward speed for plunging air attacks.
 @export var plunge_speed: float = 0.0
+## Upward speed the attacker keeps when an air attack lands.
+@export var air_lift: float = 0.0
 
 
 func get_duration() -> float:

@@ -1,10 +1,12 @@
 class_name ExplosiveBarrel
 extends Node2D
-## Any hit lights the fuse. The blast hurts everyone, including Mabullet.
+## A heavy blow, a shot or another blast lights the fuse. It stands on the line where people fight, so quick
+## swings and ordinary enemies leave it alone. A boss's slam does not, which can be used against him. The blast hurts everyone, Mabullet less than the others.
 
 signal exploded(at: Vector2)
 
-const FUSE: float = 0.45
+const FUSE: float = 0.6
+const PLAYER_SHARE: float = 0.4
 
 @export var radius: float = 330.0
 @export var damage: float = 60.0
@@ -18,6 +20,7 @@ var _respawn_left: float = 0.0
 
 
 func _ready() -> void:
+	$Hurtbox.interceptor = _intercept
 	_health.died.connect(func(_hit: HitData) -> void: _fuse_left = FUSE)
 
 
@@ -35,10 +38,15 @@ func _physics_process(delta: float) -> void:
 			show()
 
 
+func _intercept(hit: HitData) -> Hurtbox.Result:
+	var is_meant: bool = hit.kind in [HitData.Kind.RANGED, HitData.Kind.EXPLOSIVE] or hit.kind == HitData.Kind.HEAVY and (hit.source is Player or hit.source is Boss)
+	return Hurtbox.Result.HIT if is_meant else Hurtbox.Result.IGNORED
+
+
 func _explode() -> void:
 	hide()
 	exploded.emit(global_position + Vector2(0, -60))
-	Blast.detonate(self, radius, damage)
+	Blast.detonate(self, radius, damage, PLAYER_SHARE)
 	_respawn_left = respawn_time
 	if respawn_time <= 0.0:
 		queue_free()

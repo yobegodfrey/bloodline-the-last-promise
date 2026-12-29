@@ -4,7 +4,8 @@ extends Node2D
 
 enum Kind { AMMO, HEALTH }
 
-const RANGE: Vector2 = Vector2(70.0, 40.0)
+## Distance to each side, and difference in height, at which it is picked up.
+const RANGE: Vector2 = Vector2(70.0, 90.0)
 
 var ink: InkBatch = InkBatch.new()
 
@@ -14,6 +15,8 @@ var ink: InkBatch = InkBatch.new()
 ## Seconds until it returns. 0 removes it for good.
 @export var respawn_time: float = 0.0
 @export var player: Player
+## Height of whatever it lies on.
+@export var elevation: float = 0.0
 
 var _respawn_left: float = 0.0
 
@@ -23,7 +26,7 @@ func _physics_process(delta: float) -> void:
 		_respawn_left -= delta
 		visible = _respawn_left <= 0.0
 		return
-	var offset: Vector2 = (player.global_position - global_position).abs()
+	var offset: Vector2 = Vector2(absf(player.global_position.x - global_position.x), absf(player.height - elevation))
 	if offset.x <= RANGE.x and offset.y <= RANGE.y and _give():
 		AudioManager.play(&"pickup")
 		hide()
@@ -52,4 +55,4 @@ func _draw() -> void:
 
 
 func _paint() -> void:
-	PropArt.paint(ink, Transform2D.IDENTITY, "ammo" if kind == Kind.AMMO else "medkit", false)
+	PropArt.paint(ink, Transform2D(0.0, Vector2(0.0, -elevation)), "ammo" if kind == Kind.AMMO else "medkit", false)

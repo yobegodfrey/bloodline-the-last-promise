@@ -10,11 +10,10 @@ const BLIND_TIME: float = 9.0
 
 var ink: InkBatch = InkBatch.new()
 
-@export var radii: Vector2 = Vector2(180, 78)
+@export var radii: Vector2 = Vector2(170, 40)
 ## Distance it sweeps to each side.
 @export var sweep: float = 520.0
 @export var sweep_time: float = 6.0
-@export var depth_sweep: float = 90.0
 @export var offset: float = 0.0
 @export var source_height: float = 640.0
 @export var is_enabled: bool = true
@@ -41,9 +40,9 @@ func _physics_process(delta: float) -> void:
 		return
 	_age += delta
 	var turn: float = TAU * _age / sweep_time
-	_pool = Vector2(sin(turn) * sweep, sin(turn * 0.5) * depth_sweep)
-	var gap: Vector2 = (player.global_position - global_position - _pool) / radii
-	_seen = _seen + delta if gap.length() < 1.0 else maxf(_seen - delta, 0.0)
+	_pool = Vector2(sin(turn) * sweep, 0.0)
+	var gap: float = absf(player.global_position.x - global_position.x - _pool.x)
+	_seen = _seen + delta if gap < radii.x else maxf(_seen - delta, 0.0)
 	if _seen >= PATIENCE:
 		_seen = 0.0
 		_blind = BLIND_TIME

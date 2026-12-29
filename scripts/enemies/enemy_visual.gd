@@ -20,23 +20,27 @@ var _pose: PackedFloat32Array = Pose.make()
 var _look: FigureLook
 var _weapon: StringName = &""
 var _was_up: bool = false
+## Which way the last blow bent him: 0 the head, 1 the stomach, 2 the shoulder.
+var _hit_side: int = 0
 
 
 func _ready() -> void:
 	_look = Cast.get_look(enemy.data.id, enemy.outfit)
 	_weapon = enemy.data.weapon if enemy.data.weapon != &"" else WEAPONS.get(enemy.data.id, &"")
 	_clock = randf() * 5.0
-	enemy.get_node("Health").damaged.connect(func(_hit: HitData, _amount: float) -> void: _flinch = 1.0)
+	enemy.get_node("Health").damaged.connect(func(_hit: HitData, _amount: float) -> void:
+		_flinch = 1.0
+		_hit_side = (_hit_side + 1 + randi() % 2) % 3)
 
 
 func _process(delta: float) -> void:
 	_clock += delta
 	_phase += delta * clampf(enemy.velocity.length() / 26.0, 0.0, 19.0)
 	_flinch = maxf(_flinch - delta * 5.0, 0.0)
-	if _was_up and enemy.height <= 0.0:
-		ImpactEffect.spawn(enemy.get_parent(), enemy.global_position, ImpactEffect.Style.DUST, Color(0.8, 0.78, 0.8), 60.0 * enemy.data.size)
-	_was_up = enemy.height > 0.0
-	var speed: float = 36.0 if enemy.state in [Enemy.State.STRIKE, Enemy.State.STAGGER] else 13.0
+	if _was_up and enemy.is_grounded():
+		ImpactEffect.spawn(enemy.get_parent(), enemy.global_position + Vector2(0.0, -enemy.height), ImpactEffect.Style.DUST, Color(0.8, 0.78, 0.8), 60.0 * enemy.data.size)
+	_was_up = not enemy.is_grounded()
+	var speed: float = 36.0 if enemy.state in [Enemy.State.STRIKE, Enemy.State.STAGGER, Enemy.State.EXECUTED] else 15.0
 	_pose = Pose.blend(_pose, _get_pose(), 1.0 - exp(-speed * delta))
 	# The Performance profile changes poses 30 times a second. Movement stays at full rate.
 	var skips: bool = SettingsManager.get_value(&"performance_mode") and (Engine.get_process_frames() + get_instance_id()) % 2 == 0
@@ -69,14 +73,25 @@ func _get_pose() -> PackedFloat32Array:
 		Enemy.State.BLOCK:
 			return Pose.make({"lean": -0.1, "arm_f": 1.5, "elbow_f": 1.4, "arm_b": 1.6, "elbow_b": 1.3, "drop": 14.0, "leg_f": 0.55, "knee_f": 0.6, "weapon": -1.4})
 		Enemy.State.STAGGER:
-			return Pose.make({"lean": -0.45, "head": -0.4, "arm_f": -0.4, "elbow_f": 0.4, "arm_b": -0.7, "elbow_b": 0.3, "leg_f": 0.5, "knee_f": 0.5, "weapon": 1.8})
+			return _get_stagger()
+		Enemy.State.LAUNCHED:
+			var roll: float = sin(_clock * 5.0) * 0.12
+			return Pose.make({"root": -0.95 + roll, "root_y": -34.0, "lean": -0.35, "head": -0.4, "arm_f": 2.2 + roll, "elbow_f": 0.3, "arm_b": 1.7, "elbow_b": 0.4, "leg_f": 0.9, "knee_f": 0.9, "leg_b": 0.1, "knee_b": 0.7, "drop": 0.0, "weapon": 0.4})
+		Enemy.State.EXECUTED:
+			if enemy.executioner != null and enemy.executioner.target == enemy:
+				return FinisherLibrary.sample(enemy.executioner.weapon, "enemy", enemy.executioner.get_share())[1]
+			return _get_stagger()
+		Enemy.State.DEAD:
+			return _get_death()
+		Enemy.State.GETUP:
+			return Pose.make({"drop": 40.0, "lean": 0.7, "head": -0.2, "leg_f": 1.4, "knee_f": 2.0, "leg_b": -0.3, "knee_b": 1.6, "arm_f": 0.5, "elbow_f": 0.1, "arm_b": 0.8, "elbow_b": 0.3, "weapon": 1.2})
 		Enemy.State.DODGE:
 			return Pose.make({"lean": -0.6, "drop": 26.0, "leg_f": 1.0, "knee_f": 0.6, "leg_b": -0.2, "knee_b": 1.2, "arm_f": 1.0})
 		Enemy.State.SCRIPTED:
 			return Pose.make({"lean": -0.12, "head": -0.15, "arm_f": 2.7, "elbow_f": 0.3, "arm_b": 2.5, "elbow_b": 0.4, "leg_f": 0.45, "leg_b": -0.45, "weapon": -1.5})
-		Enemy.State.KNOCKDOWN, Enemy.State.DEAD:
-			if enemy.state == Enemy.State.DEAD and enemy.data.is_boss and enemy.height <= 0.0 and enemy.time < 0.75:
-				return Pose.make({"drop": 50.0, "leg_f": 1.5, "knee_f": 2.0, "leg_b": 0.2, "knee_b": 1.9, "lean": 0.4, "head": 0.5, "arm_f": 0.2, "elbow_f": 0.1, "weapon": 1.4})
+		Enemy.State.KNOCKDOWN:
+			if not enemy.is_grounded():
+				return Pose.make({"root": -1.1, "root_y": -26.0, "lean": -0.3, "head": -0.3, "arm_f": 1.9, "elbow_f": 0.4, "arm_b": 1.4, "leg_f": 0.9, "knee_f": 0.7, "leg_b": 0.3, "knee_b": 0.5, "drop": 0.0, "weapon": 0.6})
 			return Pose.make({"root": -PI * 0.5, "root_y": -18.0, "arm_f": 0.9, "elbow_f": 0.2, "arm_b": -0.6, "leg_f": 0.5, "knee_f": 0.7, "leg_b": 0.0, "drop": 0.0, "weapon": 0.6})
 	if enemy.velocity.length() > 40.0:
 		var fast: bool = enemy.velocity.length() > enemy.data.walk_speed * 1.2
@@ -86,7 +101,68 @@ func _get_pose() -> PackedFloat32Array:
 		return Pose.make({"drop": 14.0 + sin(_clock * 2.0) * 2.5, "lean": 0.14, "arm_f": 0.5 + sin(_clock * 2.0) * 0.06, "elbow_f": 0.8, "arm_b": -0.15, "elbow_b": 0.9, "leg_f": 0.5, "knee_f": 0.4, "leg_b": -0.45})
 	if enemy.data.id in [&"assassin", &"duelist", &"razor"]:
 		return Pose.make({"drop": 24.0 + sin(_clock * 4.0) * 2.0, "lean": 0.38, "head": -0.25, "arm_f": 1.1, "elbow_f": 0.8, "arm_b": -0.7, "elbow_b": 0.5, "leg_f": 0.95, "knee_f": 1.2, "leg_b": -0.55, "knee_b": 0.6, "weapon": -0.3})
+	if _get_wounds() >= 2:
+		# Badly hurt: bent over, one arm across the wound.
+		return Pose.make({"drop": 20.0 + sin(_clock * 4.5) * 3.0, "lean": 0.42, "head": 0.2, "arm_f": 0.55, "elbow_f": 1.2, "arm_b": 0.5, "elbow_b": 2.1, "leg_f": 0.6, "knee_f": 0.9, "leg_b": -0.35, "knee_b": 0.5})
 	return Pose.make({"drop": 6.0 + sin(_clock * 3.0) * 2.0, "arm_f": 0.75 + sin(_clock * 3.0) * 0.05, "elbow_f": 1.5, "arm_b": 0.6, "elbow_b": 1.6})
+
+
+func _get_stagger() -> PackedFloat32Array:
+	if enemy.is_finishable():
+		# On his last legs, swaying: this is the moment.
+		var sway: float = sin(_clock * 5.0) * 0.1
+		return Pose.make({"lean": 0.25 + sway, "head": 0.4, "drop": 26.0, "arm_f": 0.15 + sway, "elbow_f": 0.2, "arm_b": 0.1, "elbow_b": 0.3, "leg_f": 0.7, "knee_f": 1.2, "leg_b": -0.2, "knee_b": 0.9, "weapon": 1.5})
+	match _hit_side:
+		1:
+			return Pose.make({"lean": 0.62, "head": 0.4, "drop": 18.0, "arm_f": 0.6, "elbow_f": 1.9, "arm_b": 0.5, "elbow_b": 1.9, "leg_f": 0.6, "knee_f": 0.9, "leg_b": -0.3, "weapon": 1.4})
+		2:
+			return Pose.make({"lean": -0.3, "head": 0.3, "arm_f": -1.1, "elbow_f": 0.3, "arm_b": 0.9, "elbow_b": 0.8, "leg_f": 0.3, "knee_f": 0.4, "leg_b": -0.5, "weapon": 2.2})
+	return Pose.make({"lean": -0.45, "head": -0.55, "arm_f": -0.4, "elbow_f": 0.4, "arm_b": -0.7, "elbow_b": 0.3, "leg_f": 0.5, "knee_f": 0.5, "weapon": 1.8})
+
+
+## 0 unhurt, 1 bleeding, 2 badly hurt.
+func _get_wounds() -> int:
+	var share: float = enemy.health.current / enemy.health.maximum
+	return 2 if share <= 0.33 else (1 if share <= 0.66 else 0)
+
+
+## How somebody falls depends on what struck him.
+func _get_death() -> PackedFloat32Array:
+	var on_back: Dictionary = {"root": -PI * 0.5, "root_y": -18.0, "arm_f": 0.9, "elbow_f": 0.2, "arm_b": -0.6, "leg_f": 0.5, "knee_f": 0.7, "leg_b": 0.0, "drop": 0.0, "weapon": 0.6}
+	var on_face: Dictionary = {"root": PI * 0.47, "root_y": -18.0, "lean": 0.1, "head": 0.2, "arm_f": 2.4, "elbow_f": 0.4, "arm_b": 0.4, "leg_f": 0.1, "knee_f": 0.2, "leg_b": -0.1, "drop": 0.0, "weapon": 0.6}
+	var kneeling: Dictionary = FinisherLibrary.KNEEL.merged({"lean": 0.25, "head": 0.6})
+	var hit: HitData = enemy.last_hit
+	if hit == null:
+		return Pose.make(on_back)
+	var is_flying: bool = not enemy.is_grounded()
+	if enemy.data.is_boss:
+		return Pose.make(kneeling if enemy.time < 0.75 else on_back)
+	if hit.is_execution:
+		if hit.weapon == &"rifle":
+			return Pose.make(on_back)
+		if hit.weapon != &"shotgun":
+			return Pose.make(kneeling if enemy.time < 0.3 else (on_back if hit.weapon == &"pistol" else on_face))
+	match hit.weapon:
+		&"katana":
+			# Turns with the cut, stands a moment, folds.
+			if enemy.time < 0.34:
+				return Pose.make({"lean": -0.2, "head": -0.4, "arm_f": 1.9, "elbow_f": 0.5, "arm_b": -0.9, "elbow_b": 0.3, "leg_f": 0.2, "leg_b": -0.4, "weapon": 2.6})
+			return Pose.make(kneeling if enemy.time < 0.62 else on_face)
+		&"knives":
+			if enemy.time < 0.5:
+				return Pose.make({"lean": 0.55, "head": 0.4, "drop": 22.0, "arm_f": 0.5, "elbow_f": 2.2, "arm_b": 0.4, "elbow_b": 2.2, "leg_f": 0.5, "knee_f": 1.0, "leg_b": -0.2, "knee_b": 0.7})
+			return Pose.make(on_face)
+		&"rifle":
+			if enemy.time < 0.32:
+				var jerk: float = sin(enemy.time * 70.0) * 0.35
+				return Pose.make({"lean": -0.35 + jerk, "head": -0.4 - jerk, "arm_f": 1.3 + jerk, "arm_b": 0.9 - jerk, "leg_f": 0.4, "leg_b": -0.4})
+			return Pose.make(on_back)
+		&"pistol":
+			return Pose.make({"lean": -0.6, "head": -0.9, "arm_f": 0.6, "arm_b": 0.2, "leg_f": 0.4, "leg_b": -0.3} if enemy.time < 0.2 else on_back)
+	if is_flying:
+		# Axe, shotgun and blasts throw him, arms and legs last.
+		return Pose.make({"root": -1.0 - enemy.time * 3.2, "root_y": -50.0, "lean": 0.4, "arm_f": 2.3, "elbow_f": 0.2, "arm_b": 1.8, "leg_f": 1.3, "knee_f": 0.4, "leg_b": 0.8, "knee_b": 0.3, "drop": 0.0})
+	return Pose.make(on_back)
 
 
 ## Blows that knock down are kicks, unless a heavy weapon does the work.
@@ -120,7 +196,7 @@ func _draw() -> void:
 
 func _paint() -> void:
 	var size: float = enemy.data.size
-	ink.draw_set_transform_matrix(Transform2D(0.0, Vector2(1.0, 0.3), 0.0, Vector2.ZERO))
+	ink.draw_set_transform_matrix(Transform2D(0.0, Vector2(1.0, 0.3), 0.0, Vector2(0.0, -enemy.floor_height)))
 	ink.draw_circle(Vector2.ZERO, 50.0 * size, Color(0, 0, 0, 0.42))
 	ink.draw_set_transform_matrix(Transform2D.IDENTITY)
 	var warning: bool = enemy.state == Enemy.State.WINDUP
@@ -138,6 +214,7 @@ func _paint() -> void:
 		if enemy.get_phase().has_ghosts and enemy.state in [Enemy.State.STRIKE, Enemy.State.WINDUP]:
 			_draw_ghosts()
 	FigureArt.draw(ink, base, _look, _pose, _weapon, maxf(_flinch * 0.75, pulse), mood)
+	_draw_wounds(base)
 	if enemy.health.armour > 0.0:
 		ink.draw_set_transform_matrix(base * Transform2D(_pose[Pose.LEAN], Vector2(0, -FigureArt.HIP_HEIGHT + _pose[Pose.HIP_DROP])))
 		InkArt.shape(ink, PackedVector2Array([Vector2(-26, -70), Vector2(30, -72), Vector2(26, -20), Vector2(4, -6), Vector2(-20, -20)]), Color(0.72, 0.78, 0.88), 4.0)
@@ -148,6 +225,18 @@ func _paint() -> void:
 		PropArt.paint(ink, Transform2D(0.0, Vector2(enemy.facing * 90.0, 14.0)), "barricade", false)
 	ink.draw_set_transform_matrix(Transform2D.IDENTITY)
 	_draw_overhead(size)
+
+
+## Cuts that open as his health goes down.
+func _draw_wounds(base: Transform2D) -> void:
+	var wounds: int = _get_wounds()
+	if wounds == 0 or not SettingsManager.get_value(&"blood"):
+		return
+	ink.draw_set_transform_matrix(base * Transform2D(_pose[Pose.ROOT], Vector2(0.0, _pose[Pose.ROOT_Y])) * Transform2D(_pose[Pose.LEAN], Vector2(0, -FigureArt.HIP_HEIGHT + _pose[Pose.HIP_DROP])))
+	for i: int in 2 if wounds == 1 else 5:
+		var at: Vector2 = [Vector2(6, -62), Vector2(-10, -38), Vector2(16, -30), Vector2(-4, -70), Vector2(4, -16)][i]
+		FigureArt.stroke(ink, at + Vector2(-11, -5), at + Vector2(13, 7), 6.0, BloodLayer.DARK)
+		FigureArt.stroke(ink, at + Vector2(2, 0), at + Vector2(3, 20 + i * 3), 4.0, BloodLayer.BRIGHT)
 
 
 ## Echoes behind a move that copies Ghost Fury.
@@ -184,9 +273,12 @@ func _draw_ground_warning() -> void:
 	if move.kind == EnemyMove.Kind.LOB:
 		return
 	if move.kind == EnemyMove.Kind.SHOT:
-		ink.draw_line(Vector2.ZERO, enemy.attack.direction * 800.0, Color(color, 0.25 + 0.5 * progress), 7.0)
+		var gun: Vector2 = Vector2(0.0, -enemy.height - EnemyProjectile.FLIGHT_HEIGHT)
+		ink.draw_line(gun + enemy.attack.direction * 50.0, gun + enemy.attack.direction * 900.0, Color(color, 0.12 + 0.4 * progress), 2.0 + 2.0 * progress)
 		return
-	var depth: float = move.attack.depth_reach
+	# A strip along the ground, since everyone stands on one line.
+	var depth: float = 13.0
+	ink.draw_set_transform(Vector2(0.0, -enemy.floor_height))
 	var length: float = move.reach
 	if move.kind == EnemyMove.Kind.CHARGE:
 		length += move.attack.lunge * move.attack.active
@@ -194,7 +286,8 @@ func _draw_ground_warning() -> void:
 	var right: float = length if move.attack.both_sides or enemy.facing > 0 else 0.0
 	ink.draw_rect(Rect2(left, -depth, right - left, depth * 2.0), Color(color, 0.16))
 	ink.draw_rect(Rect2(left * progress, -depth, (right - left) * progress, depth * 2.0), Color(color, 0.28))
-	ink.draw_rect(Rect2(left, -depth, right - left, depth * 2.0), Color(color, 0.7), false, 3.0)
+	ink.draw_rect(Rect2(left, -depth, right - left, depth * 2.0), Color(color, 0.8), false, 3.0)
+	ink.draw_set_transform(Vector2.ZERO)
 
 
 func _draw_overhead(size: float) -> void:
@@ -212,5 +305,15 @@ func _draw_overhead(size: float) -> void:
 		InkArt.text(ink, Vector2(0, top - 12), "!", 48, Color.WHITE, 10, 60.0)
 	if enemy.data.shows_boss_bar or enemy.health.is_dead():
 		return
+	if enemy.is_finishable():
+		_draw_finish_mark(Vector2(0, (-150.0 if enemy.is_down() else top - 44.0) - (enemy.height if enemy.is_down() else 0.0)))
 	ink.draw_rect(Rect2(-49, top - 3, 98, 14), InkArt.INK)
 	ink.draw_rect(Rect2(-46, top, 92 * enemy.health.current / enemy.health.maximum, 8), Color(0.95, 0.28, 0.22))
+
+
+## A broken skull-red diamond: heavy or shoot ends it now.
+func _draw_finish_mark(at: Vector2) -> void:
+	var beat: float = 1.0 + 0.14 * sin(_clock * 14.0)
+	for step: Array in [[34.0, InkArt.INK], [27.0, Color(0.86, 0.06, 0.08)], [12.0, Color(1.0, 0.85, 0.5)]]:
+		var size: float = step[0] * beat
+		ink.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -size), at + Vector2(size * 0.72, 0), at + Vector2(0, size), at + Vector2(-size * 0.72, 0)]), step[1])

@@ -15,7 +15,7 @@ var _age: float = 0.0
 static func throw(thrower: Enemy, target: Vector2, move: EnemyMove) -> void:
 	var grenade: EnemyGrenade = EnemyGrenade.new()
 	grenade.from = thrower.position
-	grenade.position = target
+	grenade.position = Vector2(target.x, Ledge.PLANE_Y)
 	grenade.radius = move.blast_radius
 	grenade.damage = move.damage * GameSession.difficulty.enemy_damage
 	grenade.flight_time = move.flight_time * GameSession.difficulty.warning_scale
@@ -42,8 +42,8 @@ func _draw() -> void:
 
 func _paint() -> void:
 	var progress: float = clampf(_age / flight_time, 0.0, 1.0)
-	# The blast test counts depth 1.6 times, so the marked area is an ellipse of the same shape.
-	ink.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.625))
+	# Flat on the ground, as wide as the blast.
+	ink.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.16))
 	ink.draw_circle(Vector2.ZERO, radius, Color(EnemyVisual.DANGER_COLOR, 0.14 + 0.16 * progress))
 	ink.draw_arc(Vector2.ZERO, radius, 0.0, TAU, 40, Color(EnemyVisual.DANGER_COLOR, 0.8), 5.0)
 	ink.draw_arc(Vector2.ZERO, radius * (1.0 - progress), 0.0, TAU, 32, Color.WHITE, 4.0)

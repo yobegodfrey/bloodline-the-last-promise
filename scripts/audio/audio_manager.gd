@@ -4,12 +4,14 @@ extends Node
 
 const MUSIC_FOLDER: String = "res://assets/music/"
 const SOUND_FOLDER: String = "res://assets/sound_effects/"
-const VOICES: int = 20
+const VOICES: int = 24
 const SILENT_DB: float = -60.0
 const DUCKED_DB: float = -9.0
 const FADE_SPEED: float = 0.9
 const INTENSITY_SPEED: float = 1.4
 const MOST_TAKES: int = 3
+## No two blows are equally loud, in decibels.
+const LOUDNESS_DRIFT: float = 1.2
 
 ## Id of the music that is playing or fading in, or empty.
 var music: StringName = &""
@@ -109,7 +111,7 @@ func play(sound: StringName, volume_db: float = 0.0, variation: float = 0.06) ->
 	var voice: AudioStreamPlayer = _voices[_next_voice]
 	_next_voice = (_next_voice + 1) % VOICES
 	voice.stream = stream
-	voice.volume_db = volume_db
+	voice.volume_db = volume_db + randf_range(-LOUDNESS_DRIFT, LOUDNESS_DRIFT)
 	voice.pitch_scale = randf_range(1.0 - variation, 1.0 + variation)
 	voice.play()
 

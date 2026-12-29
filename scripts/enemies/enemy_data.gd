@@ -21,6 +21,10 @@ enum Slot { MELEE, RANGED }
 ## Heavy stagger the shield absorbs before it breaks. 0 means no shield.
 @export var shield: float = 0.0
 @export var fury_damage_scale: float = 1.0
+## Hits someone of this kind can take in the air before he falls. 0 cannot be launched at all.
+@export var juggle_limit: int = 6
+## Seconds after getting up in which nothing knocks him down again.
+@export var fall_guard: float = 2.6
 @export var is_boss: bool = false
 @export var shows_boss_bar: bool = false
 

@@ -19,7 +19,8 @@ const SPAWN_SPREAD: float = 90.0
 const BOSS_DISTANCE: float = 620.0
 ## Height from which enemies drop in when they cannot walk in.
 const DROP_HEIGHT: float = 760.0
-const STATION_DEPTHS: Array[float] = [-70.0, 70.0, 0.0, -130.0, 130.0]
+## Extra distance for each further pair of enemies, so those who wait stand in a row.
+const STATION_STEP: float = 105.0
 
 @export var player: Player
 @export var actors: Node2D
@@ -86,9 +87,9 @@ func spawn(data: EnemyData, at: Vector2, outfit: StringName = &"") -> Enemy:
 	enemy.data = data
 	enemy.player = player
 	enemy.director = self
-	enemy.position = at
+	enemy.position = Vector2(at.x, Ledge.PLANE_Y)
 	enemy.outfit = outfit
-	enemy.station = Vector2(1.0 if _spawned % 2 == 0 else -1.0, STATION_DEPTHS[_spawned % STATION_DEPTHS.size()])
+	enemy.station = Vector2(1.0 if _spawned % 2 == 0 else -1.0, STATION_STEP * (int(_spawned / 2.0) % 3))
 	_spawned += 1
 	enemies.append(enemy)
 	enemy.defeated.connect(_on_defeated)
@@ -122,10 +123,10 @@ func release_slot(enemy: Enemy) -> void:
 func get_station(enemy: Enemy) -> Vector2:
 	if enemy is Boss and enemy.get_phase().holds_cover:
 		return enemy.cover_spot
-	var goal: Vector2 = player.global_position + Vector2(enemy.station.x * enemy.data.waiting_distance, enemy.station.y)
+	var distance: float = enemy.data.waiting_distance + enemy.station.y
+	var goal: Vector2 = player.global_position + Vector2(enemy.station.x * distance, 0.0)
 	if goal.x < bounds.position.x or goal.x > bounds.end.x:
-		goal.x = player.global_position.x - enemy.station.x * enemy.data.waiting_distance
-	goal.y = clampf(goal.y, bounds.position.y, bounds.end.y)
+		goal.x = player.global_position.x - enemy.station.x * distance
 	return goal
 
 
@@ -173,8 +174,7 @@ func _get_spawn_point(index: int, in_view: bool) -> Vector2:
 		side = -side
 		x = centre + side * distance
 	x += side * floorf(index / 2.0) * SPAWN_SPREAD
-	var y: float = lerpf(bounds.position.y + 40.0, bounds.end.y - 40.0, fmod(0.5 + index * 0.37, 1.0))
-	return Vector2(clampf(x, limits.x, limits.y), y)
+	return Vector2(clampf(x, limits.x, limits.y), Ledge.PLANE_Y)
 
 
 func _on_defeated(enemy: Enemy) -> void:

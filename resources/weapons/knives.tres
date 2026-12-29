@@ -3,36 +3,122 @@
 [ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1_a6k78"]
 [ext_resource type="Script" path="res://scripts/weapons/melee_weapon_data.gd" id="2_yyygk"]
 
+[sub_resource type="Resource" id="Resource_a6k78"]
+script = ExtResource("1_a6k78")
+animation = &"n_air1"
+startup = 0.03
+active = 0.06
+recovery = 0.06
+damage = 0.8
+knockback = 90.0
+low = -60.0
+high = 250.0
+lunge = 0.0
+air_lift = 190.0
+
+[sub_resource type="Resource" id="Resource_yyygk"]
+script = ExtResource("1_a6k78")
+animation = &"n_air2"
+startup = 0.03
+active = 0.06
+recovery = 0.06
+damage = 0.8
+knockback = 90.0
+low = -60.0
+high = 250.0
+lunge = 0.0
+air_lift = 190.0
+
 [sub_resource type="Resource" id="Resource_vxhq8"]
 script = ExtResource("1_a6k78")
-animation = &"thrust"
+animation = &"n_air3"
+startup = 0.04
+active = 0.07
+recovery = 0.08
+knockback = 90.0
+low = -60.0
+high = 250.0
+lunge = 0.0
+air_lift = 190.0
+
+[sub_resource type="Resource" id="Resource_1khd1"]
+script = ExtResource("1_a6k78")
+animation = &"n_air4"
+startup = 0.04
+active = 0.22
+recovery = 0.1
+damage = 0.5
+knockback = 90.0
+max_hits_per_target = 3
+hit_interval = 0.07
+low = -60.0
+high = 250.0
+both_sides = true
+lunge = 0.0
+air_lift = 190.0
+
+[sub_resource type="Resource" id="Resource_lid0d"]
+script = ExtResource("1_a6k78")
+animation = &"n_dive"
 kind = 1
-startup = 0.07
-active = 0.3
+startup = 0.06
+active = 0.4
 recovery = 0.08
 damage = 1.7
 stagger = 1.8
 knockback = 380.0
-plunge_speed = 1200.0
+knocks_down = true
+slams = true
+hits_downed = true
+low = -90.0
+high = 230.0
+plunge_speed = 1450.0
 
-[sub_resource type="Resource" id="Resource_1khd1"]
+[sub_resource type="Resource" id="Resource_1wmov"]
 script = ExtResource("1_a6k78")
+animation = &"n_back"
 startup = 0.03
-active = 0.12
-recovery = 0.08
-damage = 1.1
+active = 0.06
+recovery = 0.12
+damage = 1.2
+stagger = 1.8
+knockback = 90.0
 
-[sub_resource type="Resource" id="Resource_lid0d"]
+[sub_resource type="Resource" id="Resource_q2qya"]
+script = ExtResource("1_a6k78")
+animation = &"n_flurry"
+startup = 0.05
+active = 0.4
+recovery = 0.14
+damage = 0.45
+knockback = 30.0
+max_hits_per_target = 6
+hit_interval = 0.06
+lunge = 120.0
+
+[sub_resource type="Resource" id="Resource_kv5gi"]
+script = ExtResource("1_a6k78")
+animation = &"spin"
+startup = 0.05
+active = 0.2
+recovery = 0.14
+damage = 0.8
+knockback = 150.0
+max_hits_per_target = 2
+both_sides = true
+
+[sub_resource type="Resource" id="Resource_13nnx"]
 script = ExtResource("1_a6k78")
 animation = &"finish_knives"
 kind = 1
 active = 0.34
-recovery = 0.26
+recovery = 0.24
 damage = 0.9
 stagger = 1.8
 knockback = 120.0
 max_hits_per_target = 4
 hit_interval = 0.08
+both_sides = true
 
 [sub_resource type="Resource" id="Resource_xby3t"]
 script = ExtResource("1_a6k78")
@@ -41,6 +127,31 @@ startup = 0.03
 recovery = 0.14
 damage = 1.5
 lunge = 820.0
+
+[sub_resource type="Resource" id="Resource_b3l1n"]
+script = ExtResource("1_a6k78")
+animation = &"n_bloom"
+kind = 1
+startup = 0.09
+active = 0.09
+recovery = 0.22
+damage = 2.2
+stagger = 2.4
+knockback = 380.0
+reach = 1.2
+both_sides = true
+
+[sub_resource type="Resource" id="Resource_gut8x"]
+script = ExtResource("1_a6k78")
+animation = &"n_scissor"
+kind = 1
+active = 0.1
+recovery = 0.24
+damage = 2.0
+stagger = 1.8
+knockback = 120.0
+launch = 1100.0
+high = 300.0
 
 [sub_resource type="Resource" id="Resource_aon65"]
 script = ExtResource("1_a6k78")
@@ -61,80 +172,124 @@ high = 320.0
 both_sides = true
 lunge = 0.0
 
-[sub_resource type="Resource" id="Resource_1wmov"]
-script = ExtResource("1_a6k78")
-animation = &"thrust"
-kind = 1
-startup = 0.1
-active = 0.06
-recovery = 0.2
-damage = 1.8
-stagger = 1.8
-knockback = 240.0
-lunge = 560.0
-
-[sub_resource type="Resource" id="Resource_q2qya"]
-script = ExtResource("1_a6k78")
-animation = &"slash_up"
-kind = 1
-startup = 0.09
-active = 0.07
-recovery = 0.22
-damage = 1.8
-stagger = 1.8
-knockback = 300.0
-
-[sub_resource type="Resource" id="Resource_kv5gi"]
-script = ExtResource("1_a6k78")
-animation = &"stab_a"
-startup = 0.04
-active = 0.05
-recovery = 0.1
-knockback = 70.0
-
-[sub_resource type="Resource" id="Resource_13nnx"]
-script = ExtResource("1_a6k78")
-animation = &"stab_b"
-startup = 0.04
-active = 0.05
-recovery = 0.1
-knockback = 70.0
-
-[sub_resource type="Resource" id="Resource_b3l1n"]
-script = ExtResource("1_a6k78")
-startup = 0.04
-active = 0.05
-recovery = 0.11
-damage = 1.1
-knockback = 70.0
-
-[sub_resource type="Resource" id="Resource_gut8x"]
-script = ExtResource("1_a6k78")
-animation = &"stab_a"
-startup = 0.04
-active = 0.05
-recovery = 0.1
-knockback = 70.0
-
 [sub_resource type="Resource" id="Resource_h8u5s"]
 script = ExtResource("1_a6k78")
-animation = &"slash_b"
-startup = 0.04
-active = 0.05
-recovery = 0.11
-damage = 1.1
-knockback = 70.0
+animation = &"n_pin"
+kind = 1
+active = 0.07
+damage = 1.6
+stagger = 1.8
+knockback = 20.0
+hits_downed = true
+low = -20.0
+high = 160.0
+lunge = 320.0
 
 [sub_resource type="Resource" id="Resource_ib27v"]
 script = ExtResource("1_a6k78")
-animation = &"spin"
-startup = 0.05
-active = 0.14
-recovery = 0.16
+animation = &"thrust"
+kind = 1
+startup = 0.09
+damage = 1.7
+stagger = 1.8
+knockback = 380.0
+lunge = 640.0
+
+[sub_resource type="Resource" id="Resource_dpv57"]
+script = ExtResource("1_a6k78")
+animation = &"n_kick"
+kind = 1
+startup = 0.09
+recovery = 0.2
+damage = 1.5
+stagger = 2.4
+knockback = 460.0
+reach = 1.2
+
+[sub_resource type="Resource" id="Resource_n62oc"]
+script = ExtResource("1_a6k78")
+animation = &"n_rise"
+kind = 1
+startup = 0.09
+active = 0.12
+recovery = 0.2
+damage = 1.2
+stagger = 2.6
+knockback = 90.0
+launch = 1140.0
+high = 300.0
+
+[sub_resource type="Resource" id="Resource_fodx5"]
+script = ExtResource("1_a6k78")
+animation = &"stab_a"
+startup = 0.035
+active = 0.05
+recovery = 0.08
+damage = 0.85
+knockback = 70.0
+lunge = 260.0
+
+[sub_resource type="Resource" id="Resource_4si4x"]
+script = ExtResource("1_a6k78")
+animation = &"stab_b"
+startup = 0.035
+active = 0.05
+recovery = 0.08
+damage = 0.85
+knockback = 70.0
+lunge = 260.0
+
+[sub_resource type="Resource" id="Resource_as7xp"]
+script = ExtResource("1_a6k78")
+animation = &"n_cross"
+startup = 0.045
+active = 0.06
+recovery = 0.1
+damage = 1.1
+knockback = 90.0
+
+[sub_resource type="Resource" id="Resource_yfmx4"]
+script = ExtResource("1_a6k78")
+animation = &"n_elbow"
+startup = 0.04
+active = 0.06
+recovery = 0.1
 damage = 0.8
-max_hits_per_target = 2
-hit_interval = 0.07
-both_sides = true
+stagger = 1.8
+knockback = 120.0
+
+[sub_resource type="Resource" id="Resource_fp21n"]
+script = ExtResource("1_a6k78")
+animation = &"n_upper"
+startup = 0.045
+active = 0.06
+recovery = 0.1
+knockback = 80.0
+
+[sub_resource type="Resource" id="Resource_t2uda"]
+script = ExtResource("1_a6k78")
+animation = &"n_kick"
+startup = 0.06
+active = 0.07
+recovery = 0.14
+damage = 1.2
+stagger = 2.0
+knockback = 340.0
+reach = 1.2
+
+[sub_resource type="Resource" id="Resource_or6o5"]
+script = ExtResource("1_a6k78")
+animation = &"n_low"
+startup = 0.05
+active = 0.1
+recovery = 0.14
+damage = 0.9
+stagger = 1.9
+knockback = 150.0
+hits_downed = true
+low = -20.0
+high = 100.0
+lunge = 560.0
 
 [resource]
 script = ExtResource("2_yyygk")
@@ -144,11 +299,18 @@ color = Color(0.7, 0.95, 0.8, 1)
 attack_speed = 100.0
 attack_range = 35.0
 stagger = 45.0
-light_combo = Array[ExtResource("1_a6k78")]([SubResource("Resource_kv5gi"), SubResource("Resource_13nnx"), SubResource("Resource_b3l1n"), SubResource("Resource_gut8x"), SubResource("Resource_h8u5s"), SubResource("Resource_ib27v")])
-heavy_combo = Array[ExtResource("1_a6k78")]([SubResource("Resource_1wmov"), SubResource("Resource_q2qya")])
-combo_finisher = SubResource("Resource_lid0d")
-air_light = SubResource("Resource_1khd1")
-air_heavy = SubResource("Resource_vxhq8")
+light_combo = Array[ExtResource("1_a6k78")]([SubResource("Resource_fodx5"), SubResource("Resource_4si4x"), SubResource("Resource_as7xp"), SubResource("Resource_yfmx4"), SubResource("Resource_fp21n"), SubResource("Resource_t2uda")])
+heavy_combo = Array[ExtResource("1_a6k78")]([SubResource("Resource_ib27v"), SubResource("Resource_dpv57")])
+combo_finisher = SubResource("Resource_13nnx")
+air_light = SubResource("Resource_a6k78")
+air_heavy = SubResource("Resource_lid0d")
 dodge_attack = SubResource("Resource_xby3t")
 fury_attack = SubResource("Resource_aon65")
+combo_extensions = Array[ExtResource("1_a6k78")]([SubResource("Resource_q2qya"), SubResource("Resource_kv5gi")])
+enders = Array[ExtResource("1_a6k78")]([SubResource("Resource_b3l1n"), SubResource("Resource_gut8x")])
+launcher = SubResource("Resource_n62oc")
+low_attack = SubResource("Resource_or6o5")
+ground_attack = SubResource("Resource_h8u5s")
+back_attack = SubResource("Resource_1wmov")
+air_combo = Array[ExtResource("1_a6k78")]([SubResource("Resource_a6k78"), SubResource("Resource_yyygk"), SubResource("Resource_vxhq8"), SubResource("Resource_1khd1")])
 armour_damage = 8.0

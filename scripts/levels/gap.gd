@@ -38,7 +38,7 @@ func _physics_process(delta: float) -> void:
 ## Solid ground on the side nearest to `x`.
 func get_return_point(x: float) -> Vector2:
 	var side: float = -1.0 if x < position.x else 1.0
-	return Vector2(position.x + side * (width * 0.5 + RETURN_DISTANCE), 830.0)
+	return Vector2(position.x + side * (width * 0.5 + RETURN_DISTANCE), Ledge.PLANE_Y)
 
 
 func _draw() -> void:

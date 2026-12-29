@@ -134,8 +134,11 @@ func _test_reload() -> void:
 
 func _test_aiming() -> void:
 	var targeting: Targeting = combat.targeting
-	await setup(boss, 500, 150)
-	check(targeting.get_shot_direction(1200.0).y > 0.1, "shots bend gently toward a target in front")
+	await setup(boss, 500)
+	boss.height = 180.0
+	boss.hurtbox.elevation = 180.0
+	check(targeting.get_shot_direction(1200.0).y < -0.1, "shots bend gently toward someone higher up")
+	boss.height = 0.0
 	await setup(boss, -400)
 	check(targeting.get_shot_direction(1200.0) == Vector2.RIGHT, "but never turn him around")
 	await tap_button(JOY_BUTTON_RIGHT_STICK)
@@ -178,7 +181,7 @@ func _test_touch() -> void:
 	await frames(3)
 	await _tap(&"attack_light")
 	await wait_for(&"Ground")
-	check(is_equal_approx(lost(boss), 15.0), "touch: light attack hits")
+	check(is_equal_approx(lost(boss), 15.0 * combat.loadout.melee.light_combo[0].damage), "touch: light attack hits")
 	for expected: StringName in [&"axe", &"knives", &"katana"]:
 		await _tap(&"switch_melee")
 		check(combat.loadout.melee.id == expected, "touch: switches to %s" % expected)

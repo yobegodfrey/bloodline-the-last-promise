@@ -102,13 +102,20 @@ func _test_every_move() -> void:
 			check(player.combat.health.current < player.combat.health.maximum, "%s: hits someone who stands still" % name_text)
 			check(enemy.state == Enemy.State.ENGAGE and not enemy.attack.hitbox.is_open, "%s: ends cleanly" % name_text)
 			check(not enemy in director.attackers, "%s: gives its turn back" % name_text)
-			# The same move against someone who simply steps aside in depth.
+			if move.kind == EnemyMove.Kind.SHOT:
+				check(move.can_parry, "%s: the bullet can be sent back" % name_text)
+				continue
+			# The same move against someone who rolls through at the last moment.
 			enemy = await place(id, Vector2(distance, 0), 0)
 			enemy.attack.start(move)
-			await frames(int(enemy.attack.warning_time * 60.0 * 0.8))
-			player.position.y += move.attack.depth_reach + 45.0
-			await frames(70)
-			check(player.combat.health.current == player.combat.health.maximum, "%s: can be sidestepped" % name_text)
+			var travel: float = maxf(distance - move.reach, 0.0) / maxf(move.attack.lunge, 1.0) if move.kind == EnemyMove.Kind.CHARGE else 0.0
+			await frames(maxi(int((enemy.attack.warning_time + travel - 0.07) * 60.0), 1))
+			player.state_machine.change_to(&"Dodge")
+			var is_safe: bool = true
+			for i: int in 20:
+				await get_tree().physics_frame
+				is_safe = is_safe and player.combat.health.current == player.combat.health.maximum
+			check(is_safe, "%s: can be dodged" % name_text)
 
 
 func _test_reactions() -> void:
@@ -132,7 +139,7 @@ func _test_reactions() -> void:
 	check(enemy.attack.move == null and enemy.brain.chosen == null, "stagger cancels his attack and his plan")
 	strike(enemy, 500.0)
 	check(enemy.state == Enemy.State.DEAD and not enemy in director.enemies, "he dies and leaves the group")
-	await frames(90)
+	await frames(130)
 	check(not is_instance_valid(enemy), "and is removed")
 
 	enemy = await place("bruiser")
@@ -188,7 +195,7 @@ func _test_defence() -> void:
 	check(blocks > 50 and blocks < 135, "elites block sometimes (%d of 300)" % blocks)
 	enemy.face_player()
 	enemy.change_state(Enemy.State.BLOCK)
-	check(strike(enemy, 5.0) == Hurtbox.Result.BLOCKED and enemy.health.current == 115.0, "a block stops light hits")
+	check(strike(enemy, 5.0) == Hurtbox.Result.BLOCKED and enemy.health.current == enemy.health.maximum, "a block stops light hits")
 	check(strike(enemy, 5.0, 40.0, {"kind": HitData.Kind.HEAVY}) == Hurtbox.Result.HIT, "a heavy attack breaks it")
 	check(enemy.state == Enemy.State.STAGGER, "and leaves him open")
 	await frames(45)
@@ -300,7 +307,7 @@ func _test_spacing() -> void:
 	var walker: Enemy = await place("street_fighter", Vector2(900, 0))
 	walker.station = Vector2(1, 0)
 	await frames(300)
-	check(walker.position.x < crate.position.x, "enemies walk around a crate")
+	check(walker.position.x < crate.position.x and walker.is_grounded(), "enemies climb over a crate")
 	crate.position = home
 	await frames(2)
 

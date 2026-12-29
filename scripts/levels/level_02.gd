@@ -50,7 +50,7 @@ func _play_ambush(is_loading: bool) -> void:
 	hud.set_objective("Find someone who saw the van")
 	await reach(7000.0)
 	await talk("ambush")
-	hud.show_hint("Crates stop bullets. Shoot the red barrel when they stand near it", 11.0)
+	hud.show_hint("Climb onto crates to get above them. Shoot the red barrel when they stand near it", 11.0)
 	await fight_wave("ambush")
 	await use($Actors/AskWitness)
 	await talk("witness")

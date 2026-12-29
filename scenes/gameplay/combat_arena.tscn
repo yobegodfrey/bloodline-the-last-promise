@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://scripts/audio/combat_sounds.gd" id="12"]
 [ext_resource type="Script" path="res://scripts/combat/combat_debug_draw.gd" id="13"]
 [ext_resource type="Script" path="res://scripts/art/prop_art.gd" id="20"]
+[ext_resource type="Script" path="res://scripts/levels/ledge.gd" id="ledge"]
 
 [sub_resource type="RectangleShape2D" id="long_wall"]
 size = Vector2(5600, 40)
@@ -97,26 +98,31 @@ shape = SubResource("end_wall")
 y_sort_enabled = true
 
 [node name="Player" parent="Actors" instance=ExtResource("2")]
-position = Vector2(500, 820)
+position = Vector2(500, 860)
 
-[node name="CrateA" type="StaticBody2D" parent="Actors"]
-position = Vector2(3300, 700)
-collision_mask = 0
+[node name="CrateA" type="Node2D" parent="Actors"]
+position = Vector2(3300, 858)
+script = ExtResource("ledge")
+kind = &"crate"
+width = 180.0
+height = 130.0
+is_solid = true
 
-[node name="Shape" type="CollisionShape2D" parent="Actors/CrateA"]
-shape = SubResource("crate")
-
-[node name="Look" type="Node2D" parent="Actors/CrateA"]
-script = ExtResource("20")
-kind = "crate"
+[node name="Scaffold" type="Node2D" parent="Actors"]
+position = Vector2(800, 858)
+script = ExtResource("ledge")
+kind = &"scaffold"
+width = 420.0
+height = 168.0
+is_solid = false
 
 [node name="Plain" parent="Actors" node_paths=PackedStringArray("player") instance=ExtResource("7")]
-position = Vector2(1150, 820)
+position = Vector2(1150, 860)
 title = "Plain"
 player = NodePath("../Player")
 
 [node name="Armoured" parent="Actors" node_paths=PackedStringArray("player") instance=ExtResource("7")]
-position = Vector2(1650, 740)
+position = Vector2(1650, 860)
 title = "Armoured"
 color = Color(0.45, 0.5, 0.6, 1)
 player = NodePath("../Player")
@@ -131,7 +137,7 @@ color = Color(0.55, 0.3, 0.5, 1)
 player = NodePath("../Player")
 
 [node name="Boss" parent="Actors" node_paths=PackedStringArray("player") instance=ExtResource("7")]
-position = Vector2(2800, 820)
+position = Vector2(2800, 860)
 title = "Boss"
 color = Color(0.25, 0.3, 0.45, 1)
 poise = 120.0
@@ -145,22 +151,22 @@ is_boss = true
 fury_damage_scale = 0.45
 
 [node name="BarrelA" parent="Actors" instance=ExtResource("8")]
-position = Vector2(1400, 960)
+position = Vector2(3000, 857)
 respawn_time = 6.0
 
 [node name="BarrelB" parent="Actors" instance=ExtResource("8")]
-position = Vector2(2500, 700)
+position = Vector2(3500, 857)
 respawn_time = 6.0
 
 [node name="Ammo" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(250, 700)
+position = Vector2(250, 884)
 script = ExtResource("9")
 kind = 0
 respawn_time = 8.0
 player = NodePath("../Player")
 
 [node name="Medkit" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(250, 940)
+position = Vector2(250, 884)
 script = ExtResource("9")
 kind = 1
 respawn_time = 8.0

@@ -1,0 +1,105 @@
+class_name SwingArt
+extends RefCounted
+## How Mabullet's body moves in each attack. Every entry is
+## [weapon angle at the start, at the end, body at the start, body at the end]. An angle of 0 points forward, negative points up.
+
+const MOVES: Dictionary = {
+	# Shared by several weapons.
+	&"slash_a": [-2.2, 0.9, {}, {}],
+	&"slash_b": [1.1, -1.6, {}, {}],
+	&"slash_up": [1.4, -2.0, {"drop": 26.0}, {"drop": 2.0, "lean": -0.05}],
+	&"overhead": [-2.9, 1.0, {"lean": -0.25, "drop": 2.0}, {"lean": 0.5, "drop": 24.0}],
+	&"thrust": [-0.1, 0.0, {}, {}],
+	&"stab_a": [0.15, 0.0, {}, {}],
+	&"stab_b": [-0.35, -0.1, {}, {}],
+	&"spin": [-1.5, 11.0, {}, {}],
+	&"fury": [-1.5, 36.0, {}, {}],
+	# Katana: long lines, low and exact.
+	&"k_cross": [-2.6, 1.2, {"lean": -0.2, "drop": 6.0}, {"lean": 0.42, "drop": 30.0, "leg_f": 1.05, "knee_f": 1.2}],
+	&"k_drag": [0.35, -0.55, {"lean": 0.55, "drop": 38.0, "leg_f": 1.1, "knee_f": 1.4}, {"lean": 0.3, "drop": 24.0, "leg_f": 1.1, "knee_f": 1.0, "leg_b": -1.0}],
+	&"k_flurry": [-1.8, 17.5, {"drop": 20.0}, {"drop": 20.0, "lean": 0.3}],
+	&"k_iai": [2.7, -0.7, {"lean": 0.6, "drop": 40.0, "leg_f": 1.1, "knee_f": 1.5, "leg_b": -0.9}, {"lean": 0.1, "drop": 14.0, "leg_f": 1.0, "leg_b": -0.9}],
+	&"k_rise": [1.9, -2.3, {"lean": 0.5, "drop": 44.0, "leg_f": 1.1, "knee_f": 1.8}, {"lean": -0.35, "drop": -8.0, "leg_f": 0.3, "knee_f": 0.05, "leg_b": -0.35}],
+	&"k_low": [-0.6, 1.3, {"lean": 0.5, "drop": 46.0, "leg_f": 1.3, "knee_f": 2.0, "leg_b": -0.6, "knee_b": 1.5}, {"lean": 0.62, "drop": 50.0, "leg_f": 1.3, "knee_f": 2.1, "leg_b": -0.7, "knee_b": 1.6}],
+	&"k_back": [2.4, -0.6, {"lean": -0.3, "drop": 18.0}, {"lean": 0.4, "drop": 20.0}],
+	&"k_pin": [-1.2, 1.45, {"lean": -0.1, "drop": 0.0, "arm_f": 2.7, "elbow_f": 0.6}, {"lean": 0.55, "drop": 36.0, "arm_f": 0.75, "elbow_f": 0.1, "leg_f": 0.9, "knee_f": 1.2}],
+	&"k_air1": [-2.0, 0.8, {"lean": -0.2, "leg_f": 0.9, "knee_f": 1.4, "leg_b": 0.1, "knee_b": 1.6}, {"lean": 0.35, "leg_f": 0.3, "knee_f": 0.6, "leg_b": -0.6, "knee_b": 0.6}],
+	&"k_air2": [1.2, -1.9, {"lean": 0.35, "leg_f": 1.2, "knee_f": 1.8, "leg_b": 0.4, "knee_b": 1.7}, {"lean": -0.25, "leg_f": 0.4, "knee_f": 0.4, "leg_b": -0.5}],
+	&"k_air3": [-1.5, 11.0, {"leg_f": 1.2, "knee_f": 2.0, "leg_b": 0.8, "knee_b": 2.0}, {"leg_f": 1.2, "knee_f": 2.0, "leg_b": 0.8, "knee_b": 2.0}],
+	&"k_slam": [-2.8, 1.25, {"lean": -0.4, "leg_f": 1.3, "knee_f": 2.1, "leg_b": 0.7, "knee_b": 2.1}, {"lean": 0.75, "leg_f": 0.5, "knee_f": 0.4, "leg_b": -0.7, "knee_b": 0.9}],
+	&"finish_katana": [-1.5, 11.0, {"drop": 34.0, "leg_f": 1.15, "knee_f": 1.3, "leg_b": -1.0, "knee_b": 0.1, "lean": 0.4}, {"drop": 34.0, "leg_f": 1.15, "knee_f": 1.3, "leg_b": -1.0, "knee_b": 0.1, "lean": 0.4}],
+	&"k_sweep": [2.2, -4.0, {"lean": 0.4, "drop": 38.0, "leg_f": 1.2, "knee_f": 1.7}, {"lean": 0.1, "drop": 28.0, "leg_f": 1.2, "knee_f": 1.4, "leg_b": -0.9}],
+	&"k_moon": [2.0, -4.2, {"lean": 0.5, "drop": 44.0, "leg_f": 1.1, "knee_f": 1.8}, {"lean": -0.45, "drop": -10.0, "root_y": -26.0, "leg_f": 0.6, "knee_f": 0.9, "leg_b": -0.2}],
+	&"master_katana": [-3.0, 1.2, {"lean": -0.3, "drop": 0.0}, {"lean": 0.6, "drop": 32.0}],
+	# Axe: the weight leads and the body follows.
+	&"x_hew": [-2.9, 1.3, {"lean": -0.45, "drop": -4.0, "leg_b": -0.6}, {"lean": 0.7, "drop": 40.0, "leg_f": 1.0, "knee_f": 1.4}],
+	&"x_back": [1.5, -2.2, {"lean": 0.55, "drop": 30.0}, {"lean": -0.25, "drop": 4.0}],
+	&"x_barge": [-2.4, -2.2, {"lean": 0.2, "arm_f": 0.8, "elbow_f": 2.0}, {"lean": 0.8, "drop": 26.0, "arm_f": 0.9, "elbow_f": 2.0, "arm_b": 0.2, "elbow_b": 1.9, "leg_f": 1.1, "knee_f": 0.9, "leg_b": -1.0}],
+	&"x_wind": [-1.5, 11.0, {"lean": 0.15, "drop": 22.0}, {"lean": 0.25, "drop": 22.0}],
+	&"x_quake": [-3.2, 1.5, {"lean": -0.5, "drop": -8.0, "root_y": -30.0, "leg_f": 1.0, "knee_f": 1.6}, {"lean": 0.95, "drop": 52.0, "leg_f": 1.2, "knee_f": 1.9}],
+	&"x_rise": [2.3, -2.6, {"lean": 0.7, "drop": 42.0, "leg_f": 1.0, "knee_f": 1.6}, {"lean": -0.5, "drop": -8.0, "leg_f": 0.4, "leg_b": -0.5}],
+	&"x_low": [-1.0, 1.5, {"lean": 0.5, "drop": 44.0, "leg_f": 1.2, "knee_f": 1.9}, {"lean": 0.7, "drop": 48.0, "leg_f": 1.2, "knee_f": 2.0, "leg_b": -0.7}],
+	&"x_butt": [-2.8, -3.3, {"lean": 0.3, "arm_f": 1.2, "elbow_f": 1.7}, {"lean": 0.1, "arm_f": 1.7, "elbow_f": 0.2, "leg_f": 0.7}],
+	&"x_split": [-3.0, 1.4, {"lean": -0.35, "drop": -4.0}, {"lean": 0.9, "drop": 46.0, "leg_f": 1.1, "knee_f": 1.7}],
+	&"x_air1": [-2.6, 1.0, {"lean": -0.35, "leg_f": 1.0, "knee_f": 1.6, "leg_b": 0.3, "knee_b": 1.8}, {"lean": 0.6, "leg_f": 0.3, "knee_f": 0.7, "leg_b": -0.5, "knee_b": 0.8}],
+	&"x_air2": [-1.5, 5.0, {"leg_f": 1.1, "knee_f": 1.9, "leg_b": 0.6, "knee_b": 1.9}, {"leg_f": 1.1, "knee_f": 1.9, "leg_b": 0.6, "knee_b": 1.9}],
+	&"x_slam": [-3.2, 1.4, {"lean": -0.6, "leg_f": 1.2, "knee_f": 2.0, "leg_b": 0.8, "knee_b": 2.2}, {"lean": 1.0, "leg_f": 0.7, "knee_f": 0.6, "leg_b": -0.4, "knee_b": 1.2}],
+	&"finish_axe": [1.9, -2.4, {"drop": 44.0, "leg_f": 1.2, "knee_f": 1.7, "lean": 0.75}, {"drop": -6.0, "leg_f": 0.3, "knee_f": 0.1, "lean": -0.3}],
+	&"x_sweep": [-3.4, 3.2, {"lean": 0.1, "drop": 24.0, "leg_f": 1.0, "knee_f": 1.1, "leg_b": -0.8}, {"lean": 0.35, "drop": 34.0, "leg_f": 1.1, "knee_f": 1.4, "leg_b": -0.9}],
+	&"x_meteor": [-3.6, 1.5, {"lean": -0.6, "root_y": -70.0, "drop": 0.0, "leg_f": 1.1, "knee_f": 1.9, "leg_b": 0.5, "knee_b": 1.9}, {"lean": 1.0, "root_y": 0.0, "drop": 54.0, "leg_f": 1.2, "knee_f": 2.0}],
+	&"master_axe": [-3.1, 1.3, {"lean": -0.45, "drop": 0.0}, {"lean": 0.85, "drop": 44.0}],
+	# Knives: close, quick, with elbows, knees and feet in between.
+	&"n_cross": [-0.9, 0.7, {"arm_b": 2.4, "elbow_b": 0.4, "lean": -0.05}, {"arm_b": 0.7, "elbow_b": 0.1, "lean": 0.4, "drop": 22.0}],
+	&"n_upper": [0.9, -1.5, {"drop": 34.0, "lean": 0.45, "arm_b": -0.4}, {"drop": 0.0, "lean": -0.1, "arm_b": 0.4, "elbow_b": 1.6}],
+	&"n_elbow": [1.6, 1.9, {"arm_f": 0.4, "elbow_f": 2.2, "lean": 0.0}, {"arm_f": 1.5, "elbow_f": 2.2, "lean": 0.42, "drop": 20.0, "leg_f": 0.9, "knee_f": 0.9}],
+	&"n_kick": [0.6, 0.9, {"lean": 0.1, "leg_f": 1.3, "knee_f": 2.0, "arm_f": 0.7, "elbow_f": 1.6}, {"lean": -0.55, "head": 0.4, "leg_f": 1.72, "knee_f": 0.0, "leg_b": -0.1, "knee_b": 0.2, "arm_f": -0.3, "elbow_f": 1.2, "arm_b": 0.9, "elbow_b": 1.2, "drop": 2.0}],
+	&"n_flurry": [-0.3, 0.3, {"drop": 20.0, "lean": 0.42}, {"drop": 20.0, "lean": 0.42}],
+	&"n_rise": [0.6, 0.6, {"drop": 40.0, "lean": 0.4, "leg_f": 0.6, "knee_f": 1.8}, {"root": -5.6, "root_y": -66.0, "lean": -0.2, "leg_f": 1.9, "knee_f": 0.0, "leg_b": 0.4, "knee_b": 1.4, "arm_f": 0.4, "arm_b": 0.2}],
+	&"n_low": [0.5, 0.4, {"drop": 52.0, "lean": -0.3, "leg_f": 1.4, "knee_f": 1.6}, {"drop": 62.0, "lean": -0.75, "head": 0.6, "leg_f": 1.55, "knee_f": 0.0, "leg_b": 0.7, "knee_b": 2.2, "arm_b": -0.9, "elbow_b": 0.2}],
+	&"n_back": [2.9, 2.6, {"arm_f": 0.9, "elbow_f": 1.4, "lean": 0.1}, {"arm_f": 1.3, "elbow_f": 0.1, "lean": 0.35, "drop": 20.0, "arm_b": 1.0, "elbow_b": 0.2}],
+	&"n_pin": [0.9, 1.4, {"lean": 0.1, "drop": 10.0, "arm_f": 2.6, "elbow_f": 0.4, "arm_b": 2.4, "elbow_b": 0.4}, {"lean": 0.85, "drop": 58.0, "leg_f": 1.4, "knee_f": 2.3, "leg_b": 0.0, "knee_b": 2.0, "arm_f": 0.7, "elbow_f": 0.1, "arm_b": 0.9, "elbow_b": 0.1}],
+	&"n_air1": [0.2, 0.0, {"leg_f": 1.1, "knee_f": 1.8, "leg_b": 0.4, "knee_b": 1.8, "arm_f": 0.4, "elbow_f": 1.8}, {"leg_f": 0.5, "knee_f": 0.9, "leg_b": -0.4, "arm_f": 1.6, "elbow_f": 0.0}],
+	&"n_air2": [-0.3, -0.1, {"leg_f": 1.1, "knee_f": 1.8, "leg_b": 0.4, "arm_b": 0.3, "elbow_b": 1.8}, {"leg_f": 0.6, "knee_f": 1.0, "leg_b": -0.4, "arm_f": 0.3, "elbow_f": 1.7, "arm_b": 1.7, "elbow_b": 0.0}],
+	&"n_air3": [0.5, 0.8, {"lean": 0.2, "leg_f": 1.3, "knee_f": 2.0}, {"lean": -0.7, "leg_f": 1.75, "knee_f": 0.0, "leg_b": 0.3, "knee_b": 1.6}],
+	&"n_air4": [-1.5, 17.3, {"leg_f": 1.2, "knee_f": 2.1, "leg_b": 0.9, "knee_b": 2.1}, {"leg_f": 1.2, "knee_f": 2.1, "leg_b": 0.9, "knee_b": 2.1}],
+	&"n_dive": [1.2, 1.3, {"lean": -0.2, "leg_f": 1.2, "knee_f": 2.0, "arm_f": 2.8, "arm_b": 2.7}, {"root": 0.5, "lean": 0.9, "leg_f": 0.1, "knee_f": 0.5, "leg_b": -0.4, "knee_b": 0.8, "arm_f": 1.2, "elbow_f": 0.0, "arm_b": 1.1, "elbow_b": 0.0}],
+	&"finish_knives": [-1.5, 17.3, {"root_y": -20.0, "leg_f": 0.7, "knee_f": 1.5, "leg_b": -0.2, "knee_b": 1.6, "lean": 0.0}, {"root_y": 0.0, "leg_f": 0.7, "knee_f": 1.0, "leg_b": -0.3, "knee_b": 1.0, "lean": 0.1}],
+	&"n_bloom": [-2.4, 0.9, {"arm_b": 3.2, "elbow_b": 0.2, "lean": -0.3, "drop": 0.0}, {"arm_b": -0.9, "elbow_b": 0.1, "lean": 0.35, "drop": 30.0, "leg_f": 1.1, "knee_f": 1.2, "leg_b": -0.9}],
+	&"n_scissor": [1.0, -1.2, {"drop": 46.0, "lean": 0.5, "arm_b": -0.2, "elbow_b": 0.2}, {"drop": -6.0, "root_y": -34.0, "lean": -0.35, "arm_b": 2.6, "elbow_b": 0.0, "leg_f": 1.2, "knee_f": 1.8, "leg_b": 0.0}],
+	&"master_knives": [-2.9, 1.0, {"lean": -0.3, "drop": 0.0}, {"lean": 0.6, "drop": 32.0}],
+}
+## Moves that turn all the way round, so they are not eased.
+const TURNING: Array[StringName] = [&"spin", &"fury", &"finish_katana", &"finish_knives", &"k_flurry", &"k_air3", &"x_wind", &"n_air4", &"k_sweep", &"k_moon", &"x_air2", &"x_sweep"]
+const THRUSTS: Array[StringName] = [&"thrust", &"stab_a", &"stab_b", &"n_air1", &"n_air2"]
+## Moves in which the arms do something of their own instead of carrying the weapon along its arc.
+const FREE_ARMS: Array[StringName] = [&"k_pin", &"x_barge", &"x_butt", &"n_elbow", &"n_kick", &"n_flurry", &"n_rise", &"n_low", &"n_back", &"n_pin", &"n_air1", &"n_air2", &"n_air3", &"n_dive"]
+
+
+static func has_move(animation: StringName) -> bool:
+	return MOVES.has(animation)
+
+
+static func get_angle(animation: StringName, share: float) -> float:
+	return lerpf(MOVES[animation][0], MOVES[animation][1], ease(share, 0.3))
+
+
+static func get_pose(animation: StringName, share: float) -> PackedFloat32Array:
+	var move: Array = MOVES[animation]
+	var angle: float = get_angle(animation, share)
+	var reach: float = sin(share * PI)
+	var base: Dictionary = {
+		"arm_f": PI * 0.5 - angle, "elbow_f": 0.0, "weapon": angle, "lean": 0.22, "leg_f": 0.75, "knee_f": 0.7, "leg_b": -0.75, "knee_b": 0.15,
+		"arm_b": -0.6, "elbow_b": 0.9, "drop": 14.0,
+	}
+	if animation in THRUSTS:
+		base.merge({"elbow_f": (1.0 - reach) * 1.4, "arm_f": PI * 0.5 - angle - (1.0 - reach) * 1.0, "lean": 0.12 + reach * 0.25}, true)
+	elif animation in TURNING:
+		base.merge({"lean": sin(angle) * 0.2, "leg_f": 0.6, "leg_b": -0.6}, true)
+	elif animation == &"n_flurry":
+		var beat: float = sin(share * PI * 9.0)
+		base.merge({"arm_f": 0.9 + beat * 0.7, "elbow_f": 0.9 - beat * 0.9, "arm_b": 0.9 - beat * 0.7, "elbow_b": 0.9 + beat * 0.9}, true)
+	if String(animation).begins_with("master_"):
+		base.merge({"root_y": -64.0 * reach, "leg_f": 1.0, "knee_f": 1.3 * reach, "leg_b": -0.8}, true)
+	var from: PackedFloat32Array = Pose.make(base.merged(move[2], true))
+	var to: PackedFloat32Array = Pose.make(base.merged(move[3], true))
+	return Pose.blend(from, to, ease(share, 0.35))

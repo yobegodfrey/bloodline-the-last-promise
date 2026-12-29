@@ -60,6 +60,7 @@ script = ExtResource("3_konns")
 id = &"street_fighter"
 display_name = "Street Fighter"
 moves = Array[ExtResource("1_gx0n3")]([SubResource("Resource_f1ho1"), SubResource("Resource_yv05w")])
+health = 112.0
 poise = 20.0
 block_chance = 0.1
 color = Color(0.62, 0.42, 0.28, 1)

@@ -74,6 +74,9 @@ func _draw_status(combat: PlayerCombat, origin: Vector2) -> void:
 			_combo_pop = 1.0
 		var size: int = int(minf(48.0 + combat.combo.count, 72.0) * (1.0 + 0.3 * _combo_pop))
 		_title(origin + Vector2(0, 236), "%d HITS" % combat.combo.count, size, Color(1.0, 0.75, 0.25).lerp(Color(1.0, 0.35, 0.2), minf(combat.combo.count / 25.0, 1.0)))
+		var tier: int = combat.combo.get_tier()
+		if tier > 0:
+			_title(origin + Vector2(4, 284), ComboCounter.NAMES[tier], 32, [Color.WHITE, Color(1.0, 0.8, 0.35), Color(1.0, 0.5, 0.2), Color(1.0, 0.25, 0.2)][tier])
 	_shown_combo = combat.combo.count
 	if combat.has_counter():
 		_title(origin + Vector2(300, 236), "COUNTER!", 44, READY_COLOR)

@@ -44,12 +44,13 @@ func _test_ground_movement() -> void:
 	send_key(KEY_D, false)
 	await frames(15)
 	check(player.velocity.is_zero_approx(), "stops when released")
-	var depth: float = player.position.y
-	send_key(KEY_W, true)
-	await frames(15)
-	send_key(KEY_W, false)
-	check(player.position.y < depth, "up moves deeper into the scene")
-	check(player.facing == 1, "depth movement keeps the facing")
+	var place: Vector2 = player.position
+	for key: Key in [KEY_W, KEY_S]:
+		send_key(key, true)
+		await frames(15)
+		send_key(key, false)
+	check(player.position == place and place.y == Ledge.PLANE_Y, "up and down never leave the line")
+	check(player.facing == 1, "and keep the facing")
 	send_key(KEY_A, true)
 	await frames(10)
 	send_key(KEY_A, false)
@@ -83,7 +84,7 @@ func _test_jump() -> void:
 		await frames(1)
 	check(peak > 150.0 and peak < 220.0, "jump peak is about 190 px, was %d" % peak)
 	check(ticks < 120 and player.height == 0.0, "lands on the ground")
-	check(player.position.is_equal_approx(ground), "jumping does not change ground position")
+	check(is_equal_approx(player.position.x, ground.x), "jumping does not change ground position")
 	await frames(15)
 	check(player.state_machine.current.name == &"Ground", "recovers after landing")
 
@@ -154,25 +155,78 @@ func _test_interaction() -> void:
 
 func _test_collision_and_camera() -> void:
 	var camera: GameCamera = stage.get_node("GameCamera")
-	await _reset(Vector2(1450, 760))
-	send_key(KEY_D, true)
-	await frames(60)
-	check(player.position.x < 1610.0, "a crate blocks the way")
-	send_key(KEY_D, false)
-	await _reset(Vector2(60, 660))
+	await _test_ledges()
+	await _reset(Vector2(60, 860))
 	send_key(KEY_A, true)
-	send_key(KEY_W, true)
 	await frames(60)
-	check(player.position.x >= 30.0 and player.position.y >= 640.0, "walls hold at the far corner")
+	check(player.position.x >= 30.0, "the wall holds at the left end")
 	var half: float = get_viewport().get_visible_rect().size.x * 0.5
 	check(camera.position.x >= half - 0.5, "the camera stops at the left edge")
 	send_key(KEY_A, false)
-	send_key(KEY_W, false)
-	await _reset(Vector2(5300, 1000))
+	await _reset(Vector2(5300, 860))
 	send_key(KEY_D, true)
-	send_key(KEY_S, true)
 	await frames(60)
 	send_key(KEY_D, false)
-	send_key(KEY_S, false)
-	check(player.position.x <= 5400.0 and player.position.y <= 1030.0, "walls hold at the near corner")
+	check(player.position.x <= 5400.0, "and at the right end")
 	check(camera.position.x <= 5400.0 - half + 0.5, "the camera stops at the right edge")
+
+
+## Climbing, jumping up, walking off, dropping through, and never getting stuck.
+func _test_ledges() -> void:
+	# CrateA: 130 high, from 1610 to 1790.
+	await _reset(Vector2(1500, 860))
+	send_key(KEY_D, true)
+	var climbed: bool = false
+	for i: int in 60:
+		climbed = climbed or player.state_machine.current.name == &"Climb"
+		if player.floor_height == 130.0:
+			break
+		await frames(1)
+	check(climbed and player.height == 130.0, "walking against a crate climbs it")
+	check(player.state_machine.current.name == &"Ground", "and he stands on top")
+	await frames(60)
+	send_key(KEY_D, false)
+	check(player.position.x > 1800.0 and player.height == 0.0, "walking on drops off the far side")
+	await _reset(Vector2(1500, 860))
+	send_key(KEY_D, true)
+	await frames(6)
+	send_key(KEY_D, false)
+	await frames(30)
+	check(player.height == 0.0 or player.height == 130.0, "letting go never leaves him hanging")
+	# Scaffold: thin, 168 high, from 2270 to 2730.
+	await _reset(Vector2(2500, 860))
+	await tap_key(KEY_SPACE)
+	await frames(50)
+	check(player.height == 168.0, "a jump lands on a thin platform from below, height %.0f" % player.height)
+	send_key(KEY_S, true)
+	await frames(10)
+	check(player.height == 168.0, "down alone keeps him there")
+	await tap_key(KEY_SPACE)
+	send_key(KEY_S, false)
+	await frames(40)
+	check(player.height == 0.0, "down and jump drops through")
+	# A crate cannot be dropped through.
+	player.respawn(Vector2(1700, 860))
+	player.height = 130.0
+	await frames(3)
+	check(not player.drop_down() and player.height == 130.0, "solid things hold")
+	# Step (130) and then CrateB (250).
+	await _reset(Vector2(2950, 860))
+	send_key(KEY_D, true)
+	await frames(80)
+	check(player.floor_height >= 250.0 or player.position.x > 3420.0, "one step leads to the next, height %.0f at %.0f" % [player.height, player.position.x])
+	send_key(KEY_D, false)
+	# From the tall side a jump is needed first.
+	await _reset(Vector2(3500, 860))
+	send_key(KEY_A, true)
+	await frames(30)
+	check(player.height == 0.0 and player.position.x > 3400.0, "too high to climb from the ground")
+	await tap_key(KEY_SPACE)
+	await frames(50)
+	check(player.floor_height >= 250.0 or player.position.x < 3200.0, "but not after a jump")
+	send_key(KEY_A, false)
+	# Put inside something solid, he is set down beside it.
+	player.respawn(Vector2(3300, 860))
+	await frames(3)
+	check(Ledge.find_wall(player.position.x, player.height) == null, "he never stays inside something solid")
+	await frames(20)

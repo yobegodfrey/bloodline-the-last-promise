@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/managers/interactable.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="6"]
+[ext_resource type="Script" path="res://scripts/levels/ledge.gd" id="ledge"]
 
 [sub_resource type="RectangleShape2D" id="long_wall"]
 size = Vector2(5600, 40)
@@ -92,29 +93,47 @@ shape = SubResource("end_wall")
 y_sort_enabled = true
 
 [node name="Player" parent="Actors" instance=ExtResource("2")]
-position = Vector2(500, 820)
+position = Vector2(500, 860)
 
-[node name="CrateA" type="StaticBody2D" parent="Actors"]
-position = Vector2(1700, 760)
-collision_mask = 0
+[node name="CrateA" type="Node2D" parent="Actors"]
+position = Vector2(1700, 858)
+script = ExtResource("ledge")
+kind = &"crate"
+width = 180.0
+height = 130.0
+is_solid = true
 
-[node name="Shape" type="CollisionShape2D" parent="Actors/CrateA"]
-shape = SubResource("crate")
+[node name="CrateB" type="Node2D" parent="Actors"]
+position = Vector2(3300, 858)
+script = ExtResource("ledge")
+kind = &"crate"
+width = 200.0
+height = 250.0
+is_solid = true
 
-[node name="Look" type="Polygon2D" parent="Actors/CrateA"]
-color = Color(0.5, 0.35, 0.2, 1)
-polygon = PackedVector2Array(-90, -130, 90, -130, 90, 30, -90, 30)
+[node name="Step" type="Node2D" parent="Actors"]
+position = Vector2(3110, 858)
+script = ExtResource("ledge")
+kind = &"crate"
+width = 180.0
+height = 130.0
+is_solid = true
 
-[node name="CrateB" type="StaticBody2D" parent="Actors"]
-position = Vector2(3300, 930)
-collision_mask = 0
+[node name="Scaffold" type="Node2D" parent="Actors"]
+position = Vector2(2500, 858)
+script = ExtResource("ledge")
+kind = &"scaffold"
+width = 460.0
+height = 168.0
+is_solid = false
 
-[node name="Shape" type="CollisionShape2D" parent="Actors/CrateB"]
-shape = SubResource("crate")
-
-[node name="Look" type="Polygon2D" parent="Actors/CrateB"]
-color = Color(0.5, 0.35, 0.2, 1)
-polygon = PackedVector2Array(-90, -130, 90, -130, 90, 30, -90, 30)
+[node name="Pipes" type="Node2D" parent="Actors"]
+position = Vector2(4200, 858)
+script = ExtResource("ledge")
+kind = &"pipes"
+width = 260.0
+height = 84.0
+is_solid = true
 
 [node name="Sign" type="Area2D" parent="Actors"]
 position = Vector2(950, 670)

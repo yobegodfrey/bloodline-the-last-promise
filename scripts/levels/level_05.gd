@@ -6,8 +6,8 @@ const DEPOT: Vector2 = Vector2(16000, 19200)
 const LORRY: Vector2 = Vector2(20000, 22400)
 const WRECK: Vector2 = Vector2(24000, 28800)
 const ARENA: Vector2 = Vector2(24600, 27400)
-const DRUM_TIME: float = 3.4
-const LANES: Array[float] = [720.0, 930.0, 720.0, 930.0]
+## Rare enough to finish a chain between two of them.
+const DRUM_TIME: float = 6.5
 
 var _drum_wait: float = 0.0
 
@@ -29,7 +29,7 @@ func _physics_process(delta: float) -> void:
 	_drum_wait -= delta
 	if _drum_wait <= 0.0:
 		_drum_wait = DRUM_TIME * lerpf(1.0, GameSession.difficulty.cooldown_scale, 0.5)
-		var drum: RollingHazard = send_rolling("drum", [720.0, 830.0, 940.0].pick_random(), true, 430.0)
+		var drum: RollingHazard = send_rolling("drum", true, 430.0)
 		drum.position.x = LORRY.y - 40.0
 		drum.lifetime = 5.2
 
@@ -81,7 +81,7 @@ func _play_lorry(is_loading: bool) -> void:
 	AudioManager.play_ambience(&"engine", -14.0)
 	director.drops_in = true
 	hud.set_objective("Fight your way to the driver")
-	hud.show_hint("Jump the drums, or step out of their lane", 9.0)
+	hud.show_hint("Jump the drums. {jump}, or stand on the crate", 9.0)
 	await fight_wave("lorry_one", LORRY)
 	await talk("lorry")
 	await fight_wave("lorry_two", LORRY)
@@ -100,11 +100,10 @@ func _play_boss(is_loading: bool) -> void:
 	hud.set_objective("Do not let Rico run you down")
 	await reach(25800.0)
 	set_area(ARENA.x, ARENA.y)
-	hud.show_hint("The red lane shows where the car will pass. Change lanes", 10.0)
-	# He drives at Mabullet, always along the lane he is standing in.
+	hud.show_hint("Jump over the car as it comes, or get up on the scaffold", 10.0)
 	for i: int in 4:
 		AudioManager.play(&"tyres")
-		send_rolling("car", 720.0 if player.position.y < 830.0 else 930.0, i % 2 == 0, 1150.0)
+		send_rolling("car", i % 2 == 0, 1150.0)
 		await wait(4.0)
 	AudioManager.play(&"crash")
 	camera.shake(0.9)

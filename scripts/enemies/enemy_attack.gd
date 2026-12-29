@@ -67,7 +67,10 @@ func get_warning_progress() -> float:
 
 func _aim() -> Vector2:
 	var forward: Vector2 = Vector2(enemy.facing, 0.0)
-	var offset: Vector2 = enemy.player.global_position - enemy.global_position
+	if move.kind != EnemyMove.Kind.SHOT:
+		return forward
+	# On this line, up and down mean height.
+	var offset: Vector2 = Vector2(enemy.player.global_position.x - enemy.global_position.x, enemy.height - enemy.player.height)
 	return forward.rotated(clampf(forward.angle_to(offset), -MAX_AIM_ANGLE, MAX_AIM_ANGLE))
 
 
@@ -80,7 +83,7 @@ func _strike() -> void:
 	hitbox.facing = enemy.facing
 	hitbox.open(move.attack, move.damage * GameSession.difficulty.enemy_damage, move.reach, move.stagger, 0.0)
 	hitbox.can_parry = move.can_parry
-	enemy.sounded.emit(&"slam" if move.kind == EnemyMove.Kind.SLAM else &"swing_heavy")
+	enemy.sounded.emit(&"slam" if move.kind == EnemyMove.Kind.SLAM else (&"swing_axe" if enemy.data.size > 1.2 else &"swing_enemy"))
 	if randf() < 0.45:
 		enemy.sounded.emit(&"grunt_heavy" if enemy.data.size > 1.2 else &"shout")
 
@@ -117,7 +120,7 @@ func _update_shots(delta: float) -> void:
 	_next_shot = move.shot_interval
 	if move.kind == EnemyMove.Kind.LOB:
 		EnemyGrenade.throw(enemy, enemy.player.global_position, move)
-		enemy.sounded.emit(&"swing_light")
+		enemy.sounded.emit(&"swing_enemy")
 		return
 	EnemyProjectile.spawn(enemy, direction, move)
 	enemy.sounded.emit(&"enemy_shot")

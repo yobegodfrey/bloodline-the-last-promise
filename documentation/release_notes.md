@@ -1,5 +1,18 @@
 # Release notes
 
+## 0.10.0, 29 December 2026
+
+The combat has been rebuilt.
+
+- Strictly side-scrolling: everybody fights on one line. Crates, cars, scaffolds and balconies to climb, jump onto and drop from.
+- Longer chains with several enders for each blade, attacks for every direction, and moves that open as the combo grows.
+- Launch enemies, follow them up, keep hitting, and slam them down.
+- Six finishers, one for each blade and gun.
+- Enemies withstand more, stagger in different ways, show their wounds, fall according to the weapon, and shake off mindless hammering.
+- Blood that follows the blow. It can be turned off in Settings.
+- Small golden bullets.
+- Each weapon has its own sounds for swinging, hitting, heavy hits and its finisher.
+
 ## 0.9.1, 29 December 2026
 
 - Every character redrawn with bolder shapes, heavier ink and moving cloth. Each boss has a design of their own.

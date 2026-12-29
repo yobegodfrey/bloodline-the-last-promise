@@ -52,7 +52,7 @@ func _test_sounds() -> void:
 
 ## Sounds heard often vary, and all of them are strong enough to be heard.
 func _test_takes() -> void:
-	for sound: StringName in [&"swing_light", &"hit_katana", &"hit_axe", &"hit_knives", &"grunt", &"shout", &"step", &"shotgun"]:
+	for sound: StringName in [&"swing_katana", &"hit_katana_heavy", &"swing_axe", &"swing_knives", &"hit_pistol", &"hit_rifle", &"hit_shotgun", &"hit_katana", &"hit_axe", &"hit_knives", &"grunt", &"shout", &"step", &"shotgun"]:
 		var last: AudioStream = AudioManager._pick_take(sound)
 		check(AudioManager._takes[sound].size() == 3, "%s has three takes" % sound)
 		var repeats: int = 0
@@ -180,7 +180,7 @@ func _test_finishers() -> void:
 		var weapon: MeleeWeaponData = player.combat.loadout.melee
 		var built: MeleeWeaponData = WeaponProgress.build(weapon, 9999, [])
 		for attack: AttackData in [weapon.combo_finisher, built.mastery_finisher]:
-			check(PlayerVisual.SWINGS.has(attack.animation), "%s: %s has a swing" % [id, attack.animation])
+			check(SwingArt.has_move(attack.animation), "%s: %s has a swing" % [id, attack.animation])
 			check(not attack.animation in seen, "%s: %s belongs to this weapon alone" % [id, attack.animation])
 			seen.append(attack.animation)
 			player.visual.play(attack.animation, 0.3, true)

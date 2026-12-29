@@ -24,6 +24,7 @@ const TOGGLES: Array = [
 	[&"touch_always_visible", "Always show touch controls"],
 	[&"hit_stop", "Freeze on impact"],
 	[&"screen_flash", "Screen flashes"],
+	[&"blood", "Blood"],
 	[&"reduced_effects", "Reduced effects"],
 	[&"battery_saver", "Save battery, 30 frames per second"],
 	[&"show_fps", "Show frame rate"],

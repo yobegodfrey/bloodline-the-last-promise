@@ -27,6 +27,8 @@
 [ext_resource type="Script" path="res://scripts/player/states/player_knockdown_state.gd" id="25"]
 [ext_resource type="Script" path="res://scripts/player/states/player_dead_state.gd" id="26"]
 [ext_resource type="Script" path="res://scripts/player/states/player_victory_state.gd" id="27"]
+[ext_resource type="Script" path="res://scripts/player/states/player_climb_state.gd" id="28"]
+[ext_resource type="Script" path="res://scripts/player/states/player_execute_state.gd" id="29"]
 [ext_resource type="Script" path="res://scripts/weapons/melee_weapon_data.gd" id="40"]
 [ext_resource type="Script" path="res://scripts/weapons/ranged_weapon_data.gd" id="41"]
 [ext_resource type="Resource" path="res://resources/weapons/katana.tres" id="30"]
@@ -40,8 +42,8 @@
 [sub_resource type="RectangleShape2D" id="footprint"]
 size = Vector2(72, 28)
 
-[sub_resource type="CircleShape2D" id="reach"]
-radius = 110.0
+[sub_resource type="RectangleShape2D" id="reach"]
+size = Vector2(190, 520)
 
 [node name="Player" type="CharacterBody2D"]
 collision_layer = 2
@@ -97,6 +99,12 @@ script = ExtResource("26")
 
 [node name="Victory" type="Node" parent="StateMachine"]
 script = ExtResource("27")
+
+[node name="Climb" type="Node" parent="StateMachine"]
+script = ExtResource("28")
+
+[node name="Execute" type="Node" parent="StateMachine"]
+script = ExtResource("29")
 
 [node name="Shadow" type="Polygon2D" parent="."]
 color = Color(0, 0, 0, 0.4)

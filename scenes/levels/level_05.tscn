@@ -297,158 +297,114 @@ offset = 1.7
 clear_height = 400.0
 is_enabled = true
 
-[node name="Crate1" type="StaticBody2D" parent="Actors"]
-position = Vector2(2300, 720)
-collision_mask = 0
-
-[node name="Shape" type="CollisionShape2D" parent="Actors/Crate1"]
-shape = SubResource("crate")
-
-[node name="Look" type="Node2D" parent="Actors/Crate1"]
-script = ExtResource("9")
-kind = "crate"
-
-[node name="Crate2" type="StaticBody2D" parent="Actors"]
-position = Vector2(3000, 930)
-collision_mask = 0
-
-[node name="Shape" type="CollisionShape2D" parent="Actors/Crate2"]
-shape = SubResource("crate")
-
-[node name="Look" type="Node2D" parent="Actors/Crate2"]
-script = ExtResource("9")
-kind = "crate"
-
-[node name="Crate3" type="StaticBody2D" parent="Actors"]
-position = Vector2(5900, 720)
-collision_mask = 0
-
-[node name="Shape" type="CollisionShape2D" parent="Actors/Crate3"]
-shape = SubResource("crate")
-
-[node name="Look" type="Node2D" parent="Actors/Crate3"]
-script = ExtResource("9")
-kind = "crate"
-
-[node name="Crate4" type="StaticBody2D" parent="Actors"]
-position = Vector2(12700, 930)
-collision_mask = 0
-
-[node name="Shape" type="CollisionShape2D" parent="Actors/Crate4"]
-shape = SubResource("crate")
-
-[node name="Look" type="Node2D" parent="Actors/Crate4"]
-script = ExtResource("9")
-kind = "crate"
-
 [node name="Barrel1" parent="Actors" instance=ExtResource("10")]
-position = Vector2(1900, 960)
+position = Vector2(1900, 857)
 
 [node name="Barrel2" parent="Actors" instance=ExtResource("10")]
-position = Vector2(2700, 700)
+position = Vector2(2700, 857)
 
 [node name="Barrel3" parent="Actors" instance=ExtResource("10")]
-position = Vector2(5000, 960)
+position = Vector2(5000, 857)
 
 [node name="Barrel4" parent="Actors" instance=ExtResource("10")]
-position = Vector2(6200, 960)
+position = Vector2(6200, 857)
 
 [node name="Barrel5" parent="Actors" instance=ExtResource("10")]
-position = Vector2(12000, 700)
+position = Vector2(12000, 857)
 
 [node name="Pickup1" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(1300, 760)
+position = Vector2(1300, 884)
 script = ExtResource("11")
 kind = 1
 share = 0.4
 player = NodePath("../Player")
 
 [node name="Pickup2" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(1470, 930)
+position = Vector2(1470, 884)
 script = ExtResource("11")
 kind = 0
 share = 0.4
 player = NodePath("../Player")
 
 [node name="Pickup3" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(4300, 760)
+position = Vector2(4300, 884)
 script = ExtResource("11")
 kind = 1
 share = 0.4
 player = NodePath("../Player")
 
 [node name="Pickup4" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(4470, 930)
+position = Vector2(4470, 884)
 script = ExtResource("11")
 kind = 0
 share = 0.4
 player = NodePath("../Player")
 
 [node name="Pickup5" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(9200, 760)
+position = Vector2(9200, 884)
 script = ExtResource("11")
 kind = 1
 share = 0.4
 player = NodePath("../Player")
 
 [node name="Pickup6" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(9370, 930)
+position = Vector2(9370, 884)
 script = ExtResource("11")
 kind = 0
 share = 0.4
 player = NodePath("../Player")
 
 [node name="Pickup7" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(13700, 760)
+position = Vector2(13700, 884)
 script = ExtResource("11")
 kind = 1
 share = 0.4
 player = NodePath("../Player")
 
 [node name="Pickup8" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(13870, 930)
+position = Vector2(13870, 884)
 script = ExtResource("11")
 kind = 0
 share = 0.4
 player = NodePath("../Player")
 
 [node name="Pickup9" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(16500, 760)
+position = Vector2(16500, 884)
 script = ExtResource("11")
 kind = 1
 share = 0.4
 player = NodePath("../Player")
 
 [node name="Pickup10" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(16670, 930)
+position = Vector2(16670, 884)
 script = ExtResource("11")
 kind = 0
 share = 0.4
 player = NodePath("../Player")
 
 [node name="Pickup11" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(21100, 760)
+position = Vector2(21100, 884)
 script = ExtResource("11")
 kind = 1
 share = 0.5
 player = NodePath("../Player")
 
 [node name="Pickup12" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(21270, 930)
+position = Vector2(21270, 884)
 script = ExtResource("11")
 kind = 0
 share = 0.5
 player = NodePath("../Player")
 
 [node name="Pickup13" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(24300, 760)
+position = Vector2(24300, 884)
 script = ExtResource("11")
 kind = 1
 share = 0.6
 player = NodePath("../Player")
 
 [node name="Pickup14" type="Node2D" parent="Actors" node_paths=PackedStringArray("player")]
-position = Vector2(24470, 930)
+position = Vector2(24470, 884)
 script = ExtResource("11")
 kind = 0
 share = 0.6

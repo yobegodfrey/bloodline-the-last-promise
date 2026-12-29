@@ -8,18 +8,10 @@ const FURY_GLOW: Color = Color(0.45, 0.85, 1.0)
 ## How quickly the body reaches a new pose. Attacks snap; everything else eases.
 const EASE: float = 16.0
 const SNAP: float = 34.0
-## Weapon angle at the start and end of each swing. 0 points forward, negative points up.
-const SWINGS: Dictionary = {
-	&"slash_a": Vector2(-2.2, 0.9), &"slash_b": Vector2(1.1, -1.6), &"slash_up": Vector2(1.4, -2.0),
-	&"overhead": Vector2(-2.9, 1.0), &"thrust": Vector2(-0.1, 0.0), &"stab_a": Vector2(0.15, 0.0),
-	&"stab_b": Vector2(-0.35, -0.1), &"spin": Vector2(-1.5, 11.0), &"fury": Vector2(-1.5, 36.0),
-	&"finish_katana": Vector2(-1.5, 11.0), &"finish_axe": Vector2(1.9, -2.4), &"finish_knives": Vector2(-1.5, 17.3),
-	&"master_katana": Vector2(-3.0, 1.2), &"master_axe": Vector2(-3.1, 1.3), &"master_knives": Vector2(-2.9, 1.0),
-}
 const TRAIL_LENGTHS: Dictionary = {&"katana": 130.0, &"axe": 105.0, &"knives": 62.0}
 const GUN_ANIMATIONS: Array[StringName] = [&"aim", &"shoot", &"reload"]
-## Moves that turn all the way round, so they are not eased.
-const TURNING: Array[StringName] = [&"spin", &"fury", &"finish_katana", &"finish_knives"]
+## Pictures of the blade's way kept for the trail.
+const TRAIL_STEPS: int = 12
 const LANDINGS: Array[StringName] = [&"land", &"dodge"]
 
 var ink: InkBatch = InkBatch.new()
@@ -60,29 +52,29 @@ func _process(delta: float) -> void:
 	_phase += delta * (17.0 if animation == &"run" else 10.5)
 	_flash = maxf(_flash - delta * 6.0, 0.0)
 	var target: PackedFloat32Array = _get_pose(clampf(_time / _duration, 0.0, 1.0))
-	var speed: float = SNAP if SWINGS.has(animation) or animation in [&"shoot", &"parry", &"hurt"] else EASE
+	var speed: float = SNAP if SwingArt.has_move(animation) or animation in [&"shoot", &"parry", &"hurt", &"execute", &"climb"] else EASE
 	# Rolling and spinning turn all the way round, so they are not eased.
 	var root: float = target[Pose.ROOT]
 	_pose = Pose.blend(_pose, target, 1.0 - exp(-speed * delta))
-	if animation == &"dodge" or animation in TURNING or absf(_pose[Pose.ROOT]) > PI:
+	if animation == &"dodge" or animation in SwingArt.TURNING or absf(_pose[Pose.ROOT]) > PI:
 		_pose[Pose.ROOT] = root
 	queue_redraw()
 
 
 func _get_pose(progress: float) -> PackedFloat32Array:
-	var pose: PackedFloat32Array = _get_swing(progress) if SWINGS.has(animation) else _get_body_pose(progress)
-	if shows_weapon and melee != null and not animation in GUN_ANIMATIONS:
+	var pose: PackedFloat32Array = SwingArt.get_pose(animation, progress) if SwingArt.has_move(animation) else _get_body_pose(progress)
+	if shows_weapon and melee != null and not animation in GUN_ANIMATIONS and not animation in [&"execute", &"climb"]:
 		_apply_grip(pose)
 	return pose
 
 
 ## Each blade is carried in its own way: two hands on the katana, the axe on the shoulder, knives low and wide.
 func _apply_grip(pose: PackedFloat32Array) -> void:
-	var is_swing: bool = SWINGS.has(animation)
+	var is_swing: bool = SwingArt.has_move(animation)
 	var is_resting: bool = animation in [&"idle", &"walk"]
 	match melee.id:
 		&"katana":
-			if is_swing or is_resting:
+			if is_swing and not animation in SwingArt.TURNING or is_resting:
 				FigureArt.hold_with_both(pose, _look.bulk, -13.0)
 		&"axe":
 			if is_resting:
@@ -90,9 +82,7 @@ func _apply_grip(pose: PackedFloat32Array) -> void:
 				pose[Pose.ELBOW_F] = 2.0
 				pose[Pose.WEAPON] = -2.3
 				pose[Pose.LEAN] -= 0.05
-			elif is_swing:
-				pose[Pose.LEAN] *= 1.5
-				pose[Pose.HIP_DROP] += 8.0
+			elif is_swing and not animation in SwingArt.FREE_ARMS:
 				FigureArt.hold_with_both(pose, _look.bulk, 30.0)
 		&"knives":
 			if is_resting:
@@ -110,13 +100,18 @@ func _apply_grip(pose: PackedFloat32Array) -> void:
 				pose[Pose.ELBOW_F] = 1.7
 				pose[Pose.ARM_B] = arm
 				pose[Pose.ELBOW_B] = 0.0
-			elif animation in TURNING:
+			elif animation in SwingArt.TURNING:
 				pose[Pose.ARM_B] = pose[Pose.ARM_F] + PI
 				pose[Pose.ELBOW_B] = 0.0
 
 
 func _get_body_pose(progress: float) -> PackedFloat32Array:
 	match animation:
+		&"climb":
+			var pull: float = sin(progress * PI)
+			return Pose.make({"lean": 0.3 + progress * 0.4, "arm_f": 2.9 - progress * 2.3, "elbow_f": 0.3 + pull * 0.9, "arm_b": 2.7 - progress * 2.2, "elbow_b": 0.4 + pull * 0.9, "leg_f": 0.5 + pull * 1.3, "knee_f": 0.6 + pull * 1.5, "leg_b": -0.1, "knee_b": 0.8, "weapon": 1.8})
+		&"execute":
+			return _get_finisher_pose()
 		&"walk":
 			return Pose.stride(_phase, 0.5, 0.05)
 		&"run":
@@ -165,6 +160,11 @@ func _get_body_pose(progress: float) -> PackedFloat32Array:
 	return Pose.make({"drop": 6.0 + breath * 1.6, "arm_f": 0.55 + breath * 0.05, "elbow_b": 1.3 + breath * 0.06, "lean": 0.06 + breath * 0.01, "head": -look + breath * 0.02})
 
 
+func _get_finisher_pose() -> PackedFloat32Array:
+	var state: PlayerExecuteState = get_parent().state_machine.get_node(^"Execute")
+	return FinisherLibrary.sample(state.weapon, "player", state.get_share())[1] if FinisherLibrary.MOVES.has(state.weapon) else Pose.make()
+
+
 ## The hands do what the gun needs: change a magazine, or feed shells one by one.
 func _get_reload(progress: float) -> Dictionary:
 	if ranged != null and ranged.id == &"shotgun":
@@ -173,39 +173,6 @@ func _get_reload(progress: float) -> Dictionary:
 	var pull: float = sin(minf(progress * 2.0, 1.0) * PI)
 	var slap: float = smoothstep(0.72, 0.8, progress) * (1.0 - smoothstep(0.84, 0.95, progress))
 	return {"arm_f": 0.85, "elbow_f": 0.95, "weapon": -0.25 + slap * 0.2, "arm_b": 0.85 - pull * 0.75, "elbow_b": 1.2 - pull * 0.7, "head": 0.28, "lean": 0.1}
-
-
-func _get_swing(progress: float) -> PackedFloat32Array:
-	var arc: Vector2 = SWINGS[animation]
-	var angle: float = lerpf(arc.x, arc.y, ease(progress, 0.35))
-	var thrusting: bool = animation in [&"thrust", &"stab_a", &"stab_b"]
-	var reach: float = sin(progress * PI)
-	var pose: Dictionary = {
-		"arm_f": PI * 0.5 - angle, "elbow_f": 0.0, "weapon": angle, "lean": 0.22, "leg_f": 0.75, "knee_f": 0.7, "leg_b": -0.75, "knee_b": 0.15,
-		"arm_b": -0.6, "elbow_b": 0.9, "drop": 14.0,
-	}
-	if thrusting:
-		pose.merge({"elbow_f": (1.0 - reach) * 1.4, "arm_f": PI * 0.5 - angle - (1.0 - reach) * 1.0, "weapon": angle, "lean": 0.12 + reach * 0.25}, true)
-	elif animation in TURNING:
-		pose.merge({"lean": sin(angle) * 0.2, "leg_f": 0.6, "leg_b": -0.6}, true)
-	pose.merge(_get_finisher(progress, reach), true)
-	return Pose.make(pose)
-
-
-## What the whole body does in the big moves. Empty for ordinary swings.
-func _get_finisher(progress: float, reach: float) -> Dictionary:
-	match animation:
-		&"finish_katana":
-			return {"drop": 34.0, "leg_f": 1.15, "knee_f": 1.3, "leg_b": -1.0, "knee_b": 0.1, "lean": 0.4}
-		&"finish_axe":
-			return {"drop": lerpf(44.0, -6.0, ease(progress, 0.4)), "leg_f": lerpf(1.2, 0.3, progress), "knee_f": lerpf(1.7, 0.1, progress), "lean": lerpf(0.75, -0.3, progress)}
-		&"finish_knives":
-			return {"root_y": -46.0 * reach, "leg_f": 0.7, "knee_f": 1.5, "leg_b": -0.2, "knee_b": 1.6, "lean": 0.0}
-		&"master_katana", &"master_knives":
-			return {"root_y": -70.0 * reach, "leg_f": 1.0, "knee_f": 1.3 * reach, "leg_b": -0.8, "drop": lerpf(0.0, 32.0, progress), "lean": lerpf(-0.3, 0.6, progress)}
-		&"master_axe":
-			return {"root_y": -52.0 * reach, "leg_f": 0.9, "knee_f": 1.4, "leg_b": -0.7, "drop": lerpf(0.0, 44.0, progress), "lean": lerpf(-0.45, 0.85, progress)}
-	return {}
 
 
 func _draw() -> void:
@@ -219,15 +186,17 @@ func _paint() -> void:
 		_draw_fury()
 	elif String(animation).begins_with("master_"):
 		_draw_ghosts(2, 46.0, melee.color)
-	if SWINGS.has(animation):
+	if SwingArt.has_move(animation):
 		_draw_trail()
 	var weapon: StringName = &""
-	if animation in GUN_ANIMATIONS:
+	if animation == &"execute":
+		weapon = get_parent().state_machine.get_node(^"Execute").weapon
+	elif animation in GUN_ANIMATIONS:
 		weapon = ranged.id if ranged != null else &""
 	elif shows_weapon and melee != null:
 		weapon = melee.id
 	var off_hand: StringName = &"knife" if weapon == &"knives" else &""
-	FigureArt.draw(ink, Transform2D.IDENTITY, _look, _pose, weapon, _flash, &"angry" if SWINGS.has(animation) else mood, off_hand)
+	FigureArt.draw(ink, Transform2D.IDENTITY, _look, _pose, weapon, _flash, &"angry" if SwingArt.has_move(animation) or animation == &"execute" else mood, off_hand)
 
 
 ## One signature power, shown in the manner of the blade in his hand.
@@ -266,21 +235,32 @@ func _draw_ghosts(count: int, spread: float, color: Color) -> void:
 	ink.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
-## The bright crescent a blade leaves behind.
+## The bright crescent a blade leaves behind, taken from where the hand really was a moment ago.
 func _draw_trail() -> void:
-	var arc: Vector2 = SWINGS[animation]
 	var progress: float = clampf(_time / _duration, 0.0, 1.0)
-	if progress > 0.75 or melee == null or absf(arc.y - arc.x) < 0.5:
+	if progress > 0.8 or melee == null or animation in SwingArt.FREE_ARMS and animation != &"n_dive":
 		return
-	var now: float = lerpf(arc.x, arc.y, ease(progress, 0.35))
-	var sweep: float = clampf(now - arc.x, -2.2, 2.2)
-	var centre: Vector2 = Vector2(8, -176)
-	var outer: float = 72.0 + TRAIL_LENGTHS.get(melee.id, 80.0)
-	var color: Color = FURY_GLOW if animation == &"fury" else melee.color
-	var points: PackedVector2Array = []
-	for i: int in 11:
-		points.append(centre + Vector2.from_angle(now - sweep * i / 10.0) * outer)
-	for i: int in 10:
-		points.append(centre + Vector2.from_angle(now - sweep * (9 - i) / 10.0) * lerpf(outer * 0.55, outer * 0.96, (9 - i) / 10.0))
-	if absf(sweep) > 0.15:
-		ink.draw_colored_polygon(points, Color(color, 0.55 * (1.0 - progress)))
+	var length: float = TRAIL_LENGTHS.get(melee.id, 80.0)
+	var outer: PackedVector2Array = []
+	var inner: PackedVector2Array = []
+	var window: float = 0.16 if animation in SwingArt.TURNING else 0.34
+	for i: int in TRAIL_STEPS:
+		var share: float = maxf(progress - window * i / TRAIL_STEPS, 0.0)
+		var pose: PackedFloat32Array = SwingArt.get_pose(animation, share)
+		var hand: Vector2 = Vector2(0.0, pose[Pose.ROOT_Y]) + FigureArt.get_hand(pose).rotated(pose[Pose.ROOT])
+		var way: Vector2 = Vector2.from_angle(pose[Pose.WEAPON] + pose[Pose.ROOT])
+		var thin: float = 1.0 - float(i) / TRAIL_STEPS
+		outer.append(hand + way * length)
+		inner.append(hand + way * length * lerpf(0.97, 0.42, thin))
+		if share <= 0.0:
+			break
+	if outer.size() < 3:
+		return
+	var color: Color = (FURY_GLOW if animation == &"fury" else melee.color).lerp(Color.WHITE, 0.55)
+	var fade: float = 1.0 - progress / 0.8
+	for i: int in outer.size() - 1:
+		# Strips, because the arc may cross itself.
+		ink.draw_polygon(PackedVector2Array([outer[i], outer[i + 1], inner[i + 1], inner[i]]), PackedColorArray([
+			Color(color, 0.85 * fade * (1.0 - float(i) / outer.size())), Color(color, 0.85 * fade * (1.0 - float(i + 1) / outer.size())),
+			Color(color, 0.5 * fade * (1.0 - float(i + 1) / outer.size())), Color(color, 0.5 * fade * (1.0 - float(i) / outer.size())),
+		]))

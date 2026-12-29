@@ -8,6 +8,10 @@ signal sounded(sound: StringName)
 
 enum State {
 	PATROL, ALERT, ENGAGE, WINDUP, STRIKE, RECOVER, BLOCK, DODGE, STAGGER, KNOCKDOWN, GETUP, DEAD, SCRIPTED,
+	## Thrown into the air, where he can be hit again.
+	LAUNCHED,
+	## Held by a finisher.
+	EXECUTED,
 }
 
 const GRAVITY: float = 3000.0
@@ -15,15 +19,34 @@ const LAUNCH: float = 460.0
 const FRICTION: float = 1700.0
 const AIR_FRICTION: float = 250.0
 const ACCELERATION: float = 2600.0
-const DEPTH_RATIO: float = 0.6
 const ALERT_TIME: float = 0.45
 const BLOCK_TIME: float = 0.7
 const DODGE_TIME: float = 0.3
 const DODGE_SPEED: float = 760.0
 const STAGGER_TIME: float = 0.5
-const DOWN_TIME: float = 0.7
+const DOWN_TIME: float = 1.05
 const GETUP_TIME: float = 0.35
-const DEAD_TIME: float = 1.2
+const DEAD_TIME: float = 1.9
+## Launched bodies fall slowly, but not for ever: after this time nothing holds them up.
+const LAUNCH_GRAVITY: float = 0.52
+const LONGEST_JUGGLE: float = 2.6
+const JUGGLE_LIFT: float = 330.0
+const SLAM_SPEED: float = 1900.0
+const SLAM_DAMAGE: float = 14.0
+const SLAM_RADIUS: float = 190.0
+## A finisher that never ends lets go by itself.
+const LONGEST_EXECUTION: float = 2.6
+## Health shares at which someone can be finished: lying down, and off balance.
+const FINISH_DOWN: float = 0.45
+const FINISH_STAGGERED: float = 0.25
+## The first light blow below this share leaves him reeling, which is the opening for a finisher.
+const REEL_SHARE: float = 0.22
+const REEL_TIME: float = 1.4
+## After this many quick blows in a row he stops flinching for a moment. Heavy blows and launchers still move him,
+## so mashing one button is never enough.
+const FLINCHES: int = 4
+const FLINCH_MEMORY: float = 1.1
+const SHRUG_TIME: float = 1.5
 ## Bonus for the first blow on someone who has not noticed him.
 const SURPRISE_DAMAGE: float = 3.0
 const ATTACK_STATES: Array[State] = [State.WINDUP, State.STRIKE, State.RECOVER]
@@ -39,11 +62,18 @@ var facing: int = -1
 ## False until he has noticed Mabullet.
 var is_aware: bool = false
 var height: float = 0.0
+var floor_height: float = 0.0
+## Something solid that stopped him in the last tick.
+var wall: Ledge
+## Set while a finisher holds him. The picture asks it for a pose.
+var executioner: PlayerExecuteState
+## The blow that felled him, which decides how he falls.
+var last_hit: HitData
 var shield_left: float = 0.0
 var shield_full: float = 0.0
 ## Clothing from Cast.OUTFITS, set by the encounter.
 var outfit: StringName = &""
-## Side of the player (x) and depth offset (y) where it waits. Set by the director.
+## Side of the player (x) and extra distance (y) where it waits. Set by the director.
 var station: Vector2 = Vector2(1.0, 0.0)
 
 var _vertical_speed: float = 0.0
@@ -51,6 +81,16 @@ var _poise_left: float = 0.0
 var _guard_left: float = 0.0
 var _stagger_time: float = STAGGER_TIME
 var _wanted: Vector2 = Vector2.ZERO
+var _juggle: int = 0
+var _juggle_time: float = 0.0
+var _fall_guard: float = 0.0
+var _is_slammed: bool = false
+var _bounced: bool = false
+var _downed_hits: int = 0
+var _has_reeled: bool = false
+var _flinches: int = 0
+var _flinch_time: float = 0.0
+var _shrug_left: float = 0.0
 
 @onready var health: Health = $Health
 @onready var hurtbox: Hurtbox = $Hurtbox
@@ -80,20 +120,70 @@ func _physics_process(delta: float) -> void:
 	if state != State.STAGGER and state != State.KNOCKDOWN:
 		_guard_left = maxf(_guard_left - delta, 0.0)
 	_poise_left = minf(_poise_left + data.poise * 0.3 * delta, data.poise)
+	_shrug_left = maxf(_shrug_left - delta, 0.0)
+	_flinch_time = maxf(_flinch_time - delta, 0.0)
+	if _flinch_time <= 0.0:
+		_flinches = 0
+	if not state in [State.KNOCKDOWN, State.LAUNCHED, State.GETUP]:
+		_fall_guard = maxf(_fall_guard - delta, 0.0)
 	_apply_gravity(delta)
 	_wanted = Vector2.ZERO
 	_update_state(delta)
 	var rate: float = FRICTION if _wanted.is_zero_approx() else ACCELERATION
-	if height > 0.0:
+	if not is_grounded():
 		rate = AIR_FRICTION
 	velocity = velocity.move_toward(_wanted, rate * delta)
+	velocity.y = 0.0
+	var before: float = position.x
 	move_and_slide()
+	position.y = Ledge.PLANE_Y
+	wall = Ledge.push_out(self, height, before)
 	hurtbox.elevation = height
 
 
-## Asks to move this way on the plane during the current tick.
+## Asks to move this way during the current tick.
 func steer(direction: Vector2, speed: float) -> void:
-	_wanted = direction.limit_length(1.0) * speed * Vector2(1.0, DEPTH_RATIO)
+	if is_grounded():
+		_wanted = Vector2(clampf(direction.x, -1.0, 1.0) * speed, 0.0)
+
+
+func is_grounded() -> bool:
+	return height <= floor_height and _vertical_speed <= 0.0
+
+
+## Lying on the ground, where low attacks and finishers reach him.
+func is_down() -> bool:
+	return state == State.KNOCKDOWN and is_grounded()
+
+
+func is_finishable() -> bool:
+	if data.is_boss or health.is_dead() or health.armour > 0.0 or not is_grounded():
+		return false
+	var share: float = health.current / health.maximum
+	return is_down() and share <= FINISH_DOWN or state == State.STAGGER and share <= FINISH_STAGGERED
+
+
+## A jump onto or over something, always high enough.
+func leap(to_x: float, to_height: float) -> void:
+	var rise: float = maxf(to_height - height, 0.0) + 70.0
+	_vertical_speed = sqrt(2.0 * GRAVITY * rise)
+	var time_up: float = _vertical_speed / GRAVITY + sqrt(2.0 * maxf(height + rise - to_height, 1.0) / GRAVITY)
+	velocity = Vector2(clampf((to_x - position.x) / time_up, -900.0, 900.0), 0.0)
+
+
+## Taken hold of by a finisher.
+func hold_for(state_node: PlayerExecuteState) -> void:
+	attack.cancel()
+	executioner = state_node
+	velocity = Vector2.ZERO
+	change_state(State.EXECUTED)
+
+
+## Let go before the end, because the finisher was interrupted.
+func release() -> void:
+	if state == State.EXECUTED:
+		executioner = null
+		stagger()
 
 
 ## Runs away, for example when the boss has fallen.
@@ -139,9 +229,8 @@ func stagger(seconds: float = STAGGER_TIME) -> void:
 	change_state(State.STAGGER)
 
 
-## Walls to the left and right count. Brushing along the kerb does not.
 func has_hit_wall() -> bool:
-	return is_on_wall() and absf(get_wall_normal().x) > 0.7
+	return wall != null or is_on_wall() and absf(get_wall_normal().x) > 0.7
 
 
 ## Called when the player guards one of this enemy's blows.
@@ -166,7 +255,8 @@ func get_cooldown() -> float:
 func _update_state(delta: float) -> void:
 	match state:
 		State.PATROL, State.ENGAGE:
-			brain.update(delta)
+			if is_grounded():
+				brain.update(delta)
 		State.ALERT:
 			face_player()
 			if time >= ALERT_TIME:
@@ -180,12 +270,23 @@ func _update_state(delta: float) -> void:
 			_end_after(DODGE_TIME, State.ENGAGE)
 		State.STAGGER:
 			_end_after(_stagger_time, State.ENGAGE)
+		State.LAUNCHED:
+			_juggle_time += delta
+			if is_grounded():
+				_touch_down()
 		State.KNOCKDOWN:
-			if height > 0.0:
+			if not is_grounded():
 				time = 0.0
-			_end_after(DOWN_TIME, State.GETUP)
+			if time >= DOWN_TIME:
+				_fall_guard = data.fall_guard
+				change_state(State.GETUP)
 		State.GETUP:
-			_end_after(GETUP_TIME, State.ENGAGE)
+			if time >= GETUP_TIME:
+				brain.rest()
+				change_state(State.ENGAGE)
+		State.EXECUTED:
+			if time >= LONGEST_EXECUTION:
+				release()
 		State.DEAD:
 			if time >= DEAD_TIME:
 				queue_free()
@@ -197,17 +298,62 @@ func _end_after(seconds: float, next: State) -> void:
 
 
 func _apply_gravity(delta: float) -> void:
-	if height <= 0.0 and _vertical_speed <= 0.0:
+	if state == State.EXECUTED:
 		return
-	_vertical_speed -= GRAVITY * delta
-	height = maxf(height + _vertical_speed * delta, 0.0)
-	if height == 0.0:
+	floor_height = Ledge.find_floor(position.x, height)
+	if is_grounded():
+		height = floor_height
+		return
+	var floats: bool = state == State.LAUNCHED and not _is_slammed and _can_juggle()
+	_vertical_speed -= GRAVITY * (LAUNCH_GRAVITY if floats else 1.0) * delta
+	height += _vertical_speed * delta
+	if height <= floor_height and _vertical_speed <= 0.0:
+		height = floor_height
 		_vertical_speed = 0.0
 
 
+func _can_juggle() -> bool:
+	return _juggle < data.juggle_limit and _juggle_time < LONGEST_JUGGLE
+
+
+## Back on the ground after a flight. A slam shakes everyone nearby and throws him up once more.
+func _touch_down() -> void:
+	velocity.x *= 0.45
+	if _is_slammed and not _bounced:
+		_bounced = true
+		_vertical_speed = 420.0
+		sounded.emit(&"slam_body")
+		get_tree().call_group(&"blast_effects", &"slam", global_position + Vector2(0.0, -height))
+		_shake_neighbours()
+		var hit: HitData = HitData.new()
+		hit.damage = SLAM_DAMAGE
+		hit.source = player
+		hit.hits_downed = true
+		hit.weapon = last_hit.weapon if last_hit != null else &""
+		health.apply(hit)
+		return
+	if state == State.LAUNCHED:
+		sounded.emit(&"body")
+		change_state(State.KNOCKDOWN)
+
+
+func _shake_neighbours() -> void:
+	for other: Enemy in director.enemies:
+		if other != self and other.is_grounded() and absf(other.position.x - position.x) < SLAM_RADIUS and other.can_fight() and not other.data.is_boss and other.data.size <= 1.25:
+			other.velocity = Vector2(260.0 * (1.0 if other.position.x >= position.x else -1.0), 0.0)
+			other.stagger()
+
+
 func _intercept(hit: HitData) -> Hurtbox.Result:
-	if state in [State.SCRIPTED, State.GETUP] or (state == State.KNOCKDOWN and height <= 0.0 and time > 0.1):
+	if hit.is_execution:
+		return Hurtbox.Result.HIT
+	if state in [State.SCRIPTED, State.GETUP, State.EXECUTED]:
 		return Hurtbox.Result.IGNORED
+	if is_down() and time > 0.1:
+		# Only blows aimed at the ground reach him, and only a few of them.
+		if hit.kind != HitData.Kind.EXPLOSIVE and (not hit.hits_downed or _downed_hits >= 2):
+			return Hurtbox.Result.IGNORED
+		_downed_hits += 1
 	if state == State.DODGE:
 		return Hurtbox.Result.DODGED
 	if state == State.PATROL and hit.source is Player:
@@ -238,21 +384,34 @@ func _guards_against(hit: HitData) -> bool:
 
 
 func _on_damaged(hit: HitData, _amount: float) -> void:
+	last_hit = hit
 	if randf() < 0.45:
 		sounded.emit(&"grunt_heavy" if data.size > 1.2 else &"grunt")
 	if state == State.PATROL:
 		wake_up()
 	director.alert_all()
-	if state == State.SCRIPTED:
+	if state in [State.SCRIPTED, State.EXECUTED] or is_down():
 		return
 	# Armour keeps him standing until it breaks.
 	if health.armour > 0.0:
 		return
+	if state == State.LAUNCHED:
+		_take_air_hit(hit)
+		return
+	if hit.launch > 0.0 and _can_be_launched(hit):
+		_launch(hit)
+		return
 	if _guard_left > 0.0 and state != State.STAGGER:
 		return
+	if _shrugs_off(hit):
+		return
 	_poise_left -= hit.stagger
-	if hit.knocks_down and hit.stagger >= data.poise * 0.5:
+	if hit.knocks_down and hit.stagger >= data.poise * 0.5 and _fall_guard <= 0.0:
 		_fall(hit)
+	elif not _has_reeled and not data.is_boss and health.current <= health.maximum * REEL_SHARE and state != State.KNOCKDOWN:
+		_has_reeled = true
+		velocity = hit.knockback * 0.6
+		stagger(REEL_TIME)
 	elif _poise_left <= 0.0 and state != State.KNOCKDOWN:
 		velocity = hit.knockback
 		# Being hit must not cut short, or endlessly renew, a longer opening such as a broken guard.
@@ -262,18 +421,81 @@ func _on_damaged(hit: HitData, _amount: float) -> void:
 		velocity += hit.knockback * 0.3
 
 
+func _shrugs_off(hit: HitData) -> bool:
+	if hit.kind != HitData.Kind.LIGHT or health.current <= health.maximum * REEL_SHARE:
+		return false
+	if _shrug_left > 0.0:
+		return true
+	_flinches += 1
+	_flinch_time = FLINCH_MEMORY
+	if _flinches <= FLINCHES:
+		return false
+	_flinches = 0
+	_shrug_left = SHRUG_TIME
+	if state == State.STAGGER:
+		brain.hurry()
+		change_state(State.ENGAGE)
+	return true
+
+
+## Light people always fly. Heavy ones only when already off balance, bosses and shields never.
+func _can_be_launched(hit: HitData) -> bool:
+	if data.is_boss or data.juggle_limit <= 0 or shield_left > 0.0:
+		return false
+	return hit.stagger >= data.poise * 0.8 or state in [State.STAGGER, State.RECOVER]
+
+
+func _launch(hit: HitData) -> void:
+	attack.cancel()
+	_reset_fall()
+	velocity = Vector2(hit.knockback.x * 0.25, 0.0)
+	_vertical_speed = hit.launch
+	change_state(State.LAUNCHED)
+	sounded.emit(&"launch")
+
+
+## Every hit holds him up a little less. When the limit is reached he simply falls.
+func _take_air_hit(hit: HitData) -> void:
+	if hit.slams:
+		_is_slammed = true
+		_bounced = false
+		_vertical_speed = -SLAM_SPEED
+		velocity = Vector2(hit.knockback.x * 0.3, 0.0)
+		return
+	_juggle += 1
+	if _can_juggle():
+		_vertical_speed = JUGGLE_LIFT * lerpf(1.0, 0.45, _juggle / float(data.juggle_limit))
+		velocity.x = signf(hit.knockback.x) * 90.0
+	else:
+		velocity.x = hit.knockback.x * 0.5
+
+
+func _reset_fall() -> void:
+	_juggle = 0
+	_juggle_time = 0.0
+	_is_slammed = false
+	_bounced = false
+	_downed_hits = 0
+	_guard_left = data.stagger_guard
+
+
+## Harder blows throw him higher and further.
 func _fall(hit: HitData) -> void:
 	attack.cancel()
+	_reset_fall()
+	var force: float = clampf(absf(hit.knockback.x) / 520.0, 0.6, 1.5)
 	velocity = hit.knockback
-	_vertical_speed = LAUNCH
-	_guard_left = data.stagger_guard
+	_vertical_speed = LAUNCH * force
 	change_state(State.KNOCKDOWN)
 
 
 func _on_died(hit: HitData) -> void:
+	last_hit = hit
 	sounded.emit(&"boss_fall" if data.is_boss else &"fall")
 	attack.cancel()
+	executioner = null
+	var was_down: bool = is_down()
 	velocity = hit.knockback
-	_vertical_speed = LAUNCH
+	_vertical_speed = 0.0 if was_down or hit.is_execution and absf(hit.knockback.x) < 200.0 else LAUNCH * (1.35 if hit.weapon in [&"axe", &"shotgun"] or hit.kind == HitData.Kind.EXPLOSIVE else 0.6)
 	change_state(State.DEAD)
 	defeated.emit(self)

@@ -13,7 +13,7 @@ const EDGE: Color = Color(1.0, 0.75, 0.2)
 var ink: InkBatch = InkBatch.new()
 
 @export_enum("steam", "laser", "current", "fire", "bullets") var kind: String = "steam"
-## Half the width and half the depth of the area.
+## Half the width of the area, and half the height of its marking on the floor.
 @export var half: Vector2 = Vector2(70, 60)
 @export var rest_time: float = 1.8
 @export var warning_time: float = 0.9
@@ -70,9 +70,9 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 
 
+## Everyone walks on one line, so only the distance along it counts.
 func holds(point: Vector2, margin: float = 0.0) -> bool:
-	var gap: Vector2 = (point - global_position).abs()
-	return gap.x <= half.x + margin and gap.y <= half.y + margin
+	return absf(point.x - global_position.x) <= half.x + margin
 
 
 ## True when entering now would be a mistake.

@@ -8,6 +8,9 @@ signal swing_started(attack: AttackData)
 signal evaded(result: Hurtbox.Result, hit: HitData)
 signal reload_started
 signal gun_empty
+signal finisher_started(weapon: StringName, target: Enemy)
+## `beat` comes from FinisherLibrary: time, sound and shake.
+signal finisher_struck(weapon: StringName, target: Enemy, beat: Array, is_last: bool)
 
 ## States in which the weapon can be changed. The HUD dims the weapon names in all others.
 const SWITCH_STATES: Array[StringName] = [&"Ground", &"Jump", &"Land", &"Dodge", &"Shoot"]
@@ -17,18 +20,24 @@ const ARMED_ACTIONS: Array[StringName] = [
 ]
 const COUNTER_WINDOW: float = 0.7
 const COUNTER_BONUS: float = 1.5
+## A finisher can start from this far away. He covers the distance himself.
+const FINISHER_RANGE: float = 230.0
+const FINISHER_BACK_RANGE: float = 120.0
 
 @export var player: Player
 
 ## Set by a state to say which move the Attack state should start with.
 var attack_request: StringName = &""
+## Weapon the next finisher is made with. Empty means the blade in his hand.
+var execution_weapon: StringName = &""
 var is_parrying: bool = false
 ## False in peaceful scenes: he can walk, jump, dodge and use things, but not fight.
 var is_armed: bool = true:
 	set(value):
 		is_armed = value
 		player.visual.shows_weapon = value
-var air_attack_used: bool = false
+## Air attacks made since he left the ground.
+var air_steps: int = 0
 ## The most recent blow taken. Hurt states read it.
 var last_hit: HitData
 
@@ -72,7 +81,7 @@ func update(delta: float) -> void:
 	hitbox.elevation = player.height
 	hitbox.facing = player.facing
 	if not player.is_airborne():
-		air_attack_used = false
+		air_steps = 0
 	if not player.is_invulnerable:
 		_dodge_rewarded = false
 	if can_switch():
@@ -99,7 +108,9 @@ func check_attacks() -> StringName:
 		fury.denied.emit()
 	if input.consume(&"parry"):
 		return &"Parry"
-	elif input.consume(&"attack_light"):
+	if input.get_move().y > -0.5 and find_finishable() != null and _wants_finisher():
+		return &"Execute"
+	if input.consume(&"attack_light"):
 		attack_request = &"light"
 		return &"Attack"
 	elif input.consume(&"attack_heavy"):
@@ -110,6 +121,80 @@ func check_attacks() -> StringName:
 	elif input.has(&"shoot") or Input.is_action_pressed(&"aim"):
 		return &"Shoot"
 	return &""
+
+
+## What may interrupt the recovery of a swing.
+func check_quick_moves() -> StringName:
+	if player.input.consume(&"ghost_fury"):
+		if fury.can_activate():
+			return &"Fury"
+		fury.denied.emit()
+	if player.input.consume(&"parry"):
+		return &"Parry"
+	if player.input.has(&"shoot"):
+		if find_finishable() != null and _wants_finisher():
+			return &"Execute"
+		return &"Shoot"
+	return &""
+
+
+## The nearest enemy weak enough for a finisher, or null.
+func find_finishable() -> Enemy:
+	var best: Enemy = null
+	var nearest: float = INF
+	for enemy: Enemy in _get_enemies():
+		var gap: float = (enemy.global_position.x - player.global_position.x) * player.facing
+		if not enemy.is_finishable() or absf(enemy.height - player.height) > 40.0 or gap > FINISHER_RANGE or gap < -FINISHER_BACK_RANGE:
+			continue
+		if absf(gap) < nearest:
+			nearest = absf(gap)
+			best = enemy
+	return best
+
+
+## Someone he has thrown into the air and can still reach.
+func get_launched() -> Enemy:
+	for enemy: Enemy in _get_enemies():
+		if enemy.state == Enemy.State.LAUNCHED and absf(enemy.global_position.x - player.global_position.x) < 330.0:
+			return enemy
+	return null
+
+
+func has_downed_enemy(reach: float) -> bool:
+	return _get_enemies().any(func(enemy: Enemy) -> bool:
+		var gap: float = (enemy.global_position.x - player.global_position.x) * player.facing
+		return enemy.is_down() and gap > -40.0 and gap < reach)
+
+
+## True when somebody stands close behind him and nobody in front.
+func is_only_behind(reach: float) -> bool:
+	var behind: bool = false
+	for enemy: Enemy in _get_enemies():
+		var gap: float = (enemy.global_position.x - player.global_position.x) * player.facing
+		if gap > 0.0 and gap < reach * 1.6:
+			return false
+		behind = behind or gap <= -20.0 and gap > -reach
+	return behind and player.input.get_move().x * player.facing <= 0.1
+
+
+func _get_enemies() -> Array[Enemy]:
+	var result: Array[Enemy] = []
+	for box: Hurtbox in get_tree().get_nodes_in_group(Hurtbox.GROUP):
+		if box.get_parent() is Enemy and not box.health.is_dead():
+			result.append(box.get_parent())
+	return result
+
+
+## Heavy finishes with the blade, shoot with the gun, as long as it is loaded.
+func _wants_finisher() -> bool:
+	if player.input.consume(&"attack_heavy"):
+		execution_weapon = loadout.melee.id
+		return true
+	if player.input.has(&"shoot") and loadout.get_magazine() > 0:
+		player.input.consume(&"shoot")
+		execution_weapon = loadout.ranged.id
+		return true
+	return false
 
 
 func make_safe(seconds: float) -> void:
@@ -142,7 +227,7 @@ func _apply_difficulty() -> void:
 
 func _intercept(hit: HitData) -> Hurtbox.Result:
 	var state: StringName = player.state_machine.current.name
-	if _safe_time > 0.0 or state in [&"Fury", &"Knockdown", &"Dead", &"Victory"]:
+	if _safe_time > 0.0 or state in [&"Fury", &"Knockdown", &"Dead", &"Victory", &"Execute"]:
 		return Hurtbox.Result.IGNORED
 	if player.is_invulnerable:
 		if not _dodge_rewarded:

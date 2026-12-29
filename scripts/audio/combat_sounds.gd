@@ -18,11 +18,13 @@ var _walked: float = 0.0
 func _ready() -> void:
 	var combat: PlayerCombat = player.combat
 	combat.swing_started.connect(func(attack: AttackData) -> void:
-		play(&"swing_light" if attack.kind == HitData.Kind.LIGHT else &"swing_heavy")
+		play(StringName("swing_%s%s" % [combat.loadout.melee.id, "" if attack.kind == HitData.Kind.LIGHT else "_heavy"]))
 		if attack.kind != HitData.Kind.LIGHT or randf() < 0.25:
 			play(&"effort"))
 	combat.hit_landed.connect(_on_hit)
-	combat.gun.fired.connect(func(weapon: RangedWeaponData, _m: Vector2, _e: PackedVector2Array) -> void: play(weapon.id))
+	combat.gun.fired.connect(_on_fired)
+	combat.finisher_struck.connect(func(_weapon: StringName, _target: Enemy, beat: Array, _is_last: bool) -> void: play(beat[1]))
+	combat.combo.tier_reached.connect(func(_tier: int) -> void: play(&"tier"))
 	combat.evaded.connect(func(_r: Hurtbox.Result, _h: HitData) -> void: play(&"evade"))
 	combat.gun_empty.connect(play.bind(&"empty"))
 	combat.reload_started.connect(play.bind(&"reload"))
@@ -48,14 +50,24 @@ func play(sound: StringName) -> void:
 	AudioManager.play(sound)
 
 
-func _on_hit(_target: Hurtbox, hit: HitData, result: Hurtbox.Result) -> void:
-	if result != Hurtbox.Result.HIT:
+func _on_fired(weapon: RangedWeaponData, _muzzle: Vector2, _ends: PackedVector2Array) -> void:
+	play(weapon.id)
+	# The empty case reaches the ground a moment later.
+	get_tree().create_timer(0.38).timeout.connect(func() -> void: AudioManager.play(&"shell", -8.0, 0.12))
+
+
+## What is heard depends on the weapon, how hard it struck, and what it struck.
+func _on_hit(target: Hurtbox, hit: HitData, result: Hurtbox.Result) -> void:
+	if result != Hurtbox.Result.HIT or hit.is_execution:
 		return
-	if hit.knocks_down:
-		play(&"impact")
+	if target.health.armour > 0.0:
+		play(&"hit_armour")
+		return
 	if hit.is_fury:
 		play(&"hit_fury")
-	if hit.kind == HitData.Kind.RANGED:
-		play(&"hit_shot")
-	else:
-		play(StringName("hit_%s" % player.combat.loadout.melee.id))
+	if hit.knocks_down or hit.launch > 0.0:
+		play(&"impact")
+	if hit.weapon == &"":
+		return
+	var is_heavy: bool = hit.kind == HitData.Kind.HEAVY
+	play(StringName("hit_%s%s" % [hit.weapon, "_heavy" if is_heavy else ""]))

@@ -7,7 +7,6 @@ signal finished(caught_up: bool)
 const START_GAP: float = 900.0
 const LOST_GAP: float = 2700.0
 const THROW_TIME: float = 1.55
-const LANE_ERROR: float = 45.0
 ## How the van adapts, so runners keep it in sight while walkers lose it: gap -> speed.
 const SPEEDS: Array = [[700.0, 790.0], [1000.0, 655.0], [INF, 610.0]]
 
@@ -61,7 +60,7 @@ func _get_gap() -> float:
 func _throw() -> void:
 	var drum: RollingHazard = RollingHazard.new()
 	drum.player = player
-	drum.position = Vector2(_van.position.x - 240.0, clampf(player.position.y + randf_range(-LANE_ERROR, LANE_ERROR), 680.0, 1000.0))
+	drum.position = Vector2(_van.position.x - 240.0, Ledge.PLANE_Y)
 	drum.struck.connect(func() -> void: drum_hits += 1)
 	actors.add_child(drum)
 	AudioManager.play(&"block", -4.0)

@@ -2,7 +2,7 @@ class_name ArenaSuite
 extends TestSuite
 ## Shared setup for suites that fight in the test arena.
 
-const SPOT: Vector2 = Vector2(700, 820)
+const SPOT: Vector2 = Vector2(1300, 860)
 
 var arena: Node
 var player: Player
@@ -32,7 +32,7 @@ func load_arena() -> void:
 ## Puts the player at SPOT facing right with one target in front and everyone else far away.
 func setup(target: TrainingDummy, distance: float = 110.0, depth: float = 0.0) -> void:
 	for dummy: TrainingDummy in [plain, armoured, sparring, boss]:
-		dummy._home = Vector2(3400, 1010)
+		dummy._home = Vector2(3700, 860)
 		dummy.reset()
 	target.position = SPOT + Vector2(distance, depth)
 	target._home = target.position

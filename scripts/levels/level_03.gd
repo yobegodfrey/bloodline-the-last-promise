@@ -22,7 +22,7 @@ func _play_yard(is_loading: bool) -> void:
 	titles.show_title("Level 3", "Broken Promises", 3.0)
 	hud.set_objective("Reach the side door unseen")
 	hud.show_hint("Stay out of the light. A blow from behind does triple damage", 12.0)
-	place_guards([["street_fighter", 2500, 760], ["gunman", 3700, 900], ["street_fighter", 5300, 760], ["street_fighter", 6000, 920]], &"warehouse")
+	place_guards([["street_fighter", 2500], ["gunman", 3700], ["street_fighter", 5300], ["street_fighter", 6000]], &"warehouse")
 	await sneak_to(7300.0)
 	if was_seen():
 		await talk("seen")
@@ -41,7 +41,7 @@ func _play_racks(is_loading: bool) -> void:
 	hud.show_hint("Strike the yellow lever to drop the load on whoever stands under it", 12.0)
 	await fight_wave("racks")
 	hud.set_objective("Get past the night shift")
-	place_guards([["street_fighter", 15000, 760], ["shield_bearer", 16900, 860], ["gunman", 17700, 900], ["street_fighter", 18300, 760]], &"warehouse")
+	place_guards([["street_fighter", 15000], ["shield_bearer", 16900], ["gunman", 17700], ["street_fighter", 18300]], &"warehouse")
 	await sneak_to(19300.0)
 	await use($Actors/RackDoor)
 	AudioManager.play(&"unlock")

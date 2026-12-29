@@ -22,7 +22,7 @@ func _play_wall(is_loading: bool) -> void:
 	titles.show_title("Level 10", "The Fortress", 3.0)
 	hud.set_objective("Get past the searchlights")
 	hud.show_hint("Three lights, three rhythms. Take guards from behind", 11.0)
-	place_guards([["rifleman", 1700, 780], ["elite_fighter", 2900, 900], ["rifleman", 4000, 760], ["shield_bearer", 4900, 880]], &"fortress")
+	place_guards([["rifleman", 1700], ["elite_fighter", 2900], ["rifleman", 4000], ["shield_bearer", 4900]], &"fortress")
 	await sneak_to(5600.0)
 	if was_seen():
 		await talk("seen")
@@ -35,7 +35,7 @@ func _play_courtyard(is_loading: bool) -> void:
 	enter(Vector2(5600, 860), WALLS.y, is_loading, 0.0)
 	AudioManager.play_music(&"fortress")
 	hud.set_objective("Shut down the wall guns")
-	hud.show_hint("The guns sweep one lane, then the other. Stand in the lane at rest", 12.0)
+	hud.show_hint("The guns sweep one half of the yard, then the other. Move to the half at rest", 12.0)
 	_set_turrets(true)
 	await reach(7300.0)
 	await fight_wave("courtyard", Vector2(6000, 9300))

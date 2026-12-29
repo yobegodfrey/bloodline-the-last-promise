@@ -2,7 +2,7 @@ class_name EncounterSuite
 extends TestSuite
 ## Shared setup for suites that use the encounter arena, including fights played by a bot.
 
-const SPOT: Vector2 = Vector2(1500, 820)
+const SPOT: Vector2 = Vector2(1500, 860)
 const TIME_LIMIT: int = 60 * 240
 
 var arena: EncounterArena

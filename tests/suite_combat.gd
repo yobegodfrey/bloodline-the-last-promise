@@ -114,7 +114,7 @@ func _test_interruption() -> void:
 	await setup(plain)
 	await tap_button(JOY_BUTTON_X)
 	await tap_button(JOY_BUTTON_B)
-	check(state() == &"Attack", "startup cannot be cancelled")
+	check(state() in [&"Attack", &"Dodge"], "a dodge can only cut in at the very start")
 	await wait_for(&"Ground")
 
 	await setup(plain)
@@ -137,10 +137,15 @@ func _test_air_and_dodge_attacks() -> void:
 	await frames(6)
 	await tap_button(JOY_BUTTON_X)
 	await frames(6)
-	check(seen == [weapon.air_light], "light in the air is the air attack")
-	await tap_button(JOY_BUTTON_X)
+	check(seen == [weapon.air_light], "light in the air is the first air attack")
+	for i: int in 40:
+		await tap_button(JOY_BUTTON_X)
+		if not player.is_airborne():
+			break
 	await wait_for(&"Ground")
-	check(seen.size() == 1, "one air attack per jump")
+	var in_air: Array = seen.filter(func(attack: AttackData) -> bool: return attack in weapon.air_combo)
+	check(in_air.size() <= weapon.air_combo.size() and in_air.size() >= 2, "an air chain has an end, %d" % in_air.size())
+	await wait_for(&"Ground")
 	check(player.height == 0.0, "and he lands")
 
 	seen.clear()
@@ -190,7 +195,7 @@ func _test_dodge_and_parry() -> void:
 	await frames(2)
 	await tap_button(JOY_BUTTON_X)
 	await wait_for(&"Ground")
-	var expected: float = combat.loadout.melee.get_damage() * PlayerCombat.COUNTER_BONUS
+	var expected: float = combat.loadout.melee.get_damage() * PlayerCombat.COUNTER_BONUS * combat.loadout.melee.light_combo[0].damage
 	check(is_equal_approx(lost(sparring), expected), "the counterattack deals 1.5x")
 	check(not combat.has_counter(), "the bonus is used up")
 
@@ -252,7 +257,7 @@ func _test_armour() -> void:
 	await setup(armoured)
 	await tap_button(JOY_BUTTON_X)
 	await wait_for(&"Ground")
-	check(is_equal_approx(lost(armoured), 15.0 * Health.ARMOUR_LEAK), "armour absorbs most damage")
+	check(is_equal_approx(lost(armoured), 15.0 * combat.loadout.melee.light_combo[0].damage * Health.ARMOUR_LEAK), "armour absorbs most damage")
 
 
 func _armour_after(id: StringName) -> float:
@@ -381,9 +386,9 @@ func _test_feedback() -> void:
 	await tap_button(JOY_BUTTON_X)
 	await wait_for(&"Ground")
 	check(combat.combo.count == 1, "hits are counted")
-	await frames(130)
+	await frames(160)
 	check(combat.combo.count == 0, "the combo expires")
-	for sound: StringName in [&"swing_light", &"swing_heavy", &"hit_katana", &"hit_axe", &"hit_knives", &"pistol", &"rifle", &"shotgun", &"fury"]:
+	for sound: StringName in [&"swing_katana", &"swing_axe_heavy", &"swing_knives", &"hit_katana", &"hit_axe", &"hit_knives", &"pistol", &"rifle", &"shotgun", &"fury"]:
 		check(AudioManager.get_sound(sound) != null, "sound %s exists" % sound)
 
 
@@ -391,9 +396,9 @@ func _test_barrel_and_pickups() -> void:
 	var barrel: ExplosiveBarrel = arena.get_node("Actors/BarrelA")
 	await setup(plain, 250)
 	barrel.position = SPOT + Vector2(120, 10)
-	await tap_button(JOY_BUTTON_X)
+	await tap_button(JOY_BUTTON_Y)
 	check(lost(plain) == 0.0, "the fuse gives time to react")
-	await frames(40)
+	await frames(60)
 	check(lost(plain) > 20.0 and plain.state == TrainingDummy.State.DOWN, "the blast knocks the dummy down")
 	check(combat.health.current < 100.0 and combat.health.current > 30.0, "and hurts Mabullet too")
 	check(not barrel.visible, "the barrel is gone")

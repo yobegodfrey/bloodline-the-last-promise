@@ -13,6 +13,13 @@ var kind: Kind = Kind.LIGHT
 var knocks_down: bool = false
 var can_parry: bool = false
 var is_fury: bool = false
+var launch: float = 0.0
+var slams: bool = false
+var hits_downed: bool = false
+## The last blow of a finisher. Nothing blocks it.
+var is_execution: bool = false
+## Which weapon struck, so wounds, sounds and falls can differ. Empty for everything else.
+var weapon: StringName = &""
 ## Same number for everything one swing or trigger pull does.
 var swing_id: int = 0
 var source: Node2D

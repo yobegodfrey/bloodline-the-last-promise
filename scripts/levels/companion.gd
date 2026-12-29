@@ -20,7 +20,7 @@ func _process(delta: float) -> void:
 	if not is_following:
 		_speed = 0.0
 		return
-	var goal: Vector2 = player.position + Vector2(-player.facing * DISTANCE, -14.0)
+	var goal: Vector2 = player.position + Vector2(-player.facing * DISTANCE, -14.0 - player.floor_height)
 	var before: Vector2 = position
 	position = position.lerp(goal, 1.0 - exp(-6.0 * delta)) if position.distance_to(goal) > 26.0 else position
 	_speed = before.distance_to(position) / maxf(delta, 0.001)

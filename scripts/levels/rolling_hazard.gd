@@ -1,15 +1,15 @@
 class_name RollingHazard
 extends Node2D
-## Something heavy crossing the path along one lane: a drum, a swinging container or a car.
-## The lane is marked ahead of it. Drums can be jumped, the others only avoided by changing lane.
+## Something heavy crossing the path: a drum, swinging cargo or a car. The ground ahead of it is marked.
+## All of them can be jumped, or watched from something high enough. Only the timing differs.
 
 signal struck
 
-## Half width, half depth, height that must be cleared, damage and lane length of each kind.
+## Half width, half the height of the marking, height that must be cleared, damage and length of the marking.
 const KINDS: Dictionary = {
-	"drum": [40.0, 26.0, 58.0, 7.0, 620.0],
-	"container": [170.0, 70.0, 9999.0, 8.0, 1500.0],
-	"car": [215.0, 62.0, 9999.0, 12.0, 1900.0],
+	"drum": [40.0, 14.0, 58.0, 7.0, 620.0],
+	"container": [105.0, 16.0, 96.0, 8.0, 1500.0],
+	"car": [140.0, 16.0, 96.0, 12.0, 1900.0],
 }
 
 var ink: InkBatch = InkBatch.new()
@@ -44,8 +44,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _touches() -> bool:
-	var offset: Vector2 = (player.global_position - global_position).abs()
-	return offset.x <= KINDS[kind][0] + 30.0 and offset.y <= KINDS[kind][1] + 14.0 and player.height < KINDS[kind][2]
+	return absf(player.global_position.x - global_position.x) <= KINDS[kind][0] + 26.0 and player.height < KINDS[kind][2]
 
 
 func _draw() -> void:
@@ -61,12 +60,13 @@ func _paint() -> void:
 		ink.draw_rect(Rect2(-lane if speed > 0.0 else 0.0, -depth, lane, depth * 2.0), Color(EnemyVisual.DANGER_COLOR, 0.2))
 	match kind:
 		"container":
-			ink.draw_line(Vector2(0, -1400), Vector2(0, -330), InkArt.INK, 9.0)
-			ink.draw_line(Vector2(-150, -230), Vector2(0, -330), InkArt.INK, 7.0)
-			ink.draw_line(Vector2(150, -230), Vector2(0, -330), InkArt.INK, 7.0)
-			PropArt.paint(ink, Transform2D(0.0, Vector2(0, -22 + sin(_age * 5.0) * 6.0)), "container", false)
+			ink.draw_line(Vector2(0, -1400), Vector2(0, -190), InkArt.INK, 9.0)
+			ink.draw_line(Vector2(-96, -112), Vector2(0, -190), InkArt.INK, 7.0)
+			ink.draw_line(Vector2(96, -112), Vector2(0, -190), InkArt.INK, 7.0)
+			ink.draw_set_transform(Vector2(0, -6 + sin(_age * 5.0) * 5.0))
+			LedgeArt.paint(ink, &"container", 210.0, 104.0)
 		"car":
-			PropArt.paint(ink, Transform2D(0.0, Vector2(-1.0 if speed > 0.0 else 1.0, 1.0), 0.0, Vector2(0, 40)), "car", false)
+			PropArt.paint(ink, Transform2D(0.0, Vector2(-0.72 if speed > 0.0 else 0.72, 0.72), 0.0, Vector2(0, 14)), "car", false)
 		_:
 			_draw_drum()
 	ink.draw_set_transform_matrix(Transform2D.IDENTITY)

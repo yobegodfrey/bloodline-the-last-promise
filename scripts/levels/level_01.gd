@@ -99,9 +99,9 @@ func _play_street(is_loading: bool) -> void:
 	hud.set_objective("Get down the street")
 	await reach(STREET_START + 2100.0)
 	await talk("street")
-	hud.show_hint("{attack_light} light, {attack_heavy} heavy. Try light, light, heavy", 12.0)
+	hud.show_hint("{attack_light} light, {attack_heavy} heavy. Every number of lights ends in a different heavy", 12.0)
 	await _fight("welcome")
-	hud.show_hint("{dodge} just before a blow lands is a perfect dodge", 9.0)
+	hud.show_hint("A red mark means he is finished: {attack_heavy} or {shoot} beside him ends it", 11.0)
 	await reach(STREET_START + 3700.0)
 	hud.show_hint("Yellow circle: {parry} parries. Red triangle: dodge or step away", 12.0)
 	await _fight("corner")
@@ -141,7 +141,9 @@ func _play_market(is_loading: bool) -> void:
 	await talk("market")
 	hud.show_hint(_shoot_hint(), 12.0)
 	await _fight("market")
-	hud.show_hint("{reload} reloads. Crates stop bullets", 8.0)
+	hud.show_hint("Hold up and press {attack_heavy} to throw someone into the air. Then keep hitting", 13.0)
+	await reach(MARKET_START + 2700.0)
+	hud.show_hint("{reload} reloads. Crates stop bullets, and can be climbed", 8.0)
 	await reach(MARKET_START + 3900.0)
 	await _fight("alley")
 	await talk("market_after")
@@ -217,7 +219,7 @@ func _set_gates(closed: bool) -> void:
 
 func _cut_to(place: Vector2) -> void:
 	await SceneRouter.cover()
-	player.position = place
+	player.position = Vector2(place.x, Ledge.PLANE_Y)
 	player.velocity = Vector2.ZERO
 	_area = Vector2.ZERO
 	camera.bounds = Vector2(STREET_START, STREET_END)
@@ -231,16 +233,16 @@ func _move_hint() -> String:
 			return "Move with the left thumb. Tap Light to use things"
 		InputManager.DeviceKind.GAMEPAD:
 			return "Move with the left stick. {interact} uses things"
-	return "Move with {move_left} {move_right} {move_up} {move_down}. {interact} uses things"
+	return "Move with {move_left} {move_right}. {interact} uses things"
 
 
 func _run_hint() -> String:
 	match InputManager.device_kind:
 		InputManager.DeviceKind.TOUCH:
-			return "Push the stick to its edge to run. Jump or step around the drums"
+			return "Push the stick to its edge to run. Jump over the drums"
 		InputManager.DeviceKind.GAMEPAD:
-			return "Click {sprint} to run. {jump} over the drums, or step around them"
-	return "Hold {sprint} to run. {jump} over the drums, or step around them"
+			return "Click {sprint} to run. {jump} over the drums"
+	return "Hold {sprint} to run. {jump} over the drums"
 
 
 func _shoot_hint() -> String:
