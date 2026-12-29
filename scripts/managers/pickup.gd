@@ -31,13 +31,14 @@ func _physics_process(delta: float) -> void:
 
 func _give() -> bool:
 	var health: Health = player.combat.health
+	var amount: float = share * GameSession.difficulty.pickup_scale
 	if health.is_dead():
 		return false
 	if kind == Kind.AMMO:
-		return player.combat.loadout.add_ammo(share)
+		return player.combat.loadout.add_ammo(amount)
 	if health.current >= health.maximum:
 		return false
-	health.heal(health.maximum * share)
+	health.heal(health.maximum * amount)
 	return true
 
 

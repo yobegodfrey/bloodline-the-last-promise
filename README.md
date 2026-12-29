@@ -3,8 +3,9 @@
 A 2D side-scrolling action-adventure for Android, made with Godot 4.8 and GDScript. Mabullet, a
 former gangster, fights through the criminal underworld to bring his daughter home.
 
-**Status:** step 5, combat foundation. All six weapon types, combos, parry and Ghost Fury work in a test
-arena against dummies. There are no enemies or levels yet, and all art and sound is placeholder.
+**Status:** step 6, enemies and bosses. Eight enemy types, group fights, three difficulties and the first
+boss can be played from "Enemies and boss" in the test menu. There are no levels yet, and all art and
+sound is placeholder.
 
 ## Requirements
 
@@ -24,7 +25,8 @@ Run these from the project folder in PowerShell.
 & "C:\Program Files\Godot\Godot.exe" --headless --fixed-fps 60 --path . --script res://tests/run_tests.gd
 ```
 
-Add `-- input`, `-- player`, `-- ui`, `-- combat` or `-- weapons` to run one suite. They can run at the
+Add `-- input`, `-- player`, `-- ui`, `-- combat`, `-- weapons`,
+`-- enemies`, `-- boss` or `-- groups` to run one suite. They can run at the
 same time.
 
 ```powershell

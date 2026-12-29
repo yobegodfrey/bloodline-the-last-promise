@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_move.gd" id="1_ckdpe"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="2_6oh6j"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="3_nupra"]
+
+[sub_resource type="Resource" id="Resource_0ud76"]
+script = ExtResource("2_6oh6j")
+startup = 0.85
+active = 0.0
+recovery = 0.6
+knockback = 200.0
+depth_reach = 38.0
+lunge = 120.0
+
+[sub_resource type="Resource" id="Resource_7koum"]
+script = ExtResource("2_6oh6j")
+startup = 0.6
+active = 0.0
+recovery = 0.7
+knockback = 200.0
+depth_reach = 38.0
+lunge = 120.0
+
+[sub_resource type="Resource" id="Resource_rs1jt"]
+script = ExtResource("1_ckdpe")
+kind = 1
+attack = SubResource("Resource_7koum")
+damage = 9.0
+reach = 0.0
+distance = Vector2(300, 740)
+
+[sub_resource type="Resource" id="Resource_yxdru"]
+script = ExtResource("1_ckdpe")
+kind = 1
+attack = SubResource("Resource_0ud76")
+damage = 9.0
+reach = 0.0
+distance = Vector2(300, 740)
+weight = 3.0
+follow_up = SubResource("Resource_rs1jt")
+follow_up_level = 2
+
+[sub_resource type="Resource" id="Resource_jmt7w"]
+script = ExtResource("2_6oh6j")
+startup = 0.5
+active = 0.1
+recovery = 0.6
+knockback = 200.0
+depth_reach = 38.0
+lunge = 120.0
+
+[sub_resource type="Resource" id="Resource_aeesp"]
+script = ExtResource("1_ckdpe")
+attack = SubResource("Resource_jmt7w")
+damage = 6.0
+reach = 140.0
+distance = Vector2(0, 115)
+
+[resource]
+script = ExtResource("3_nupra")
+id = &"gunman"
+display_name = "Gunman"
+slot = 1
+moves = Array[ExtResource("1_ckdpe")]([SubResource("Resource_yxdru"), SubResource("Resource_aeesp")])
+health = 45.0
+poise = 16.0
+walk_speed = 190.0
+waiting_distance = 560.0
+cooldown = 2.0
+color = Color(0.3, 0.5, 0.42, 1)
+weapon_length = 42.0

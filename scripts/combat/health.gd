@@ -13,6 +13,8 @@ const ARMOUR_LEAK: float = 0.35
 @export var maximum: float = 100.0
 @export var maximum_armour: float = 0.0
 
+## Damage cannot push health below this. Bosses use it so no phase can be skipped.
+var lower_limit: float = 0.0
 var current: float
 var armour: float
 
@@ -35,7 +37,7 @@ func apply(hit: HitData, damage_scale: float = 1.0) -> float:
 		armour = maxf(armour - hit.armour_damage, 0.0)
 		if armour == 0.0:
 			armour_broken.emit()
-	amount = minf(amount, current)
+	amount = minf(amount, maxf(current - lower_limit, 0.0))
 	current -= amount
 	changed.emit(current, maximum)
 	if is_dead():

@@ -1,0 +1,43 @@
+class_name EnemyData
+extends Resource
+## Everything that makes one enemy type different from another.
+
+enum Slot { MELEE, RANGED }
+
+@export var id: StringName
+@export var display_name: String
+## Leave empty for the shared enemy scene. Bosses bring their own.
+@export var scene: PackedScene
+@export var slot: Slot = Slot.MELEE
+@export var moves: Array[EnemyMove] = []
+
+@export_group("Durability")
+@export var health: float = 60.0
+@export var armour: float = 0.0
+## Stagger needed to interrupt it. High poise shrugs off light attacks.
+@export var poise: float = 25.0
+## Seconds after an opening during which it cannot be staggered again. Prevents endless stun-locks.
+@export var stagger_guard: float = 0.0
+## Heavy stagger the shield absorbs before it breaks. 0 means no shield.
+@export var shield: float = 0.0
+@export var fury_damage_scale: float = 1.0
+@export var is_boss: bool = false
+@export var shows_boss_bar: bool = false
+
+@export_group("Movement")
+@export var walk_speed: float = 170.0
+@export var run_speed: float = 330.0
+@export var detection_range: float = 700.0
+## Distance it keeps while waiting for a turn.
+@export var waiting_distance: float = 270.0
+
+@export_group("Behaviour")
+## Average pause between its attacks, before difficulty.
+@export var cooldown: float = 1.6
+@export_range(0, 1) var block_chance: float = 0.0
+@export_range(0, 1) var dodge_chance: float = 0.0
+
+@export_group("Placeholder look")
+@export var color: Color = Color(0.6, 0.4, 0.3)
+@export var size: float = 1.0
+@export var weapon_length: float = 0.0

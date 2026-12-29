@@ -75,7 +75,32 @@ hardware. They do not replace the physical tests.
 The combat and weapons suites print an "ObjectDB instances were leaked" warning. It is sound playback cut
 off because the tests quit faster than the audio thread cleans up.
 
+## Step 6 results, 29 December 2026
+
+| Test | Result |
+|---|---|
+| Eight suites, 1,720 checks (enemies 338, boss 69, groups 27) | Pass |
+| Every move of all eight enemy types: warns, hits someone standing still, can be sidestepped | Pass |
+| Three group encounters played by a bot on each difficulty | Pass: no stuck enemies, slot limits never broken |
+| Desktop render of six enemy types, boss introduction, slam warning, fight menu | Checked by eye |
+| Both APKs export and pass signature checks | Pass |
+| Steps 4, 5 and 6 running on Android | **Not tested** |
+| Fun, fairness and difficulty as felt by a person | **Not judged** |
+| Performance, physical phone and controllers | Not tested |
+
+### Street Enforcer, fights won by the bot
+
+The bot presses real keys. "Reacts to" is the share of attacks it answers at all; its timing is then exact,
+so a person will find the fight harder and longer. Four fights per cell, 32 to 43 seconds each when won.
+
+| | Easy | Medium | Hard |
+|---|---:|---:|---:|
+| Reacts to 85% | 4 | 4 | 4 |
+| Reacts to 50% | 4 | 4 | 0 |
+| Never defends | | 0 | |
+
 ## Bug tracker
+
 
 Severity: critical, high, medium or low.
 
@@ -86,3 +111,6 @@ Severity: critical, high, medium or low.
 | 3 | Low | Android's "Viewing full screen" notice blocks the first touches | First launch only. This is system behaviour | Accepted; the first screen must not need quick input |
 | 4 | High | Lunges carried Mabullet past his target | Axe: light, light, heavy. Expected: the finisher hits. Actual: he had slid past the enemy and swung at nothing | Fixed, tested |
 | 5 | Low | Muzzle flash drawn below the gun | Fire any gun | Fixed, checked by test run only |
+| 6 | High | The boss could be stun-locked by mashing | Attack without pause. Expected: he fights back. Actual: beaten in 14 to 18 s without defending | Fixed, tested |
+| 7 | Medium | Enemies got stuck against crates | Place a crate between an enemy and the player | Fixed, tested |
+| 8 | Low | The boss was introduced off-screen | Start the boss fight | Fixed, distance tested |

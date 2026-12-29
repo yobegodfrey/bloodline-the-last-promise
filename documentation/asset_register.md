@@ -21,6 +21,9 @@ committed. An asset with an unclear licence is not used.
 | Test stage | shapes in `movement_test.tscn` | placeholder | Temporary |
 | Touch buttons | drawn by `scripts/ui/touch_button.gd` | placeholder | Text labels instead of icons |
 | Dummies, barrels, pickups, weapons | drawn in code | placeholder | Arena only |
+| Eight enemy types including the Street Enforcer | drawn by `scripts/enemies/enemy_visual.gd` | placeholder | Need character designs, sprites and voices |
+| Attack warnings, boss bar, title cards | drawn in code | placeholder | |
+| Boss music and signature sounds | none | missing | The GDD asks for distinct music per boss |
 | Impact bursts, muzzle flash, trails | drawn in code | placeholder | |
 | Combat sounds | synthesised by `scripts/audio/placeholder_sounds.gd` | placeholder | Original, generated in code |
 

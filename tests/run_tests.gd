@@ -3,7 +3,7 @@ extends SceneTree
 ## All suites: Godot --headless --fixed-fps 60 --path . --script res://tests/run_tests.gd
 ## One suite:  add "-- combat" (or any name in SUITES). Suites are independent and can run in parallel.
 
-const SUITES: Array[String] = ["input", "player", "ui", "combat", "weapons"]
+const SUITES: Array[String] = ["input", "player", "ui", "combat", "weapons", "enemies", "boss", "groups"]
 
 
 func _initialize() -> void:

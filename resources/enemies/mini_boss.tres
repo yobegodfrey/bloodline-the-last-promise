@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_move.gd" id="1_bef52"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="2_k4e7c"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="3_3pexi"]
+
+[sub_resource type="Resource" id="Resource_ly6hm"]
+script = ExtResource("2_k4e7c")
+startup = 0.6
+active = 0.12
+recovery = 0.7
+knockback = 200.0
+depth_reach = 38.0
+lunge = 120.0
+
+[sub_resource type="Resource" id="Resource_mmefd"]
+script = ExtResource("2_k4e7c")
+kind = 1
+startup = 0.75
+active = 0.12
+recovery = 0.9
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 320.0
+
+[sub_resource type="Resource" id="Resource_1kksw"]
+script = ExtResource("1_bef52")
+attack = SubResource("Resource_mmefd")
+damage = 14.0
+reach = 180.0
+distance = Vector2(0, 160)
+can_parry = false
+
+[sub_resource type="Resource" id="Resource_kj7ou"]
+script = ExtResource("1_bef52")
+attack = SubResource("Resource_ly6hm")
+damage = 10.0
+reach = 190.0
+distance = Vector2(0, 155)
+weight = 2.0
+follow_up = SubResource("Resource_1kksw")
+follow_up_level = 1
+
+[sub_resource type="Resource" id="Resource_p7nh2"]
+script = ExtResource("2_k4e7c")
+kind = 1
+startup = 0.85
+active = 0.42
+recovery = 1.0
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 1050.0
+
+[sub_resource type="Resource" id="Resource_nxkxc"]
+script = ExtResource("1_bef52")
+kind = 2
+attack = SubResource("Resource_p7nh2")
+damage = 15.0
+reach = 120.0
+distance = Vector2(240, 520)
+can_parry = false
+
+[sub_resource type="Resource" id="Resource_pef5p"]
+script = ExtResource("2_k4e7c")
+startup = 0.8
+active = 0.0
+recovery = 0.8
+knockback = 200.0
+depth_reach = 38.0
+lunge = 120.0
+
+[sub_resource type="Resource" id="Resource_4d2ss"]
+script = ExtResource("1_bef52")
+kind = 1
+attack = SubResource("Resource_pef5p")
+damage = 7.0
+reach = 0.0
+distance = Vector2(350, 740)
+shots = 3
+shot_interval = 0.22
+
+[resource]
+script = ExtResource("3_3pexi")
+id = &"mini_boss"
+display_name = "Gang Captain"
+moves = Array[ExtResource("1_bef52")]([SubResource("Resource_kj7ou"), SubResource("Resource_nxkxc"), SubResource("Resource_4d2ss")])
+health = 480.0
+armour = 60.0
+poise = 80.0
+stagger_guard = 3.0
+fury_damage_scale = 0.6
+is_boss = true
+shows_boss_bar = true
+walk_speed = 180.0
+block_chance = 0.2
+color = Color(0.6, 0.48, 0.18, 1)
+size = 1.18
+weapon_length = 95.0

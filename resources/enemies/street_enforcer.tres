@@ -1,0 +1,180 @@
+[gd_resource type="Resource" script_class="BossData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_move.gd" id="1_jjwlg"]
+[ext_resource type="Script" path="res://scripts/bosses/boss_phase.gd" id="2_j26y3"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="3_b3xmj"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/boss.tscn" id="4_fddh0"]
+[ext_resource type="Script" path="res://scripts/bosses/boss_data.gd" id="5_xnyei"]
+
+[sub_resource type="Resource" id="Resource_avuo3"]
+script = ExtResource("3_b3xmj")
+startup = 0.6
+active = 0.1
+recovery = 0.75
+knockback = 200.0
+depth_reach = 38.0
+lunge = 120.0
+
+[sub_resource type="Resource" id="Resource_8mkvm"]
+script = ExtResource("3_b3xmj")
+startup = 0.55
+active = 0.1
+recovery = 0.7
+knockback = 200.0
+depth_reach = 38.0
+lunge = 280.0
+
+[sub_resource type="Resource" id="Resource_qvhc2"]
+script = ExtResource("3_b3xmj")
+kind = 1
+startup = 0.8
+active = 0.13
+recovery = 0.9
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 340.0
+
+[sub_resource type="Resource" id="Resource_ffuv8"]
+script = ExtResource("1_jjwlg")
+attack = SubResource("Resource_qvhc2")
+damage = 14.0
+reach = 195.0
+distance = Vector2(0, 165)
+can_parry = false
+
+[sub_resource type="Resource" id="Resource_exlpt"]
+script = ExtResource("1_jjwlg")
+attack = SubResource("Resource_8mkvm")
+reach = 180.0
+distance = Vector2(0, 155)
+follow_up = SubResource("Resource_ffuv8")
+follow_up_level = 2
+
+[sub_resource type="Resource" id="Resource_dvvhv"]
+script = ExtResource("1_jjwlg")
+attack = SubResource("Resource_avuo3")
+reach = 180.0
+distance = Vector2(0, 150)
+weight = 2.0
+follow_up = SubResource("Resource_exlpt")
+follow_up_level = 1
+
+[sub_resource type="Resource" id="Resource_w2c5i"]
+script = ExtResource("3_b3xmj")
+kind = 1
+startup = 0.95
+active = 0.5
+recovery = 1.1
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 1100.0
+
+[sub_resource type="Resource" id="Resource_dqrr0"]
+script = ExtResource("1_jjwlg")
+kind = 2
+attack = SubResource("Resource_w2c5i")
+damage = 16.0
+reach = 125.0
+distance = Vector2(260, 600)
+weight = 1.5
+can_parry = false
+
+[sub_resource type="Resource" id="Resource_pmxy8"]
+script = ExtResource("2_j26y3")
+moves = Array[ExtResource("1_jjwlg")]([SubResource("Resource_dvvhv"), SubResource("Resource_ffuv8"), SubResource("Resource_dqrr0")])
+color = Color(0.34, 0.36, 0.45, 1)
+
+[sub_resource type="Resource" id="Resource_yc7cc"]
+script = ExtResource("1_jjwlg")
+attack = SubResource("Resource_8mkvm")
+reach = 180.0
+distance = Vector2(0, 155)
+follow_up = SubResource("Resource_ffuv8")
+follow_up_level = 1
+
+[sub_resource type="Resource" id="Resource_5ua75"]
+script = ExtResource("1_jjwlg")
+attack = SubResource("Resource_avuo3")
+reach = 180.0
+distance = Vector2(0, 150)
+weight = 2.0
+follow_up = SubResource("Resource_yc7cc")
+
+[sub_resource type="Resource" id="Resource_pelp8"]
+script = ExtResource("3_b3xmj")
+kind = 1
+startup = 1.0
+active = 0.12
+recovery = 1.1
+knockback = 340.0
+knocks_down = true
+depth_reach = 130.0
+low = 0.0
+high = 45.0
+both_sides = true
+lunge = 0.0
+
+[sub_resource type="Resource" id="Resource_gfc0h"]
+script = ExtResource("1_jjwlg")
+kind = 3
+attack = SubResource("Resource_pelp8")
+damage = 14.0
+reach = 430.0
+distance = Vector2(0, 330)
+weight = 1.5
+can_parry = false
+
+[sub_resource type="Resource" id="Resource_bad6m"]
+script = ExtResource("1_jjwlg")
+kind = 2
+attack = SubResource("Resource_w2c5i")
+damage = 16.0
+reach = 125.0
+distance = Vector2(260, 600)
+weight = 1.5
+can_parry = false
+follow_up = SubResource("Resource_gfc0h")
+follow_up_level = 1
+
+[sub_resource type="Resource" id="Resource_5317u"]
+script = ExtResource("1_jjwlg")
+kind = 3
+attack = SubResource("Resource_pelp8")
+damage = 14.0
+reach = 430.0
+distance = Vector2(0, 330)
+weight = 1.5
+can_parry = false
+follow_up = SubResource("Resource_gfc0h")
+follow_up_level = 2
+
+[sub_resource type="Resource" id="Resource_k5rl6"]
+script = ExtResource("2_j26y3")
+starts_at = 0.5
+moves = Array[ExtResource("1_jjwlg")]([SubResource("Resource_5ua75"), SubResource("Resource_ffuv8"), SubResource("Resource_bad6m"), SubResource("Resource_5317u")])
+speed_scale = 1.2
+cooldown_scale = 0.75
+line = "\"This is MY street!\""
+color = Color(0.6, 0.22, 0.16, 1)
+
+[resource]
+script = ExtResource("5_xnyei")
+phases = Array[ExtResource("2_j26y3")]([SubResource("Resource_pmxy8"), SubResource("Resource_k5rl6")])
+subtitle = "Nobody walks here for free"
+defeat_line = "The street falls silent."
+id = &"street_enforcer"
+display_name = "The Street Enforcer"
+scene = ExtResource("4_fddh0")
+health = 1700.0
+poise = 125.0
+stagger_guard = 5.0
+fury_damage_scale = 0.45
+is_boss = true
+shows_boss_bar = true
+walk_speed = 175.0
+run_speed = 340.0
+cooldown = 1.7
+color = Color(0.34, 0.36, 0.45, 1)
+size = 1.35

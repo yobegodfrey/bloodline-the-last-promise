@@ -21,8 +21,8 @@ func _test_controls_menu_by_pad() -> void:
 	add_child(menu)
 	await tap_button(JOY_BUTTON_RIGHT_STICK)
 	check(_focus() is Button and _focus().text == "Movement test", "a pad gets a focused button")
-	await tap_button(JOY_BUTTON_DPAD_DOWN)
-	await tap_button(JOY_BUTTON_DPAD_DOWN)
+	for i: int in 3:
+		await tap_button(JOY_BUTTON_DPAD_DOWN)
 	check(_focus().text == "Settings", "D-pad moves focus")
 	await tap_button(JOY_BUTTON_A)
 	var controls: ControlsMenu = menu.get_node("Controls")

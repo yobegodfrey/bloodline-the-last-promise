@@ -3,7 +3,7 @@ extends Node2D
 ## The volume that can be hit. Its position is the owner's place on the fighting plane.
 
 enum Team { PLAYER, ENEMY, NEUTRAL }
-enum Result { IGNORED, HIT, DODGED, PARRIED }
+enum Result { IGNORED, HIT, DODGED, PARRIED, BLOCKED }
 
 const GROUP: StringName = &"hurtboxes"
 

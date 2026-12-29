@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_move.gd" id="1_ylgs2"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="2_bn4ct"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="3_siqc6"]
+
+[sub_resource type="Resource" id="Resource_8vrcj"]
+script = ExtResource("2_bn4ct")
+kind = 1
+startup = 0.65
+active = 0.12
+recovery = 0.95
+knockback = 200.0
+depth_reach = 38.0
+lunge = 220.0
+
+[sub_resource type="Resource" id="Resource_kpmpc"]
+script = ExtResource("1_ylgs2")
+attack = SubResource("Resource_8vrcj")
+damage = 10.0
+reach = 145.0
+
+[sub_resource type="Resource" id="Resource_14irr"]
+script = ExtResource("2_bn4ct")
+kind = 1
+startup = 0.8
+active = 0.4
+recovery = 1.0
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 780.0
+
+[sub_resource type="Resource" id="Resource_hc6v1"]
+script = ExtResource("1_ylgs2")
+kind = 2
+attack = SubResource("Resource_14irr")
+damage = 12.0
+reach = 100.0
+distance = Vector2(200, 400)
+
+[resource]
+script = ExtResource("3_siqc6")
+id = &"shield_bearer"
+display_name = "Shield Bearer"
+moves = Array[ExtResource("1_ylgs2")]([SubResource("Resource_kpmpc"), SubResource("Resource_hc6v1")])
+health = 80.0
+poise = 30.0
+shield = 95.0
+walk_speed = 140.0
+run_speed = 250.0
+cooldown = 1.9
+color = Color(0.38, 0.42, 0.36, 1)
+size = 1.05

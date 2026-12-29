@@ -1,0 +1,91 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_move.gd" id="1_0n3ma"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="2_5cf1j"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="3_2eun2"]
+
+[sub_resource type="Resource" id="Resource_4a0yv"]
+script = ExtResource("2_5cf1j")
+startup = 0.55
+active = 0.1
+recovery = 0.65
+knockback = 200.0
+depth_reach = 38.0
+lunge = 120.0
+
+[sub_resource type="Resource" id="Resource_ybxas"]
+script = ExtResource("2_5cf1j")
+startup = 0.5
+active = 0.1
+recovery = 0.6
+knockback = 200.0
+depth_reach = 38.0
+lunge = 260.0
+
+[sub_resource type="Resource" id="Resource_mmefd"]
+script = ExtResource("2_5cf1j")
+kind = 1
+startup = 0.75
+active = 0.12
+recovery = 0.9
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 320.0
+
+[sub_resource type="Resource" id="Resource_1kksw"]
+script = ExtResource("1_0n3ma")
+attack = SubResource("Resource_mmefd")
+damage = 14.0
+reach = 180.0
+distance = Vector2(0, 160)
+can_parry = false
+
+[sub_resource type="Resource" id="Resource_vatg8"]
+script = ExtResource("1_0n3ma")
+attack = SubResource("Resource_ybxas")
+damage = 7.0
+reach = 165.0
+distance = Vector2(0, 140)
+follow_up = SubResource("Resource_1kksw")
+follow_up_level = 1
+
+[sub_resource type="Resource" id="Resource_q1lbh"]
+script = ExtResource("1_0n3ma")
+attack = SubResource("Resource_4a0yv")
+reach = 175.0
+distance = Vector2(0, 140)
+weight = 2.0
+follow_up = SubResource("Resource_vatg8")
+
+[sub_resource type="Resource" id="Resource_s2s25"]
+script = ExtResource("2_5cf1j")
+kind = 1
+startup = 0.75
+active = 0.36
+recovery = 0.9
+knockback = 200.0
+depth_reach = 38.0
+lunge = 1050.0
+
+[sub_resource type="Resource" id="Resource_lmiyk"]
+script = ExtResource("1_0n3ma")
+kind = 2
+attack = SubResource("Resource_s2s25")
+damage = 13.0
+reach = 110.0
+distance = Vector2(220, 460)
+
+[resource]
+script = ExtResource("3_2eun2")
+id = &"elite_fighter"
+display_name = "Elite Fighter"
+moves = Array[ExtResource("1_0n3ma")]([SubResource("Resource_q1lbh"), SubResource("Resource_lmiyk"), SubResource("Resource_1kksw")])
+health = 115.0
+poise = 42.0
+walk_speed = 200.0
+block_chance = 0.3
+dodge_chance = 0.15
+color = Color(0.2, 0.32, 0.55, 1)
+size = 1.05
+weapon_length = 80.0

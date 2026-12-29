@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_move.gd" id="1_1vdu8"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="2_ei375"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="3_pu043"]
+
+[sub_resource type="Resource" id="Resource_pivui"]
+script = ExtResource("2_ei375")
+kind = 1
+startup = 0.95
+active = 0.14
+recovery = 0.95
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 260.0
+
+[sub_resource type="Resource" id="Resource_77g8n"]
+script = ExtResource("1_1vdu8")
+attack = SubResource("Resource_pivui")
+damage = 20.0
+stagger = 50.0
+reach = 195.0
+distance = Vector2(0, 160)
+weight = 2.0
+
+[sub_resource type="Resource" id="Resource_p12fb"]
+script = ExtResource("2_ei375")
+kind = 1
+startup = 1.05
+active = 0.12
+recovery = 1.05
+knockback = 340.0
+knocks_down = true
+depth_reach = 75.0
+low = 0.0
+high = 45.0
+both_sides = true
+lunge = 0.0
+
+[sub_resource type="Resource" id="Resource_y8ajt"]
+script = ExtResource("1_1vdu8")
+kind = 3
+attack = SubResource("Resource_p12fb")
+damage = 15.0
+reach = 270.0
+distance = Vector2(0, 220)
+can_parry = false
+
+[resource]
+script = ExtResource("3_pu043")
+id = &"bruiser"
+display_name = "Bruiser"
+moves = Array[ExtResource("1_1vdu8")]([SubResource("Resource_77g8n"), SubResource("Resource_y8ajt")])
+health = 170.0
+poise = 95.0
+walk_speed = 110.0
+run_speed = 200.0
+cooldown = 2.1
+color = Color(0.5, 0.25, 0.2, 1)
+size = 1.3

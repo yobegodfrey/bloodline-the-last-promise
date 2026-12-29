@@ -72,6 +72,17 @@ Mouse buttons are deliberately unbound. Godot emulates a mouse click from each t
 Only the recovery of a swing can be cancelled. Weapons cannot change mid-swing, and the HUD dims their
 names while they are locked.
 
+## Reading enemy attacks
+
+| Warning | Meaning | Answer |
+|---|---|---|
+| Yellow circle | Can be parried | Parry, dodge, or step up or down the street |
+| Red triangle | Cannot be parried | Dodge or step aside; jump over ground slams |
+| Line on the ground | A gunman is aiming | Step aside, take cover, or parry the bullet back |
+
+The shaded ground shows the area about to be hit. Shields and raised guards stop light attacks and bullets.
+Use heavy attacks, explosions, an attack from behind, or wait until the enemy strikes.
+
 ## Remapping
 
 - Assigning an input that another action uses swaps the two, so no action loses its binding.

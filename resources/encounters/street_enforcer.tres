@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_tu8dc"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_luul4"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_3vl6i"]
+[ext_resource type="Resource" path="res://resources/enemies/street_enforcer.tres" id="4_hxf67"]
+
+[sub_resource type="Resource" id="Resource_32xwk"]
+script = ExtResource("3_3vl6i")
+enemy = ExtResource("4_hxf67")
+
+[sub_resource type="Resource" id="Resource_14a6w"]
+script = ExtResource("2_luul4")
+entries = Array[ExtResource("3_3vl6i")]([SubResource("Resource_32xwk")])
+
+[resource]
+script = ExtResource("1_tu8dc")
+title = "Boss: The Street Enforcer"
+waves = Array[ExtResource("2_luul4")]([SubResource("Resource_14a6w")])

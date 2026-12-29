@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_nfwyd"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_bn3vy"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_86h4d"]
+[ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="4_r64ro"]
+[ext_resource type="Resource" path="res://resources/enemies/gunman.tres" id="5_3dwmn"]
+[ext_resource type="Resource" path="res://resources/enemies/assassin.tres" id="6_nnkt4"]
+[ext_resource type="Resource" path="res://resources/enemies/bruiser.tres" id="7_fti4i"]
+
+[sub_resource type="Resource" id="Resource_vuxv7"]
+script = ExtResource("3_86h4d")
+enemy = ExtResource("4_r64ro")
+count = 2
+
+[sub_resource type="Resource" id="Resource_r514o"]
+script = ExtResource("3_86h4d")
+enemy = ExtResource("5_3dwmn")
+
+[sub_resource type="Resource" id="Resource_1avjf"]
+script = ExtResource("2_bn3vy")
+entries = Array[ExtResource("3_86h4d")]([SubResource("Resource_vuxv7"), SubResource("Resource_r514o")])
+
+[sub_resource type="Resource" id="Resource_3jf3y"]
+script = ExtResource("3_86h4d")
+enemy = ExtResource("6_nnkt4")
+
+[sub_resource type="Resource" id="Resource_75vnm"]
+script = ExtResource("3_86h4d")
+enemy = ExtResource("5_3dwmn")
+
+[sub_resource type="Resource" id="Resource_q8egw"]
+script = ExtResource("3_86h4d")
+enemy = ExtResource("4_r64ro")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_c1uap"]
+script = ExtResource("2_bn3vy")
+entries = Array[ExtResource("3_86h4d")]([SubResource("Resource_3jf3y"), SubResource("Resource_75vnm"), SubResource("Resource_q8egw")])
+
+[sub_resource type="Resource" id="Resource_1bwsl"]
+script = ExtResource("3_86h4d")
+enemy = ExtResource("7_fti4i")
+
+[sub_resource type="Resource" id="Resource_d6pim"]
+script = ExtResource("3_86h4d")
+enemy = ExtResource("6_nnkt4")
+
+[sub_resource type="Resource" id="Resource_pf5yn"]
+script = ExtResource("3_86h4d")
+enemy = ExtResource("5_3dwmn")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_ycvma"]
+script = ExtResource("2_bn3vy")
+entries = Array[ExtResource("3_86h4d")]([SubResource("Resource_1bwsl"), SubResource("Resource_d6pim"), SubResource("Resource_pf5yn")])
+
+[resource]
+script = ExtResource("1_nfwyd")
+title = "Alley ambush"
+waves = Array[ExtResource("2_bn3vy")]([SubResource("Resource_1avjf"), SubResource("Resource_c1uap"), SubResource("Resource_ycvma")])

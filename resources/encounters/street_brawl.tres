@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_y7sfs"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_2qhwl"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_25rt6"]
+[ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="4_rxaxs"]
+[ext_resource type="Resource" path="res://resources/enemies/bruiser.tres" id="5_wp04j"]
+
+[sub_resource type="Resource" id="Resource_s8221"]
+script = ExtResource("3_25rt6")
+enemy = ExtResource("4_rxaxs")
+count = 2
+
+[sub_resource type="Resource" id="Resource_snhcm"]
+script = ExtResource("2_2qhwl")
+entries = Array[ExtResource("3_25rt6")]([SubResource("Resource_s8221")])
+
+[sub_resource type="Resource" id="Resource_oujb3"]
+script = ExtResource("3_25rt6")
+enemy = ExtResource("4_rxaxs")
+count = 3
+
+[sub_resource type="Resource" id="Resource_ytajp"]
+script = ExtResource("3_25rt6")
+enemy = ExtResource("4_rxaxs")
+lowest_level = 2
+
+[sub_resource type="Resource" id="Resource_4k5vf"]
+script = ExtResource("2_2qhwl")
+entries = Array[ExtResource("3_25rt6")]([SubResource("Resource_oujb3"), SubResource("Resource_ytajp")])
+
+[sub_resource type="Resource" id="Resource_xsfvc"]
+script = ExtResource("3_25rt6")
+enemy = ExtResource("4_rxaxs")
+count = 2
+
+[sub_resource type="Resource" id="Resource_123ys"]
+script = ExtResource("3_25rt6")
+enemy = ExtResource("5_wp04j")
+
+[sub_resource type="Resource" id="Resource_nquyi"]
+script = ExtResource("2_2qhwl")
+entries = Array[ExtResource("3_25rt6")]([SubResource("Resource_xsfvc"), SubResource("Resource_123ys")])
+
+[resource]
+script = ExtResource("1_y7sfs")
+title = "Street brawl"
+waves = Array[ExtResource("2_2qhwl")]([SubResource("Resource_snhcm"), SubResource("Resource_4k5vf"), SubResource("Resource_nquyi")])

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DifficultyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/managers/difficulty_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"medium"
+display_name = "Medium"
+level = 1
+enemy_damage = 1.0
+player_health = 1.0
+cooldown_scale = 1.0
+warning_scale = 1.0
+defence_scale = 1.0
+combo_level = 1
+melee_slots = 2
+ranged_slots = 1
+attack_gap = 0.5
+pickup_scale = 1.0

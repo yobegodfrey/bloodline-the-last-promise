@@ -26,6 +26,7 @@ var last_hit: HitData
 var _safe_time: float = 0.0
 var _counter_time: float = 0.0
 var _dodge_rewarded: bool = false
+var _base_health: float
 
 @onready var health: Health = $Health
 @onready var loadout: WeaponLoadout = $Loadout
@@ -39,6 +40,8 @@ var _dodge_rewarded: bool = false
 
 func _ready() -> void:
 	hurtbox.interceptor = _intercept
+	_base_health = health.maximum
+	_apply_difficulty()
 	hitbox.landed.connect(_on_landed)
 	gun.landed.connect(_on_landed)
 	health.damaged.connect(_on_damaged)
@@ -114,8 +117,13 @@ func take_counter_bonus() -> float:
 func reset() -> void:
 	_safe_time = 1.0
 	_counter_time = 0.0
-	health.refill()
+	_apply_difficulty()
 	combo.reset()
+
+
+func _apply_difficulty() -> void:
+	health.maximum = _base_health * GameSession.difficulty.player_health
+	health.refill()
 
 
 func _intercept(hit: HitData) -> Hurtbox.Result:

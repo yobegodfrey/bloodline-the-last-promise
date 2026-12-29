@@ -56,6 +56,10 @@ func freeze(seconds: float) -> void:
 		_freeze_left = maxf(_freeze_left, seconds)
 
 
+func slow_down(seconds: float) -> void:
+	_slow_left = maxf(_slow_left, seconds)
+
+
 func flash(color: Color, strength: float) -> void:
 	if SettingsManager.get_value(&"screen_flash"):
 		_flash.color = Color(color, strength)
@@ -80,6 +84,9 @@ func _on_hit_landed(target: Hurtbox, hit: HitData, result: Hurtbox.Result) -> vo
 		_play(hit.kind, target.global_position + chest)
 		if hit.kind != HitData.Kind.RANGED:
 			InputManager.rumble(0.2, 0.5 if hit.kind == HitData.Kind.HEAVY else 0.2, 0.1)
+	elif result == Hurtbox.Result.BLOCKED:
+		var guard: Vector2 = target.global_position.lerp(player.global_position, 0.3) + Vector2(0.0, -130.0)
+		ImpactEffect.spawn(player.get_parent(), guard, Color(0.6, 0.75, 0.95), 40.0)
 
 
 func _on_evaded(result: Hurtbox.Result, _hit: HitData) -> void:

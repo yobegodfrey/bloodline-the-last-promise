@@ -3,7 +3,7 @@
 Engine: Godot 4.8 stable, typed GDScript, Mobile renderer. Base canvas 1920×1080, stretch mode
 `canvas_items`, aspect `expand`, sensor landscape.
 
-Input, settings, movement, combat, the camera and the test scenes exist today. Enemies, final audio,
+Input, settings, movement, combat, the camera and the test scenes exist today, as do enemies, bosses and difficulty. Final audio,
 levels and saving are the agreed design for later steps and are marked **planned**.
 
 ## Principles
@@ -19,6 +19,7 @@ levels and saving are the agreed design for later steps and are marked **planned
 | Autoload | Owns | Status |
 |---|---|---|
 | `InputManager` | Active device, pad family, button prompts | Built |
+| `GameSession` | Chosen difficulty | Built; saving comes in step 8 |
 | `SettingsManager` | Player settings and changed bindings | Built for controls; audio, video and accessibility come in phase 7 |
 | `SaveManager` | Reading, validating, migrating and writing saves | Planned, phase 7 |
 | `AudioManager` | Music layers, crossfades, ducking, sound pool | Planned, phase 6 |
@@ -96,8 +97,27 @@ cooldown. Bosses take a reduced share through `Hurtbox.fury_damage_scale`.
 **Time:** `ImpactFeedback` is the only script that may change `Engine.time_scale`. It restores normal
 speed when the game pauses or the scene ends.
 
-**Attack slots (planned, step 6):** the `EncounterDirector` grants a limited number of melee and ranged
-slots. Difficulty changes that number.
+## Enemies and bosses
+
+| Part | Job |
+|---|---|
+| `Enemy` | Body: states, movement, stagger, knockdown, shield, death |
+| `EnemyBrain` | Patrol, detection, positioning, choice of move, dodging and blocking |
+| `EnemyAttack` | Warning, strike, recovery and follow-ups of one `EnemyMove` |
+| `Boss` | Adds an introduction and phases. Everything specific to one boss is in its `BossData` |
+| `EncounterDirector` | Waves, spawn points, waiting positions, and whose turn it is to attack |
+
+A new enemy type or boss normally needs only a new resource, not code.
+
+**Fairness rules, all covered by tests**
+
+- An enemy attacks only while holding a slot. Melee and ranged slots are limited, and turns are spaced in time.
+- No warning is shorter than 0.35 seconds, follow-ups included.
+- Every move can be avoided by stepping aside in depth.
+- A boss phase cannot be skipped by a large hit. Bosses resist stagger for a while after each opening, except
+  from a parry or from crashing into a wall.
+- Difficulty changes damage, warnings, pauses, combinations, slots, defence, group make-up and pickups. It never
+  changes enemy health.
 
 ## Combat data
 
@@ -105,14 +125,16 @@ slots. Difficulty changes that number.
 |---|---|---|
 | `MeleeWeaponData`, `RangedWeaponData` | `resources/weapons/` | Built. Hold the GDD's 0–100 scores; `get_` functions convert them to real units |
 | `AttackData` | Inside each melee weapon | Built. Timing, shape and multipliers of one move |
+| `EnemyData`, `EnemyMove` | `resources/enemies/` | Built. One file per enemy type |
+| `BossData`, `BossPhase` | `resources/enemies/street_enforcer.tres` | Built |
+| `EncounterData` | `resources/encounters/` | Built. Waves, with entries per difficulty |
+| `DifficultyData` | `resources/difficulty/` | Built. Easy, Medium, Hard |
 | `GhostFuryData` | `resources/player/ghost_fury.tres` | Built. Gains and limits |
 
 ## Planned data resources
 
 | Resource | Main fields |
 |---|---|
-| `EnemyData` | health, speed, preferred range, attacks, poise, slot type |
-| `DifficultyData` | enemy damage, player health, attack slots, telegraph scale, pickup scale |
 | `LevelData` | id, title, scene, music, objectives, next level |
 
 ## Planned save format

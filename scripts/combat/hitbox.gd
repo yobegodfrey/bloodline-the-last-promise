@@ -18,6 +18,7 @@ var reach: float = 0.0
 var facing: int = 1
 var elevation: float = 0.0
 var is_fury: bool = false
+var can_parry: bool = true
 
 var _damage: float = 0.0
 var _stagger: float = 0.0
@@ -50,6 +51,7 @@ func open(
 func close() -> void:
 	is_open = false
 	is_fury = false
+	can_parry = true
 	_hits.clear()
 
 
@@ -91,7 +93,7 @@ func _strike(target: Hurtbox) -> void:
 	hit.armour_damage = _armour_damage
 	hit.kind = attack.kind
 	hit.knocks_down = attack.knocks_down
-	hit.can_parry = not is_fury
+	hit.can_parry = can_parry and not is_fury
 	hit.is_fury = is_fury
 	hit.swing_id = _swing_id
 	hit.source = attacker
