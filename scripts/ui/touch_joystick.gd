@@ -5,6 +5,8 @@ extends Node2D
 ## Pushing this far makes Mabullet run, because touch has no sprint button.
 const RUN_THRESHOLD: float = 0.98
 
+var ink: InkBatch = InkBatch.new()
+
 var radius: float
 var rest_position: Vector2
 
@@ -41,6 +43,12 @@ func _set_axis(action: StringName, strength: float) -> void:
 
 
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, radius, Color(0.1, 0.1, 0.14, 0.7))
-	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 64, Color.WHITE, 4.0, true)
-	draw_circle(_knob, radius * 0.45, Color(0.9, 0.9, 0.95))
+	ink.begin(self)
+	_paint()
+	ink.flush()
+
+
+func _paint() -> void:
+	ink.draw_circle(Vector2.ZERO, radius, Color(0.1, 0.1, 0.14, 0.7))
+	ink.draw_arc(Vector2.ZERO, radius, 0.0, TAU, 64, Color.WHITE, 4.0, true)
+	ink.draw_circle(_knob, radius * 0.45, Color(0.9, 0.9, 0.95))

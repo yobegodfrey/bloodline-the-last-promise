@@ -11,7 +11,7 @@ static var _capsules: Dictionary = {}
 
 ## A tapered limb from `a` to `b` with an outline and a shaded back edge. `base` maps it to the canvas.
 static func limb(
-	canvas: CanvasItem, base: Transform2D, a: Vector2, b: Vector2, from_radius: float, to_radius: float, color: Color
+	canvas: InkBatch, base: Transform2D, a: Vector2, b: Vector2, from_radius: float, to_radius: float, color: Color
 ) -> void:
 	var place: Transform2D = base * Transform2D((b - a).angle(), a)
 	var length: float = a.distance_to(b)
@@ -28,7 +28,7 @@ static func shade(color: Color) -> Color:
 
 
 ## A filled shape with an ink line around it, in the current transform.
-static func shape(canvas: CanvasItem, points: PackedVector2Array, color: Color, width: float = OUTLINE) -> void:
+static func shape(canvas: InkBatch, points: PackedVector2Array, color: Color, width: float = OUTLINE) -> void:
 	canvas.draw_colored_polygon(points, color)
 	if width > 0.0:
 		var closed: PackedVector2Array = points.duplicate()
@@ -36,7 +36,7 @@ static func shape(canvas: CanvasItem, points: PackedVector2Array, color: Color, 
 		canvas.draw_polyline(closed, Color(INK, color.a), width, true)
 
 
-static func box(canvas: CanvasItem, rect: Rect2, color: Color, width: float = OUTLINE) -> void:
+static func box(canvas: InkBatch, rect: Rect2, color: Color, width: float = OUTLINE) -> void:
 	canvas.draw_rect(rect, color)
 	if width > 0.0:
 		canvas.draw_rect(rect, INK, false, width)
@@ -55,7 +55,7 @@ static func smooth(points: PackedVector2Array) -> PackedVector2Array:
 
 
 ## Soft light made of a few see-through rings.
-static func glow(canvas: CanvasItem, at: Vector2, radius: float, color: Color) -> void:
+static func glow(canvas: InkBatch, at: Vector2, radius: float, color: Color) -> void:
 	if SettingsManager.get_value(&"performance_mode"):
 		canvas.draw_circle(at, radius * 0.6, Color(color, color.a * 0.3))
 		return
@@ -63,7 +63,7 @@ static func glow(canvas: CanvasItem, at: Vector2, radius: float, color: Color) -
 		canvas.draw_circle(at, radius * (1.0 - i * 0.18), Color(color, color.a * 0.22))
 
 
-static func text(canvas: CanvasItem, at: Vector2, words: String, size: int, color: Color, outline: int = 8, width: float = 1200.0) -> void:
+static func text(canvas: InkBatch, at: Vector2, words: String, size: int, color: Color, outline: int = 8, width: float = 1200.0) -> void:
 	var from: Vector2 = at - Vector2(width * 0.5, 0.0)
 	if outline > 0:
 		canvas.draw_string_outline(ThemeDB.fallback_font, from, words, HORIZONTAL_ALIGNMENT_CENTER, width, size, outline, Color(INK, color.a))

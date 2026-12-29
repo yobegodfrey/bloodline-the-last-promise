@@ -15,6 +15,8 @@ const SWINGS: Dictionary = {
 const TRAIL_LENGTHS: Dictionary = {&"katana": 130.0, &"axe": 105.0, &"knives": 62.0}
 const GUN_ANIMATIONS: Array[StringName] = [&"aim", &"shoot", &"reload"]
 
+var ink: InkBatch = InkBatch.new()
+
 var animation: StringName = &"idle"
 ## Set by the owner whenever the loadout changes.
 var melee: MeleeWeaponData
@@ -112,16 +114,22 @@ func _get_swing(progress: float) -> PackedFloat32Array:
 
 
 func _draw() -> void:
+	ink.begin(self)
+	_paint()
+	ink.flush()
+
+
+func _paint() -> void:
 	if animation == &"fury":
-		InkArt.glow(self, Vector2(0, -110), 210.0 + sin(_time * 30.0) * 14.0, Color(FURY_GLOW, 0.5))
+		InkArt.glow(ink, Vector2(0, -110), 210.0 + sin(_time * 30.0) * 14.0, Color(FURY_GLOW, 0.5))
 		# Ghosts of himself, striking at once.
 		for i: int in 3:
 			var place: Transform2D = Transform2D(0.0, Vector2(sin(_time * 21.0 + i * 2.1) * 120.0, 0.0))
-			draw_set_transform_matrix(place)
-			draw_colored_polygon(PackedVector2Array([
+			ink.draw_set_transform_matrix(place)
+			ink.draw_colored_polygon(PackedVector2Array([
 				Vector2(-22, 0), Vector2(-30, -150), Vector2(-14, -212), Vector2(16, -212), Vector2(32, -150), Vector2(22, 0),
 			]), Color(FURY_GLOW, 0.22))
-		draw_set_transform_matrix(Transform2D.IDENTITY)
+		ink.draw_set_transform_matrix(Transform2D.IDENTITY)
 	if SWINGS.has(animation):
 		_draw_trail()
 	var weapon: StringName = &""
@@ -130,7 +138,7 @@ func _draw() -> void:
 	elif shows_weapon and melee != null:
 		weapon = melee.id
 	var off_hand: StringName = &"knife" if weapon == &"knives" else &""
-	FigureArt.draw(self, Transform2D.IDENTITY, _look, _pose, weapon, _flash, &"angry" if SWINGS.has(animation) else mood, off_hand)
+	FigureArt.draw(ink, Transform2D.IDENTITY, _look, _pose, weapon, _flash, &"angry" if SWINGS.has(animation) else mood, off_hand)
 
 
 ## The bright crescent a blade leaves behind.
@@ -150,4 +158,4 @@ func _draw_trail() -> void:
 	for i: int in 10:
 		points.append(centre + Vector2.from_angle(now - sweep * (9 - i) / 10.0) * lerpf(outer * 0.55, outer * 0.96, (9 - i) / 10.0))
 	if absf(sweep) > 0.15:
-		draw_colored_polygon(points, Color(color, 0.55 * (1.0 - progress)))
+		ink.draw_colored_polygon(points, Color(color, 0.55 * (1.0 - progress)))

@@ -6,6 +6,8 @@ enum Kind { AMMO, HEALTH }
 
 const RANGE: Vector2 = Vector2(70.0, 40.0)
 
+var ink: InkBatch = InkBatch.new()
+
 @export var kind: Kind = Kind.AMMO
 ## Share of the full amount restored.
 @export_range(0.0, 1.0) var share: float = 0.35
@@ -44,4 +46,10 @@ func _give() -> bool:
 
 
 func _draw() -> void:
-	PropArt.paint(self, Transform2D.IDENTITY, "ammo" if kind == Kind.AMMO else "medkit", false)
+	ink.begin(self)
+	_paint()
+	ink.flush()
+
+
+func _paint() -> void:
+	PropArt.paint(ink, Transform2D.IDENTITY, "ammo" if kind == Kind.AMMO else "medkit", false)

@@ -2,6 +2,8 @@ class_name PropArt
 extends Node2D
 ## Small scenery and objects, drawn standing on their own position.
 
+var ink: InkBatch = InkBatch.new()
+
 @export_enum(
 	"barrel", "crate", "ammo", "medkit", "table", "chair", "cake", "drawer", "lockbox", "van", "gate", "bin", "hydrant", "car", "sketchbook", "note",
 	"barricade", "terminal", "lever", "container", "desk", "cabinet", "frame", "valve", "radio", "locker", "drawing", "bed", "plant", "table_card", "engine_block"
@@ -16,11 +18,17 @@ extends Node2D
 
 
 func _draw() -> void:
-	paint(self, Transform2D.IDENTITY, kind, open)
+	ink.begin(self)
+	_paint()
+	ink.flush()
+
+
+func _paint() -> void:
+	paint(ink, Transform2D.IDENTITY, kind, open)
 
 
 ## Draws a prop on any canvas, so comic panels can show the same objects.
-static func paint(canvas: CanvasItem, place: Transform2D, what: String, is_open: bool) -> void:
+static func paint(canvas: InkBatch, place: Transform2D, what: String, is_open: bool) -> void:
 	canvas.draw_set_transform_matrix(place)
 	match what:
 		"barrel":
@@ -213,11 +221,11 @@ static func paint(canvas: CanvasItem, place: Transform2D, what: String, is_open:
 			_vehicle(canvas, Color(0.25, 0.42, 0.55), false, is_open)
 
 
-static func _shadow(canvas: CanvasItem, half: float) -> void:
+static func _shadow(canvas: InkBatch, half: float) -> void:
 	canvas.draw_colored_polygon(FigureArt._oval(Vector2.ZERO, Vector2(half, half * 0.24)), Color(0, 0, 0, 0.4))
 
 
-static func _vehicle(canvas: CanvasItem, color: Color, is_van: bool, is_open: bool) -> void:
+static func _vehicle(canvas: InkBatch, color: Color, is_van: bool, is_open: bool) -> void:
 	_shadow(canvas, 250)
 	if is_van:
 		InkArt.shape(canvas, PackedVector2Array([

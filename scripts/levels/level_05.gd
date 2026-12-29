@@ -39,7 +39,7 @@ func _play_gate(is_loading: bool) -> void:
 	titles.show_title("Level 5", "Concrete Jungle", 3.0)
 	player.combat.loadout.select(&"rifle")
 	hud.set_objective("Get into the steelworks")
-	hud.show_hint("Rifle in hand. Hold {shoot} for a burst, {aim} for a steady one", 11.0)
+	hud.show_hint("Rifle in hand. Hold {shoot} to fire in bursts", 11.0)
 	await reach(1900.0)
 	await fight_wave("gate")
 	await reach(5000.0)

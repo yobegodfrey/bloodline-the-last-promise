@@ -152,7 +152,9 @@ top one, and focus returns to the button that opened it. `suite_progress` walks 
 Everything is drawn by code in one ink-and-flat-colour style. `Cast` holds each character's look, `Pose` the joint
 angles, and `FigureArt` draws them. Pictures for story scenes are described as data in
 `data/dialogue/pictures.json`. Fights, portraits and comic panels share these, so clothes and tattoos always match.
-`SceneryBlock` (streets, rooms and outdoor places) draws near the camera only; keeping them all used 398 MB of video memory instead of 174 MB.
+All of it goes through `InkBatch`, which offers the usual drawing calls and sends each object to the graphics card as one
+mesh. Draw with `ink.draw_...()`, never directly on the node: separate polygons ran at 7 frames per second on Android.
+`SceneryBlock` (streets, rooms and outdoor places) draws near the camera only; keeping them all would waste video memory.
 
 ## Combat data
 

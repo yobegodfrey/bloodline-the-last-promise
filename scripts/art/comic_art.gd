@@ -23,7 +23,7 @@ static func has_picture(id: StringName) -> bool:
 	return id in PICTURES or get_described().has(String(id))
 
 
-static func draw(canvas: CanvasItem, page: Transform2D, id: StringName, time: float) -> void:
+static func draw(canvas: InkBatch, page: Transform2D, id: StringName, time: float) -> void:
 	canvas.draw_set_transform_matrix(page)
 	if get_described().has(String(id)):
 		_draw_described(canvas, page, get_described()[String(id)], time)
@@ -121,7 +121,7 @@ static func draw(canvas: CanvasItem, page: Transform2D, id: StringName, time: fl
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
-static func _draw_described(canvas: CanvasItem, page: Transform2D, spec: Dictionary, time: float) -> void:
+static func _draw_described(canvas: InkBatch, page: Transform2D, spec: Dictionary, time: float) -> void:
 	_backdrop(canvas, spec.set, time)
 	for prop: Array in spec.get("props", []):
 		_prop(canvas, page, prop[0], Vector2(prop[1], prop[2]), prop[3], prop.size() > 4 and prop[4])
@@ -139,7 +139,7 @@ static func _draw_described(canvas: CanvasItem, page: Transform2D, spec: Diction
 
 
 ## Kinds: sky (top, bottom, ground), room (wall), spot (light), fire, and paper (one of Nia's drawings).
-static func _backdrop(canvas: CanvasItem, parts: Array, time: float) -> void:
+static func _backdrop(canvas: InkBatch, parts: Array, time: float) -> void:
 	var page: Rect2 = Rect2(Vector2.ZERO, PAGE)
 	match parts[0]:
 		"sky":
@@ -165,7 +165,7 @@ static func _backdrop(canvas: CanvasItem, parts: Array, time: float) -> void:
 
 
 ## Crayon drawings in a child's hand. Each one is a clue.
-static func _doodle(canvas: CanvasItem, kind: String) -> void:
+static func _doodle(canvas: InkBatch, kind: String) -> void:
 	var red: Color = Color(0.85, 0.25, 0.25)
 	var blue: Color = Color(0.25, 0.4, 0.8)
 	var yellow: Color = Color(0.95, 0.72, 0.15)
@@ -216,13 +216,13 @@ static func _doodle(canvas: CanvasItem, kind: String) -> void:
 			canvas.draw_arc(Vector2(890, 150), 52.0, 0.0, TAU, 20, yellow, 17.0)
 
 
-static func _sky(canvas: CanvasItem, top: Color, bottom: Color) -> void:
+static func _sky(canvas: InkBatch, top: Color, bottom: Color) -> void:
 	canvas.draw_polygon(
 		PackedVector2Array([Vector2.ZERO, Vector2(1200, 0), Vector2(1200, 620), Vector2(0, 620)]), PackedColorArray([top, top, bottom, bottom])
 	)
 
 
-static func _towers(canvas: CanvasItem, variant: int, color: Color, top: float) -> void:
+static func _towers(canvas: InkBatch, variant: int, color: Color, top: float) -> void:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = variant
 	var x: float = 0.0
@@ -236,7 +236,7 @@ static func _towers(canvas: CanvasItem, variant: int, color: Color, top: float) 
 		x += size
 
 
-static func _room(canvas: CanvasItem, wall: Color) -> void:
+static func _room(canvas: InkBatch, wall: Color) -> void:
 	canvas.draw_rect(Rect2(Vector2.ZERO, PAGE), wall)
 	for i: int in 20:
 		canvas.draw_rect(Rect2(i * 60.0, 0, 28, 500), Color(1, 1, 1, 0.035))
@@ -244,26 +244,26 @@ static func _room(canvas: CanvasItem, wall: Color) -> void:
 	canvas.draw_line(Vector2(0, 480), Vector2(1200, 480), InkArt.INK, 6.0)
 
 
-static func _table(canvas: CanvasItem, page: Transform2D, y: float, has_candles: bool) -> void:
+static func _table(canvas: InkBatch, page: Transform2D, y: float, has_candles: bool) -> void:
 	canvas.draw_set_transform_matrix(page)
 	InkArt.box(canvas, Rect2(180, y - 30, 840, 130), Color(0.92, 0.87, 0.78), 6.0)
 	canvas.draw_rect(Rect2(180, y + 10, 840, 90), Color(0.78, 0.7, 0.66))
 	_prop(canvas, page, "cake", Vector2(610, y - 26), 2.0, has_candles)
 
 
-static func _prop(canvas: CanvasItem, page: Transform2D, kind: String, at: Vector2, size: float, open: bool) -> void:
+static func _prop(canvas: InkBatch, page: Transform2D, kind: String, at: Vector2, size: float, open: bool) -> void:
 	PropArt.paint(canvas, page * Transform2D(0.0, Vector2(size, size), 0.0, at), kind, open)
 
 
 static func _person(
-	canvas: CanvasItem, page: Transform2D, id: StringName, at: Vector2, size: Vector2, mood: StringName, pose: Dictionary,
+	canvas: InkBatch, page: Transform2D, id: StringName, at: Vector2, size: Vector2, mood: StringName, pose: Dictionary,
 	flash: float = 0.0, weapon: StringName = &""
 ) -> void:
 	FigureArt.draw(canvas, page * Transform2D(0.0, size, 0.0, at), Cast.get_look(id), Pose.make(pose), weapon, flash, mood)
 
 
 ## Head and shoulders. `at` is the centre of the head and `size` its radius; a negative x looks left.
-static func _bust(canvas: CanvasItem, page: Transform2D, id: StringName, at: Vector2, size: Vector2, mood: StringName) -> void:
+static func _bust(canvas: InkBatch, page: Transform2D, id: StringName, at: Vector2, size: Vector2, mood: StringName) -> void:
 	var look: FigureLook = Cast.get_look(id)
 	var body: float = size.y / (FigureArt.HEAD_RADIUS * look.head_size)
 	var neck: float = FigureArt.TORSO + 6.0 + 27.0 * lerpf(1.0, look.head_size, 0.6)
@@ -277,7 +277,7 @@ static func _bust(canvas: CanvasItem, page: Transform2D, id: StringName, at: Vec
 	FigureArt.draw_head(canvas, page * Transform2D(0.0, size, 0.0, at), look, mood)
 
 
-static func _rain(canvas: CanvasItem, time: float) -> void:
+static func _rain(canvas: InkBatch, time: float) -> void:
 	for i: int in 46:
 		var x: float = fmod(i * 173.0, 1260.0)
 		var y: float = fmod(i * 97.0 + time * 760.0, 700.0) - 40.0
@@ -285,7 +285,7 @@ static func _rain(canvas: CanvasItem, time: float) -> void:
 
 
 ## A jagged sound-effect balloon.
-static func _burst(canvas: CanvasItem, at: Vector2, radius: float, words: String, color: Color) -> void:
+static func _burst(canvas: InkBatch, at: Vector2, radius: float, words: String, color: Color) -> void:
 	var points: PackedVector2Array = []
 	for i: int in 22:
 		points.append(at + Vector2.from_angle(TAU * i / 22.0) * Vector2(radius * 1.5, radius) * (1.0 if i % 2 == 0 else 0.68))

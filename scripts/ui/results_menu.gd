@@ -47,12 +47,15 @@ func _build() -> void:
 
 
 func _draw_stars() -> void:
+	var ink: InkBatch = InkBatch.new()
+	ink.begin(_star_row)
 	for i: int in 3:
 		var points: PackedVector2Array = []
 		for k: int in 10:
 			var centre: Vector2 = Vector2(_star_row.size.x * 0.5 + (i - 1) * 170.0, 90.0)
 			points.append(centre + Vector2.from_angle(-PI * 0.5 + TAU * k / 10.0) * (72.0 if k % 2 == 0 else 31.0))
-		InkArt.shape(_star_row, points, Color(1.0, 0.78, 0.25) if i < _stars else Color(0.25, 0.24, 0.32), 6.0)
+		InkArt.shape(ink, points, Color(1.0, 0.78, 0.25) if i < _stars else Color(0.25, 0.24, 0.32), 6.0)
+	ink.flush()
 
 
 func _cancel() -> void:

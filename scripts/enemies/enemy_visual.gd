@@ -9,6 +9,8 @@ const WEAPONS: Dictionary = {
 	&"shield_bearer": &"", &"bruiser": &"", &"street_fighter": &"",
 }
 
+var ink: InkBatch = InkBatch.new()
+
 @export var enemy: Enemy
 
 var _flinch: float = 0.0
@@ -83,15 +85,21 @@ func _get_windup() -> PackedFloat32Array:
 
 
 func _draw() -> void:
+	ink.begin(self)
+	_paint()
+	ink.flush()
+
+
+func _paint() -> void:
 	var size: float = enemy.data.size
-	draw_set_transform_matrix(Transform2D(0.0, Vector2(1.0, 0.3), 0.0, Vector2.ZERO))
-	draw_circle(Vector2.ZERO, 50.0 * size, Color(0, 0, 0, 0.42))
-	draw_set_transform_matrix(Transform2D.IDENTITY)
+	ink.draw_set_transform_matrix(Transform2D(0.0, Vector2(1.0, 0.3), 0.0, Vector2.ZERO))
+	ink.draw_circle(Vector2.ZERO, 50.0 * size, Color(0, 0, 0, 0.42))
+	ink.draw_set_transform_matrix(Transform2D.IDENTITY)
 	var warning: bool = enemy.state == Enemy.State.WINDUP
 	if warning:
 		_draw_ground_warning()
 	if enemy is Boss and enemy.phase_index > 0:
-		InkArt.glow(self, Vector2(0, -130), 190.0 + sin(_clock * 8.0) * 14.0, Color(1.0, 0.25, 0.1, 0.4))
+		InkArt.glow(ink, Vector2(0, -130), 190.0 + sin(_clock * 8.0) * 14.0, Color(1.0, 0.25, 0.1, 0.4))
 	var alpha: float = clampf((Enemy.DEAD_TIME - enemy.time) * 2.5, 0.0, 1.0) if enemy.state == Enemy.State.DEAD else 1.0
 	self_modulate.a = alpha
 	var jolt: Vector2 = Vector2(randf_range(-6, 6) * _flinch, -enemy.height)
@@ -101,39 +109,39 @@ func _draw() -> void:
 	if enemy is Boss:
 		if enemy.get_phase().has_ghosts and enemy.state in [Enemy.State.STRIKE, Enemy.State.WINDUP]:
 			_draw_ghosts()
-	FigureArt.draw(self, base, _look, _pose, _weapon, maxf(_flinch * 0.75, pulse), mood)
+	FigureArt.draw(ink, base, _look, _pose, _weapon, maxf(_flinch * 0.75, pulse), mood)
 	if enemy.health.armour > 0.0:
-		draw_set_transform_matrix(base * Transform2D(_pose[Pose.LEAN], Vector2(0, -FigureArt.HIP_HEIGHT + _pose[Pose.HIP_DROP])))
-		InkArt.shape(self, PackedVector2Array([Vector2(-26, -70), Vector2(30, -72), Vector2(26, -20), Vector2(4, -6), Vector2(-20, -20)]), Color(0.72, 0.78, 0.88), 4.0)
-		draw_line(Vector2(4, -70), Vector2(4, -10), InkArt.INK, 3.0)
+		ink.draw_set_transform_matrix(base * Transform2D(_pose[Pose.LEAN], Vector2(0, -FigureArt.HIP_HEIGHT + _pose[Pose.HIP_DROP])))
+		InkArt.shape(ink, PackedVector2Array([Vector2(-26, -70), Vector2(30, -72), Vector2(26, -20), Vector2(4, -6), Vector2(-20, -20)]), Color(0.72, 0.78, 0.88), 4.0)
+		ink.draw_line(Vector2(4, -70), Vector2(4, -10), InkArt.INK, 3.0)
 	if enemy.shield_left > 0.0:
 		_draw_shield(base)
 	if enemy is Boss and enemy.get_phase().holds_cover and absf(enemy.position.x - enemy.cover_spot.x) < Boss.COVER_DISTANCE:
-		PropArt.paint(self, Transform2D(0.0, Vector2(enemy.facing * 90.0, 14.0)), "barricade", false)
-	draw_set_transform_matrix(Transform2D.IDENTITY)
+		PropArt.paint(ink, Transform2D(0.0, Vector2(enemy.facing * 90.0, 14.0)), "barricade", false)
+	ink.draw_set_transform_matrix(Transform2D.IDENTITY)
 	_draw_overhead(size)
 
 
 ## Echoes behind a move that copies Ghost Fury.
 func _draw_ghosts() -> void:
 	for i: int in 3:
-		draw_set_transform_matrix(Transform2D(0.0, Vector2(sin(_clock * 21.0 + i * 2.1) * 120.0, 0.0)))
-		draw_colored_polygon(PackedVector2Array([
+		ink.draw_set_transform_matrix(Transform2D(0.0, Vector2(sin(_clock * 21.0 + i * 2.1) * 120.0, 0.0)))
+		ink.draw_colored_polygon(PackedVector2Array([
 			Vector2(-22, 0), Vector2(-30, -150), Vector2(-14, -212), Vector2(16, -212), Vector2(32, -150), Vector2(22, 0),
 		]), Color(1.0, 0.3, 0.35, 0.26))
-	draw_set_transform_matrix(Transform2D.IDENTITY)
+	ink.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 func _draw_shield(base: Transform2D) -> void:
 	var open: bool = enemy.is_attacking() or enemy.state == Enemy.State.STAGGER
-	draw_set_transform_matrix(base * Transform2D(0.0, Vector2(-52 if open else 50, -96)))
+	ink.draw_set_transform_matrix(base * Transform2D(0.0, Vector2(-52 if open else 50, -96)))
 	var damage: float = 1.0 - enemy.shield_left / maxf(enemy.shield_full, 1.0)
-	InkArt.shape(self, PackedVector2Array([
+	InkArt.shape(ink, PackedVector2Array([
 		Vector2(-9, -88), Vector2(14, -78), Vector2(20, 0), Vector2(14, 72), Vector2(-9, 84), Vector2(-3, 0),
 	]), Color(0.5, 0.6, 0.72).lerp(Color(0.7, 0.4, 0.35), damage), 4.5)
-	draw_line(Vector2(5, -70), Vector2(8, 66), Color(1, 1, 1, 0.35), 4.0)
+	ink.draw_line(Vector2(5, -70), Vector2(8, 66), Color(1, 1, 1, 0.35), 4.0)
 	if damage > 0.0:
-		draw_polyline(PackedVector2Array([Vector2(16, -50), Vector2(4, -22), Vector2(14, 4), Vector2(2, 34)]), InkArt.INK, 3.5)
+		ink.draw_polyline(PackedVector2Array([Vector2(16, -50), Vector2(4, -22), Vector2(14, 4), Vector2(2, 34)]), InkArt.INK, 3.5)
 
 
 func _get_warning_color() -> Color:
@@ -148,7 +156,7 @@ func _draw_ground_warning() -> void:
 	if move.kind == EnemyMove.Kind.LOB:
 		return
 	if move.kind == EnemyMove.Kind.SHOT:
-		draw_line(Vector2.ZERO, enemy.attack.direction * 800.0, Color(color, 0.25 + 0.5 * progress), 7.0)
+		ink.draw_line(Vector2.ZERO, enemy.attack.direction * 800.0, Color(color, 0.25 + 0.5 * progress), 7.0)
 		return
 	var depth: float = move.attack.depth_reach
 	var length: float = move.reach
@@ -156,9 +164,9 @@ func _draw_ground_warning() -> void:
 		length += move.attack.lunge * move.attack.active
 	var left: float = -length if move.attack.both_sides or enemy.facing < 0 else 0.0
 	var right: float = length if move.attack.both_sides or enemy.facing > 0 else 0.0
-	draw_rect(Rect2(left, -depth, right - left, depth * 2.0), Color(color, 0.16))
-	draw_rect(Rect2(left * progress, -depth, (right - left) * progress, depth * 2.0), Color(color, 0.28))
-	draw_rect(Rect2(left, -depth, right - left, depth * 2.0), Color(color, 0.7), false, 3.0)
+	ink.draw_rect(Rect2(left, -depth, right - left, depth * 2.0), Color(color, 0.16))
+	ink.draw_rect(Rect2(left * progress, -depth, (right - left) * progress, depth * 2.0), Color(color, 0.28))
+	ink.draw_rect(Rect2(left, -depth, right - left, depth * 2.0), Color(color, 0.7), false, 3.0)
 
 
 func _draw_overhead(size: float) -> void:
@@ -167,14 +175,14 @@ func _draw_overhead(size: float) -> void:
 		# Shape as well as colour tells the two warnings apart.
 		var at: Vector2 = Vector2(0, top - 34)
 		if enemy.attack.move.can_parry:
-			draw_circle(at, 26.0, InkArt.INK)
-			draw_circle(at, 22.0, PARRY_COLOR)
+			ink.draw_circle(at, 26.0, InkArt.INK)
+			ink.draw_circle(at, 22.0, PARRY_COLOR)
 		else:
-			InkArt.shape(self, PackedVector2Array([at + Vector2(0, -34), at + Vector2(34, 24), at + Vector2(-34, 24)]), DANGER_COLOR, 5.0)
-		draw_string(ThemeDB.fallback_font, at + Vector2(-20, 14), "!", HORIZONTAL_ALIGNMENT_CENTER, 40, 38, Color.BLACK)
+			InkArt.shape(ink, PackedVector2Array([at + Vector2(0, -34), at + Vector2(34, 24), at + Vector2(-34, 24)]), DANGER_COLOR, 5.0)
+		ink.draw_string(ThemeDB.fallback_font, at + Vector2(-20, 14), "!", HORIZONTAL_ALIGNMENT_CENTER, 40, 38, Color.BLACK)
 	elif enemy.state == Enemy.State.ALERT:
-		InkArt.text(self, Vector2(0, top - 12), "!", 48, Color.WHITE, 10, 60.0)
+		InkArt.text(ink, Vector2(0, top - 12), "!", 48, Color.WHITE, 10, 60.0)
 	if enemy.data.shows_boss_bar or enemy.health.is_dead():
 		return
-	draw_rect(Rect2(-49, top - 3, 98, 14), InkArt.INK)
-	draw_rect(Rect2(-46, top, 92 * enemy.health.current / enemy.health.maximum, 8), Color(0.95, 0.28, 0.22))
+	ink.draw_rect(Rect2(-49, top - 3, 98, 14), InkArt.INK)
+	ink.draw_rect(Rect2(-46, top, 92 * enemy.health.current / enemy.health.maximum, 8), Color(0.95, 0.28, 0.22))

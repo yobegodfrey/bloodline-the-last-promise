@@ -13,6 +13,8 @@ const RULES: Dictionary = {
 	&"armour": ["LOADED DICE", "Enemies wear armour. Hit hard"],
 }
 
+var ink: InkBatch = InkBatch.new()
+
 var player: Player
 var director: EncounterDirector
 var rule: StringName = &""
@@ -88,6 +90,12 @@ func _apply_to(enemy: Enemy) -> void:
 
 
 func _draw() -> void:
+	ink.begin(self)
+	_paint()
+	ink.flush()
+
+
+func _paint() -> void:
 	if _spin_left <= 0.0 and rule == &"":
 		return
 	var safe: Rect2 = SafeArea.get_rect(get_viewport())
@@ -96,17 +104,17 @@ func _draw() -> void:
 	var centre: Vector2 = safe.get_center() - Vector2(0.0, 80.0) if big else Vector2(safe.get_center().x + 430.0, safe.position.y + 74.0)
 	var radius: float = 120.0 if big else 44.0
 	var colors: Array[Color] = [Color(0.75, 0.12, 0.2), Color(0.12, 0.1, 0.14), Color(0.8, 0.62, 0.25)]
-	draw_circle(centre, radius + 9.0, InkArt.INK)
+	ink.draw_circle(centre, radius + 9.0, InkArt.INK)
 	for i: int in 12:
 		var from: float = _angle + TAU * i / 12.0
-		draw_colored_polygon(PackedVector2Array([centre, centre + Vector2.from_angle(from) * radius, centre + Vector2.from_angle(from + TAU / 24.0) * radius * 1.01, centre + Vector2.from_angle(from + TAU / 12.0) * radius]), colors[i % 3])
-	draw_circle(centre, radius * 0.28, Color(0.95, 0.85, 0.5))
-	InkArt.shape(self, PackedVector2Array([centre + Vector2(-14, -radius - 18), centre + Vector2(14, -radius - 18), centre + Vector2(0, -radius + 12)]), Color.WHITE, 4.0)
+		ink.draw_colored_polygon(PackedVector2Array([centre, centre + Vector2.from_angle(from) * radius, centre + Vector2.from_angle(from + TAU / 24.0) * radius * 1.01, centre + Vector2.from_angle(from + TAU / 12.0) * radius]), colors[i % 3])
+	ink.draw_circle(centre, radius * 0.28, Color(0.95, 0.85, 0.5))
+	InkArt.shape(ink, PackedVector2Array([centre + Vector2(-14, -radius - 18), centre + Vector2(14, -radius - 18), centre + Vector2(0, -radius + 12)]), Color.WHITE, 4.0)
 	if _spin_left > 0.0:
 		return
 	var words: Array = RULES[rule]
 	if big:
-		InkArt.text(self, centre + Vector2(0, radius + 66), words[0], 56, Color(1.0, 0.85, 0.35), 14)
-		InkArt.text(self, centre + Vector2(0, radius + 108), words[1], 32, Color.WHITE, 10)
+		InkArt.text(ink, centre + Vector2(0, radius + 66), words[0], 56, Color(1.0, 0.85, 0.35), 14)
+		InkArt.text(ink, centre + Vector2(0, radius + 108), words[1], 32, Color.WHITE, 10)
 	else:
-		InkArt.text(self, centre + Vector2(0, radius + 36), words[1], 24, Color(1.0, 0.92, 0.7), 8)
+		InkArt.text(ink, centre + Vector2(0, radius + 36), words[1], 24, Color(1.0, 0.92, 0.7), 8)

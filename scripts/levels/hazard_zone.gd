@@ -10,6 +10,8 @@ enum Phase { REST, WARNING, DANGER }
 const REPEAT: float = 0.8
 const EDGE: Color = Color(1.0, 0.75, 0.2)
 
+var ink: InkBatch = InkBatch.new()
+
 @export_enum("steam", "laser", "current", "fire", "bullets") var kind: String = "steam"
 ## Half the width and half the depth of the area.
 @export var half: Vector2 = Vector2(70, 60)
@@ -32,6 +34,7 @@ var phase: Phase = Phase.REST
 var _age: float = 0.0
 var _wait: float = 0.0
 var _share: float = 0.0
+var _drawn_phase: Phase = Phase.REST
 
 
 func _ready() -> void:
@@ -61,7 +64,10 @@ func _physics_process(delta: float) -> void:
 	if phase == Phase.DANGER and _wait <= 0.0 and holds(player.global_position) and player.height < clear_height:
 		_wait = REPEAT
 		_strike()
-	queue_redraw()
+	# At rest it looks the same in every frame, once it has been drawn at rest.
+	if (phase != Phase.REST or _drawn_phase != Phase.REST) and InkBatch.is_near_view(self, half.x + 200.0):
+		_drawn_phase = phase
+		queue_redraw()
 
 
 func holds(point: Vector2, margin: float = 0.0) -> bool:
@@ -97,16 +103,22 @@ func _strike() -> void:
 
 
 func _draw() -> void:
+	ink.begin(self)
+	_paint()
+	ink.flush()
+
+
+func _paint() -> void:
 	var area: Rect2 = Rect2(-half, half * 2.0)
 	if not is_enabled:
 		return
-	draw_rect(area, Color(EDGE, 0.1))
-	draw_rect(area, Color(EDGE, 0.55), false, 3.0)
+	ink.draw_rect(area, Color(EDGE, 0.1))
+	ink.draw_rect(area, Color(EDGE, 0.55), false, 3.0)
 	if phase == Phase.WARNING:
-		draw_rect(Rect2(area.position, Vector2(area.size.x * _share, area.size.y)), Color(EnemyVisual.DANGER_COLOR, 0.3))
-		InkArt.text(self, Vector2(0, -half.y - 96), "!", 62, EnemyVisual.DANGER_COLOR, 12, 80.0)
+		ink.draw_rect(Rect2(area.position, Vector2(area.size.x * _share, area.size.y)), Color(EnemyVisual.DANGER_COLOR, 0.3))
+		InkArt.text(ink, Vector2(0, -half.y - 96), "!", 62, EnemyVisual.DANGER_COLOR, 12, 80.0)
 	if phase == Phase.DANGER:
-		draw_rect(area, Color(EnemyVisual.DANGER_COLOR, 0.34))
+		ink.draw_rect(area, Color(EnemyVisual.DANGER_COLOR, 0.34))
 	match kind:
 		"steam":
 			_draw_steam()
@@ -121,41 +133,41 @@ func _draw() -> void:
 				for i: int in 9:
 					var x: float = -half.x + fmod(i * 397.0 + _age * 3600.0, half.x * 2.0)
 					var y: float = sin(i * 12.9) * half.y * 0.8 - 110.0
-					draw_line(Vector2(x, y), Vector2(x + 130, y), Color(1.0, 0.85, 0.4), 7.0)
+					ink.draw_line(Vector2(x, y), Vector2(x + 130, y), Color(1.0, 0.85, 0.4), 7.0)
 
 
 func _draw_steam() -> void:
-	InkArt.box(self, Rect2(-half.x, -8, half.x * 2.0, 16), Color(0.3, 0.32, 0.38), 4.0)
+	InkArt.box(ink, Rect2(-half.x, -8, half.x * 2.0, 16), Color(0.3, 0.32, 0.38), 4.0)
 	if phase != Phase.DANGER:
 		return
 	for i: int in 9:
 		var rise: float = fmod(_age * 1.5 + i / 9.0, 1.0)
-		draw_circle(Vector2(sin(i * 5.1 + _age * 4.0) * half.x * 0.7, -rise * 330.0), 26.0 + rise * 46.0, Color(0.92, 0.95, 1.0, 0.42 * (1.0 - rise)))
+		ink.draw_circle(Vector2(sin(i * 5.1 + _age * 4.0) * half.x * 0.7, -rise * 330.0), 26.0 + rise * 46.0, Color(0.92, 0.95, 1.0, 0.42 * (1.0 - rise)))
 
 
 func _draw_laser() -> void:
 	for side: float in [-1.0, 1.0]:
-		InkArt.box(self, Rect2(-13, side * half.y - (270 if side < 0.0 else 250), 26, 254), Color(0.3, 0.34, 0.38), 4.0)
+		InkArt.box(ink, Rect2(-13, side * half.y - (270 if side < 0.0 else 250), 26, 254), Color(0.3, 0.34, 0.38), 4.0)
 	if phase == Phase.REST:
 		return
 	for i: int in 5:
 		var y: float = -30.0 - i * 48.0
 		var color: Color = Color(1.0, 0.2, 0.2, 0.3 if phase == Phase.WARNING else 0.95)
-		draw_line(Vector2(0, -half.y + y), Vector2(0, half.y + y), color, 3.0 if phase == Phase.WARNING else 9.0)
-		draw_line(Vector2(0, -half.y + y), Vector2(0, half.y + y), Color(1, 1, 1, color.a * 0.7), 2.0)
+		ink.draw_line(Vector2(0, -half.y + y), Vector2(0, half.y + y), color, 3.0 if phase == Phase.WARNING else 9.0)
+		ink.draw_line(Vector2(0, -half.y + y), Vector2(0, half.y + y), Color(1, 1, 1, color.a * 0.7), 2.0)
 
 
 func _draw_current() -> void:
 	for i: int in 5:
-		draw_line(Vector2(-half.x + (i + 0.5) * half.x * 0.4, -half.y), Vector2(-half.x + (i + 0.5) * half.x * 0.4, half.y), Color(0.55, 0.58, 0.66, 0.8), 6.0)
+		ink.draw_line(Vector2(-half.x + (i + 0.5) * half.x * 0.4, -half.y), Vector2(-half.x + (i + 0.5) * half.x * 0.4, half.y), Color(0.55, 0.58, 0.66, 0.8), 6.0)
 	if phase != Phase.DANGER:
 		return
 	for i: int in 4:
 		var points: PackedVector2Array = []
 		for k: int in 9:
 			points.append(Vector2(lerpf(-half.x, half.x, k / 8.0), lerpf(-half.y, half.y, (i + 0.5) / 4.0) - 14.0 + randf_range(-20, 20)))
-		draw_polyline(points, Color(0.6, 0.9, 1.0), 6.0)
-		draw_polyline(points, Color.WHITE, 2.0)
+		ink.draw_polyline(points, Color(0.6, 0.9, 1.0), 6.0)
+		ink.draw_polyline(points, Color.WHITE, 2.0)
 
 
 func _draw_fire() -> void:
@@ -167,7 +179,7 @@ func _draw_fire() -> void:
 		var x: float = lerpf(-half.x * 0.85, half.x * 0.85, i / float(count - 1))
 		var height: float = (120.0 + 50.0 * sin(_age * 11.0 + i * 2.3)) * strength
 		for step: Array in [[1.0, Color(0.95, 0.3, 0.08, 0.85)], [0.55, Color(1.0, 0.8, 0.3, 0.9)]]:
-			draw_colored_polygon(PackedVector2Array([
+			ink.draw_colored_polygon(PackedVector2Array([
 				Vector2(x - 27 * step[0], 10), Vector2(x - 20 * step[0], -height * 0.4 * step[0]), Vector2(x + sin(_age * 9.0 + i) * 9.0, -height * step[0]),
 				Vector2(x + 22 * step[0], -height * 0.35 * step[0]), Vector2(x + 27 * step[0], 10),
 			]), step[1])

@@ -1,6 +1,8 @@
 extends MenuScreen
 ## The first screen.
 
+var ink: InkBatch = InkBatch.new()
+
 var _new_game: NewGameMenu = NewGameMenu.new()
 var _levels: LevelSelectMenu = LevelSelectMenu.new()
 var _weapons: WeaponsMenu = WeaponsMenu.new()
@@ -51,9 +53,15 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	ink.begin(self)
+	_paint()
+	ink.flush()
+
+
+func _paint() -> void:
 	var view: Vector2 = get_viewport_rect().size
 	var ratio: float = maxf(view.x / ComicArt.PAGE.x, view.y / ComicArt.PAGE.y)
-	ComicArt.draw(self, Transform2D(0.0, Vector2.ONE * ratio, 0.0, (view - ComicArt.PAGE * ratio) * Vector2(0.5, 1.0)), &"title", _time)
+	ComicArt.draw(ink, Transform2D(0.0, Vector2.ONE * ratio, 0.0, (view - ComicArt.PAGE * ratio) * Vector2(0.5, 1.0)), &"title", _time)
 
 
 ## Resumes a checkpoint, or opens the next level of the story.

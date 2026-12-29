@@ -105,8 +105,10 @@ func _draw_picture() -> void:
 	if _weapon == null:
 		return
 	var current: Resource = _get_current()
-	WeaponArt.draw(_picture, Transform2D(-0.25, Vector2(2.4, 2.4), 0.0, Vector2(130, 170)), _weapon.id)
-	_picture.draw_set_transform_matrix(Transform2D.IDENTITY)
+	var ink: InkBatch = InkBatch.new()
+	ink.begin(_picture)
+	WeaponArt.draw(ink, Transform2D(-0.25, Vector2(2.4, 2.4), 0.0, Vector2(130, 170)), _weapon.id)
+	ink.flush()
 	var base: Dictionary = get_scores(_weapon)
 	var now: Dictionary = get_scores(current)
 	var y: float = 20.0

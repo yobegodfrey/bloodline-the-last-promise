@@ -14,7 +14,7 @@ const HEAD_RADIUS: float = 25.0
 
 ## Draws the figure. `weapon` is an id from WeaponArt or empty, and `off_weapon` goes in the other hand.
 static func draw(
-	canvas: CanvasItem, base: Transform2D, look: FigureLook, pose: PackedFloat32Array, weapon: StringName = &"",
+	canvas: InkBatch, base: Transform2D, look: FigureLook, pose: PackedFloat32Array, weapon: StringName = &"",
 	flash: float = 0.0, mood: StringName = &"determined", off_weapon: StringName = &""
 ) -> void:
 	base = base * Transform2D(pose[Pose.ROOT], Vector2(0.0, pose[Pose.ROOT_Y]))
@@ -58,7 +58,7 @@ static func _down(angle: float) -> Vector2:
 
 
 static func _leg(
-	canvas: CanvasItem, base: Transform2D, hip: Vector2, angle: float, bend: float, bulk: float, color: Color, boots: Color
+	canvas: InkBatch, base: Transform2D, hip: Vector2, angle: float, bend: float, bulk: float, color: Color, boots: Color
 ) -> void:
 	var knee: Vector2 = hip + _down(angle) * THIGH
 	var ankle: Vector2 = knee + _down(angle - bend) * SHIN
@@ -69,7 +69,7 @@ static func _leg(
 
 
 static func _arm(
-	canvas: CanvasItem, base: Transform2D, look: FigureLook, shoulder: Vector2, angle: float, bend: float, color: Color,
+	canvas: InkBatch, base: Transform2D, look: FigureLook, shoulder: Vector2, angle: float, bend: float, color: Color,
 	tint: Callable, weapon: StringName = &"", weapon_angle: float = 0.0
 ) -> Vector2:
 	var elbow: Vector2 = shoulder + _down(angle) * UPPER_ARM
@@ -87,7 +87,7 @@ static func _arm(
 	return hand
 
 
-static func _tattoos(canvas: CanvasItem, place: Transform2D, length: float, half: float) -> void:
+static func _tattoos(canvas: InkBatch, place: Transform2D, length: float, half: float) -> void:
 	canvas.draw_set_transform_matrix(place)
 	var ink: Color = Color(0.1, 0.12, 0.2, 0.75)
 	canvas.draw_line(Vector2(length * 0.28, -half), Vector2(length * 0.28, half), ink, 3.0)
@@ -99,7 +99,7 @@ static func _tattoos(canvas: CanvasItem, place: Transform2D, length: float, half
 
 
 ## Drawn with the hip at the origin and up toward -y.
-static func _torso(canvas: CanvasItem, place: Transform2D, look: FigureLook, tint: Callable) -> void:
+static func _torso(canvas: InkBatch, place: Transform2D, look: FigureLook, tint: Callable) -> void:
 	canvas.draw_set_transform_matrix(place)
 	var b: float = look.bulk
 	var color: Color = tint.call(look.top)
@@ -142,7 +142,7 @@ static func _torso(canvas: CanvasItem, place: Transform2D, look: FigureLook, tin
 
 
 ## Draws a head of radius 1 around the origin in `place`, turned three quarters to the right.
-static func draw_head(canvas: CanvasItem, place: Transform2D, look: FigureLook, mood: StringName, flash: float = 0.0) -> void:
+static func draw_head(canvas: InkBatch, place: Transform2D, look: FigureLook, mood: StringName, flash: float = 0.0) -> void:
 	canvas.draw_set_transform_matrix(place)
 	var skin: Color = look.skin.lerp(Color.WHITE, flash)
 	var hair: Color = look.hair_color.lerp(Color.WHITE, flash)
@@ -182,7 +182,7 @@ static func _oval(centre: Vector2, radii: Vector2) -> PackedVector2Array:
 	return points
 
 
-static func _features(canvas: CanvasItem, look: FigureLook, skin: Color, mood: StringName, line: float) -> void:
+static func _features(canvas: InkBatch, look: FigureLook, skin: Color, mood: StringName, line: float) -> void:
 	# Brow tilt (positive is angry), eye height, mouth curve (positive smiles), mouth opening.
 	var face: Array = {
 		&"neutral": [0.03, 0.13, 0.02, 0.0], &"determined": [0.1, 0.11, -0.03, 0.0], &"happy": [-0.05, 0.12, 0.13, 0.08],
@@ -224,7 +224,7 @@ static func _features(canvas: CanvasItem, look: FigureLook, skin: Color, mood: S
 		]), lips, line)
 
 
-static func _back_hair(canvas: CanvasItem, look: FigureLook, hair: Color, line: float) -> void:
+static func _back_hair(canvas: InkBatch, look: FigureLook, hair: Color, line: float) -> void:
 	match look.hair:
 		FigureLook.Hair.LOCS:
 			# Tied back, with the ends falling behind the neck.
@@ -245,7 +245,7 @@ static func _back_hair(canvas: CanvasItem, look: FigureLook, hair: Color, line: 
 			])), look.top.darkened(0.15), line)
 
 
-static func _front_hair(canvas: CanvasItem, look: FigureLook, hair: Color, line: float) -> void:
+static func _front_hair(canvas: InkBatch, look: FigureLook, hair: Color, line: float) -> void:
 	var cap: PackedVector2Array = [
 		Vector2(-0.82, 0.08), Vector2(-0.92, -0.45), Vector2(-0.62, -0.92), Vector2(-0.05, -1.13), Vector2(0.5, -1.0), Vector2(0.82, -0.55),
 		Vector2(0.55, -0.62), Vector2(0.1, -0.68), Vector2(-0.35, -0.55), Vector2(-0.58, -0.2),

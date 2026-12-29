@@ -10,6 +10,8 @@ const DAMAGE: float = 110.0
 const HANG_HEIGHT: float = 560.0
 const FALL_TIME: float = 0.16
 
+var ink: InkBatch = InkBatch.new()
+
 @export var radii: Vector2 = Vector2(230, 120)
 @export var lever_offset: Vector2 = Vector2(-430, 60)
 @export var reset_time: float = 11.0
@@ -17,6 +19,7 @@ const FALL_TIME: float = 0.16
 var _left: float = -1.0
 var _reset: float = 0.0
 var _height: float = HANG_HEIGHT
+var _was_moving: bool = true
 var _health: Health = Health.new()
 var _lever: PropArt = PropArt.new()
 
@@ -57,7 +60,10 @@ func pull() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	queue_redraw()
+	# A load that hangs still needs no redrawing.
+	if not is_ready_to_drop() or _was_moving:
+		queue_redraw()
+	_was_moving = not is_ready_to_drop()
 	if _left > 0.0:
 		_left -= delta
 		_height = HANG_HEIGHT * clampf(_left / FALL_TIME, 0.0, 1.0)
@@ -96,16 +102,22 @@ func _land() -> void:
 
 
 func _draw() -> void:
+	ink.begin(self)
+	_paint()
+	ink.flush()
+
+
+func _paint() -> void:
 	var danger: bool = _left > 0.0
 	var color: Color = EnemyVisual.DANGER_COLOR if danger else Color(1.0, 0.8, 0.25)
 	var ring: PackedVector2Array = FigureArt._oval(Vector2.ZERO, radii)
-	draw_colored_polygon(ring, Color(color, 0.3 if danger else 0.08))
+	ink.draw_colored_polygon(ring, Color(color, 0.3 if danger else 0.08))
 	ring.append(ring[0])
-	draw_polyline(ring, Color(color, 0.8 if is_ready_to_drop() or danger else 0.25), 5.0)
+	ink.draw_polyline(ring, Color(color, 0.8 if is_ready_to_drop() or danger else 0.25), 5.0)
 	var y: float = -_height
-	draw_line(Vector2(0, -1500), Vector2(0, y - 150), InkArt.INK, 8.0)
-	InkArt.box(self, Rect2(-120, y - 150, 240, 140), Color(0.5, 0.42, 0.36), 7.0)
+	ink.draw_line(Vector2(0, -1500), Vector2(0, y - 150), InkArt.INK, 8.0)
+	InkArt.box(ink, Rect2(-120, y - 150, 240, 140), Color(0.5, 0.42, 0.36), 7.0)
 	for x: float in [-60.0, 0.0, 60.0]:
-		draw_line(Vector2(x, y - 146), Vector2(x, y - 14), Color(InkArt.INK, 0.5), 7.0)
-	draw_line(Vector2(-110, y - 160), Vector2(0, y - 220), InkArt.INK, 6.0)
-	draw_line(Vector2(110, y - 160), Vector2(0, y - 220), InkArt.INK, 6.0)
+		ink.draw_line(Vector2(x, y - 146), Vector2(x, y - 14), Color(InkArt.INK, 0.5), 7.0)
+	ink.draw_line(Vector2(-110, y - 160), Vector2(0, y - 220), InkArt.INK, 6.0)
+	ink.draw_line(Vector2(110, y - 160), Vector2(0, y - 220), InkArt.INK, 6.0)

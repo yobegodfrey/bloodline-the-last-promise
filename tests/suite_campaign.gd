@@ -43,6 +43,9 @@ func _test_data() -> void:
 				check(not line.has("picture") or ComicArt.has_picture(StringName(line.picture)), "%s: picture %s exists" % [id, line.get("picture", "")])
 				check(not line.has("speaker") or Cast.NAMES.has(StringName(line.speaker)), "%s: speaker %s exists" % [id, line.get("speaker", "")])
 				check(not line.has("sound") or AudioManager.get_sound(StringName(line.sound)) != null, "%s: sound %s exists" % [id, line.get("sound", "")])
+		for token: RegExMatch in RegEx.create_from_string("\\{([a-z_]+)\\}").search_all(source):
+			var action: StringName = StringName(token.get_string(1))
+			check(TouchControls.BUTTONS.has(action) or TouchControls.TOP_BUTTONS.has(action) or LevelHud.TOUCH_WORDS.has(action) or action == &"interact" or String(action).begins_with("move_"), "%s: the hint for %s makes sense on touch" % [id, action])
 		var pattern: RegEx = RegEx.create_from_string('talk\\("([a-z0-9_]+)"\\)')
 		for found: RegExMatch in pattern.search_all(source):
 			check(story.has(found.get_string(1)), "%s: scene %s is written" % [id, found.get_string(1)])

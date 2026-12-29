@@ -9,6 +9,8 @@ signal fell(gap: Gap)
 const GRACE: float = 26.0
 const RETURN_DISTANCE: float = 130.0
 
+var ink: InkBatch = InkBatch.new()
+
 @export var width: float = 240.0
 @export_enum("alley", "water") var kind: String = "alley"
 
@@ -23,7 +25,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_age += delta
-	if kind == "water":
+	if kind == "water" and InkBatch.is_near_view(self, width * 0.5):
 		queue_redraw()
 	if player.is_airborne() or player.combat.health.is_dead() or absf(player.position.x - position.x) > width * 0.5 - GRACE:
 		return
@@ -40,18 +42,24 @@ func get_return_point(x: float) -> Vector2:
 
 
 func _draw() -> void:
+	ink.begin(self)
+	_paint()
+	ink.flush()
+
+
+func _paint() -> void:
 	var half: float = width * 0.5
 	if kind == "water":
-		draw_rect(Rect2(-half, 520, width, 700), Color(0.08, 0.2, 0.3))
+		ink.draw_rect(Rect2(-half, 520, width, 700), Color(0.08, 0.2, 0.3))
 		for i: int in int(width / 34.0):
 			var at: Vector2 = Vector2(-half + 20 + fmod(i * 173.0, width - 90.0), 560 + fmod(i * 97.0, 500.0))
 			var drift: float = sin(_age * 1.6 + i) * 14.0
-			draw_line(at + Vector2(drift, 0), at + Vector2(46 + drift, 0), Color(0.55, 0.8, 0.9, 0.5), 5.0)
+			ink.draw_line(at + Vector2(drift, 0), at + Vector2(46 + drift, 0), Color(0.55, 0.8, 0.9, 0.5), 5.0)
 	else:
-		draw_rect(Rect2(-half, 518, width, 682), Color(0.05, 0.045, 0.09))
+		ink.draw_rect(Rect2(-half, 518, width, 682), Color(0.05, 0.045, 0.09))
 		for i: int in 5:
-			draw_rect(Rect2(-half + width * 0.2, 640 + i * 90, width * 0.14, 44), Color(1.0, 0.75, 0.35, 0.3))
-			draw_rect(Rect2(-half + width * 0.62, 690 + i * 90, width * 0.14, 44), Color(0.4, 0.5, 0.7, 0.25))
+			ink.draw_rect(Rect2(-half + width * 0.2, 640 + i * 90, width * 0.14, 44), Color(1.0, 0.75, 0.35, 0.3))
+			ink.draw_rect(Rect2(-half + width * 0.62, 690 + i * 90, width * 0.14, 44), Color(0.4, 0.5, 0.7, 0.25))
 	for side: float in [-half, half]:
-		draw_line(Vector2(side, 612), Vector2(side, 1200), InkArt.INK, 9.0)
-		draw_line(Vector2(side - signf(side) * -7.0, 616), Vector2(side - signf(side) * -7.0, 1200), Color(1.0, 0.8, 0.25), 7.0)
+		ink.draw_line(Vector2(side, 612), Vector2(side, 1200), InkArt.INK, 9.0)
+		ink.draw_line(Vector2(side - signf(side) * -7.0, 616), Vector2(side - signf(side) * -7.0, 1200), Color(1.0, 0.8, 0.25), 7.0)

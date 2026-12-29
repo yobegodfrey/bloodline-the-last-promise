@@ -50,9 +50,12 @@ func _process(delta: float) -> void:
 
 
 func _draw_eyes() -> void:
+	var ink: InkBatch = InkBatch.new()
+	ink.begin(_eyes)
 	for enemy: Enemy in director.enemies:
 		var at: Vector2 = enemy.get_global_transform_with_canvas().origin + Vector2(enemy.facing * 8.0, -205.0 * enemy.data.size - enemy.height)
 		var color: Color = Color(0.3, 1.0, 0.7) if enemy is Boss else Color(1.0, 0.45, 0.3)
 		for x: float in [-8.0, 8.0]:
-			_eyes.draw_circle(at + Vector2(x, 0), 12.0, Color(color, 0.25))
-			_eyes.draw_circle(at + Vector2(x, 0), 5.0, color)
+			ink.draw_circle(at + Vector2(x, 0), 12.0, Color(color, 0.25))
+			ink.draw_circle(at + Vector2(x, 0), 5.0, color)
+	ink.flush()

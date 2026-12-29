@@ -18,6 +18,8 @@ var scenes: Dictionary = {}
 ## Keeps scenes with the same name in different levels apart in the list of seen scenes.
 var seen_prefix: String = ""
 
+var ink: InkBatch = InkBatch.new()
+
 var _lines: Array = []
 var _index: int = -1
 var _shown: float = 0.0
@@ -171,23 +173,29 @@ func _layout() -> void:
 
 
 func _draw() -> void:
+	ink.begin(self)
+	_paint()
+	ink.flush()
+
+
+func _paint() -> void:
 	if _index < 0 or _index >= _lines.size():
 		return
 	var line: Dictionary = _line()
 	var view: Vector2 = get_viewport_rect().size
 	var picture: StringName = StringName(line.get("picture", ""))
-	draw_rect(Rect2(Vector2.ZERO, view), Color(InkArt.INK, 1.0 if picture != &"" else 0.45))
+	ink.draw_rect(Rect2(Vector2.ZERO, view), Color(InkArt.INK, 1.0 if picture != &"" else 0.45))
 	var box: Rect2 = _get_balloon()
 	if picture != &"":
 		_draw_picture(picture, view, box)
 	if line.has("speaker"):
 		_draw_balloon(box, line)
 	else:
-		InkArt.box(self, Rect2(box.position + Vector2(10, 10), box.size), InkArt.INK, 0.0)
-		InkArt.box(self, box, CAPTION, 6.0)
+		InkArt.box(ink, Rect2(box.position + Vector2(10, 10), box.size), InkArt.INK, 0.0)
+		InkArt.box(ink, box, CAPTION, 6.0)
 	if _is_complete() and fmod(_time, 0.9) < 0.6:
 		var at: Vector2 = box.end - Vector2(48, 40)
-		InkArt.shape(self, PackedVector2Array([at, at + Vector2(26, 0), at + Vector2(13, 18)]), Color(0.85, 0.2, 0.2), 3.0)
+		InkArt.shape(ink, PackedVector2Array([at, at + Vector2(26, 0), at + Vector2(13, 18)]), Color(0.85, 0.2, 0.2), 3.0)
 
 
 func _draw_picture(picture: StringName, view: Vector2, box: Rect2) -> void:
@@ -198,30 +206,30 @@ func _draw_picture(picture: StringName, view: Vector2, box: Rect2) -> void:
 	var size: Vector2 = ComicArt.PAGE * ratio
 	var frame: Rect2 = Rect2(room.get_center() - size * 0.5, size)
 	var inner: Vector2 = size * zoom
-	ComicArt.draw(self, Transform2D(0.0, Vector2.ONE * ratio * zoom, 0.0, frame.get_center() - inner * 0.5), picture, _time)
+	ComicArt.draw(ink, Transform2D(0.0, Vector2.ONE * ratio * zoom, 0.0, frame.get_center() - inner * 0.5), picture, _time)
 	# Cover whatever spills over the edge, then draw the frame.
 	for edge: Rect2 in [
 		Rect2(0, 0, view.x, frame.position.y), Rect2(0, frame.end.y, view.x, view.y - frame.end.y),
 		Rect2(0, 0, frame.position.x, view.y), Rect2(frame.end.x, 0, view.x - frame.end.x, view.y),
 	]:
-		draw_rect(edge, InkArt.INK)
-	draw_rect(frame, BALLOON, false, 9.0)
+		ink.draw_rect(edge, InkArt.INK)
+	ink.draw_rect(frame, BALLOON, false, 9.0)
 
 
 func _draw_balloon(box: Rect2, line: Dictionary) -> void:
-	draw_rect(Rect2(box.position + Vector2(10, 10), box.size), InkArt.INK)
-	InkArt.box(self, box, BALLOON, 6.0)
+	ink.draw_rect(Rect2(box.position + Vector2(10, 10), box.size), InkArt.INK)
+	InkArt.box(ink, box, BALLOON, 6.0)
 	var id: StringName = StringName(line.speaker)
 	var look: FigureLook = Cast.get_look(id)
 	var portrait: Rect2 = Rect2(box.position + Vector2(14, 14), Vector2(PORTRAIT_WIDTH - 10, box.size.y - 28))
-	draw_rect(portrait, look.top.lerp(Color(0.95, 0.85, 0.6), 0.45))
+	ink.draw_rect(portrait, look.top.lerp(Color(0.95, 0.85, 0.6), 0.45))
 	var radius: float = minf(portrait.size.y * 0.33, 78.0)
 	var centre: Vector2 = Vector2(portrait.get_center().x - 4.0, portrait.end.y - radius * 1.12)
-	FigureArt.draw_head(self, Transform2D(0.0, Vector2(radius, radius), 0.0, centre), look, StringName(line.get("mood", "neutral")))
-	draw_set_transform_matrix(Transform2D.IDENTITY)
-	draw_rect(portrait, InkArt.INK, false, 6.0)
+	FigureArt.draw_head(ink, Transform2D(0.0, Vector2(radius, radius), 0.0, centre), look, StringName(line.get("mood", "neutral")))
+	ink.draw_set_transform_matrix(Transform2D.IDENTITY)
+	ink.draw_rect(portrait, InkArt.INK, false, 6.0)
 	var speaker: String = Cast.NAMES.get(id, String(id).capitalize())
 	var name_size: Vector2 = ThemeDB.fallback_font.get_string_size(speaker, HORIZONTAL_ALIGNMENT_LEFT, -1, 30)
 	var plate: Rect2 = Rect2(box.position + Vector2(PORTRAIT_WIDTH + 20, -26), Vector2(name_size.x + 44, 50))
-	InkArt.box(self, plate, look.accent if id != &"nia" else look.top, 5.0)
-	InkArt.text(self, Vector2(plate.get_center().x, plate.position.y + 36), speaker, 30, Color.WHITE, 8, 600.0)
+	InkArt.box(ink, plate, look.accent if id != &"nia" else look.top, 5.0)
+	InkArt.text(ink, Vector2(plate.get_center().x, plate.position.y + 36), speaker, 30, Color.WHITE, 8, 600.0)

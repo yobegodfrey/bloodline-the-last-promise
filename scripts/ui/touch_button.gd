@@ -5,6 +5,8 @@ extends Node2D
 ## Fingers are imprecise, so the touchable circle is larger than the drawn one.
 const HIT_MARGIN: float = 1.15
 
+var ink: InkBatch = InkBatch.new()
+
 var action: StringName
 var label: String
 var radius: float
@@ -39,13 +41,19 @@ func set_highlighted(value: bool) -> void:
 
 
 func _draw() -> void:
+	ink.begin(self)
+	_paint()
+	ink.flush()
+
+
+func _paint() -> void:
 	var fill: Color = Color(0.1, 0.45, 0.6) if is_highlighted else Color(0.1, 0.1, 0.14)
-	draw_circle(Vector2.ZERO, radius, Color(0.85, 0.2, 0.2) if is_pressed else fill)
+	ink.draw_circle(Vector2.ZERO, radius, Color(0.85, 0.2, 0.2) if is_pressed else fill)
 	var rim: Color = Color(0.45, 0.9, 1.0) if is_highlighted else Color.WHITE
-	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, rim, 9.0 if is_highlighted else 4.0, true)
+	ink.draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, rim, 9.0 if is_highlighted else 4.0, true)
 	var font: Font = ThemeDB.fallback_font
 	var font_size: int = int(radius * 0.42)
 	var baseline: float = (font.get_ascent(font_size) - font.get_descent(font_size)) * 0.5
-	draw_string(
+	ink.draw_string(
 		font, Vector2(-radius, baseline), label, HORIZONTAL_ALIGNMENT_CENTER, radius * 2.0, font_size
 	)

@@ -4,6 +4,8 @@ extends Node2D
 
 const LIFETIME: float = 0.07
 
+var ink: InkBatch = InkBatch.new()
+
 var muzzle: Vector2
 var ends: PackedVector2Array
 var _time: float = 0.0
@@ -24,8 +26,14 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	ink.begin(self)
+	_paint()
+	ink.flush()
+
+
+func _paint() -> void:
 	var start: Vector2 = to_local(muzzle)
 	for end: Vector2 in ends:
-		draw_line(start, to_local(end), Color(1.0, 0.9, 0.55, 0.7), 4.0)
-	draw_circle(start, 24.0, Color(1.0, 0.8, 0.3))
-	draw_circle(start, 12.0, Color.WHITE)
+		ink.draw_line(start, to_local(end), Color(1.0, 0.9, 0.55, 0.7), 4.0)
+	ink.draw_circle(start, 24.0, Color(1.0, 0.8, 0.3))
+	ink.draw_circle(start, 12.0, Color.WHITE)

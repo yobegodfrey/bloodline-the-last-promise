@@ -2,6 +2,8 @@ class_name NpcFigure
 extends Node2D
 ## A character who only stands in the scene.
 
+var ink: InkBatch = InkBatch.new()
+
 @export var look_id: StringName = &"nia"
 @export var size: float = 0.68
 @export var facing: int = -1
@@ -13,12 +15,19 @@ var _time: float = 0.0
 
 func _process(delta: float) -> void:
 	_time += delta
-	queue_redraw()
+	if InkBatch.is_near_view(self):
+		queue_redraw()
 
 
 func _draw() -> void:
-	draw_colored_polygon(FigureArt._oval(Vector2.ZERO, Vector2(44, 12) * size), Color(0, 0, 0, 0.4))
-	FigureArt.draw(self, Transform2D(0.0, Vector2(facing * size, size), 0.0, Vector2.ZERO), Cast.get_look(look_id), _get_pose(), weapon, 0.0, mood)
+	ink.begin(self)
+	_paint()
+	ink.flush()
+
+
+func _paint() -> void:
+	ink.draw_colored_polygon(FigureArt._oval(Vector2.ZERO, Vector2(44, 12) * size), Color(0, 0, 0, 0.4))
+	FigureArt.draw(ink, Transform2D(0.0, Vector2(facing * size, size), 0.0, Vector2.ZERO), Cast.get_look(look_id), _get_pose(), weapon, 0.0, mood)
 
 
 func _get_pose() -> PackedFloat32Array:

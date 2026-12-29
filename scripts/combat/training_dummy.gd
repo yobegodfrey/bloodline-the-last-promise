@@ -11,6 +11,8 @@ const FRICTION: float = 1600.0
 const ATTACK_DAMAGE: float = 12.0
 const ATTACK_REACH: float = 190.0
 
+var ink: InkBatch = InkBatch.new()
+
 @export var title: String = "Dummy"
 @export var color: Color = Color(0.6, 0.5, 0.35)
 ## Stagger needed to interrupt it. Recovers over time.
@@ -120,31 +122,37 @@ func _on_damaged(hit: HitData, _amount: float) -> void:
 
 
 func _draw() -> void:
+	ink.begin(self)
+	_paint()
+	ink.flush()
+
+
+func _paint() -> void:
 	var tint: Color = color.lerp(Color.WHITE, _flinch * 0.7)
 	if state == State.WINDUP:
 		# Readable warning: the figure pulses red until the blow.
 		tint = color.lerp(Color(1.0, 0.15, 0.1), 0.5 + 0.5 * sin(_time * 24.0))
 	elif state == State.STRIKE:
 		tint = Color(1.0, 0.3, 0.2)
-	draw_circle(Vector2.ZERO, 40.0, Color(0, 0, 0, 0.3))
+	ink.draw_circle(Vector2.ZERO, 40.0, Color(0, 0, 0, 0.3))
 	var tilt: float = -0.35 * facing if state == State.STAGGER else 0.0
 	if state in [State.DOWN, State.DEAD]:
 		tilt = -PI * 0.5 * facing * minf(_time / 0.2, 1.0)
-	draw_set_transform(Vector2(randf_range(-6, 6) * _flinch, 0.0), tilt)
-	draw_line(Vector2(0, 0), Vector2(0, -90), tint.darkened(0.3), 30.0)
-	draw_line(Vector2(0, -80), Vector2(0, -170), tint, 62.0)
-	draw_circle(Vector2(0, -192), 26.0, tint)
-	draw_circle(Vector2(24 * facing, -190), 6.0, tint)
+	ink.draw_set_transform(Vector2(randf_range(-6, 6) * _flinch, 0.0), tilt)
+	ink.draw_line(Vector2(0, 0), Vector2(0, -90), tint.darkened(0.3), 30.0)
+	ink.draw_line(Vector2(0, -80), Vector2(0, -170), tint, 62.0)
+	ink.draw_circle(Vector2(0, -192), 26.0, tint)
+	ink.draw_circle(Vector2(24 * facing, -190), 6.0, tint)
 	if health.armour > 0.0:
-		draw_rect(Rect2(-36, -172, 72, 84), Color(0.75, 0.8, 0.9), false, 8.0)
+		ink.draw_rect(Rect2(-36, -172, 72, 84), Color(0.75, 0.8, 0.9), false, 8.0)
 	var arm: Vector2 = Vector2(facing * 60.0, -140.0)
 	if state == State.WINDUP:
 		arm = Vector2(-facing * 50.0, -190.0)
 	elif state == State.STRIKE:
 		arm = Vector2(facing * 150.0, -130.0)
-	draw_line(Vector2(0, -150), arm, tint, 20.0)
-	draw_set_transform(Vector2.ZERO)
+	ink.draw_line(Vector2(0, -150), arm, tint, 20.0)
+	ink.draw_set_transform(Vector2.ZERO)
 	var share: float = health.current / health.maximum
-	draw_rect(Rect2(-60, -262, 120, 10), Color(0, 0, 0, 0.6))
-	draw_rect(Rect2(-60, -262, 120 * share, 10), Color(0.9, 0.25, 0.2))
-	draw_string(ThemeDB.fallback_font, Vector2(-120, -272), title, HORIZONTAL_ALIGNMENT_CENTER, 240, 22)
+	ink.draw_rect(Rect2(-60, -262, 120, 10), Color(0, 0, 0, 0.6))
+	ink.draw_rect(Rect2(-60, -262, 120 * share, 10), Color(0.9, 0.25, 0.2))
+	ink.draw_string(ThemeDB.fallback_font, Vector2(-120, -272), title, HORIZONTAL_ALIGNMENT_CENTER, 240, 22)

@@ -4,6 +4,11 @@ extends Control
 
 const OBJECTIVE_TIME: float = 5.0
 
+var ink: InkBatch = InkBatch.new()
+
+## What touch players do instead of pressing a button.
+const TOUCH_WORDS: Dictionary = {&"sprint": "the stick at its edge", &"aim": "dragging it"}
+
 var objective: String = ""
 var chase: Chase
 ## Shows an arrow toward the next place: -1 left, 1 right, 0 none.
@@ -54,6 +59,9 @@ static func expand(text: String) -> String:
 		if token in text:
 			var prompt: String = InputPrompts.for_action(action)
 			if prompt.is_empty():
+				if TOUCH_WORDS.has(action):
+					text = text.replace(token, TOUCH_WORDS[action])
+					continue
 				var shown: StringName = &"attack_light" if action == &"interact" else action
 				var spec: Array = TouchControls.BUTTONS.get(shown, TouchControls.TOP_BUTTONS.get(shown, [String(action).capitalize()]))
 				prompt = spec[0]
@@ -75,6 +83,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
+	ink.begin(self)
+	_paint()
+	ink.flush()
+
+
+func _paint() -> void:
 	var safe: Rect2 = SafeArea.get_rect(get_viewport())
 	var centre: float = safe.get_center().x
 	if _objective_left > 0.0 and not objective.is_empty():
@@ -82,22 +96,22 @@ func _draw() -> void:
 	if chase != null and chase.is_running:
 		_draw_chase(Vector2(centre - 260.0, safe.position.y + 92.0))
 	if timer > 0.0:
-		InkArt.text(self, Vector2(centre, safe.position.y + 110.0), "SURVIVE  %d:%02d" % [int(timer) / 60, int(timer) % 60], 44, Color(1.0, 0.85, 0.4), 12)
+		InkArt.text(ink, Vector2(centre, safe.position.y + 110.0), "SURVIVE  %d:%02d" % [int(timer) / 60, int(timer) % 60], 44, Color(1.0, 0.85, 0.4), 12)
 	if _hint_left > 0.0:
 		_caption(Vector2(centre, safe.position.y + 250.0), expand(_hint), 32, DialoguePlayer.BALLOON, minf(_hint_left * 2.0, 1.0))
 	if _notice_left > 0.0:
-		InkArt.text(self, Vector2(centre, safe.end.y - 60.0), _notice, 34, Color(0.6, 1.0, 0.75, minf(_notice_left * 2.0, 1.0)), 10)
+		InkArt.text(ink, Vector2(centre, safe.end.y - 60.0), _notice, 34, Color(0.6, 1.0, 0.75, minf(_notice_left * 2.0, 1.0)), 10)
 	if direction != 0 and fmod(_time, 0.9) < 0.65:
 		var at: Vector2 = Vector2(centre + direction * safe.size.x * 0.32, 420.0)
-		InkArt.text(self, at + Vector2(-direction * 50.0, 16), "GO", 46, Color.WHITE, 12, 200.0)
-		InkArt.shape(self, PackedVector2Array([at + Vector2(0, -34), at + Vector2(direction * 52.0, 0), at + Vector2(0, 34)]), Color(1.0, 0.75, 0.25), 6.0)
+		InkArt.text(ink, at + Vector2(-direction * 50.0, 16), "GO", 46, Color.WHITE, 12, 200.0)
+		InkArt.shape(ink, PackedVector2Array([at + Vector2(0, -34), at + Vector2(direction * 52.0, 0), at + Vector2(0, 34)]), Color(1.0, 0.75, 0.25), 6.0)
 
 
 func _draw_chase(at: Vector2) -> void:
 	var share: float = chase.get_closeness()
-	InkArt.text(self, at + Vector2(260, -12), "KEEP THE VAN IN SIGHT", 26, Color.WHITE, 8)
-	draw_rect(Rect2(at - Vector2(4, 4), Vector2(528, 28)), InkArt.INK)
-	draw_rect(Rect2(at, Vector2(520 * share, 20)), Color(0.95, 0.3, 0.2).lerp(Color(0.4, 0.9, 0.55), share))
+	InkArt.text(ink, at + Vector2(260, -12), "KEEP THE VAN IN SIGHT", 26, Color.WHITE, 8)
+	ink.draw_rect(Rect2(at - Vector2(4, 4), Vector2(528, 28)), InkArt.INK)
+	ink.draw_rect(Rect2(at, Vector2(520 * share, 20)), Color(0.95, 0.3, 0.2).lerp(Color(0.4, 0.9, 0.55), share))
 
 
 func _caption(at: Vector2, text: String, font_size: int, color: Color, alpha: float) -> void:
@@ -108,7 +122,7 @@ func _caption(at: Vector2, text: String, font_size: int, color: Color, alpha: fl
 		font_size = int(font_size * limit / width)
 		width = limit
 	var box: Rect2 = Rect2(at.x - width * 0.5, at.y - font_size - 10.0, width, font_size + 32.0)
-	draw_rect(Rect2(box.position + Vector2(6, 6), box.size), Color(InkArt.INK, alpha))
-	draw_rect(box, Color(color, alpha))
-	draw_rect(box, Color(InkArt.INK, alpha), false, 5.0)
-	draw_string(ThemeDB.fallback_font, Vector2(box.position.x, at.y + 2.0), text, HORIZONTAL_ALIGNMENT_CENTER, width, font_size, Color(InkArt.INK, alpha))
+	ink.draw_rect(Rect2(box.position + Vector2(6, 6), box.size), Color(InkArt.INK, alpha))
+	ink.draw_rect(box, Color(color, alpha))
+	ink.draw_rect(box, Color(InkArt.INK, alpha), false, 5.0)
+	ink.draw_string(ThemeDB.fallback_font, Vector2(box.position.x, at.y + 2.0), text, HORIZONTAL_ALIGNMENT_CENTER, width, font_size, Color(InkArt.INK, alpha))

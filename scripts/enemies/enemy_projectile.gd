@@ -8,6 +8,8 @@ const LIFETIME: float = 2.5
 const WORLD_LAYER: int = 1
 const REFLECT_BONUS: float = 3.0
 
+var ink: InkBatch = InkBatch.new()
+
 var team: Hurtbox.Team = Hurtbox.Team.ENEMY
 
 var _velocity: Vector2
@@ -84,9 +86,15 @@ func _deliver(target: Hurtbox) -> bool:
 
 
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, 9.0, Color(0, 0, 0, 0.35))
+	ink.begin(self)
+	_paint()
+	ink.flush()
+
+
+func _paint() -> void:
+	ink.draw_circle(Vector2.ZERO, 9.0, Color(0, 0, 0, 0.35))
 	var at: Vector2 = Vector2(0.0, -FLIGHT_HEIGHT)
 	var color: Color = Color(1.0, 0.45, 0.2) if team == Hurtbox.Team.ENEMY else Color(0.5, 0.9, 1.0)
-	draw_line(at - _velocity.normalized() * 46.0, at, Color(color, 0.6), 10.0)
-	draw_circle(at, 11.0, color)
-	draw_circle(at, 5.0, Color.WHITE)
+	ink.draw_line(at - _velocity.normalized() * 46.0, at, Color(color, 0.6), 10.0)
+	ink.draw_circle(at, 11.0, color)
+	ink.draw_circle(at, 5.0, Color.WHITE)

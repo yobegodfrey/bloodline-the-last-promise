@@ -5,6 +5,8 @@ extends Control
 const BAR_WIDTH: float = 600.0
 const EDGE: float = 46.0
 
+var ink: InkBatch = InkBatch.new()
+
 @export var director: EncounterDirector
 
 var _boss: Enemy
@@ -40,6 +42,12 @@ func _on_enemy_spawned(enemy: Enemy) -> void:
 
 
 func _draw() -> void:
+	ink.begin(self)
+	_paint()
+	ink.flush()
+
+
+func _paint() -> void:
 	var safe: Rect2 = SafeArea.get_rect(get_viewport())
 	if _title_left > 0.0:
 		var alpha: float = minf(_title_left * 3.0, 1.0)
@@ -53,15 +61,15 @@ func _draw() -> void:
 func _draw_boss_bar(at: Vector2) -> void:
 	var share: float = _boss.health.current / _boss.health.maximum
 	_centred(at + Vector2(BAR_WIDTH * 0.5, -10), _boss.data.display_name, 28, Color.WHITE)
-	draw_rect(Rect2(at, Vector2(BAR_WIDTH, 24)), Color(0, 0, 0, 0.7))
-	draw_rect(Rect2(at, Vector2(BAR_WIDTH * share, 24)), Color(0.8, 0.15, 0.15))
+	ink.draw_rect(Rect2(at, Vector2(BAR_WIDTH, 24)), Color(0, 0, 0, 0.7))
+	ink.draw_rect(Rect2(at, Vector2(BAR_WIDTH * share, 24)), Color(0.8, 0.15, 0.15))
 	if _boss.health.armour > 0.0:
-		draw_rect(Rect2(at, Vector2(BAR_WIDTH * _boss.health.armour / _boss.health.maximum_armour, 7)), Color(0.75, 0.8, 0.9))
-	draw_rect(Rect2(at, Vector2(BAR_WIDTH, 24)), Color(1, 1, 1, 0.6), false, 2.0)
+		ink.draw_rect(Rect2(at, Vector2(BAR_WIDTH * _boss.health.armour / _boss.health.maximum_armour, 7)), Color(0.75, 0.8, 0.9))
+	ink.draw_rect(Rect2(at, Vector2(BAR_WIDTH, 24)), Color(1, 1, 1, 0.6), false, 2.0)
 	if _boss is Boss:
 		for phase: BossPhase in _boss.data.phases.slice(1):
 			var x: float = at.x + BAR_WIDTH * phase.starts_at
-			draw_line(Vector2(x, at.y), Vector2(x, at.y + 24), Color.WHITE, 3.0)
+			ink.draw_line(Vector2(x, at.y), Vector2(x, at.y + 24), Color.WHITE, 3.0)
 
 
 func _draw_arrows(safe: Rect2) -> void:
@@ -73,9 +81,9 @@ func _draw_arrows(safe: Rect2) -> void:
 		var tip: Vector2 = Vector2(safe.position.x + EDGE if side < 0.0 else safe.end.x - EDGE, 420.0)
 		var back: float = -34.0 * side
 		var color: Color = EnemyVisual.DANGER_COLOR if enemy.is_attacking() else Color(1, 1, 1, 0.7)
-		draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(back, -24), tip + Vector2(back, 24)]), color)
+		ink.draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(back, -24), tip + Vector2(back, 24)]), color)
 
 
 func _centred(at: Vector2, text: String, font_size: int, color: Color) -> void:
-	draw_string_outline(ThemeDB.fallback_font, at - Vector2(600, 0), text, HORIZONTAL_ALIGNMENT_CENTER, 1200, font_size, 10, Color(0, 0, 0, color.a))
-	draw_string(ThemeDB.fallback_font, at - Vector2(600, 0), text, HORIZONTAL_ALIGNMENT_CENTER, 1200, font_size, color)
+	ink.draw_string_outline(ThemeDB.fallback_font, at - Vector2(600, 0), text, HORIZONTAL_ALIGNMENT_CENTER, 1200, font_size, 10, Color(0, 0, 0, color.a))
+	ink.draw_string(ThemeDB.fallback_font, at - Vector2(600, 0), text, HORIZONTAL_ALIGNMENT_CENTER, 1200, font_size, color)

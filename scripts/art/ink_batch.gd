@@ -1,0 +1,215 @@
+class_name InkBatch
+extends RefCounted
+## Collects many shapes and hands them to the graphics card as one mesh. It offers the same calls as a
+## CanvasItem. Drawing shape by shape made the game run at 7 frames per second on Android, because
+## every polygon needs its own buffer each time it is redrawn.
+##
+## Use it as: ink.begin(self), ink.draw_...(), ink.flush().
+
+## Shapes are kept as triangles and reused, since most look the same in every frame.
+const MOST_SHAPES: int = 6000
+## Longest corner of a thick line, compared with its width.
+const MITER_LIMIT: float = 2.0
+
+static var _shapes: Dictionary = {}
+static var _indices: PackedInt32Array = []
+static var _fills: Dictionary = {}
+
+var _canvas: CanvasItem
+var _place: Transform2D = Transform2D.IDENTITY
+var _points: PackedVector2Array = []
+var _colors: PackedColorArray = []
+
+
+func begin(canvas: CanvasItem) -> void:
+	_canvas = canvas
+	_place = Transform2D.IDENTITY
+	_points.clear()
+	_colors.clear()
+
+
+## False for things far outside the view, which need no redrawing.
+static func is_near_view(node: Node2D, half_width: float = 300.0) -> bool:
+	var camera: Camera2D = node.get_viewport().get_camera_2d()
+	if camera == null:
+		return true
+	var half_view: float = node.get_viewport_rect().size.x * 0.5
+	return absf(node.global_position.x - camera.global_position.x) < half_view + half_width
+
+
+## Sends everything collected so far. Text needs this too, so that it lands on top of earlier shapes.
+func flush() -> void:
+	if _points.is_empty():
+		return
+	while _indices.size() < _points.size():
+		_grow_indices()
+	RenderingServer.canvas_item_add_triangle_array(
+		_canvas.get_canvas_item(), _indices.slice(0, _points.size()), _points, _colors
+	)
+	# The mesh is already in place, so its own transform must not apply again.
+	_points = PackedVector2Array()
+	_colors = PackedColorArray()
+
+
+func draw_set_transform_matrix(place: Transform2D) -> void:
+	_place = place
+
+
+func draw_set_transform(at: Vector2, rotation: float = 0.0, scale: Vector2 = Vector2.ONE) -> void:
+	_place = Transform2D(rotation, scale, 0.0, at)
+
+
+func draw_colored_polygon(points: PackedVector2Array, color: Color) -> void:
+	var key: int = hash(points)
+	if not _shapes.has(key):
+		_remember(key, _triangulate(points))
+	_add(_shapes[key], _place, color)
+
+
+## Only for four corners with a colour each, as in skies.
+func draw_polygon(points: PackedVector2Array, colors: PackedColorArray) -> void:
+	for i: int in [0, 1, 2, 0, 2, 3]:
+		_points.append(_place * points[i])
+		_colors.append(colors[i])
+
+
+func draw_circle(at: Vector2, radius: float, color: Color) -> void:
+	var sides: int = 12 if radius < 9.0 else (24 if radius < 60.0 else 48)
+	# Heads are drawn at a scale of about 20, so what counts is the size on screen.
+	if radius < 9.0 and _place.x.length_squared() * radius * radius > 81.0:
+		sides = 24
+	var key: int = -sides
+	if not _shapes.has(key):
+		var points: PackedVector2Array = []
+		for i: int in sides:
+			points.append(Vector2.from_angle(TAU * i / sides))
+		_remember(key, _triangulate(points))
+	_add(_shapes[key], _place * Transform2D(0.0, Vector2(radius, radius), 0.0, at), color)
+
+
+func draw_rect(rect: Rect2, color: Color, filled: bool = true, width: float = 1.0) -> void:
+	rect = rect.abs()
+	if filled:
+		_add_box(rect.position, rect.end, color)
+		return
+	var half: float = width * 0.5
+	var from: Vector2 = rect.position
+	var to: Vector2 = rect.end
+	_add_box(from - Vector2(half, half), Vector2(to.x + half, from.y + half), color)
+	_add_box(Vector2(from.x - half, to.y - half), to + Vector2(half, half), color)
+	_add_box(Vector2(from.x - half, from.y + half), Vector2(from.x + half, to.y - half), color)
+	_add_box(Vector2(to.x - half, from.y + half), Vector2(to.x + half, to.y - half), color)
+
+
+func draw_line(from: Vector2, to: Vector2, color: Color, width: float = 1.0, _antialiased: bool = false) -> void:
+	var side: Vector2 = (to - from).orthogonal().normalized() * width * 0.5
+	_add(PackedVector2Array([from + side, to + side, to - side, from + side, to - side, from - side]), _place, color)
+
+
+func draw_polyline(points: PackedVector2Array, color: Color, width: float = 1.0, _antialiased: bool = false) -> void:
+	var key: int = hash([points, width])
+	if not _shapes.has(key):
+		_remember(key, _stroke(points, width))
+	_add(_shapes[key], _place, color)
+
+
+func draw_arc(
+	at: Vector2, radius: float, from: float, to: float, count: int, color: Color, width: float = 1.0, _antialiased: bool = false
+) -> void:
+	var key: int = hash([radius, from, to, count, width])
+	if not _shapes.has(key):
+		var points: PackedVector2Array = []
+		for i: int in count:
+			points.append(Vector2.from_angle(lerpf(from, to, i / float(count - 1))) * radius)
+		_remember(key, _stroke(points, width))
+	_add(_shapes[key], _place * Transform2D(0.0, at), color)
+
+
+func draw_string(
+	font: Font, at: Vector2, text: String, alignment: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT, width: float = -1.0,
+	size: int = 16, color: Color = Color.WHITE
+) -> void:
+	flush()
+	_canvas.draw_set_transform_matrix(_place)
+	_canvas.draw_string(font, at, text, alignment, width, size, color)
+	_canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+func draw_string_outline(
+	font: Font, at: Vector2, text: String, alignment: HorizontalAlignment, width: float, size: int, outline: int, color: Color
+) -> void:
+	flush()
+	_canvas.draw_set_transform_matrix(_place)
+	_canvas.draw_string_outline(font, at, text, alignment, width, size, outline, color)
+	_canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+func _add_box(from: Vector2, to: Vector2, color: Color) -> void:
+	_add(PackedVector2Array([from, Vector2(to.x, from.y), to, from, to, Vector2(from.x, to.y)]), _place, color)
+
+
+func _add(triangles: PackedVector2Array, place: Transform2D, color: Color) -> void:
+	_points.append_array(place * triangles)
+	var count: int = triangles.size()
+	var fill: PackedColorArray = _fills.get(count, PackedColorArray())
+	if fill.is_empty():
+		fill.resize(count)
+		_fills[count] = fill
+	fill.fill(color)
+	_colors.append_array(fill)
+
+
+static func _remember(key: int, triangles: PackedVector2Array) -> void:
+	# Flames change shape all the time; the limit keeps the store small.
+	if _shapes.size() > MOST_SHAPES:
+		_shapes.clear()
+	_shapes[key] = triangles
+
+
+static func _triangulate(points: PackedVector2Array) -> PackedVector2Array:
+	var result: PackedVector2Array = []
+	for index: int in Geometry2D.triangulate_polygon(points):
+		result.append(points[index])
+	return result
+
+
+## A thick line with pointed corners. A line that ends where it starts is closed without a gap.
+static func _stroke(points: PackedVector2Array, width: float) -> PackedVector2Array:
+	var line: PackedVector2Array = []
+	for point: Vector2 in points:
+		if line.is_empty() or not line[-1].is_equal_approx(point):
+			line.append(point)
+	var count: int = line.size()
+	var result: PackedVector2Array = []
+	if count < 2:
+		return result
+	var closed: bool = count > 2 and line[0].is_equal_approx(line[-1])
+	var sides: PackedVector2Array = []
+	for i: int in count:
+		var before: Vector2 = line[i - 1] if i > 0 else (line[count - 2] if closed else line[0])
+		var after: Vector2 = line[i + 1] if i < count - 1 else (line[1] if closed else line[i])
+		var into: Vector2 = (line[i] - before).normalized()
+		var out: Vector2 = (after - line[i]).normalized()
+		if into.is_zero_approx():
+			into = out
+		elif out.is_zero_approx():
+			out = into
+		var normal: Vector2 = (into + out).orthogonal().normalized()
+		if normal.is_zero_approx():
+			normal = into.orthogonal()
+		var stretch: float = minf(1.0 / maxf(absf(normal.dot(into.orthogonal())), 0.01), MITER_LIMIT)
+		sides.append(normal * stretch * width * 0.5)
+	for i: int in count - 1:
+		var a: Vector2 = line[i] + sides[i]
+		var b: Vector2 = line[i + 1] + sides[i + 1]
+		var c: Vector2 = line[i + 1] - sides[i + 1]
+		var d: Vector2 = line[i] - sides[i]
+		result.append_array([a, b, c, a, c, d])
+	return result
+
+
+static func _grow_indices() -> void:
+	var from: int = _indices.size()
+	_indices.resize(from + 6000)
+	for i: int in range(from, from + 6000):
+		_indices[i] = i

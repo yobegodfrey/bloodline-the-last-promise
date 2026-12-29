@@ -160,7 +160,7 @@ It reacts to 80% of attacks on Medium and 90% on Hard. These numbers compare bos
 | Street Enforcer | 8 | 7 |
 | Gang Lieutenant | 8 | 5 |
 | Warehouse Boss | 7 | 7 |
-| The Butcher | 6 | 4 |
+| The Butcher (before his health was lowered) | 6 | 4 |
 | Rico | 7 | 3 |
 | Commander Hayes | 8 | 3 |
 | Razor | 4 | 4 |
@@ -171,6 +171,43 @@ It reacts to 80% of attacks on Medium and 90% on Hard. These numbers compare bos
 | Don Alessandro | 6 | 4 |
 
 Some shared moves were weakened after the Warehouse Boss, Butcher, Collector and Blackout were measured, so those four are now slightly easier than shown.
+
+## Android emulator test, 29 December 2026
+
+Android 17 (API 37), x86_64, 2400 x 1080, Vulkan. Frame rates come from Android's own frame timestamps.
+
+| Test | Result |
+|---|---|
+| Install, first start, menus, new game, story by tapping | Pass |
+| Floating stick, touch buttons, hints that name the touch controls | Pass |
+| Home, Back and screen lock pause the game | Pass |
+| Continue returns to the checkpoint after the app is killed | Pass |
+| Sections of all twelve levels open and draw correctly | Pass |
+| Memory in use | About 285 MB |
+| Two fingers at once, sound, controllers, vibration, a whole level by touch | **Not tested** |
+| A real phone | **Not tested** |
+
+| Scene | Before | After |
+|---|---|---|
+| Main menu | 21 fps | 60 fps |
+| Level 2 ambush | 7 fps | 60 fps |
+| Level 7 roofs | 14 fps | 60 fps |
+| Level 11 yard | 4 fps | 59 fps |
+| Level 10 cells | not measured | 59 fps |
+| Level 11 bridge | not measured | 59 fps |
+| Level 12 boss | not measured | 59 fps |
+| Level 12 escape | not measured | 54 fps |
+| Level 9 casino floor | not measured | 57 fps |
+| Level 4 boss | not measured | 56 fps |
+| Level 3 yard, the slowest found | not measured | 46 fps |
+
+After these changes, 5,091 checks ran with 3 failures, all from the bot losing to the Butcher on Hard four times. He now has 1,300 health
+instead of 1,500, which shortens the fight; the bot wins 10 of 12 on Medium and on Hard. All of Level 4, two later levels and the campaign suite
+were then repeated and pass.
+
+**Cause and fix.** Every polygon was sent to the graphics card separately, and again each time it was redrawn. `InkBatch` now sends each
+object as one mesh, and hazards out of view are not redrawn. On the PC, the busiest scene went from 1,384 to 64 draw calls
+and video memory from 248 to 72 MB. An emulator uses the PC's processor and graphics card, so a phone will give different numbers.
 
 ## Bug tracker
 
@@ -197,3 +234,6 @@ Severity: critical, high, medium or low.
 | 14 | High | Three bosses were close to unbeatable on Hard | Fight Rico, Hayes or the Dockmaster | Fixed, measured |
 | 15 | Medium | He stood frozen after a boss when the story moved him elsewhere | Beat Don Alessandro | Fixed, tested |
 | 16 | Low | Razor sometimes dodged instead of answering a long string | Strike four times | Fixed, tested |
+| 17 | High | About 7 frames per second on Android | Play any level on the emulator | Fixed, measured |
+| 18 | Medium | Touch hints named buttons that do not exist, such as Sprint | Open Level 7, 11 or 12 by touch | Fixed, tested |
+| 19 | Low | A hard edge behind the wall of fire | Let the fire catch up in Level 11 | Fixed, checked by eye |

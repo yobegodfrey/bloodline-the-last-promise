@@ -4,8 +4,8 @@ A 2D side-scrolling action-adventure for Android, made with Godot 4.8 and GDScri
 former gangster, fights through the criminal underworld to bring his daughter home.
 
 **Status:** step 9, campaign production. All twelve levels are playable from the first scene to the epilogue, each with its
-own place, rules, boss, story and music. Only a bot has played Levels 2 to 12. Nothing since step 4 has run on
-Android yet, and the art and audio await the owner's approval.
+own place, rules, boss, story and music. Only a bot has played Levels 2 to 12. It has run on
+an Android emulator, but not yet on a phone, and the art and audio await the owner's approval.
 
 ## Requirements
 

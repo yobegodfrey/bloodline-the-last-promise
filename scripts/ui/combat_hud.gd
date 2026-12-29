@@ -5,6 +5,8 @@ extends Control
 const BAR_WIDTH: float = 460.0
 const READY_COLOR: Color = Color(0.45, 0.9, 1.0)
 
+var ink: InkBatch = InkBatch.new()
+
 @export var player: Player
 
 var _time: float = 0.0
@@ -24,11 +26,17 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	ink.begin(self)
+	_paint()
+	ink.flush()
+
+
+func _paint() -> void:
 	_draw_lock(player.combat.targeting.locked)
 	var hud_scale: float = SettingsManager.get_value(&"hud_scale")
-	draw_set_transform(SafeArea.get_rect(get_viewport()).position + Vector2(48, 40), 0.0, Vector2.ONE * hud_scale)
+	ink.draw_set_transform(SafeArea.get_rect(get_viewport()).position + Vector2(48, 40), 0.0, Vector2.ONE * hud_scale)
 	_draw_status(player.combat, Vector2.ZERO)
-	draw_set_transform(Vector2.ZERO)
+	ink.draw_set_transform(Vector2.ZERO)
 
 
 func _draw_status(combat: PlayerCombat, origin: Vector2) -> void:
@@ -62,25 +70,25 @@ func _draw_fury(at: Vector2, share: float) -> void:
 		color = Color(0.35, 0.65, 0.95).lerp(READY_COLOR, 0.5 + 0.5 * sin(_time * 4.0))
 	_draw_bar(at, 22.0, share, color)
 	if share >= 1.0:
-		draw_rect(Rect2(at - Vector2(5, 5), Vector2(BAR_WIDTH + 10, 32)), color, false, 4.0)
+		ink.draw_rect(Rect2(at - Vector2(5, 5), Vector2(BAR_WIDTH + 10, 32)), color, false, 4.0)
 		_text(at + Vector2(BAR_WIDTH + 22, 20), "GHOST FURY READY", 26, READY_COLOR)
 	else:
 		_text(at + Vector2(BAR_WIDTH + 22, 20), "%d%%" % int(share * 100.0), 24, Color.WHITE.lerp(Color.RED, _denied))
 
 
 func _draw_bar(at: Vector2, height: float, share: float, color: Color) -> void:
-	draw_rect(Rect2(at, Vector2(BAR_WIDTH, height)), Color(0, 0, 0, 0.6))
-	draw_rect(Rect2(at, Vector2(BAR_WIDTH * share, height)), color)
-	draw_rect(Rect2(at, Vector2(BAR_WIDTH, height)), Color(1, 1, 1, 0.5), false, 2.0)
+	ink.draw_rect(Rect2(at, Vector2(BAR_WIDTH, height)), Color(0, 0, 0, 0.6))
+	ink.draw_rect(Rect2(at, Vector2(BAR_WIDTH * share, height)), color)
+	ink.draw_rect(Rect2(at, Vector2(BAR_WIDTH, height)), Color(1, 1, 1, 0.5), false, 2.0)
 
 
 func _draw_lock(target: Hurtbox) -> void:
 	if not is_instance_valid(target):
 		return
 	var at: Vector2 = target.get_global_transform_with_canvas().origin + Vector2(0, -target.body_height * 0.6)
-	draw_arc(at, 62.0, 0.0, TAU, 32, Color(1.0, 0.3, 0.2), 5.0)
+	ink.draw_arc(at, 62.0, 0.0, TAU, 32, Color(1.0, 0.3, 0.2), 5.0)
 
 
 func _text(at: Vector2, text: String, font_size: int, color: Color = Color.WHITE) -> void:
-	draw_string_outline(ThemeDB.fallback_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 9, Color(InkArt.INK, color.a))
-	draw_string(ThemeDB.fallback_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+	ink.draw_string_outline(ThemeDB.fallback_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 9, Color(InkArt.INK, color.a))
+	ink.draw_string(ThemeDB.fallback_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)

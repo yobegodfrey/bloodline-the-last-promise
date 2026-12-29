@@ -7,7 +7,7 @@ const WOOD: Color = Color(0.5, 0.32, 0.2)
 const GUNMETAL: Color = Color(0.33, 0.36, 0.42)
 
 
-static func draw(canvas: CanvasItem, place: Transform2D, id: StringName) -> void:
+static func draw(canvas: InkBatch, place: Transform2D, id: StringName) -> void:
 	canvas.draw_set_transform_matrix(place)
 	match id:
 		&"katana":
@@ -68,5 +68,5 @@ static func draw(canvas: CanvasItem, place: Transform2D, id: StringName) -> void
 				canvas.draw_arc(Vector2(12 + i * 13, sin(i * 0.9) * 5.0), 7.5, 0.0, TAU, 10, Color(0.75, 0.77, 0.82), 3.0)
 
 
-static func _bar(canvas: CanvasItem, from: float, to: float, half: float, color: Color) -> void:
+static func _bar(canvas: InkBatch, from: float, to: float, half: float, color: Color) -> void:
 	InkArt.box(canvas, Rect2(from, -half, to - from, half * 2.0), color, 3.0)
