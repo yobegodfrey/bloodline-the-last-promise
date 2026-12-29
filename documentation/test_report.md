@@ -45,6 +45,7 @@ than the owner, who has finished Levels 1 and 2 and begun Level 3 on the PC, has
 | Whole campaign in one save, reopened after every level | 3 difficulties | Pass |
 | Random presses in every section, with interruptions, pauses and lost controllers | 7 different sets | Pass |
 | 420 random touches on the release build, on the emulator | 1 | No crash |
+| AAB built and signed with a test key, checked with Google's bundletool, turned into an app and started on the emulator | 1 | Pass. This also ran the phone (arm64) version of the engine |
 
 ## Found and fixed in this step
 

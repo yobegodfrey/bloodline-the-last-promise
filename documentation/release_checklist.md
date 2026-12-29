@@ -10,8 +10,8 @@ Ticked items were checked on the 0.9.0 release build on the emulator.
 
 ## Build
 - [ ] Release keystore created, backed up and held only by the owner.
-- [ ] Android build template installed and Gradle build enabled. Required for an AAB.
-- [x] Target SDK 36, minimum 24. Confirm the store's requirement on the day of upload.
+- [x] Android build template installed and Gradle build enabled.
+- [x] Target SDK 36. The AAB needs Android 10 (29); the APK installs from Android 7 (24) but was only run on Android 17. Confirm the store's requirement on the day of upload.
 - [x] Version code 2, version name 0.9.0.
 - [ ] APK signed with the owner's key installs and launches. Done with a test key on the emulator.
 - [ ] AAB accepted by the store's internal test track.

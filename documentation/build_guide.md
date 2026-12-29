@@ -1,7 +1,7 @@
 # Build and installation guide
 
 ## Install a test build
-Copy `builds/bloodline-debug.apk` to an Android phone (Android 7 or newer, 64-bit), open it, and allow installing from that source.
+Copy `builds/bloodline-debug.apk` to an Android phone (Android 10 or newer, 64-bit), open it, and allow installing from that source.
 Or with a cable and USB debugging on: `adb install -r builds/bloodline-debug.apk`.
 
 ## Tools
@@ -28,8 +28,9 @@ powershell -ExecutionPolicy Bypass -File tools\build_release.ps1
 ```
 
 It asks for the keystore and its password, uses them for that run only, and writes `builds/bloodline-release.apk`. It also writes
-`builds/bloodline.aab` once the Android build template is installed: in the Godot editor, Project > Install Android Build Template. The first AAB build downloads
-Gradle 8.14.5 from services.gradle.org and the Android build libraries from Google and Maven Central.
+`builds/bloodline.aab`. This needs the Android build template, which is installed in `android/` on this PC and is not in Git. After a fresh clone, install it
+again in the Godot editor: Project > Install Android Build Template. The build tools are downloaded once: Gradle 8.14.5 (138 MB) from
+services.gradle.org and Android libraries from Google and Maven Central.
 
 | Preset | Makes | For |
 |---|---|---|
