@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_hwmau"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_ik3jk"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_15lhe"]
+[ext_resource type="Resource" path="res://resources/enemies/assassin.tres" id="4_ul8n3"]
+[ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="5_ixmqa"]
+[ext_resource type="Resource" path="res://resources/enemies/gunman.tres" id="6_npqk2"]
+[ext_resource type="Resource" path="res://resources/enemies/elite_fighter.tres" id="7_w06dh"]
+
+[sub_resource type="Resource" id="Resource_nyihc"]
+script = ExtResource("3_15lhe")
+enemy = ExtResource("4_ul8n3")
+
+[sub_resource type="Resource" id="Resource_2vo7c"]
+script = ExtResource("3_15lhe")
+enemy = ExtResource("5_ixmqa")
+
+[sub_resource type="Resource" id="Resource_ol6yh"]
+script = ExtResource("2_ik3jk")
+entries = Array[ExtResource("3_15lhe")]([SubResource("Resource_nyihc"), SubResource("Resource_2vo7c")])
+
+[sub_resource type="Resource" id="Resource_00ogv"]
+script = ExtResource("3_15lhe")
+enemy = ExtResource("6_npqk2")
+
+[sub_resource type="Resource" id="Resource_o5hur"]
+script = ExtResource("3_15lhe")
+enemy = ExtResource("4_ul8n3")
+
+[sub_resource type="Resource" id="Resource_g8xk8"]
+script = ExtResource("2_ik3jk")
+entries = Array[ExtResource("3_15lhe")]([SubResource("Resource_00ogv"), SubResource("Resource_o5hur")])
+
+[sub_resource type="Resource" id="Resource_w63vb"]
+script = ExtResource("3_15lhe")
+enemy = ExtResource("7_w06dh")
+
+[sub_resource type="Resource" id="Resource_5pfb1"]
+script = ExtResource("3_15lhe")
+enemy = ExtResource("5_ixmqa")
+
+[sub_resource type="Resource" id="Resource_hwxsy"]
+script = ExtResource("3_15lhe")
+enemy = ExtResource("6_npqk2")
+lowest_level = 2
+
+[sub_resource type="Resource" id="Resource_74ffs"]
+script = ExtResource("2_ik3jk")
+entries = Array[ExtResource("3_15lhe")]([SubResource("Resource_w63vb"), SubResource("Resource_5pfb1"), SubResource("Resource_hwxsy")])
+
+[resource]
+script = ExtResource("1_hwmau")
+title = "Back alley"
+waves = Array[ExtResource("2_ik3jk")]([SubResource("Resource_ol6yh"), SubResource("Resource_g8xk8"), SubResource("Resource_74ffs")])

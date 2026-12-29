@@ -1,0 +1,46 @@
+class_name CombatSounds
+extends Node
+## Plays the sounds of Mabullet's fighting and footsteps. Other scripts can add to it with play().
+
+const STEP_DISTANCE: float = 150.0
+
+@export var player: Player
+
+var _walked: float = 0.0
+
+
+func _ready() -> void:
+	var combat: PlayerCombat = player.combat
+	combat.swing_started.connect(func(attack: AttackData) -> void:
+		play(&"swing_light" if attack.kind == HitData.Kind.LIGHT else &"swing_heavy"))
+	combat.hit_landed.connect(_on_hit)
+	combat.gun.fired.connect(func(weapon: RangedWeaponData, _m: Vector2, _e: PackedVector2Array) -> void: play(weapon.id))
+	combat.evaded.connect(func(_r: Hurtbox.Result, _h: HitData) -> void: play(&"evade"))
+	combat.gun_empty.connect(play.bind(&"empty"))
+	combat.reload_started.connect(play.bind(&"reload"))
+	combat.health.damaged.connect(func(_h: HitData, _a: float) -> void: play(&"hurt"))
+	combat.fury.became_ready.connect(play.bind(&"fury_ready"))
+	combat.fury.activated.connect(play.bind(&"fury"))
+	combat.fury.denied.connect(play.bind(&"denied"))
+
+
+func _physics_process(delta: float) -> void:
+	if player.is_airborne() or not player.state_machine.is_in(&"Ground"):
+		return
+	_walked += player.velocity.length() * delta
+	if _walked >= STEP_DISTANCE:
+		_walked = 0.0
+		AudioManager.play(&"step", -8.0, 0.15)
+
+
+func play(sound: StringName) -> void:
+	AudioManager.play(sound)
+
+
+func _on_hit(_target: Hurtbox, hit: HitData, result: Hurtbox.Result) -> void:
+	if result != Hurtbox.Result.HIT:
+		return
+	if hit.kind == HitData.Kind.RANGED:
+		play(&"hit_shot")
+	else:
+		play(StringName("hit_%s" % player.combat.loadout.melee.id))

@@ -15,7 +15,7 @@ var _title_left: float = 0.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	director.enemy_spawned.connect(_on_enemy_spawned)
 
 
@@ -43,8 +43,8 @@ func _draw() -> void:
 	var safe: Rect2 = SafeArea.get_rect(get_viewport())
 	if _title_left > 0.0:
 		var alpha: float = minf(_title_left * 3.0, 1.0)
-		_centred(Vector2(safe.get_center().x, 330), _title, 72, Color(1.0, 0.75, 0.25, alpha))
-		_centred(Vector2(safe.get_center().x, 392), _subtitle, 36, Color(1, 1, 1, alpha))
+		_centred(Vector2(safe.get_center().x, 372), _title, 72, Color(1.0, 0.75, 0.25, alpha))
+		_centred(Vector2(safe.get_center().x, 432), _subtitle, 36, Color(1, 1, 1, alpha))
 	if is_instance_valid(_boss):
 		_draw_boss_bar(Vector2(safe.get_center().x - BAR_WIDTH * 0.5, safe.end.y - 54))
 	_draw_arrows(safe)

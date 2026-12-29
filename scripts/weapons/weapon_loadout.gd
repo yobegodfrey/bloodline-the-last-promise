@@ -78,5 +78,31 @@ func refill() -> void:
 	_emit_ammo()
 
 
+## Everything that belongs in a save.
+func to_data() -> Dictionary:
+	var ammo: Dictionary = {}
+	for id: StringName in _magazines:
+		ammo[String(id)] = [_magazines[id], _reserves[id]]
+	return {"melee": String(melee.id), "ranged": String(ranged.id), "ammo": ammo}
+
+
+## Restores saved weapons. Unknown or damaged entries keep a full load.
+func from_data(data: Dictionary) -> void:
+	refill()
+	for weapon: MeleeWeaponData in melee_weapons:
+		if String(weapon.id) == str(data.get("melee")):
+			melee = weapon
+			melee_changed.emit(weapon)
+	for weapon: RangedWeaponData in ranged_weapons:
+		if String(weapon.id) == str(data.get("ranged")):
+			ranged = weapon
+			ranged_changed.emit(weapon)
+		var saved: Variant = data.get("ammo", {}).get(String(weapon.id))
+		if saved is Array and saved.size() == 2 and saved.all(func(v: Variant) -> bool: return v is float or v is int):
+			_magazines[weapon.id] = clampi(int(saved[0]), 0, weapon.magazine)
+			_reserves[weapon.id] = clampi(int(saved[1]), 0, weapon.reserve)
+	_emit_ammo()
+
+
 func _emit_ammo() -> void:
 	ammo_changed.emit(get_magazine(), get_reserve())

@@ -73,7 +73,8 @@ func play(encounter: EncounterData, level: int, skill: float, seed_value: int) -
 	var result: Dictionary = {"seconds": 0.0, "won": false, "crowded": 0, "shortest": 9.0, "health": 0.0}
 	arena.begin(encounter)
 	var bot: FightBot = FightBot.new()
-	bot.arena = arena
+	bot.stage = arena
+	bot.director = director
 	bot.skill = skill
 	add_child(bot)
 	var limit: int = GameSession.difficulty.melee_slots + GameSession.difficulty.ranged_slots

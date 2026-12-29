@@ -1,11 +1,15 @@
 class_name ControlsMenu
 extends MenuScreen
-## Controller, touch, impact feedback and binding settings.
+## Sound, dialogue, controller, touch, impact feedback and binding settings.
 
 ## A pad has no spare "cancel" button while listening, so listening ends by itself.
 const LISTEN_SECONDS: float = 5.0
 const AXIS_CAPTURE: float = 0.6
 const SLIDERS: Array = [
+	[&"music_volume", "Music volume"],
+	[&"sfx_volume", "Sound effects volume"],
+	[&"dialogue_speed", "Dialogue speed"],
+	[&"subtitle_scale", "Dialogue text size"],
 	[&"stick_deadzone", "Stick dead zone"],
 	[&"stick_sensitivity", "Stick sensitivity"],
 	[&"touch_stick_sensitivity", "Touch joystick sensitivity"],
@@ -19,6 +23,7 @@ const TOGGLES: Array = [
 	[&"touch_always_visible", "Always show touch controls"],
 	[&"hit_stop", "Freeze on impact"],
 	[&"screen_flash", "Screen flashes"],
+	[&"reduced_effects", "Reduced effects"],
 ]
 
 var _show_pad: bool = true

@@ -13,7 +13,7 @@ var _denied: float = 0.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	player.combat.fury.denied.connect(func() -> void: _denied = 1.0)
 
 
@@ -29,6 +29,8 @@ func _draw() -> void:
 	var health: float = combat.health.current / combat.health.maximum
 	_draw_bar(origin, 34.0, health, Color(0.85, 0.2, 0.2) if health > 0.3 else Color(1.0, 0.45, 0.1))
 	_text(origin + Vector2(12, 27), "%d" % ceili(combat.health.current), 26)
+	if not combat.is_armed:
+		return
 	_draw_fury(origin + Vector2(0, 46), combat.fury.gauge / GhostFury.MAXIMUM)
 	var tint: Color = Color.WHITE if combat.can_switch() else Color(1, 1, 1, 0.4)
 	var loadout: WeaponLoadout = combat.loadout
@@ -75,4 +77,5 @@ func _draw_lock(target: Hurtbox) -> void:
 
 
 func _text(at: Vector2, text: String, font_size: int, color: Color = Color.WHITE) -> void:
+	draw_string_outline(ThemeDB.fallback_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 9, Color(InkArt.INK, color.a))
 	draw_string(ThemeDB.fallback_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)

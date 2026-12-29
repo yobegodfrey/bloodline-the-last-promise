@@ -4,7 +4,7 @@ Game code reads InputMap actions only. Default bindings live in `project.godot`,
 `scripts/input/input_manager.gd`, remapping in `input_remapper.gd` and chords in `player_input.gd`.
 
 **Status:** touch, keyboard and controller input, chords, remapping, dead zones and prompts are built
-and tested. Every action works except `objectives`, which needs levels.
+and tested. Every action works.
 
 ## Default bindings
 
@@ -51,6 +51,8 @@ Mouse buttons are deliberately unbound. Godot emulates a mouse click from each t
 - Top right: reload, switch melee, switch ranged, pause.
 - Dragging from Shoot aims. Tapping Shoot fires at the nearest enemy in front.
 - The Ghost Fury button lights up at 100%.
+- Guard parries. It was added in step 7, because touch players had no way to parry.
+- In story scenes, tap anywhere to continue. Scenes seen before have a Skip button (B or Escape on other devices).
 - Each finger owns one control, so fingers never interfere. Losing focus releases everything.
 - Size, opacity and joystick sensitivity are adjustable.
 - Step 8: moving individual buttons.

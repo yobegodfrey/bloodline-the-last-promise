@@ -16,7 +16,7 @@ var _last_focus: Control
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = _create_theme()
 	_create_frame()
 	_build()
@@ -62,6 +62,7 @@ func add_button(text: String, callback: Callable) -> Button:
 	var button: Button = Button.new()
 	button.text = text
 	button.custom_minimum_size.y = ROW_HEIGHT
+	button.pressed.connect(AudioManager.play.bind(&"ui_accept"))
 	if callback.is_valid():
 		button.pressed.connect(callback)
 	content.add_child(button)
@@ -82,6 +83,11 @@ func _title() -> String:
 	return ""
 
 
+## Override to let a picture behind the menu show through.
+func _get_shade() -> float:
+	return 0.94
+
+
 func _find_focusable(from: Node) -> Control:
 	for child: Node in from.get_children():
 		if child is Control and child.visible:
@@ -95,6 +101,8 @@ func _find_focusable(from: Node) -> Control:
 
 func _on_focus_changed(control: Control) -> void:
 	if content.is_ancestor_of(control):
+		if control != _last_focus and is_visible_in_tree():
+			AudioManager.play(&"ui_move", -6.0)
 		_last_focus = control
 
 
@@ -109,7 +117,7 @@ func _apply_safe_area() -> void:
 
 func _create_frame() -> void:
 	var background: ColorRect = ColorRect.new()
-	background.color = Color(0.06, 0.05, 0.09, 0.94)
+	background.color = Color(0.06, 0.05, 0.09, _get_shade())
 	background.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 	_margin.set_anchors_preset(Control.PRESET_FULL_RECT)

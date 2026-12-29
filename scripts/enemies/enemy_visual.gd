@@ -1,96 +1,118 @@
 class_name EnemyVisual
 extends Node2D
-## PLACEHOLDER. Draws an enemy and its warnings. Yellow warnings can be parried, red ones cannot.
+## Draws an enemy and its warnings. Yellow warnings can be parried, red ones cannot.
 
 const PARRY_COLOR: Color = Color(1.0, 0.85, 0.2)
 const DANGER_COLOR: Color = Color(1.0, 0.2, 0.12)
+const WEAPONS: Dictionary = {
+	&"gunman": &"pistol", &"assassin": &"knife", &"elite_fighter": &"machete", &"mini_boss": &"pipe", &"street_enforcer": &"chain",
+	&"shield_bearer": &"", &"bruiser": &"", &"street_fighter": &"",
+}
 
 @export var enemy: Enemy
 
 var _flinch: float = 0.0
 var _clock: float = 0.0
+var _phase: float = 0.0
+var _pose: PackedFloat32Array = Pose.make()
+var _look: FigureLook
 
 
 func _ready() -> void:
+	_look = Cast.get_look(enemy.data.id)
+	_clock = randf() * 5.0
 	enemy.get_node("Health").damaged.connect(func(_hit: HitData, _amount: float) -> void: _flinch = 1.0)
 
 
 func _process(delta: float) -> void:
 	_clock += delta
+	_phase += delta * clampf(enemy.velocity.length() / 26.0, 0.0, 19.0)
 	_flinch = maxf(_flinch - delta * 5.0, 0.0)
+	var speed: float = 36.0 if enemy.state in [Enemy.State.STRIKE, Enemy.State.STAGGER] else 13.0
+	_pose = Pose.blend(_pose, _get_pose(), 1.0 - exp(-speed * delta))
 	queue_redraw()
 
 
+func _get_pose() -> PackedFloat32Array:
+	match enemy.state:
+		Enemy.State.WINDUP:
+			return _get_windup()
+		Enemy.State.STRIKE:
+			match enemy.attack.move.kind:
+				EnemyMove.Kind.SHOT:
+					return Pose.make({"arm_f": 1.75, "elbow_f": 0.0, "weapon": -0.2, "arm_b": 1.1, "leg_f": 0.4, "leg_b": -0.45})
+				EnemyMove.Kind.SLAM:
+					return Pose.make({"lean": 0.75, "drop": 34.0, "arm_f": 0.7, "elbow_f": 0.0, "arm_b": 0.6, "elbow_b": 0.0, "leg_f": 0.9, "knee_f": 1.4, "leg_b": -0.6, "weapon": 0.8})
+				EnemyMove.Kind.CHARGE:
+					return Pose.stride(_phase, 1.0, 0.65)
+			return Pose.make({"lean": 0.35, "arm_f": 1.6, "elbow_f": 0.0, "weapon": 0.1, "leg_f": 0.85, "knee_f": 0.7, "leg_b": -0.75, "knee_b": 0.1, "arm_b": -0.5})
+		Enemy.State.RECOVER:
+			return Pose.make({"lean": 0.5, "head": 0.25, "arm_f": 0.25, "elbow_f": 0.3, "arm_b": 0.1, "elbow_b": 0.4, "drop": 16.0, "leg_f": 0.7, "knee_f": 0.8, "weapon": 1.2})
+		Enemy.State.BLOCK:
+			return Pose.make({"lean": -0.1, "arm_f": 1.5, "elbow_f": 1.4, "arm_b": 1.6, "elbow_b": 1.3, "drop": 14.0, "leg_f": 0.55, "knee_f": 0.6, "weapon": -1.4})
+		Enemy.State.STAGGER:
+			return Pose.make({"lean": -0.45, "head": -0.4, "arm_f": -0.4, "elbow_f": 0.4, "arm_b": -0.7, "elbow_b": 0.3, "leg_f": 0.5, "knee_f": 0.5, "weapon": 1.8})
+		Enemy.State.DODGE:
+			return Pose.make({"lean": -0.6, "drop": 26.0, "leg_f": 1.0, "knee_f": 0.6, "leg_b": -0.2, "knee_b": 1.2, "arm_f": 1.0})
+		Enemy.State.SCRIPTED:
+			return Pose.make({"lean": -0.12, "head": -0.15, "arm_f": 2.7, "elbow_f": 0.3, "arm_b": 2.5, "elbow_b": 0.4, "leg_f": 0.45, "leg_b": -0.45, "weapon": -1.5})
+		Enemy.State.KNOCKDOWN, Enemy.State.DEAD:
+			return Pose.make({"root": -PI * 0.5, "root_y": -18.0, "arm_f": 0.9, "elbow_f": 0.2, "arm_b": -0.6, "leg_f": 0.5, "knee_f": 0.7, "leg_b": 0.0, "drop": 0.0, "weapon": 0.6})
+	if enemy.velocity.length() > 40.0:
+		var fast: bool = enemy.velocity.length() > enemy.data.walk_speed * 1.2
+		return Pose.stride(_phase, 0.85 if fast else 0.45, 0.25 if fast else 0.06)
+	return Pose.make({"drop": 6.0 + sin(_clock * 3.0) * 2.0, "arm_f": 0.75 + sin(_clock * 3.0) * 0.05, "elbow_f": 1.5, "arm_b": 0.6, "elbow_b": 1.6})
+
+
+func _get_windup() -> PackedFloat32Array:
+	var tremble: float = sin(_clock * 40.0) * 0.03
+	match enemy.attack.move.kind:
+		EnemyMove.Kind.SHOT:
+			return Pose.make({"arm_f": 1.57 + tremble * 0.4, "elbow_f": 0.0, "weapon": 0.0, "arm_b": 1.1, "elbow_b": 0.7, "leg_f": 0.4, "leg_b": -0.4})
+		EnemyMove.Kind.SLAM:
+			return Pose.make({"lean": -0.3, "arm_f": 2.9 + tremble, "elbow_f": 0.4, "arm_b": 2.8, "elbow_b": 0.5, "leg_f": 0.5, "leg_b": -0.5, "weapon": -1.7})
+		EnemyMove.Kind.CHARGE:
+			return Pose.make({"lean": 0.6 + tremble, "drop": 30.0, "leg_f": 0.95, "knee_f": 1.4, "leg_b": -0.7, "knee_b": 0.5, "arm_f": -0.5, "arm_b": -0.7, "weapon": 1.5})
+	return Pose.make({"lean": -0.25, "arm_f": -1.1 + tremble, "elbow_f": 1.3, "arm_b": 0.9, "leg_f": 0.45, "leg_b": -0.55, "knee_b": 0.5, "weapon": -2.2})
+
+
 func _draw() -> void:
-	var scale_by: float = enemy.data.size
-	draw_circle(Vector2.ZERO, 38.0 * scale_by, Color(0, 0, 0, 0.3))
+	var size: float = enemy.data.size
+	draw_set_transform_matrix(Transform2D(0.0, Vector2(1.0, 0.3), 0.0, Vector2.ZERO))
+	draw_circle(Vector2.ZERO, 50.0 * size, Color(0, 0, 0, 0.42))
+	draw_set_transform_matrix(Transform2D.IDENTITY)
 	var warning: bool = enemy.state == Enemy.State.WINDUP
 	if warning:
 		_draw_ground_warning()
-	var tint: Color = (enemy.get_phase().color if enemy is Boss else enemy.data.color).lerp(Color.WHITE, _flinch * 0.7)
-	if warning:
-		tint = tint.lerp(_get_warning_color(), 0.35 + 0.25 * sin(_clock * 22.0))
-	_draw_body(tint, scale_by)
-	draw_set_transform(Vector2.ZERO)
-	_draw_overhead(scale_by)
-
-
-func _draw_body(tint: Color, scale_by: float) -> void:
-	var tilt: float = 0.0
-	var arm: Vector2 = Vector2(58, -135)
-	var step: float = sin(_clock * 11.0) * clampf(enemy.velocity.length() / 200.0, 0.0, 1.0) * 26.0
-	match enemy.state:
-		Enemy.State.WINDUP:
-			arm = Vector2(-48, -185)
-			tilt = -0.12
-			if enemy.attack.move.kind == EnemyMove.Kind.SHOT:
-				arm = Vector2(80, -128)
-				tilt = 0.0
-		Enemy.State.STRIKE:
-			arm = Vector2(115, -128)
-			tilt = 0.15
-		Enemy.State.RECOVER:
-			arm = Vector2(60, -70)
-			tilt = 0.22
-		Enemy.State.BLOCK:
-			arm = Vector2(36, -190)
-		Enemy.State.STAGGER:
-			arm = Vector2(-30, -90)
-			tilt = -0.32
-		Enemy.State.DODGE:
-			tilt = -0.45
-		Enemy.State.SCRIPTED:
-			arm = Vector2(40, -235)
-		Enemy.State.KNOCKDOWN, Enemy.State.DEAD:
-			tilt = -PI * 0.5 * minf(enemy.time / 0.15 if enemy.height <= 0.0 else 1.0, 1.0)
-		Enemy.State.GETUP:
-			tilt = -PI * 0.5 * (1.0 - enemy.time / Enemy.GETUP_TIME)
-	var base: Vector2 = Vector2(randf_range(-5, 5) * _flinch, -enemy.height)
-	var side: float = enemy.facing
-	# Everything is drawn facing right and mirrored, including the tilt.
-	draw_set_transform_matrix(Transform2D(0.0, Vector2(side * scale_by, scale_by), 0.0, base) * Transform2D(tilt, Vector2.ZERO))
-	var alpha: float = 1.0
-	if enemy.state == Enemy.State.DEAD:
-		alpha = clampf((Enemy.DEAD_TIME - enemy.time) * 2.0, 0.0, 1.0)
-	tint.a = alpha
-	var dark: Color = tint.darkened(0.35)
-	draw_line(Vector2(0, -88), Vector2(-14 - step, 0), dark, 22.0)
-	draw_line(Vector2(0, -88), Vector2(14 + step, 0), dark, 22.0)
-	draw_line(Vector2(0, -78), Vector2(0, -168), tint, 56.0)
-	draw_circle(Vector2(2, -190), 25.0, tint.lightened(0.15))
-	draw_circle(Vector2(25, -188), 6.0, tint.lightened(0.15))
-	draw_line(Vector2(0, -150), arm, dark, 18.0)
-	if enemy.data.weapon_length > 0.0:
-		var angle: Vector2 = Vector2.RIGHT if enemy.data.slot == EnemyData.Slot.RANGED else Vector2(0.8, -0.6)
-		if enemy.state == Enemy.State.STRIKE:
-			angle = Vector2.RIGHT
-		draw_line(arm, arm + angle * enemy.data.weapon_length, Color(0.8, 0.83, 0.9, alpha), 9.0)
+	if enemy is Boss and enemy.phase_index > 0:
+		InkArt.glow(self, Vector2(0, -130), 190.0 + sin(_clock * 8.0) * 14.0, Color(1.0, 0.25, 0.1, 0.4))
+	var alpha: float = clampf((Enemy.DEAD_TIME - enemy.time) * 2.5, 0.0, 1.0) if enemy.state == Enemy.State.DEAD else 1.0
+	self_modulate.a = alpha
+	var jolt: Vector2 = Vector2(randf_range(-6, 6) * _flinch, -enemy.height)
+	var base: Transform2D = Transform2D(0.0, Vector2(enemy.facing * size, size), 0.0, jolt)
+	var pulse: float = 0.18 + 0.18 * sin(_clock * 22.0) if warning else 0.0
+	var mood: StringName = &"shocked" if enemy.state in [Enemy.State.STAGGER, Enemy.State.KNOCKDOWN] else &"angry"
+	FigureArt.draw(self, base, _look, _pose, WEAPONS.get(enemy.data.id, &""), maxf(_flinch * 0.75, pulse), mood)
 	if enemy.health.armour > 0.0:
-		draw_rect(Rect2(-32, -170, 64, 84), Color(0.75, 0.8, 0.9, alpha), false, 8.0)
+		draw_set_transform_matrix(base * Transform2D(_pose[Pose.LEAN], Vector2(0, -FigureArt.HIP_HEIGHT + _pose[Pose.HIP_DROP])))
+		InkArt.shape(self, PackedVector2Array([Vector2(-26, -70), Vector2(30, -72), Vector2(26, -20), Vector2(4, -6), Vector2(-20, -20)]), Color(0.72, 0.78, 0.88), 4.0)
+		draw_line(Vector2(4, -70), Vector2(4, -10), InkArt.INK, 3.0)
 	if enemy.shield_left > 0.0:
-		var open: bool = enemy.is_attacking() or enemy.state == Enemy.State.STAGGER
-		var cracked: float = 1.0 - enemy.shield_left / enemy.data.shield
-		draw_rect(Rect2(-46 if open else 38, -178, 16, 150), Color(0.55, 0.65, 0.8, alpha).lerp(Color(0.8, 0.35, 0.3), cracked))
+		_draw_shield(base)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+	_draw_overhead(size)
+
+
+func _draw_shield(base: Transform2D) -> void:
+	var open: bool = enemy.is_attacking() or enemy.state == Enemy.State.STAGGER
+	draw_set_transform_matrix(base * Transform2D(0.0, Vector2(-52 if open else 50, -96)))
+	var damage: float = 1.0 - enemy.shield_left / enemy.data.shield
+	InkArt.shape(self, PackedVector2Array([
+		Vector2(-9, -88), Vector2(14, -78), Vector2(20, 0), Vector2(14, 72), Vector2(-9, 84), Vector2(-3, 0),
+	]), Color(0.5, 0.6, 0.72).lerp(Color(0.7, 0.4, 0.35), damage), 4.5)
+	draw_line(Vector2(5, -70), Vector2(8, 66), Color(1, 1, 1, 0.35), 4.0)
+	if damage > 0.0:
+		draw_polyline(PackedVector2Array([Vector2(16, -50), Vector2(4, -22), Vector2(14, 4), Vector2(2, 34)]), InkArt.INK, 3.5)
 
 
 func _get_warning_color() -> Color:
@@ -103,7 +125,7 @@ func _draw_ground_warning() -> void:
 	var progress: float = enemy.attack.get_warning_progress()
 	var color: Color = _get_warning_color()
 	if move.kind == EnemyMove.Kind.SHOT:
-		draw_line(Vector2.ZERO, enemy.attack.direction * 800.0, Color(color, 0.15 + 0.45 * progress), 6.0)
+		draw_line(Vector2.ZERO, enemy.attack.direction * 800.0, Color(color, 0.25 + 0.5 * progress), 7.0)
 		return
 	var depth: float = move.attack.depth_reach
 	var length: float = move.reach
@@ -112,22 +134,24 @@ func _draw_ground_warning() -> void:
 	var left: float = -length if move.attack.both_sides or enemy.facing < 0 else 0.0
 	var right: float = length if move.attack.both_sides or enemy.facing > 0 else 0.0
 	draw_rect(Rect2(left, -depth, right - left, depth * 2.0), Color(color, 0.16))
-	draw_rect(Rect2(left * progress, -depth, (right - left) * progress, depth * 2.0), Color(color, 0.26))
+	draw_rect(Rect2(left * progress, -depth, (right - left) * progress, depth * 2.0), Color(color, 0.28))
+	draw_rect(Rect2(left, -depth, right - left, depth * 2.0), Color(color, 0.7), false, 3.0)
 
 
-func _draw_overhead(scale_by: float) -> void:
-	var top: float = -232.0 * scale_by - enemy.height
+func _draw_overhead(size: float) -> void:
+	var top: float = -240.0 * size - enemy.height
 	if enemy.state == Enemy.State.WINDUP:
 		# Shape as well as colour tells the two warnings apart.
 		var at: Vector2 = Vector2(0, top - 34)
 		if enemy.attack.move.can_parry:
+			draw_circle(at, 26.0, InkArt.INK)
 			draw_circle(at, 22.0, PARRY_COLOR)
 		else:
-			draw_colored_polygon(PackedVector2Array([at + Vector2(0, -30), at + Vector2(30, 22), at + Vector2(-30, 22)]), DANGER_COLOR)
-		draw_string(ThemeDB.fallback_font, at + Vector2(-20, 13), "!", HORIZONTAL_ALIGNMENT_CENTER, 40, 38, Color.BLACK)
+			InkArt.shape(self, PackedVector2Array([at + Vector2(0, -34), at + Vector2(34, 24), at + Vector2(-34, 24)]), DANGER_COLOR, 5.0)
+		draw_string(ThemeDB.fallback_font, at + Vector2(-20, 14), "!", HORIZONTAL_ALIGNMENT_CENTER, 40, 38, Color.BLACK)
 	elif enemy.state == Enemy.State.ALERT:
-		draw_string(ThemeDB.fallback_font, Vector2(-30, top - 12), "!", HORIZONTAL_ALIGNMENT_CENTER, 60, 48, Color.WHITE)
+		InkArt.text(self, Vector2(0, top - 12), "!", 48, Color.WHITE, 10, 60.0)
 	if enemy.data.shows_boss_bar or enemy.health.is_dead():
 		return
-	draw_rect(Rect2(-46, top, 92, 8), Color(0, 0, 0, 0.6))
-	draw_rect(Rect2(-46, top, 92 * enemy.health.current / enemy.health.maximum, 8), Color(0.9, 0.25, 0.2))
+	draw_rect(Rect2(-49, top - 3, 98, 14), InkArt.INK)
+	draw_rect(Rect2(-46, top, 92 * enemy.health.current / enemy.health.maximum, 8), Color(0.95, 0.28, 0.22))

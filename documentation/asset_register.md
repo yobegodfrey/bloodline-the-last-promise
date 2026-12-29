@@ -3,7 +3,8 @@
 Third-party assets are listed in `LICENSES/third_party_assets.csv`, one row each, before they are
 committed. An asset with an unclear licence is not used.
 
-**Current state:** the game contains no third-party assets. Text uses Godot's built-in font.
+**Current state:** the game contains no third-party assets. All art and audio is original and made by code written
+with Claude (AI) for this project; nothing was sampled or copied. Text uses Godot's built-in font.
 
 ## Rules
 
@@ -17,15 +18,15 @@ committed. An asset with an unclear licence is not used.
 | Asset | File | Status | Notes |
 |---|---|---|---|
 | App icon | `icon.svg` | placeholder | Godot's default icon; must be replaced before release |
-| Mabullet | drawn by `scripts/player/player_visual.gd` | placeholder | Jointed figure |
-| Test stage | shapes in `movement_test.tscn` | placeholder | Temporary |
-| Touch buttons | drawn by `scripts/ui/touch_button.gd` | placeholder | Text labels instead of icons |
-| Dummies, barrels, pickups, weapons | drawn in code | placeholder | Arena only |
-| Eight enemy types including the Street Enforcer | drawn by `scripts/enemies/enemy_visual.gd` | placeholder | Need character designs, sprites and voices |
-| Attack warnings, boss bar, title cards | drawn in code | placeholder | |
-| Boss music and signature sounds | none | missing | The GDD asks for distinct music per boss |
+| Mabullet, Nia, Amara, all enemies, the Street Enforcer | `scripts/art/cast.gd`, `figure_art.gd` | in review | Needs the owner's approval as the final style |
+| Portraits and 12 comic pictures | `scripts/art/comic_art.gd` | in review | |
+| Weapons and props | `scripts/art/weapon_art.gd`, `prop_art.gd` | in review | |
+| Home, street, market and depot | `scripts/art/home_art.gd`, `street_art.gd`, `skyline_art.gd` | in review | Shop names are invented |
+| Six music themes | `assets/music/`, made by `tools/generate_audio.gd` | in review | Never listened to |
+| 40 sound effects | `assets/sound_effects/`, made by the same script | in review | Never listened to |
 | Impact bursts, muzzle flash, trails | drawn in code | placeholder | |
-| Combat sounds | synthesised by `scripts/audio/placeholder_sounds.gd` | placeholder | Original, generated in code |
+| Touch buttons | `scripts/ui/touch_button.gd` | placeholder | Text labels instead of icons |
+| Movement test stage | `movement_test.tscn` | placeholder | Development only |
 
 ## Production tracker
 

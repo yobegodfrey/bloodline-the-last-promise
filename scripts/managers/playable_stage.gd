@@ -54,4 +54,4 @@ func _on_controller_disconnected(_device: int, was_active: bool) -> void:
 
 func _quit() -> void:
 	get_tree().paused = false
-	get_tree().change_scene_to_file(MENU)
+	SceneRouter.go_to(MENU)

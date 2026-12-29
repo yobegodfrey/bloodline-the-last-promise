@@ -5,6 +5,8 @@ extends Resource
 @export var id: StringName
 @export var display_name: String
 @export var color: Color = Color.WHITE
+## Distance from his centre to the end of the barrel, in pixels.
+@export var muzzle_forward: float = 115.0
 
 @export_group("Design scores")
 @export_range(0, 100) var damage: float = 50.0

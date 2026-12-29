@@ -20,9 +20,8 @@ func _test_controls_menu_by_pad() -> void:
 	var menu: MenuScreen = (load("res://scenes/main_menu/test_menu.tscn") as PackedScene).instantiate()
 	add_child(menu)
 	await tap_button(JOY_BUTTON_RIGHT_STICK)
-	check(_focus() is Button and _focus().text == "Movement test", "a pad gets a focused button")
-	for i: int in 3:
-		await tap_button(JOY_BUTTON_DPAD_DOWN)
+	check(_focus() is Button and _focus().text == "New game", "a pad gets a focused button")
+	await tap_button(JOY_BUTTON_DPAD_DOWN)
 	check(_focus().text == "Settings", "D-pad moves focus")
 	await tap_button(JOY_BUTTON_A)
 	var controls: ControlsMenu = menu.get_node("Controls")
@@ -35,8 +34,8 @@ func _test_controls_menu_by_pad() -> void:
 			break
 		reached.append(_focus())
 		await tap_button(JOY_BUTTON_DPAD_DOWN)
-	# 6 sliders, 5 toggles, the device switch, 12 pad bindings, defaults and Back.
-	check(reached.size() == 26, "every control is reachable by pad, reached %d" % reached.size())
+	# 10 sliders, 6 toggles, the device switch, 12 pad bindings, defaults and Back.
+	check(reached.size() == 31, "every control is reachable by pad, reached %d" % reached.size())
 
 	controls._binding_buttons[&"jump"].grab_focus()
 	await tap_button(JOY_BUTTON_A)
@@ -68,11 +67,12 @@ func _test_slider_by_keyboard() -> void:
 	controls.open()
 	await frames(2)
 	var slider: HSlider = controls._find_focusable(controls.content)
+	var before: float = slider.value
 	slider.grab_focus()
 	await tap_key(KEY_RIGHT)
-	check(is_equal_approx(SettingsManager.get_value(&"stick_deadzone"), 0.25), "right arrow raises the slider")
+	check(is_equal_approx(SettingsManager.get_value(&"music_volume"), before + 0.05), "right arrow raises the slider")
 	controls._restore_defaults()
-	check(is_equal_approx(slider.value, 0.2), "restore defaults refreshes the slider")
+	check(is_equal_approx(slider.value, before), "restore defaults refreshes the slider")
 	controls.queue_free()
 	await frames(2)
 

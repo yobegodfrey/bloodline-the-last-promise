@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/managers/interactable.gd" id="1"]
+
+[sub_resource type="RectangleShape2D" id="shape"]
+size = Vector2(120, 60)
+
+[node name="Interactable" type="Area2D"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("1")
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+shape = SubResource("shape")
+
+[node name="Prompt" type="Label" parent="."]
+z_index = 60
+offset_left = -250.0
+offset_top = -250.0
+offset_right = 250.0
+offset_bottom = -200.0
+theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.075, 1)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1

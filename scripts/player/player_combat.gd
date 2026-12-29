@@ -11,6 +11,10 @@ signal gun_empty
 
 ## States in which the weapon can be changed. The HUD dims the weapon names in all others.
 const SWITCH_STATES: Array[StringName] = [&"Ground", &"Jump", &"Land", &"Dodge", &"Shoot"]
+## Dropped while he carries no weapons.
+const ARMED_ACTIONS: Array[StringName] = [
+	&"attack_light", &"attack_heavy", &"shoot", &"ghost_fury", &"parry", &"reload", &"switch_melee", &"switch_ranged",
+]
 const COUNTER_WINDOW: float = 0.7
 const COUNTER_BONUS: float = 1.5
 
@@ -19,6 +23,11 @@ const COUNTER_BONUS: float = 1.5
 ## Set by a state to say which move the Attack state should start with.
 var attack_request: StringName = &""
 var is_parrying: bool = false
+## False in peaceful scenes: he can walk, jump, dodge and use things, but not fight.
+var is_armed: bool = true:
+	set(value):
+		is_armed = value
+		player.visual.shows_weapon = value
 var air_attack_used: bool = false
 ## The most recent blow taken. Hurt states read it.
 var last_hit: HitData
@@ -56,6 +65,9 @@ func _ready() -> void:
 func update(delta: float) -> void:
 	_safe_time = maxf(_safe_time - delta, 0.0)
 	_counter_time = maxf(_counter_time - delta, 0.0)
+	if not is_armed:
+		for action: StringName in ARMED_ACTIONS:
+			player.input.consume(action)
 	hurtbox.elevation = player.height
 	hitbox.elevation = player.height
 	hitbox.facing = player.facing
@@ -78,6 +90,8 @@ func can_switch() -> bool:
 
 ## Reads the attack buttons and returns the state to enter, if any.
 func check_attacks() -> StringName:
+	if not is_armed:
+		return &""
 	var input: PlayerInput = player.input
 	if input.consume(&"ghost_fury"):
 		if fury.can_activate():

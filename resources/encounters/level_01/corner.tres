@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/encounter_data.gd" id="1_o0vqf"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_5o33x"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_v8nsp"]
+[ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="4_o4ws7"]
+[ext_resource type="Resource" path="res://resources/enemies/bruiser.tres" id="5_sd71c"]
+[ext_resource type="Resource" path="res://resources/enemies/assassin.tres" id="6_whtr3"]
+
+[sub_resource type="Resource" id="Resource_2j5cx"]
+script = ExtResource("3_v8nsp")
+enemy = ExtResource("4_o4ws7")
+count = 3
+
+[sub_resource type="Resource" id="Resource_bimko"]
+script = ExtResource("2_5o33x")
+entries = Array[ExtResource("3_v8nsp")]([SubResource("Resource_2j5cx")])
+
+[sub_resource type="Resource" id="Resource_giy26"]
+script = ExtResource("3_v8nsp")
+enemy = ExtResource("5_sd71c")
+
+[sub_resource type="Resource" id="Resource_fpvpq"]
+script = ExtResource("3_v8nsp")
+enemy = ExtResource("4_o4ws7")
+
+[sub_resource type="Resource" id="Resource_skohu"]
+script = ExtResource("2_5o33x")
+entries = Array[ExtResource("3_v8nsp")]([SubResource("Resource_giy26"), SubResource("Resource_fpvpq")])
+
+[sub_resource type="Resource" id="Resource_gdylb"]
+script = ExtResource("3_v8nsp")
+enemy = ExtResource("4_o4ws7")
+count = 2
+
+[sub_resource type="Resource" id="Resource_lrfj7"]
+script = ExtResource("3_v8nsp")
+enemy = ExtResource("6_whtr3")
+lowest_level = 2
+
+[sub_resource type="Resource" id="Resource_rg6r4"]
+script = ExtResource("2_5o33x")
+entries = Array[ExtResource("3_v8nsp")]([SubResource("Resource_gdylb"), SubResource("Resource_lrfj7")])
+
+[resource]
+script = ExtResource("1_o0vqf")
+title = "Corner crew"
+waves = Array[ExtResource("2_5o33x")]([SubResource("Resource_bimko"), SubResource("Resource_skohu"), SubResource("Resource_rg6r4")])

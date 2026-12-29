@@ -1,0 +1,82 @@
+class_name InkArt
+extends RefCounted
+## Drawing helpers for the comic look: ink outlines, flat colour and one hard shadow.
+
+const INK: Color = Color(0.05, 0.04, 0.075)
+const OUTLINE: float = 3.5
+
+## Limb shapes are reused, because building them every frame would be slow on phones.
+static var _capsules: Dictionary = {}
+
+
+## A tapered limb from `a` to `b` with an outline and a shaded back edge. `base` maps it to the canvas.
+static func limb(
+	canvas: CanvasItem, base: Transform2D, a: Vector2, b: Vector2, from_radius: float, to_radius: float, color: Color
+) -> void:
+	var place: Transform2D = base * Transform2D((b - a).angle(), a)
+	var length: float = a.distance_to(b)
+	canvas.draw_set_transform_matrix(place)
+	canvas.draw_colored_polygon(_capsule(length, from_radius + OUTLINE, to_radius + OUTLINE), Color(INK, color.a))
+	canvas.draw_colored_polygon(_capsule(length, from_radius, to_radius), color)
+	var back: float = 0.42 if b.y >= a.y else -0.42
+	canvas.draw_set_transform_matrix(place * Transform2D(0.0, Vector2(0.0, back * from_radius)))
+	canvas.draw_colored_polygon(_capsule(length, from_radius * 0.52, to_radius * 0.5), shade(color))
+
+
+static func shade(color: Color) -> Color:
+	return Color(color.r * 0.62, color.g * 0.58, color.b * 0.72, color.a)
+
+
+## A filled shape with an ink line around it, in the current transform.
+static func shape(canvas: CanvasItem, points: PackedVector2Array, color: Color, width: float = OUTLINE) -> void:
+	canvas.draw_colored_polygon(points, color)
+	if width > 0.0:
+		var closed: PackedVector2Array = points.duplicate()
+		closed.append(points[0])
+		canvas.draw_polyline(closed, Color(INK, color.a), width, true)
+
+
+static func box(canvas: CanvasItem, rect: Rect2, color: Color, width: float = OUTLINE) -> void:
+	canvas.draw_rect(rect, color)
+	if width > 0.0:
+		canvas.draw_rect(rect, INK, false, width)
+
+
+## Rounds a coarse outline into a smooth one.
+static func smooth(points: PackedVector2Array) -> PackedVector2Array:
+	var result: PackedVector2Array = []
+	var count: int = points.size()
+	for i: int in count:
+		for step: int in 4:
+			result.append(points[i].cubic_interpolate(
+				points[(i + 1) % count], points[(i - 1 + count) % count], points[(i + 2) % count], step / 4.0
+			))
+	return result
+
+
+## Soft light made of a few see-through rings.
+static func glow(canvas: CanvasItem, at: Vector2, radius: float, color: Color) -> void:
+	for i: int in 5:
+		canvas.draw_circle(at, radius * (1.0 - i * 0.18), Color(color, color.a * 0.22))
+
+
+static func text(canvas: CanvasItem, at: Vector2, words: String, size: int, color: Color, outline: int = 8, width: float = 1200.0) -> void:
+	var from: Vector2 = at - Vector2(width * 0.5, 0.0)
+	if outline > 0:
+		canvas.draw_string_outline(ThemeDB.fallback_font, from, words, HORIZONTAL_ALIGNMENT_CENTER, width, size, outline, Color(INK, color.a))
+	canvas.draw_string(ThemeDB.fallback_font, from, words, HORIZONTAL_ALIGNMENT_CENTER, width, size, color)
+
+
+static func _capsule(length: float, from_radius: float, to_radius: float) -> PackedVector2Array:
+	var key: Vector3i = Vector3i(roundi(length), roundi(from_radius * 4.0), roundi(to_radius * 4.0))
+	if not _capsules.has(key):
+		# Moving figures change limb lengths a little; the limit keeps the store small.
+		if _capsules.size() > 2000:
+			_capsules.clear()
+		var points: PackedVector2Array = []
+		for i: int in 7:
+			points.append(Vector2.from_angle(PI * 0.5 + PI * i / 6.0) * key.y / 4.0)
+		for i: int in 7:
+			points.append(Vector2(maxi(key.x, 1), 0.0) + Vector2.from_angle(-PI * 0.5 + PI * i / 6.0) * key.z / 4.0)
+		_capsules[key] = points
+	return _capsules[key]

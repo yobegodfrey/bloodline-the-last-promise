@@ -3,8 +3,9 @@
 Engine: Godot 4.8 stable, typed GDScript, Mobile renderer. Base canvas 1920×1080, stretch mode
 `canvas_items`, aspect `expand`, sensor landscape.
 
-Input, settings, movement, combat, the camera and the test scenes exist today, as do enemies, bosses and difficulty. Final audio,
-levels and saving are the agreed design for later steps and are marked **planned**.
+Input, settings, movement, combat, the camera and the test scenes exist today, as do enemies, bosses, difficulty, audio, dialogue, saving
+and Level 1. The full menus, progression and later levels are the agreed design for later steps and are marked
+**planned**.
 
 ## Principles
 
@@ -22,8 +23,9 @@ levels and saving are the agreed design for later steps and are marked **planned
 | `GameSession` | Chosen difficulty | Built; saving comes in step 8 |
 | `SettingsManager` | Player settings and changed bindings | Built for controls; audio, video and accessibility come in phase 7 |
 | `SaveManager` | Reading, validating, migrating and writing saves | Planned, phase 7 |
-| `AudioManager` | Music layers, crossfades, ducking, sound pool | Planned, phase 6 |
-| `SceneRouter` | Scene changes, transitions and loading | Planned, phase 6 |
+| `AudioManager` | Music with calm and driving layers, crossfades, ducking, ambience, effect voices | Built |
+| `SceneRouter` | Scene changes behind a fade | Built |
+| `SaveManager` | The campaign save | Built, one slot |
 
 ### InputManager interface
 
@@ -41,7 +43,7 @@ Prompts come from `InputPrompts.for_action(action)`.
   name of the next state. Combat adds Attack, Shoot, Reload, Parry, Fury, Hurt, Knockdown, Dead, Victory.
 - `PlayerCombat` connects weapons, health, combo and gauge, and decides whether a blow is dodged, parried
   or taken.
-- `PlayerVisual` is a drawn placeholder. Final art replaces it behind the same `play(animation)` call.
+- `PlayerVisual` turns animation names into poses. Sprites could replace it behind the same `play(animation)` call.
 - Tuning lives in `resources/player/mabullet_movement.tres`.
 - Obstacles block at any height for now; jumping onto or over them is not supported.
 
@@ -119,7 +121,23 @@ A new enemy type or boss normally needs only a new resource, not code.
 - Difficulty changes damage, warnings, pauses, combinations, slots, defence, group make-up and pickups. It never
   changes enemy health.
 
+## Levels and story
+
+- `Level` runs a list of sections. Each begins with a checkpoint and is one function, `_play_<section>()`, written
+  as a plain sequence: `await talk("street")`, `await fight(...)`, `await reach(x)`, `await use(door)`.
+- Restarting reloads the whole scene from the save, so no half-finished state can survive a defeat.
+- `DialoguePlayer` shows scenes from `data/dialogue/<level>.json`: text, speaker, mood, picture and sound.
+- `Chase` runs the van; `RollingHazard` is what its crew throws.
+- `goal` drives the HUD arrow and the test bot, so if the bot can finish a level, the arrow leads a player there too.
+
+## Art
+
+Everything is drawn by code in one ink-and-flat-colour style. `Cast` holds each character's look, `Pose` the joint
+angles, and `FigureArt` draws them. Fights, portraits and comic panels share these, so clothes and tattoos always match.
+`StreetArt` blocks are drawn near the camera only; keeping them all used 398 MB of video memory instead of 174 MB.
+
 ## Combat data
+
 
 | Resource | Where | Status |
 |---|---|---|
@@ -131,28 +149,11 @@ A new enemy type or boss normally needs only a new resource, not code.
 | `DifficultyData` | `resources/difficulty/` | Built. Easy, Medium, Hard |
 | `GhostFuryData` | `resources/player/ghost_fury.tres` | Built. Gains and limits |
 
-## Planned data resources
+## Save format
 
-| Resource | Main fields |
-|---|---|
-| `LevelData` | id, title, scene, music, objectives, next level |
-
-## Planned save format
-
-JSON in `user://saves/slot_N.json`:
-
-```json
-{
-  "version": 1,
-  "difficulty": "medium",
-  "current_level": "level_01",
-  "checkpoint": "start",
-  "levels": {"level_01": {"completed": false, "stars": 0}},
-  "weapons": {"katana": {"unlocked": true, "mastery": 1, "upgrades": []}},
-  "loadout": {"melee": "katana", "ranged": "pistol"},
-  "collectibles": []
-}
-```
+JSON in `user://saves/slot_1.json`. `SaveManager.TEMPLATE` is the full list of fields: version, difficulty, level,
+checkpoint, run statistics, loadout with ammunition and gauge, finished levels, and scenes already seen. Weapon
+unlocks, mastery and collectibles join in step 8.
 
 - Write to a temporary file, keep the previous save as `.bak`, then rename.
 - On load, check the version and each field's type and range, then migrate old versions one step at a time.

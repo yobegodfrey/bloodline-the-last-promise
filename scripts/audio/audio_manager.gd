@@ -1,0 +1,143 @@
+extends Node
+## Autoload "AudioManager". Music with a calm and a driving layer, ambience, and a pool of effect voices.
+## Every sound is original and made by tools/generate_audio.gd.
+
+const MUSIC_FOLDER: String = "res://assets/music/"
+const SOUND_FOLDER: String = "res://assets/sound_effects/"
+const VOICES: int = 14
+const SILENT_DB: float = -60.0
+const DUCKED_DB: float = -9.0
+const FADE_SPEED: float = 0.9
+const INTENSITY_SPEED: float = 0.7
+
+## Id of the music that is playing or fading in, or empty.
+var music: StringName = &""
+## 0 plays only the calm layer, 1 adds the driving layer in full.
+var intensity: float = 0.0
+
+var _sounds: Dictionary = {}
+var _voices: Array[AudioStreamPlayer] = []
+var _next_voice: int = 0
+## Two decks, so one theme can fade out while the next fades in.
+var _decks: Array[AudioStreamPlayer] = []
+var _levels: Array[float] = [0.0, 0.0]
+var _deck: int = 0
+var _shown_intensity: float = 0.0
+var _duck: float = 0.0
+var _is_ducked: bool = false
+var _ambience: AudioStreamPlayer = AudioStreamPlayer.new()
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for bus: StringName in [&"Music", &"SFX"]:
+		AudioServer.add_bus()
+		AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
+	for i: int in 2:
+		_decks.append(_add_player(&"Music"))
+	for i: int in VOICES:
+		_voices.append(_add_player(&"SFX"))
+	_ambience.bus = &"SFX"
+	add_child(_ambience)
+	SettingsManager.changed.connect(func(_key: StringName) -> void: _apply_volumes())
+	_apply_volumes()
+
+
+func _exit_tree() -> void:
+	for player: AudioStreamPlayer in _decks + _voices + [_ambience]:
+		player.stop()
+		player.stream = null
+
+
+func _process(delta: float) -> void:
+	for i: int in 2:
+		var target: float = 1.0 if i == _deck and music != &"" else 0.0
+		_levels[i] = move_toward(_levels[i], target, delta * FADE_SPEED)
+		if _levels[i] <= 0.0 and _decks[i].playing:
+			_decks[i].stop()
+	_shown_intensity = move_toward(_shown_intensity, intensity, delta * INTENSITY_SPEED)
+	_duck = move_toward(_duck, 1.0 if _is_ducked else 0.0, delta * 4.0)
+	for i: int in 2:
+		_decks[i].volume_db = maxf(linear_to_db(_levels[i]), SILENT_DB) + _duck * DUCKED_DB
+	var stream: AudioStreamSynchronized = _decks[_deck].stream as AudioStreamSynchronized
+	if stream != null and stream.stream_count > 1:
+		stream.set_sync_stream_volume(1, maxf(linear_to_db(_shown_intensity), SILENT_DB))
+
+
+## Crossfades to a theme. Asking for the current one only changes the intensity.
+func play_music(id: StringName, new_intensity: float = 0.0) -> void:
+	intensity = new_intensity
+	if id == music:
+		return
+	music = id
+	_deck = 1 - _deck
+	_shown_intensity = new_intensity
+	var layers: Array[AudioStream] = []
+	for layer: String in ["calm", "drive"]:
+		var path: String = "%s%s_%s.res" % [MUSIC_FOLDER, id, layer]
+		if ResourceLoader.exists(path):
+			layers.append(load(path))
+	if layers.is_empty():
+		push_warning("No music called %s" % id)
+		return
+	var stream: AudioStreamSynchronized = AudioStreamSynchronized.new()
+	stream.stream_count = layers.size()
+	for i: int in layers.size():
+		stream.set_sync_stream(i, layers[i])
+	_decks[_deck].stream = stream
+	_decks[_deck].play()
+
+
+func stop_music() -> void:
+	music = &""
+
+
+## Lowers the music under dialogue and menus.
+func duck(on: bool) -> void:
+	_is_ducked = on
+
+
+func play(sound: StringName, volume_db: float = 0.0, variation: float = 0.06) -> void:
+	var stream: AudioStream = get_sound(sound)
+	if stream == null:
+		return
+	var voice: AudioStreamPlayer = _voices[_next_voice]
+	_next_voice = (_next_voice + 1) % VOICES
+	voice.stream = stream
+	voice.volume_db = volume_db
+	voice.pitch_scale = randf_range(1.0 - variation, 1.0 + variation)
+	voice.play()
+
+
+func play_ambience(sound: StringName, volume_db: float = -8.0) -> void:
+	_ambience.stream = get_sound(sound)
+	_ambience.volume_db = volume_db
+	_ambience.play()
+
+
+func stop_ambience() -> void:
+	_ambience.stop()
+
+
+func get_sound(sound: StringName) -> AudioStream:
+	if not _sounds.has(sound):
+		var path: String = "%s%s.res" % [SOUND_FOLDER, sound]
+		_sounds[sound] = load(path) if ResourceLoader.exists(path) else null
+		if _sounds[sound] == null:
+			push_warning("No sound called %s" % sound)
+	return _sounds[sound]
+
+
+func _add_player(bus: StringName) -> AudioStreamPlayer:
+	var player: AudioStreamPlayer = AudioStreamPlayer.new()
+	player.bus = bus
+	add_child(player)
+	return player
+
+
+func _apply_volumes() -> void:
+	for pair: Array in [[&"Music", &"music_volume"], [&"SFX", &"sfx_volume"]]:
+		var bus: int = AudioServer.get_bus_index(pair[0])
+		var volume: float = SettingsManager.get_value(pair[1])
+		AudioServer.set_bus_mute(bus, volume <= 0.0)
+		AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(volume, 0.001)))

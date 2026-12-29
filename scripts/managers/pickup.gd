@@ -23,6 +23,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var offset: Vector2 = (player.global_position - global_position).abs()
 	if offset.x <= RANGE.x and offset.y <= RANGE.y and _give():
+		AudioManager.play(&"pickup")
 		hide()
 		_respawn_left = respawn_time
 		if respawn_time <= 0.0:
@@ -43,7 +44,4 @@ func _give() -> bool:
 
 
 func _draw() -> void:
-	var color: Color = Color(0.85, 0.7, 0.25) if kind == Kind.AMMO else Color(0.3, 0.8, 0.4)
-	draw_rect(Rect2(-34, -40, 68, 40), color)
-	var text: String = "AMMO" if kind == Kind.AMMO else "HEALTH"
-	draw_string(ThemeDB.fallback_font, Vector2(-60, -50), text, HORIZONTAL_ALIGNMENT_CENTER, 120, 22)
+	PropArt.paint(self, Transform2D.IDENTITY, "ammo" if kind == Kind.AMMO else "medkit", false)

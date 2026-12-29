@@ -12,8 +12,9 @@
 [ext_resource type="Script" path="res://scripts/managers/pickup.gd" id="9"]
 [ext_resource type="Script" path="res://scripts/ui/combat_hud.gd" id="10"]
 [ext_resource type="Script" path="res://scripts/combat/impact_feedback.gd" id="11"]
-[ext_resource type="Script" path="res://scripts/audio/placeholder_sounds.gd" id="12"]
+[ext_resource type="Script" path="res://scripts/audio/combat_sounds.gd" id="12"]
 [ext_resource type="Script" path="res://scripts/combat/combat_debug_draw.gd" id="13"]
+[ext_resource type="Script" path="res://scripts/art/prop_art.gd" id="20"]
 
 [sub_resource type="RectangleShape2D" id="long_wall"]
 size = Vector2(5600, 40)
@@ -107,9 +108,9 @@ collision_mask = 0
 [node name="Shape" type="CollisionShape2D" parent="Actors/CrateA"]
 shape = SubResource("crate")
 
-[node name="Look" type="Polygon2D" parent="Actors/CrateA"]
-color = Color(0.5, 0.35, 0.2, 1)
-polygon = PackedVector2Array(-90, -130, 90, -130, 90, 30, -90, 30)
+[node name="Look" type="Node2D" parent="Actors/CrateA"]
+script = ExtResource("20")
+kind = "crate"
 
 [node name="BarrelA" parent="Actors" instance=ExtResource("8")]
 position = Vector2(1400, 960)

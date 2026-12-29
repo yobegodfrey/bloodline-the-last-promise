@@ -10,8 +10,8 @@ signal sounded(sound: StringName)
 
 const ENEMY_SCENE: PackedScene = preload("res://scenes/enemies/enemy.tscn")
 const WAVE_PAUSE: float = 1.2
-## Far enough to arrive from outside the view on a wide phone.
-const SPAWN_DISTANCE: float = 1350.0
+## How far outside the view enemies appear.
+const SPAWN_MARGIN: float = 150.0
 const SPAWN_SPREAD: float = 90.0
 ## Bosses start in view, so their introduction can be seen.
 const BOSS_DISTANCE: float = 620.0
@@ -22,6 +22,8 @@ const STATION_DEPTHS: Array[float] = [-70.0, 70.0, 0.0, -130.0, 130.0]
 ## Area enemies may use, in world pixels.
 @export var bounds: Rect2 = Rect2(60, 660, 3680, 340)
 
+## Left and right limit for enemies walking in. Zero means the bounds.
+var spawn_limits: Vector2 = Vector2.ZERO
 var enemies: Array[Enemy] = []
 ## Fighters currently allowed to attack.
 var attackers: Array[Enemy] = []
@@ -124,19 +126,27 @@ func _start_wave() -> void:
 		if level < entry.lowest_level or level > entry.highest_level:
 			continue
 		for i: int in entry.count:
-			spawn(entry.enemy, _get_spawn_point(index, BOSS_DISTANCE if entry.enemy is BossData else SPAWN_DISTANCE)).wake_up()
+			spawn(entry.enemy, _get_spawn_point(index, entry.enemy is BossData)).wake_up()
 			index += 1
 
 
 ## Alternates sides. If the street ends on one side, everyone comes from the other.
-func _get_spawn_point(index: int, distance: float) -> Vector2:
+func _get_spawn_point(index: int, in_view: bool) -> Vector2:
+	var limits: Vector2 = spawn_limits if spawn_limits != Vector2.ZERO else Vector2(bounds.position.x, bounds.end.x)
 	var side: float = 1.0 if index % 2 == 0 else -1.0
-	var x: float = player.global_position.x + side * distance
-	if x < bounds.position.x or x > bounds.end.x:
-		x = player.global_position.x - side * distance
-	x += signf(x - player.global_position.x) * floorf(index / 2.0) * SPAWN_SPREAD
+	var centre: float = player.global_position.x
+	var distance: float = BOSS_DISTANCE
+	var view: Camera2D = get_viewport().get_camera_2d()
+	if not in_view and view != null:
+		centre = view.global_position.x
+		distance = view.get_viewport_rect().size.x * 0.5 + SPAWN_MARGIN
+	var x: float = centre + side * distance
+	if x < limits.x or x > limits.y:
+		side = -side
+		x = centre + side * distance
+	x += side * floorf(index / 2.0) * SPAWN_SPREAD
 	var y: float = lerpf(bounds.position.y + 40.0, bounds.end.y - 40.0, fmod(0.5 + index * 0.37, 1.0))
-	return Vector2(clampf(x, bounds.position.x, bounds.end.x), y)
+	return Vector2(clampf(x, limits.x, limits.y), y)
 
 
 func _on_defeated(enemy: Enemy) -> void:

@@ -383,9 +383,8 @@ func _test_feedback() -> void:
 	check(combat.combo.count == 1, "hits are counted")
 	await frames(130)
 	check(combat.combo.count == 0, "the combo expires")
-	for sound: StringName in PlaceholderSounds.RECIPES:
-		var stream: AudioStreamWAV = arena.get_node("Sounds")._streams[sound]
-		check(stream.data.size() > 100 and stream.get_length() < 1.0, "sound %s exists" % sound)
+	for sound: StringName in [&"swing_light", &"swing_heavy", &"hit_katana", &"hit_axe", &"hit_knives", &"pistol", &"rifle", &"shotgun", &"fury"]:
+		check(AudioManager.get_sound(sound) != null, "sound %s exists" % sound)
 
 
 func _test_barrel_and_pickups() -> void:

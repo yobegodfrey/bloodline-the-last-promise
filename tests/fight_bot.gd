@@ -7,7 +7,8 @@ const PARRY_LEAD: float = 0.11
 const DODGE_LEAD: float = 0.12
 const JUMP_LEAD: float = 0.2
 
-var arena: EncounterArena
+var stage: PlayableStage
+var director: EncounterDirector
 var skill: float = 0.8
 
 ## Attack instance -> whether the bot will react to it.
@@ -20,7 +21,7 @@ func _physics_process(_delta: float) -> void:
 	for key: Key in [KEY_J, KEY_K, KEY_L, KEY_F, KEY_Q, KEY_SPACE]:
 		_hold(key, false)
 	_tap_wait -= 1
-	if arena.select.visible or arena.player.combat.health.is_dead():
+	if get_tree().paused or stage.player.combat.health.is_dead():
 		_move(Vector2.ZERO)
 		return
 	if not _defend():
@@ -33,15 +34,15 @@ func release() -> void:
 
 
 func _defend() -> bool:
-	var me: Vector2 = arena.player.global_position
+	var me: Vector2 = stage.player.global_position
 	var busy: bool = false
-	for node: Node in arena.get_node("Actors").get_children():
+	for node: Node in stage.get_node("Actors").get_children():
 		if node is EnemyProjectile and node.team == Hurtbox.Team.ENEMY:
 			var offset: Vector2 = node.global_position - me
 			if offset.x * node._velocity.x < 0.0 and absf(offset.y) < 45.0 and absf(offset.x) / absf(node._velocity.x) < PARRY_LEAD:
 				_react(node, KEY_L)
 				busy = true
-	for enemy: Enemy in arena.director.enemies:
+	for enemy: Enemy in director.enemies:
 		if enemy.attack.move == null or enemy.attack.move.kind == EnemyMove.Kind.SHOT:
 			continue
 		var move: EnemyMove = enemy.attack.move
@@ -85,13 +86,13 @@ func _react(threat: Node, key: Key) -> void:
 
 func _fight() -> void:
 	var target: Enemy = null
-	for enemy: Enemy in arena.director.enemies:
+	for enemy: Enemy in director.enemies:
 		if target == null or _distance(enemy) < _distance(target):
 			target = enemy
 	if target == null:
-		_move(Vector2.ZERO)
+		_travel()
 		return
-	var offset: Vector2 = target.global_position - arena.player.global_position
+	var offset: Vector2 = target.global_position - stage.player.global_position
 	if absf(offset.x) > 135.0 or absf(offset.y) > 26.0:
 		_move(Vector2(
 			signf(offset.x) if absf(offset.x) > 120.0 else 0.0, signf(offset.y) if absf(offset.y) > 18.0 else 0.0
@@ -102,18 +103,23 @@ func _fight() -> void:
 		return
 	_face(offset.x)
 	_tap_wait = 9
-	if arena.player.combat.fury.can_activate():
+	if stage.player.combat.fury.can_activate():
 		_hold(KEY_Q, true)
 	else:
 		_hold(KEY_K if target.shield_left > 0.0 or target.state == Enemy.State.BLOCK else KEY_J, true)
 
 
+## Nothing to fight. Bots that explore a level override this.
+func _travel() -> void:
+	_move(Vector2.ZERO)
+
+
 func _distance(enemy: Enemy) -> float:
-	return enemy.global_position.distance_to(arena.player.global_position)
+	return enemy.global_position.distance_to(stage.player.global_position)
 
 
 func _face(side: float) -> void:
-	if side * arena.player.facing < 0.0:
+	if side * stage.player.facing < 0.0:
 		_move(Vector2(signf(side), 0.0))
 
 

@@ -10,6 +10,7 @@ const BUTTONS: Dictionary = {
 	&"shoot": ["Shoot", Vector2(-300, -315), 78.0],
 	&"dodge": ["Dodge", Vector2(-130, -325), 74.0],
 	&"ghost_fury": ["Fury", Vector2(-505, -110), 72.0],
+	&"parry": ["Guard", Vector2(-300, -492), 66.0],
 }
 ## The same, measured from the top right corner.
 const TOP_BUTTONS: Dictionary = {
@@ -35,7 +36,7 @@ var _aim_origin: Vector2 = Vector2.ZERO
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(joystick)
 	for action: StringName in BUTTONS.merged(TOP_BUTTONS):
 		var spec: Array = BUTTONS.get(action, TOP_BUTTONS.get(action))

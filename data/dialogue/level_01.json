@@ -1,0 +1,79 @@
+{
+	"opening": [
+		{"picture": "city", "text": "Friday. Rain. The one night a year he cooks."},
+		{"picture": "dinner", "speaker": "nia", "mood": "laughing", "text": "Dad. That is not a cake. That is a building with icing."},
+		{"picture": "dinner", "speaker": "mabullet", "mood": "happy", "text": "It's load-bearing icing. Eleven years old and already a critic."},
+		{"picture": "dinner", "speaker": "nia", "mood": "happy", "text": "You forgot the candles again. Kitchen drawer. I'll wait."}
+	],
+	"nia_waiting": [
+		{"speaker": "nia", "mood": "happy", "text": "Drawer first, then cake. Those are the rules."},
+		{"speaker": "mabullet", "mood": "tender", "text": "Yes, boss."}
+	],
+	"photo": [
+		{"speaker": "mabullet", "mood": "sad", "text": "Amara. She'd have baked something that stands up on its own."},
+		{"picture": "promise", "speaker": "mabullet", "mood": "sad", "text": "I made her one promise. Our girl never pays for who I was."}
+	],
+	"drawer": [
+		{"speaker": "mabullet", "mood": "neutral", "text": "Candles. Batteries. One key I should have thrown in the river."}
+	],
+	"candles": [
+		{"picture": "cake", "speaker": "nia", "mood": "tender", "text": "Dad? Who were you, before me?"},
+		{"picture": "cake", "speaker": "mabullet", "mood": "tender", "text": "Nobody worth drawing. Make a wish."},
+		{"picture": "cake", "speaker": "nia", "mood": "worried", "text": "Is somebody at the door?", "sound": "knock"},
+		{"picture": "dark", "text": "The lights die first.", "sound": "power_down"},
+		{"picture": "dark", "speaker": "thug", "mood": "angry", "text": "The Covenant sends birthday wishes, Mabullet.", "sound": "door"},
+		{"picture": "dark", "speaker": "mabullet", "mood": "shocked", "text": "NIA!"}
+	],
+	"aftermath": [
+		{"picture": "broken", "text": "Four minutes, by the kitchen clock.", "sound": "page"},
+		{"picture": "broken", "speaker": "mabullet", "mood": "worried", "text": "Nia? ...Nia!"},
+		{"picture": "van", "text": "An engine, down in the street.", "sound": "tyres"},
+		{"picture": "broken", "speaker": "mabullet", "mood": "angry", "text": "They came to my table. All right. Where's that key."}
+	],
+	"door_locked": [
+		{"speaker": "mabullet", "mood": "determined", "text": "Not empty-handed. The box is by the shelf."}
+	],
+	"box": [
+		{"picture": "box", "text": "Nine years under the floorboards.", "sound": "unlock"},
+		{"picture": "box", "speaker": "mabullet", "mood": "determined", "text": "I buried this so she'd never have to see it."},
+		{"picture": "box", "speaker": "mabullet", "mood": "angry", "text": "I'm sorry, Amara. One more night."}
+	],
+	"street": [
+		{"speaker": "thug", "mood": "angry", "text": "He's awake! Boss said slow him down!"},
+		{"speaker": "mabullet", "mood": "determined", "text": "You first."}
+	],
+	"chase": [
+		{"picture": "van", "speaker": "mabullet", "mood": "angry", "text": "That's the van.", "sound": "tyres"},
+		{"picture": "van", "speaker": "nia", "mood": "shocked", "text": "DAD!"},
+		{"picture": "van", "speaker": "mabullet", "mood": "determined", "text": "Hold on, baby. I'm right behind you."}
+	],
+	"market": [
+		{"speaker": "mabullet", "mood": "worried", "text": "Lost it in the market. Somebody here saw which way it went."},
+		{"speaker": "thug", "mood": "angry", "text": "Nobody saw anything, old man. Light him up!"}
+	],
+	"market_after": [
+		{"speaker": "mabullet", "mood": "angry", "text": "The van. Where?"},
+		{"speaker": "thug", "mood": "worried", "text": "The depot! Behind the fence! It goes through the depot!"}
+	],
+	"fury": [
+		{"speaker": "thug", "mood": "angry", "text": "There's five of us and one of you."},
+		{"picture": "promise", "text": "The red thread on his wrist. Her knots, badly tied."},
+		{"speaker": "mabullet", "mood": "angry", "text": "Five's not enough."}
+	],
+	"boss_before": [
+		{"picture": "gate", "speaker": "street_enforcer", "mood": "angry", "text": "Mabullet. I heard you got soft. Heard you bake."},
+		{"picture": "gate", "speaker": "mabullet", "mood": "determined", "text": "Open the gate."},
+		{"picture": "gate", "speaker": "street_enforcer", "mood": "angry", "text": "There's a toll on this street. You pay it in teeth."}
+	],
+	"boss_after": [
+		{"picture": "fallen", "speaker": "mabullet", "mood": "angry", "text": "My daughter. Say where."},
+		{"picture": "fallen", "speaker": "street_enforcer", "mood": "worried", "text": "I only hold the gate! They moved her on already, I swear it!"},
+		{"picture": "fallen", "speaker": "street_enforcer", "mood": "worried", "text": "They said you stole something. They want it back."},
+		{"picture": "fallen", "speaker": "mabullet", "mood": "worried", "text": "...I didn't take anything."}
+	],
+	"ending": [
+		{"picture": "walk", "text": "Dawn finds him still walking."},
+		{"picture": "walk", "speaker": "mabullet", "mood": "determined", "text": "Save me a slice, Nia. I'm coming to get you."},
+		{"picture": "city", "text": "BLOODLINE: THE LAST PROMISE. To be continued in Blood on the Streets."}
+	]
+}

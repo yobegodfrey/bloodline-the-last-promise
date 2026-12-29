@@ -6,6 +6,7 @@
 script = ExtResource("1_c0rnk")
 id = &"rifle"
 display_name = "Assault rifle"
+muzzle_forward = 162.0
 color = Color(0.42, 0.46, 0.4, 1)
 damage = 45.0
 fire_rate = 95.0

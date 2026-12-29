@@ -99,7 +99,30 @@ so a person will find the fight harder and longer. Four fights per cell, 32 to 4
 | Reacts to 50% | 4 | 4 | 0 |
 | Never defends | | 0 | |
 
+## Step 7 results, 29 December 2026
+
+| Test | Result |
+|---|---|
+| Twelve suites, 2,170 checks (story 288, UI 1,028) | Pass |
+| A bot plays all of Level 1 from New game to the results on Easy, Medium and Hard | Pass, 4.0 to 4.9 minutes, all six weapons used |
+| Save round trip, cut-off file, two damaged files, newer version, impossible values | Pass |
+| Resuming at each of the seven checkpoints; defeat; losing the chase | Pass |
+| Dialogue by pad, keyboard and touch; every line at 150% text size | Pass |
+| Desktop render of the title, story, home, street, chase, market, depot and boss | Checked by eye |
+| Speed on the development PC, nine fighters | About 900 frames per second |
+| Both APKs export and pass signature checks; story, music and level are inside | Pass |
+| Anything on Android, including speed, memory and heat | **Not tested** |
+| Real controllers by USB and Bluetooth | **Not tested** |
+| How the music and effects sound | **Never listened to.** Only loudness, length and loop seams were measured |
+| Length for a person | **Not measured.** The 10 to 15 minute target is an estimate |
+
+Draw calls reach about 1,500 in busy streets. That is harmless on a PC but may be slow on a phone, so measure it first.
+
+The bot that never defends wins about 1 in 5 boss fights on Medium when no barrel is nearby (41 of 192), and 1 in 27
+when barrels are (7 of 192). Step 6 reported 0 of 4, which was too small a sample.
+
 ## Bug tracker
+
 
 
 Severity: critical, high, medium or low.
@@ -114,3 +137,6 @@ Severity: critical, high, medium or low.
 | 6 | High | The boss could be stun-locked by mashing | Attack without pause. Expected: he fights back. Actual: beaten in 14 to 18 s without defending | Fixed, tested |
 | 7 | Medium | Enemies got stuck against crates | Place a crate between an enemy and the player | Fixed, tested |
 | 8 | Low | The boss was introduced off-screen | Start the boss fight | Fixed, distance tested |
+| 9 | High | No way to parry by touch | Play on a phone | Fixed: Guard button |
+| 10 | Medium | Menus created from code had no size and missed taps | Tap in the New game menu | Fixed, tested |
+| 11 | High | The street used about 280 MB of video memory | Open Level 1 | Fixed, tested |

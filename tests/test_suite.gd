@@ -11,10 +11,22 @@ func run_isolated(suite_name: String) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	SettingsManager.file_path = "user://test_settings_%s.cfg" % suite_name
 	SettingsManager.reset_values()
+	SaveManager.folder = "user://test_saves_%s" % suite_name
+	_clear_saves()
 	InputRemapper.restore_defaults()
 	InputManager.apply_deadzone()
 	await run()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SettingsManager.file_path))
+	_clear_saves()
+	if DirAccess.dir_exists_absolute(SaveManager.folder):
+		DirAccess.remove_absolute(SaveManager.folder)
+
+
+func _clear_saves() -> void:
+	if not DirAccess.dir_exists_absolute(SaveManager.folder):
+		return
+	for file: String in DirAccess.get_files_at(SaveManager.folder):
+		DirAccess.remove_absolute(SaveManager.folder.path_join(file))
 
 
 func run() -> void:

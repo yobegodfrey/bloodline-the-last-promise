@@ -9,7 +9,7 @@ signal landed(target: Hurtbox, hit: HitData, result: Hurtbox.Result)
 const SHOT_HEIGHT: float = 128.0
 ## Height the flash and trails are drawn at, level with the gun in his hand.
 const MUZZLE_HEIGHT: float = 178.0
-const MUZZLE_FORWARD: float = 105.0
+
 const WORLD_LAYER: int = 1
 
 @export var shooter: CharacterBody2D
@@ -48,7 +48,7 @@ func fire(direction: Vector2) -> bool:
 	var lift: Vector2 = Vector2(0.0, -MUZZLE_HEIGHT)
 	for i: int in ends.size():
 		ends[i] += lift
-	fired.emit(weapon, shooter.global_position + direction * MUZZLE_FORWARD + lift, ends)
+	fired.emit(weapon, shooter.global_position + direction * weapon.muzzle_forward + lift, ends)
 	var swing_id: int = HitData.next_swing_id()
 	for target: Hurtbox in damage_by_target:
 		_deliver(target, damage_by_target[target], direction, weapon, swing_id)

@@ -4,6 +4,11 @@ extends Node
 signal changed(key: StringName)
 
 const DEFAULTS: Dictionary = {
+	&"music_volume": 0.7,
+	&"sfx_volume": 0.9,
+	&"dialogue_speed": 1.0,
+	&"subtitle_scale": 1.0,
+	&"reduced_effects": false,
 	&"stick_deadzone": 0.2,
 	&"stick_sensitivity": 1.0,
 	&"invert_aim_y": false,
@@ -18,6 +23,10 @@ const DEFAULTS: Dictionary = {
 }
 ## Allowed range for each numeric setting. Loaded values are clamped to it.
 const RANGES: Dictionary = {
+	&"music_volume": Vector2(0.0, 1.0),
+	&"sfx_volume": Vector2(0.0, 1.0),
+	&"dialogue_speed": Vector2(0.5, 3.0),
+	&"subtitle_scale": Vector2(0.8, 1.5),
 	&"stick_deadzone": Vector2(0.05, 0.6),
 	&"stick_sensitivity": Vector2(0.5, 2.0),
 	&"camera_shake": Vector2(0.0, 1.0),
