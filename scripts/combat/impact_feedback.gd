@@ -46,6 +46,7 @@ func _ready() -> void:
 	combat.finisher_struck.connect(_on_finisher)
 	var blood: BloodLayer = BloodLayer.new()
 	player.get_parent().add_child.call_deferred(blood)
+	player.get_parent().add_child.call_deferred(GoreLayer.new())
 
 
 func _notification(what: int) -> void:
@@ -138,8 +139,13 @@ func _on_hit_landed(target: Hurtbox, hit: HitData, result: Hurtbox.Result) -> vo
 			# The uppercut tears upward, and he pushes off the ground.
 			angle = -PI * 0.5 + 0.2 * player.facing
 			ImpactEffect.spawn(player.get_parent(), player.global_position + Vector2(0.0, -player.height), ImpactEffect.Style.DUST, Color(0.8, 0.78, 0.8), 46.0)
-		_play(hit.kind, target.global_position + chest, look, is_big, angle)
-		if is_big and target.health.is_dead():
+		var enemy: Enemy = target.get_parent() as Enemy
+		var is_cut: bool = enemy != null and enemy.cut != &"" and target.health.is_dead()
+		if not is_cut:
+			_play(hit.kind, target.global_position + chest, look, is_big, angle)
+		if is_cut:
+			_show_cut(enemy, hit, target.global_position + chest)
+		elif is_big and target.health.is_dead():
 			_lines.burst(target.get_global_transform_with_canvas().origin + chest, InkArt.INK)
 			camera.punch_in()
 		if hit.kind != HitData.Kind.RANGED:
@@ -147,6 +153,33 @@ func _on_hit_landed(target: Hurtbox, hit: HitData, result: Hurtbox.Result) -> vo
 	elif result == Hurtbox.Result.BLOCKED:
 		var guard: Vector2 = target.global_position.lerp(player.global_position, 0.3) + Vector2(0.0, -130.0 - target.elevation)
 		ImpactEffect.spawn(player.get_parent(), guard, ImpactEffect.Style.GUARD, Color(0.6, 0.75, 0.95), 46.0, PI if player.facing > 0 else 0.0)
+
+
+## In the tick in which the part comes off. The katana draws a line and lets the world hold its breath; the axe stops
+## everything dead and shakes it.
+func _show_cut(enemy: Enemy, hit: HitData, chest: Vector2) -> void:
+	var side: float = Dismemberment.get_side(hit)
+	var joint: Vector2 = enemy.global_position + Vector2(0.0, -enemy.height - {&"head": 178.0, &"leg": 92.0, &"shin": 52.0, &"waist": 104.0}.get(enemy.cut, 150.0) * enemy.data.size)
+	var at: Vector2 = chest if enemy.is_down() or enemy.died_lying else joint
+	var is_calm: bool = SettingsManager.get_value(&"reduced_effects")
+	var line: float = Dismemberment.get_line(hit)
+	_spill(at, Dismemberment.get_throw(hit, side), hit.weapon, 1.6)
+	if hit.weapon == &"katana":
+		freeze(0.05)
+		if not is_calm:
+			slow_down(0.14)
+		camera.shake(0.22)
+		ImpactEffect.spawn(player.get_parent(), at, ImpactEffect.Style.CUT, Color.WHITE, 120.0, line if side > 0.0 else PI - line, true)
+		InputManager.rumble(0.5, 0.3, 0.1)
+		return
+	freeze(0.14)
+	camera.shake(0.8)
+	ImpactEffect.spawn(player.get_parent(), at, ImpactEffect.Style.HACK, Color.WHITE, 86.0, line if side > 0.0 else PI - line, true)
+	ImpactEffect.spawn(player.get_parent(), enemy.global_position + Vector2(0.0, -enemy.height), ImpactEffect.Style.DUST, Color(0.85, 0.8, 0.76), 90.0)
+	_lines.burst(enemy.get_global_transform_with_canvas().origin + at - enemy.global_position, InkArt.INK)
+	if not is_calm:
+		camera.punch_in()
+	InputManager.rumble(0.8, 1.0, 0.26)
 
 
 func _leave_pool(at: Vector2) -> void:

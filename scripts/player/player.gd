@@ -70,6 +70,8 @@ func launch(speed: float) -> void:
 func move_on_plane(direction: Vector2, speed: float, delta: float, control: float = 1.0) -> void:
 	var target: Vector2 = plane_velocity(direction, speed)
 	var rate: float = movement.deceleration if direction.is_zero_approx() else movement.acceleration
+	if target.x * velocity.x < 0.0:
+		rate = movement.turn_acceleration
 	velocity = velocity.move_toward(target, rate * control * delta)
 
 

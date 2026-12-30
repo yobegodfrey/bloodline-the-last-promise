@@ -88,7 +88,12 @@ func _on_fired(weapon: RangedWeaponData, _muzzle: Vector2, _ends: PackedVector2A
 
 ## What is heard depends on the weapon, how hard it struck, and what it struck.
 func _on_hit(target: Hurtbox, hit: HitData, result: Hurtbox.Result) -> void:
-	if result != Hurtbox.Result.HIT or hit.is_execution:
+	if result != Hurtbox.Result.HIT:
+		return
+	var enemy: Enemy = target.get_parent() as Enemy
+	if enemy != null and enemy.cut != &"" and enemy.health.is_dead():
+		play(StringName("sever_%s" % hit.weapon))
+	if hit.is_execution:
 		return
 	if target.health.armour > 0.0:
 		play(&"hit_armour")

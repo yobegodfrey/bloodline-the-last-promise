@@ -15,6 +15,15 @@ const HEAD_RADIUS: float = 23.5
 const NEAR_SHOULDER: Vector2 = Vector2(-13, 4)
 const FAR_SHOULDER: Vector2 = Vector2(14, 3)
 
+## What a figure is made of. A blade can leave out some of it: see Dismemberment.
+enum Part { HEAD = 1, BODY = 2, NEAR_ARM = 4, NEAR_HAND = 8, FAR_ARM = 16, FAR_HAND = 32, NEAR_THIGH = 64, NEAR_SHIN = 128, FAR_THIGH = 256, FAR_SHIN = 512 }
+
+const WHOLE: int = 1023
+const LEGS: int = Part.NEAR_THIGH | Part.NEAR_SHIN | Part.FAR_THIGH | Part.FAR_SHIN
+const FLESH: Color = Color(0.72, 0.09, 0.1)
+const FLESH_DARK: Color = Color(0.36, 0.02, 0.05)
+const BONE: Color = Color(0.93, 0.88, 0.76)
+
 ## Outlines along a limb, from its joint at the origin toward +x. Negative y is the front.
 const UPPER_ARM_SHAPE: Array[Vector2] = [
 	Vector2(-10, -5), Vector2(-5, -14), Vector2(7, -17), Vector2(20, -14.5), Vector2(31, -10), Vector2(40, -8.5),
@@ -45,6 +54,7 @@ const BOOT: Array[Vector2] = [
 ##   has_plate           armour on the chest
 ##   is_mirrored         the node that draws him is turned round, which cannot be seen from `base`
 ##   near, far           how empty hands are held: fist, open or splayed
+##   parts               which parts to draw, as a sum of Part. Where a neighbour is missing, the cut is drawn
 static func draw(
 	canvas: InkBatch, base: Transform2D, look: FigureLook, pose: PackedFloat32Array, weapon: StringName = &"",
 	flash: float = 0.0, mood: StringName = &"determined", off_weapon: StringName = &"", off_angle: float = NAN, detail: Dictionary = {}
@@ -53,6 +63,7 @@ static func draw(
 	var is_left: bool = (base.determinant() < 0.0) != bool(detail.get("is_mirrored", false))
 	# Few steps of brightness, so stored parts can be reused.
 	flash = snappedf(flash, 0.125)
+	var parts: int = detail.get("parts", WHOLE)
 	base = base * Transform2D(pose[Pose.ROOT], Vector2(0.0, pose[Pose.ROOT_Y]))
 	var hip: Vector2 = Vector2(0.0, -HIP_HEIGHT + pose[Pose.HIP_DROP])
 	var up: Vector2 = Vector2.UP.rotated(pose[Pose.LEAN])
@@ -64,11 +75,11 @@ static func draw(
 	var near_hand: Vector2 = near + _down(pose[Pose.ARM_F]) * UPPER_ARM + _down(pose[Pose.ARM_F] + pose[Pose.ELBOW_F]) * FOREARM
 	var far_hand: Vector2 = far + _down(pose[Pose.ARM_B]) * UPPER_ARM + _down(pose[Pose.ARM_B] + pose[Pose.ELBOW_B]) * FOREARM
 	var is_helping: bool = false
-	if off_weapon == &"" and grip.has("support"):
+	if off_weapon == &"" and grip.has("support") and parts == WHOLE:
 		is_helping = far_hand.distance_to(near_hand + WeaponGrip.get_support(weapon, action).rotated(pose[Pose.WEAPON])) < WeaponGrip.SLIP + 2.0
 	var held: StringName = off_weapon
 	var held_angle: float = pose[Pose.WEAPON] if is_nan(off_angle) else off_angle
-	if held != &"":
+	if held != &"" and parts & Part.FAR_HAND:
 		if not is_left:
 			HandArt.draw_hand(canvas, base, look, far_hand, _get_forearm(pose, true), true, flash)
 		WeaponArt.draw(canvas, base * Transform2D(held_angle, far_hand), held)
@@ -76,39 +87,56 @@ static func draw(
 	var far_hold: StringName = WeaponGrip.get_grip(held).hold if held != &"" else detail.get("far", &"")
 	if is_helping or small != &"":
 		far_hold = &"palm"
-	_arm(canvas, base, look, far, pose[Pose.ARM_B], pose[Pose.ELBOW_B], true, flash, far_hold if far_hold != &"" else _rest(far_hand, hip), held_angle, is_left)
+	_arm(canvas, base, look, far, pose[Pose.ARM_B], pose[Pose.ELBOW_B], true, flash, far_hold if far_hold != &"" else _rest(far_hand, hip), held_angle, is_left, parts)
 	# Cloth trails behind whichever leg is further back.
 	var sway: float = clampf(minf(pose[Pose.LEG_B], pose[Pose.LEG_F]) * 0.75 - pose[Pose.LEAN] * 0.35, -1.3, 0.3)
-	if look.tails > 0.0:
+	var has_body: bool = parts & Part.BODY
+	if look.tails > 0.0 and has_body:
 		_part(canvas, base * Transform2D(-sway, hip + Vector2(-5, 0)), look, &"tail", flash, func() -> void: _tail(canvas, look, flash))
-	_leg(canvas, base, look, hip + Vector2(7, 0), pose[Pose.LEG_B], pose[Pose.KNEE_B], true, flash)
-	_leg(canvas, base, look, hip + Vector2(-6, 0), pose[Pose.LEG_F], pose[Pose.KNEE_F], false, flash)
-	if FigureLook.has_color(look.scarf):
+	_leg(canvas, base, look, hip + Vector2(7, 0), pose[Pose.LEG_B], pose[Pose.KNEE_B], true, flash, parts)
+	_leg(canvas, base, look, hip + Vector2(-6, 0), pose[Pose.LEG_F], pose[Pose.KNEE_F], false, flash, parts)
+	if FigureLook.has_color(look.scarf) and has_body:
 		_part(canvas, base * Transform2D(1.05 - sway * 0.6, shoulder + up * 8.0 + Vector2(-8, 0)), look, &"scarf", flash, func() -> void: _scarf_end(canvas, look, flash))
 	var place: Transform2D = base * Transform2D(pose[Pose.LEAN], hip)
-	_part(canvas, place, look, &"torso", flash, func() -> void: TorsoArt.paint(canvas, Transform2D.IDENTITY, look, flash))
+	if has_body:
+		if parts & LEGS == 0:
+			_stump(canvas, place * Transform2D(PI * 0.5, Vector2(0, 7)), look, 17.0 * look.bulk)
+		_part(canvas, place, look, &"torso", flash, func() -> void: TorsoArt.paint(canvas, Transform2D.IDENTITY, look, flash))
+	elif parts & LEGS == LEGS:
+		# What is left below the belt.
+		_part(canvas, base * Transform2D(0.0, hip), look, &"pelvis", flash, func() -> void: _pelvis(canvas, look, flash))
+		_stump(canvas, base * Transform2D(-PI * 0.5 - 0.22, hip + Vector2(0, -13)), look, 18.0 * look.bulk)
 	if detail.get("has_plate", false):
 		# Armour over the chest, behind whatever he holds in front of it.
 		_part(canvas, place, look, &"plate", 0.0, func() -> void: _plate(canvas))
-	if look.tails > 0.0:
+	if look.tails > 0.0 and has_body:
 		_part(canvas, base * Transform2D(-pose[Pose.LEG_F] * 0.55, hip + Vector2(4, 2)), look, &"flap", flash, func() -> void: _flap(canvas, look, flash))
 	var neck: Vector2 = shoulder + up * 6.0
 	var head: Vector2 = neck + up.rotated(pose[Pose.HEAD]) * 27.0 * lerpf(1.0, look.head_size, 0.6) + Vector2(5, 0)
-	_part(canvas, base * Transform2D((head - neck).angle(), neck), look, &"neck", flash, func() -> void: _neck(canvas, look, flash))
-	draw_head(canvas, base * Transform2D(pose[Pose.LEAN] * 0.4 + pose[Pose.HEAD], Vector2.ONE * HEAD_RADIUS * look.head_size, 0.0, head), look, mood, flash)
-	if look.collar or FigureLook.has_color(look.fur) or FigureLook.has_color(look.scarf):
+	if has_body:
+		_part(canvas, base * Transform2D((head - neck).angle(), neck), look, &"neck", flash, func() -> void: _neck(canvas, look, flash))
+	if not parts & Part.HEAD:
+		if has_body:
+			_stump(canvas, base * Transform2D((head - neck).angle(), neck.lerp(head, 0.62)), look, 12.0 * look.bulk)
+	elif not has_body:
+		_stump(canvas, base * Transform2D((neck - head).angle(), head.lerp(neck, 0.72)), look, 12.0 * look.bulk)
+	if parts & Part.HEAD:
+		draw_head(canvas, base * Transform2D(pose[Pose.LEAN] * 0.4 + pose[Pose.HEAD], Vector2.ONE * HEAD_RADIUS * look.head_size, 0.0, head), look, mood, flash)
+	if has_body and (look.collar or FigureLook.has_color(look.fur) or FigureLook.has_color(look.scarf)):
 		_part(canvas, place, look, &"collar", flash, func() -> void: TorsoArt.paint_collar(canvas, look, flash))
-	if small != &"":
+	if small != &"" and parts & Part.FAR_HAND:
 		# Held in front of the body, under the gun.
 		WeaponArt.draw(canvas, base * Transform2D(pose[Pose.WEAPON], far_hand), small)
 		HandArt.draw(canvas, base, look, far_hand, 0.0, &"upright", pose[Pose.WEAPON], true, is_left, flash)
-	if grip.hold != &"":
+	if grip.hold != &"" and parts & Part.NEAR_HAND:
 		if not is_left:
 			HandArt.draw_hand(canvas, base, look, near_hand, _get_forearm(pose, false), false, flash)
 		WeaponArt.draw(canvas, base * Transform2D(pose[Pose.WEAPON], near_hand), weapon, action, detail.get("is_loaded", true))
 	var near_hold: StringName = grip.hold if grip.hold != &"" else detail.get("near", _rest(near_hand, hip))
-	_arm(canvas, base, look, near, pose[Pose.ARM_F], pose[Pose.ELBOW_F], false, flash, near_hold, pose[Pose.WEAPON], is_left)
-	if detail.get("over", &"") != &"":
+	_arm(canvas, base, look, near, pose[Pose.ARM_F], pose[Pose.ELBOW_F], false, flash, near_hold, pose[Pose.WEAPON], is_left, parts)
+	if not parts & Part.FAR_HAND:
+		pass
+	elif detail.get("over", &"") != &"":
 		HandArt.draw(canvas, base, look, far_hand, 0.0, detail.over, pose[Pose.WEAPON], true, is_left, flash)
 	elif is_helping:
 		HandArt.draw(canvas, base, look, far_hand, 0.0, grip.over, pose[Pose.WEAPON], true, is_left, flash)
@@ -118,6 +146,44 @@ static func draw(
 ## The angle of a forearm on the screen.
 static func _get_forearm(pose: PackedFloat32Array, is_far: bool) -> float:
 	return PI * 0.5 - (pose[Pose.ARM_B] + pose[Pose.ELBOW_B] if is_far else pose[Pose.ARM_F] + pose[Pose.ELBOW_F])
+
+
+## Where a joint is and which way the limb goes on from there, with the root of the pose applied. `joint` is neck, head,
+## hip, shoulder, elbow, hand, thigh, knee or ankle; the last six belong to the near side unless `is_far`.
+static func get_joint(pose: PackedFloat32Array, bulk: float, joint: StringName, is_far: bool = false) -> Transform2D:
+	var hip: Vector2 = Vector2(0.0, -HIP_HEIGHT + pose[Pose.HIP_DROP])
+	var up: Vector2 = Vector2.UP.rotated(pose[Pose.LEAN])
+	var root: Transform2D = Transform2D(pose[Pose.ROOT], Vector2(0.0, pose[Pose.ROOT_Y]))
+	var arm: float = pose[Pose.ARM_B if is_far else Pose.ARM_F]
+	var elbow: float = pose[Pose.ELBOW_B if is_far else Pose.ELBOW_F]
+	var leg: float = pose[Pose.LEG_B if is_far else Pose.LEG_F]
+	var knee: float = pose[Pose.KNEE_B if is_far else Pose.KNEE_F]
+	var at: Vector2 = hip
+	var way: Vector2 = up
+	match joint:
+		&"neck":
+			at = hip + up * (TORSO + 6.0)
+			way = up.rotated(pose[Pose.HEAD])
+		&"head":
+			at = hip + up * (TORSO + 6.0) + up.rotated(pose[Pose.HEAD]) * 27.0 + Vector2(5, 0)
+		&"shoulder", &"elbow", &"hand":
+			var socket: Vector2 = FAR_SHOULDER if is_far else NEAR_SHOULDER
+			at = hip + up * TORSO + Vector2(socket.x * bulk, socket.y).rotated(pose[Pose.LEAN])
+			way = _down(arm)
+			if joint != &"shoulder":
+				at += way * UPPER_ARM
+				way = _down(arm + elbow)
+			if joint == &"hand":
+				at += way * FOREARM
+		&"thigh", &"knee", &"ankle":
+			at = hip + Vector2(7 if is_far else -6, 0)
+			way = _down(leg)
+			if joint != &"thigh":
+				at += way * THIGH
+				way = _down(leg - knee)
+			if joint == &"ankle":
+				at += way * SHIN
+	return root * Transform2D(way.angle(), at)
 
 
 ## Draws a head of radius 1 around the origin in `place`, turned three quarters to the right.
@@ -227,18 +293,52 @@ static func _down(angle: float) -> Vector2:
 	return Vector2.DOWN.rotated(-angle)
 
 
-static func _leg(canvas: InkBatch, base: Transform2D, look: FigureLook, hip: Vector2, angle: float, bend: float, is_far: bool, flash: float) -> void:
+## The face of a cut, looking along +x: torn flesh with the bone in the middle. Drawn in hard planes like everything else.
+static func _stump(canvas: InkBatch, place: Transform2D, look: FigureLook, half: float) -> void:
+	half = snappedf(half, 0.5)
+	_part(canvas, place, look, StringName("stump_%s" % half), 0.0, func() -> void:
+		var torn: PackedVector2Array = [Vector2(-7, -half), Vector2(2, -half * 0.96)]
+		for i: int in 5:
+			torn.append(Vector2(9.0 if i % 2 == 0 else 3.5, half * (-0.7 + i * 0.35)))
+		torn.append_array([Vector2(2, half * 0.96), Vector2(-7, half)])
+		canvas.draw_colored_polygon(_grow(torn, 3.2), InkArt.INK)
+		canvas.draw_colored_polygon(torn, FLESH_DARK)
+		canvas.draw_colored_polygon(_oval(Vector2(1.5, 0), Vector2(4.6, half * 0.78)), FLESH)
+		canvas.draw_colored_polygon(_oval(Vector2(3.5, 0), Vector2(4.4, half * 0.36)), InkArt.INK)
+		canvas.draw_colored_polygon(_oval(Vector2(4.0, 0), Vector2(3.2, half * 0.25)), BONE))
+
+
+static func _pelvis(canvas: InkBatch, look: FigureLook, flash: float) -> void:
+	var b: float = look.bulk
+	solid(canvas, PackedVector2Array([Vector2(-18 * b, -7), Vector2(17 * b, -13), Vector2(20 * b, 8), Vector2(6 * b, 17), Vector2(-17 * b, 14)]), lit(look.trousers, flash), Vector2(-9 * b, 2))
+
+
+static func _leg(
+	canvas: InkBatch, base: Transform2D, look: FigureLook, hip: Vector2, angle: float, bend: float, is_far: bool, flash: float, parts: int = WHOLE
+) -> void:
 	var knee: Vector2 = hip + _down(angle) * THIGH
 	var ankle: Vector2 = knee + _down(angle - bend) * SHIN
 	var side: String = "far" if is_far else "near"
-	_part(canvas, base * Transform2D(-(angle - bend) * 0.4, ankle), look, StringName("boot_" + side), flash, func() -> void: _boot(canvas, look, is_far, flash))
-	_part(canvas, base * Transform2D((ankle - knee).angle(), knee), look, StringName("shin_" + side), flash, func() -> void: _shin(canvas, look, is_far, flash))
+	var has_thigh: bool = parts & (Part.FAR_THIGH if is_far else Part.NEAR_THIGH)
+	if parts & (Part.FAR_SHIN if is_far else Part.NEAR_SHIN):
+		_part(canvas, base * Transform2D(-(angle - bend) * 0.4, ankle), look, StringName("boot_" + side), flash, func() -> void: _boot(canvas, look, is_far, flash))
+		_part(canvas, base * Transform2D((ankle - knee).angle(), knee), look, StringName("shin_" + side), flash, func() -> void: _shin(canvas, look, is_far, flash))
+		if not has_thigh:
+			_stump(canvas, base * Transform2D((knee - ankle).angle(), knee), look, 12.0 * look.bulk)
+	elif has_thigh:
+		_stump(canvas, base * Transform2D((knee - hip).angle(), knee), look, 12.5 * look.bulk)
+	if not has_thigh:
+		if parts & Part.BODY and parts & LEGS:
+			_stump(canvas, base * Transform2D((knee - hip).angle(), hip + (knee - hip) * 0.16), look, 15.0 * look.bulk)
+		return
+	if parts & LEGS != LEGS and not parts & Part.BODY:
+		_stump(canvas, base * Transform2D((hip - knee).angle(), hip), look, 15.0 * look.bulk)
 	_part(canvas, base * Transform2D((knee - hip).angle(), hip), look, StringName("thigh_" + side), flash, func() -> void: _thigh(canvas, look, is_far, flash))
 
 
 static func _arm(
 	canvas: InkBatch, base: Transform2D, look: FigureLook, shoulder: Vector2, angle: float, bend: float, is_far: bool, flash: float,
-	hold: StringName, turn: float, is_left: bool
+	hold: StringName, turn: float, is_left: bool, parts: int = WHOLE
 ) -> void:
 	var elbow: Vector2 = shoulder + _down(angle) * UPPER_ARM
 	var hand: Vector2 = elbow + _down(angle + bend) * FOREARM
@@ -246,7 +346,19 @@ static func _arm(
 	# The shadow stays underneath when an arm is raised.
 	var upper: String = side + ("_up" if elbow.y < shoulder.y else "")
 	var lower: String = side + ("_up" if hand.y < elbow.y else "")
-	_part(canvas, base * Transform2D((elbow - shoulder).angle(), shoulder), look, StringName("arm_" + upper), flash, func() -> void: _upper_arm(canvas, look, is_far, elbow.y < shoulder.y, flash))
+	var has_upper: bool = parts & (Part.FAR_ARM if is_far else Part.NEAR_ARM)
+	if not has_upper and parts & Part.BODY:
+		_stump(canvas, base * Transform2D((elbow - shoulder).angle(), shoulder), look, 13.0 * look.bulk)
+	elif has_upper and not parts & Part.BODY:
+		_stump(canvas, base * Transform2D((shoulder - elbow).angle(), shoulder), look, 13.0 * look.bulk)
+	if has_upper:
+		_part(canvas, base * Transform2D((elbow - shoulder).angle(), shoulder), look, StringName("arm_" + upper), flash, func() -> void: _upper_arm(canvas, look, is_far, elbow.y < shoulder.y, flash))
+	if not parts & (Part.FAR_HAND if is_far else Part.NEAR_HAND):
+		if has_upper:
+			_stump(canvas, base * Transform2D((elbow - shoulder).angle(), elbow), look, 10.0 * look.bulk)
+		return
+	if not has_upper:
+		_stump(canvas, base * Transform2D((elbow - hand).angle(), elbow), look, 10.5 * look.bulk)
 	# A hand behind the weapon leaves the grip free, so the sleeve or skin ends at the wrist.
 	var is_behind: bool = not is_left and not hold in HandArt.EMPTY and hold != &"palm"
 	_part(canvas, base * Transform2D((hand - elbow).angle(), elbow), look, StringName(("wrist_" if is_behind else "forearm_") + lower), flash, func() -> void: _forearm(canvas, look, is_far, hand.y < elbow.y, is_behind, flash))

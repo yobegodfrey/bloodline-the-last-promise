@@ -27,4 +27,4 @@ func _build() -> void:
 		add_button(stage, SceneRouter.go_to.bind(STAGES[stage])).custom_minimum_size.y = 118.0
 	if OS.is_debug_build():
 		add_button("Movement test", SceneRouter.go_to.bind(TEST_STAGE))
-	add_button("Back", close)
+	add_back()

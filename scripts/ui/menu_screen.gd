@@ -9,6 +9,9 @@ signal closed
 
 const ACCENT: Color = Color(1.0, 0.72, 0.2)
 const ROW_HEIGHT: float = 88.0
+## A tap may tremble this far before it counts as a swipe.
+const TAP_SLACK: int = 22
+const BACK_SIZE: Vector2 = Vector2(272.0, 98.0)
 ## Time between two buttons that pop up. After a while the rest, mostly out of view, follows faster.
 const POP_STEP: float = 0.022
 const LONGEST_POP: float = 0.3
@@ -19,6 +22,10 @@ var title: ComicTitle = ComicTitle.new()
 
 var _margin: MarginContainer = MarginContainer.new()
 var _column: VBoxContainer = VBoxContainer.new()
+## Stands still above the part that scrolls: the way back, then the heading.
+var _header: HBoxContainer = HBoxContainer.new()
+var _scroll: ScrollContainer = ScrollContainer.new()
+var _back: ComicButton
 var _last_focus: Control
 
 
@@ -50,18 +57,29 @@ func _input(event: InputEvent) -> void:
 	# This runs before InputManager counts the new finger.
 	if InputManager.fingers.is_empty():
 		return
+	var button: Button = find_button(event.position)
+	if button != null and not button.disabled:
+		get_viewport().set_input_as_handled()
+		InputManager.fingers[event.index] = true
+		button.pressed.emit()
+
+
+## The button that can be seen at this place, or null. What has been scrolled away does not count.
+func find_button(point: Vector2) -> Button:
+	if _back != null and _back.is_visible_in_tree() and _back.get_global_rect().has_point(point):
+		return _back
+	if not _scroll.get_global_rect().has_point(point):
+		return null
 	for button: Button in content.find_children("*", "Button", true, false):
-		if button.is_visible_in_tree() and not button.disabled and button.get_global_rect().has_point(event.position):
-			get_viewport().set_input_as_handled()
-			InputManager.fingers[event.index] = true
-			button.pressed.emit()
-			return
+		if button.is_visible_in_tree() and button.get_global_rect().has_point(point):
+			return button
+	return null
 
 
 func open() -> void:
 	var turns: bool = _turns_page()
 	if turns:
-		for button: Node in content.find_children("*", "Button", true, false):
+		for button: Node in _column.find_children("*", "Button", true, false):
 			if button is ComicButton:
 				button.hold()
 	show()
@@ -113,7 +131,7 @@ func enter() -> void:
 		return
 	title.slam()
 	var delay: float = 0.03
-	for button: Node in content.find_children("*", "Button", true, false):
+	for button: Node in _column.find_children("*", "Button", true, false):
 		if button is ComicButton:
 			button.appear(delay)
 			if not button.is_visible_in_tree():
@@ -126,7 +144,7 @@ func restore_focus() -> void:
 	if not is_node_ready() or not is_visible_in_tree() or has_open_submenu() or InputManager.device_kind == InputManager.DeviceKind.TOUCH:
 		return
 	var current: Control = get_viewport().gui_get_focus_owner()
-	if current != null and content.is_ancestor_of(current) and current.is_visible_in_tree():
+	if current != null and _column.is_ancestor_of(current) and current.is_visible_in_tree():
 		return
 	if is_instance_valid(_last_focus) and _last_focus.is_visible_in_tree():
 		_last_focus.grab_focus()
@@ -186,11 +204,25 @@ func add_button(text: String, callback: Callable, into: Control = null) -> Butto
 	var button: ComicButton = ComicButton.new(text)
 	button.custom_minimum_size.y = ROW_HEIGHT
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# A swipe that starts on a button scrolls the page, and the button lets go.
+	button.mouse_filter = Control.MOUSE_FILTER_PASS
 	button.pressed.connect(func() -> void: AudioManager.play(&"menu_back" if text in ["Back", "Cancel"] else &"menu_select", -3.0, 0.04))
 	if callback.is_valid():
 		button.pressed.connect(callback)
 	(into if into != null else content).add_child(button)
 	return button
+
+
+## The way back. It stands beside the heading, outside the part that scrolls, so it can always be seen and pressed.
+func add_back(callback: Callable = close) -> Button:
+	_back = add_button("Back", callback, _header)
+	_header.move_child(_back, 0)
+	_back.custom_minimum_size = BACK_SIZE
+	_back.size_flags_horizontal = Control.SIZE_FILL
+	_back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_back.paper = ComicButton.GOLD
+	_back.letter_share = 0.4
+	return _back
 
 
 ## A button with a picture above its caption.
@@ -252,7 +284,7 @@ func _find_focusable(from: Node) -> Control:
 
 
 func _on_focus_changed(control: Control) -> void:
-	if content.is_ancestor_of(control):
+	if _column.is_ancestor_of(control):
 		if control != _last_focus and is_visible_in_tree():
 			AudioManager.play(&"ui_move", -6.0)
 		_last_focus = control
@@ -277,12 +309,15 @@ func _create_frame() -> void:
 	_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_margin.add_child(_column)
 	title.words = _title()
-	_column.add_child(title)
-	var scroll: ScrollContainer = ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.follow_focus = true
-	_column.add_child(scroll)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_header.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_header.add_child(title)
+	_column.add_child(_header)
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.follow_focus = true
+	_scroll.scroll_deadzone = TAP_SLACK
+	_column.add_child(_scroll)
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.add_theme_constant_override(&"separation", 10)
 	# Keeps the shadows and the frame of the chosen button away from the scroll bar.
@@ -293,7 +328,7 @@ func _create_frame() -> void:
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	gap.mouse_filter = Control.MOUSE_FILTER_PASS
-	scroll.add_child(gap)
+	_scroll.add_child(gap)
 	gap.add_child(content)
 
 

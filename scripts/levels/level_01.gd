@@ -230,7 +230,7 @@ func _cut_to(place: Vector2) -> void:
 func _move_hint() -> String:
 	match InputManager.device_kind:
 		InputManager.DeviceKind.TOUCH:
-			return "Move with the left thumb. Tap Interact, or the balloon itself, to use things"
+			return "Move with the left thumb. Interact appears beside things you can use. Tap it, or the balloon"
 		InputManager.DeviceKind.GAMEPAD:
 			return "Move with the left stick. {interact} uses things"
 	return "Move with {move_left} {move_right}. {interact} uses things"
@@ -239,6 +239,8 @@ func _move_hint() -> String:
 func _run_hint() -> String:
 	match InputManager.device_kind:
 		InputManager.DeviceKind.TOUCH:
+			if SettingsManager.get_value(&"touch_arrows"):
+				return "Hold an arrow to run. Jump over the drums"
 			return "Push the stick to its edge to run. Jump over the drums"
 		InputManager.DeviceKind.GAMEPAD:
 			return "Click {sprint} to run. {jump} over the drums"

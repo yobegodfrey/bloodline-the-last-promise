@@ -56,6 +56,8 @@ static func draw(ink: InkBatch, place: Transform2D, id: StringName, color: Color
 		&"again":
 			ink.draw_arc(Vector2.ZERO, 0.66, -0.9, 3.9, 24, color, 0.26)
 			ink.draw_colored_polygon(PackedVector2Array([Vector2(0.02, -0.98), Vector2(0.86, -0.78), Vector2(0.36, -0.12)]), color)
+		&"ring":
+			ink.draw_arc(Vector2.ZERO, 0.62, 0.0, TAU, 24, color, 0.2)
 		&"check":
 			ink.draw_polyline(PackedVector2Array([Vector2(-0.8, 0.0), Vector2(-0.25, 0.6), Vector2(0.85, -0.65)]), color, 0.32)
 		&"hand":

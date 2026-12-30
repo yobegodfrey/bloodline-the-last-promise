@@ -21,7 +21,10 @@ const DEFAULTS: Dictionary = {
 	&"hit_stop": true,
 	&"screen_flash": true,
 	&"blood": true,
+	&"dismemberment": true,
 	&"touch_always_visible": false,
+	## False: an analog joystick. True: a button for each direction.
+	&"touch_arrows": false,
 	&"touch_scale": 1.0,
 	&"touch_opacity": 0.6,
 	&"touch_stick_sensitivity": 1.0,

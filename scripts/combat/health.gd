@@ -31,6 +31,7 @@ func is_dead() -> bool:
 func apply(hit: HitData, damage_scale: float = 1.0) -> float:
 	if is_dead():
 		return 0.0
+	hit.health_before = current
 	var amount: float = maxf(hit.damage * damage_scale, 0.0)
 	if armour > 0.0:
 		amount *= ARMOUR_LEAK

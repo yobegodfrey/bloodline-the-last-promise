@@ -79,6 +79,26 @@ const THRUSTS: Array[StringName] = [&"thrust", &"stab_a", &"stab_b", &"n_air1", 
 const FREE_ARMS: Array[StringName] = [&"k_pin", &"x_barge", &"x_butt", &"n_elbow", &"n_kick", &"n_flurry", &"n_low", &"n_back", &"n_pin", &"n_air1", &"n_air2", &"n_air3", &"n_dive"]
 ## Moves told in more than two pictures: [share of the whole move, body]. The knife follows the forearm; "wrist" turns it further.
 const KEYED: Dictionary = {
+	# The chop: he heaves the axe up onto his toes, lets it hang, throws his whole weight after it, and has to wrench it free.
+	&"x_hew": [
+		[0.0, {"drop": 10.0, "lean": -0.1, "leg_f": 0.5, "knee_f": 0.4, "leg_b": -0.5, "arm_f": 2.7, "elbow_f": 0.3, "wrist": 0.0}],
+		[0.16, {"drop": -6.0, "lean": -0.46, "head": 0.2, "leg_f": 0.3, "knee_f": 0.1, "leg_b": -0.55, "arm_f": 3.7, "elbow_f": 0.55, "wrist": 0.2}],
+		[0.23, {"drop": -4.0, "lean": -0.34, "head": 0.15, "leg_f": 0.45, "knee_f": 0.3, "leg_b": -0.55, "arm_f": 3.3, "elbow_f": 0.4, "wrist": 0.2}],
+		[0.3, {"drop": 16.0, "lean": 0.3, "leg_f": 0.85, "knee_f": 0.9, "leg_b": -0.7, "arm_f": 1.6, "elbow_f": 0.0, "wrist": 0.0}],
+		[0.39, {"drop": 42.0, "lean": 0.74, "head": -0.2, "leg_f": 1.05, "knee_f": 1.5, "leg_b": -0.75, "knee_b": 0.35, "arm_f": 0.55, "elbow_f": 0.0, "wrist": -0.1}],
+		[0.66, {"drop": 46.0, "lean": 0.8, "head": -0.2, "leg_f": 1.05, "knee_f": 1.6, "leg_b": -0.75, "knee_b": 0.4, "arm_f": 0.42, "elbow_f": 0.0, "wrist": -0.1}],
+		[0.8, {"drop": 20.0, "lean": 0.1, "leg_f": 0.95, "knee_f": 0.9, "leg_b": -0.6, "arm_f": 0.7, "elbow_f": 0.7, "wrist": 0.1}],
+		[1.0, {"drop": 12.0, "lean": 0.08, "leg_f": 0.6, "knee_f": 0.5, "leg_b": -0.5, "arm_f": 0.75, "elbow_f": 1.4, "wrist": 0.6}],
+	],
+	# The same, down to someone at his feet.
+	&"x_split": [
+		[0.0, {"drop": 12.0, "lean": 0.0, "leg_f": 0.5, "knee_f": 0.5, "leg_b": -0.5, "arm_f": 2.6, "elbow_f": 0.3, "wrist": 0.0}],
+		[0.17, {"drop": -8.0, "lean": -0.42, "head": 0.4, "leg_f": 0.25, "knee_f": 0.05, "leg_b": -0.5, "arm_f": 3.6, "elbow_f": 0.5, "wrist": 0.2}],
+		[0.25, {"drop": 2.0, "lean": -0.1, "head": 0.4, "leg_f": 0.6, "knee_f": 0.6, "leg_b": -0.55, "arm_f": 2.8, "elbow_f": 0.2, "wrist": 0.1}],
+		[0.34, {"drop": 48.0, "lean": 0.9, "leg_f": 1.1, "knee_f": 1.7, "leg_b": -0.6, "knee_b": 0.6, "arm_f": 0.5, "elbow_f": 0.0, "wrist": -0.1}],
+		[0.66, {"drop": 52.0, "lean": 0.94, "leg_f": 1.1, "knee_f": 1.8, "leg_b": -0.6, "knee_b": 0.7, "arm_f": 0.35, "elbow_f": 0.0, "wrist": -0.1}],
+		[1.0, {"drop": 14.0, "lean": 0.1, "leg_f": 0.6, "knee_f": 0.6, "leg_b": -0.5, "arm_f": 0.75, "elbow_f": 1.3, "wrist": 0.5}],
+	],
 	# The knife uppercut: he sinks with the knife low behind him, drives up from the legs, and ends on his toes with the arm overhead.
 	&"n_rise": [
 		[0.0, {"drop": 26.0, "lean": 0.35, "leg_f": 0.75, "knee_f": 1.1, "leg_b": -0.35, "knee_b": 0.7, "arm_f": -0.3, "elbow_f": 0.7, "arm_b": 0.9, "elbow_b": 1.4, "wrist": 0.3}],

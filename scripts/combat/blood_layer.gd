@@ -9,11 +9,12 @@ const MOST_STAINS: int = 46
 const SPLASH_TIME: float = 0.2
 const DARK: Color = Color(0.42, 0.02, 0.04)
 const BRIGHT: Color = Color(0.78, 0.05, 0.06)
-## Drops, spread in radians, speed, drop size, and size of the splash.
+## Drops, spread in radians, speed, drop size, size of the splash, and half its width in radians: a sword draws a line, an
+## axe bursts.
 const STYLES: Dictionary = {
-	&"katana": [13, 0.3, 980.0, 5.0, 120.0], &"axe": [20, 0.75, 720.0, 8.0, 130.0], &"knives": [6, 0.5, 700.0, 4.0, 66.0],
-	&"pistol": [8, 0.22, 1050.0, 4.0, 74.0], &"rifle": [6, 0.2, 1150.0, 4.0, 66.0], &"shotgun": [24, 0.55, 960.0, 6.0, 170.0],
-	&"": [7, 0.7, 520.0, 5.0, 60.0],
+	&"katana": [13, 0.3, 980.0, 5.0, 135.0, 0.3], &"axe": [20, 0.75, 720.0, 8.0, 130.0, 0.95], &"knives": [6, 0.5, 700.0, 4.0, 66.0, 0.62],
+	&"pistol": [8, 0.22, 1050.0, 4.0, 74.0, 0.45], &"rifle": [6, 0.2, 1150.0, 4.0, 66.0, 0.45], &"shotgun": [24, 0.55, 960.0, 6.0, 170.0, 0.75],
+	&"": [7, 0.7, 520.0, 5.0, 60.0, 0.62],
 }
 
 var _ink: InkBatch = InkBatch.new()
@@ -23,7 +24,7 @@ var _floor: Node2D = Node2D.new()
 var _drops: Array[Array] = []
 ## Each stain: [place, width, height, turn of the wheel].
 var _stains: Array[Array] = []
-## Each splash: [place, angle, size, age].
+## Each splash: [place, angle, size, age, half its width, its own shape].
 var _splashes: Array[Array] = []
 var _was_busy: bool = false
 
@@ -44,7 +45,7 @@ func spill(at: Vector2, way: Vector2, weapon: StringName, force: float = 1.0) ->
 	var style: Array = STYLES.get(weapon, STYLES[&""])
 	var angle: float = way.angle()
 	var thrift: float = 0.4 if SettingsManager.get_value(&"performance_mode") or SettingsManager.get_value(&"reduced_effects") else 1.0
-	_splashes.append([at, angle, style[4] * lerpf(0.75, 1.0, force * 0.5), 0.0])
+	_splashes.append([at, angle, style[4] * lerpf(0.75, 1.0, force * 0.5), 0.0, style[5], randf() * TAU])
 	for i: int in int(style[0] * force * thrift):
 		if _drops.size() >= MOST_DROPS:
 			_drops.pop_front()
@@ -52,6 +53,18 @@ func spill(at: Vector2, way: Vector2, weapon: StringName, force: float = 1.0) ->
 		var path: Vector2 = Vector2.from_angle(angle + randf_range(-1.0, 1.0) * style[1]) * speed + Vector2(0.0, randf_range(-320.0, 40.0))
 		var ground: float = Ledge.PLANE_Y - Ledge.find_floor(at.x + path.x * 0.25, Ledge.PLANE_Y - at.y) + randf_range(-10.0, 46.0)
 		_drops.append([at, path, style[3] * randf_range(0.6, 1.3), maxf(ground, at.y + 4.0)])
+
+
+## A single drop from something that bleeds or flies.
+func drip(at: Vector2, speed: Vector2, size: float) -> void:
+	if not SettingsManager.get_value(&"blood"):
+		return
+	if SettingsManager.get_value(&"reduced_effects") and randf() < 0.6:
+		return
+	if _drops.size() >= MOST_DROPS:
+		_drops.pop_front()
+	var ground: float = Ledge.PLANE_Y - Ledge.find_floor(at.x, maxf(Ledge.PLANE_Y - at.y, 0.0)) + randf_range(-4.0, 34.0)
+	_drops.append([at, speed + Vector2(randf_range(-60.0, 60.0), randf_range(-60.0, 30.0)), size * randf_range(0.6, 1.2), maxf(ground, at.y + 4.0)])
 
 
 ## A pool under someone who stays down.
@@ -107,8 +120,8 @@ func _paint_splash(splash: Array) -> void:
 	for layer: Array in [[1.0, DARK], [0.72, BRIGHT]]:
 		var shape: PackedVector2Array = [Vector2(-size * 0.12, 0.0)]
 		for i: int in 9:
-			var turn: float = lerpf(-0.62, 0.62, i / 8.0)
-			var reach: float = size * layer[0] * (1.0 if i % 2 == 0 else 0.5) * (0.75 + 0.25 * sin(i * 2.7 + splash[2]))
+			var turn: float = lerpf(-splash[4], splash[4], i / 8.0)
+			var reach: float = size * layer[0] * (1.0 if i % 2 == 0 else 0.5) * (0.75 + 0.25 * sin(i * 2.7 + splash[5]))
 			shape.append(Vector2.from_angle(turn) * reach)
 		_ink.draw_set_transform(splash[0], splash[1])
 		_ink.draw_colored_polygon(shape, Color(layer[1], minf((1.0 - share) * 2.0, 1.0)))

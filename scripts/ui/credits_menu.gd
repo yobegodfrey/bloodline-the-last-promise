@@ -6,7 +6,6 @@ extends MenuScreen
 const LINES_PER_PARAGRAPH: int = 10
 
 var _has_notices: bool = false
-var _back: Button
 
 
 func _title() -> String:
@@ -24,7 +23,7 @@ func _build() -> void:
 	_add_paragraph("Made with Godot Engine %s" % Engine.get_version_info().string)
 	_add_text(Engine.get_license_text())
 	add_button("Show notices of the software inside Godot", _show_notices)
-	_back = add_button("Back", close)
+	add_back()
 
 
 func _show_notices() -> void:
@@ -41,7 +40,6 @@ func _show_notices() -> void:
 	var licences: Dictionary = Engine.get_license_info()
 	for id: String in licences:
 		_add_text("%s\n\n%s" % [id, licences[id]])
-	content.move_child(_back, -1)
 
 
 func _add_text(text: String) -> void:

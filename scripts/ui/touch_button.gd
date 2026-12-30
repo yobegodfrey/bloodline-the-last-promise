@@ -6,13 +6,16 @@ extends TouchControl
 const HIT_MARGIN: float = 1.15
 ## Dragging this far from where the finger landed turns the drag into aiming.
 const AIM_DRAG: float = 45.0
+const LEAVE_TIME: float = 0.16
+const RING_TIME: float = 0.55
 
-## Marks a move that is ready to use.
-var is_highlighted: bool = false
-## Drawn faintly while pressing it would do nothing. It still keeps its touches to itself.
-var is_idle: bool = false
-## Not there at all while it could do nothing: it is not drawn and takes no fingers.
+## Not there at all while it could do nothing: it takes no fingers, and is not drawn or fades away.
 var is_absent: bool = false
+## How far the ring has spread that announces it, from 0 to 1.
+var ring: float = 1.0:
+	set(value):
+		ring = value
+		queue_redraw()
 
 var _entrance: Tween
 
@@ -47,29 +50,31 @@ func end(finger: int) -> void:
 		_set_aim(Vector2.ZERO)
 
 
-func set_highlighted(value: bool) -> void:
-	is_highlighted = value
-	queue_redraw()
-
-
-func set_idle(value: bool) -> void:
-	is_idle = value
-	queue_redraw()
-
-
-## It pops up when its moment comes, and is gone at once when that is over.
-func set_absent(value: bool) -> void:
+## It pops up when its moment comes. When that is over it is gone at once, or shrinks away if it leaves `softly`. Either way
+## it stops taking fingers immediately, and one that still rests on it lets go of the action as usual.
+func set_absent(value: bool, softly: bool = false) -> void:
 	if is_absent == value:
 		return
 	is_absent = value
-	visible = not value
 	if _entrance != null:
 		_entrance.kill()
+	var is_calm: bool = not is_inside_tree() or SettingsManager.get_value(&"reduced_effects")
+	if value and softly and not is_calm:
+		_entrance = create_tween().set_parallel()
+		_entrance.tween_property(self, ^"scale", Vector2.ONE * 0.6, LEAVE_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+		_entrance.tween_property(self, ^"self_modulate:a", 0.0, LEAVE_TIME)
+		_entrance.chain().tween_callback(hide)
+		return
+	visible = not value
 	scale = Vector2.ONE
-	if not value and is_inside_tree() and not SettingsManager.get_value(&"reduced_effects"):
+	self_modulate.a = 1.0
+	ring = 1.0
+	if not value and not is_calm:
 		scale = Vector2.ONE * 0.5
-		_entrance = create_tween()
+		ring = 0.0
+		_entrance = create_tween().set_parallel()
 		_entrance.tween_property(self, ^"scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_entrance.tween_property(self, ^"ring", 1.0, RING_TIME).set_ease(Tween.EASE_OUT)
 
 
 func _set_aim(way: Vector2) -> void:
@@ -81,17 +86,11 @@ func _set_aim(way: Vector2) -> void:
 
 
 func _paint() -> void:
-	var fill: Color = Color(0.1, 0.45, 0.6) if is_highlighted else Color(0.12, 0.11, 0.17)
-	if is_held():
-		fill = Color(0.85, 0.22, 0.2)
-	var rim: Color = Color(0.45, 0.9, 1.0) if is_highlighted else Color(0.97, 0.95, 0.88)
-	var face: Color = Color.WHITE
-	if is_idle and not is_held() and not is_highlighted:
-		rim = Color(rim, 0.45)
-		face = Color(1, 1, 1, 0.5)
-	ink.draw_circle(Vector2(0, radius * 0.06), radius * 1.02, InkArt.INK)
-	ink.draw_circle(Vector2.ZERO, radius * 0.97, rim)
-	ink.draw_circle(Vector2.ZERO, radius * (0.86 if is_highlighted else 0.9), fill)
-	IconArt.draw(ink, Vector2(0, -radius * 0.14), radius * 0.4, action, face)
+	if ring < 1.0:
+		ink.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * radius * (1.0 + 0.55 * ring))
+		ink.draw_arc(Vector2.ZERO, 1.0, 0.0, TAU, 40, Color(1.0, 0.85, 0.4, 1.0 - ring), 0.13)
+		ink.draw_set_transform(Vector2.ZERO)
+	paint_disc(Color(0.12, 0.11, 0.17))
+	IconArt.draw(ink, Vector2(0, -radius * 0.14), radius * 0.4, action, Color.WHITE)
 	var font_size: int = maxi(int(radius * 0.27), 14)
-	InkArt.text(ink, Vector2(0, radius * 0.63), label, font_size, face, 5, radius * 2.0)
+	InkArt.text(ink, Vector2(0, radius * 0.63), label, font_size, Color.WHITE, 5, radius * 2.0)

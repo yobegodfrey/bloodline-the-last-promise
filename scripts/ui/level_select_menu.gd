@@ -41,7 +41,7 @@ func _build() -> void:
 			grid = add_grid(3)
 		_buttons.append(add_card("", _choose.bind(i), CardArt.level(level, func() -> bool: return Campaign.is_unlocked(i)), 270.0, grid))
 	_difficulty_button.focus_neighbor_bottom = _difficulty_button.get_path_to(_buttons[0])
-	add_button("Back", close)
+	add_back()
 
 
 func _refresh() -> void:

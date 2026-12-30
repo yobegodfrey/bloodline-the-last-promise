@@ -9,6 +9,8 @@ extends Resource
 @export_range(0.1, 1.0) var depth_ratio: float = 0.6
 @export var acceleration: float = 4200.0
 @export var deceleration: float = 5200.0
+## Used while he is still sliding the other way, so turning round never feels like steering a boat.
+@export var turn_acceleration: float = 9000.0
 
 @export_group("Jump")
 @export var jump_velocity: float = 1080.0

@@ -51,7 +51,7 @@ func _build() -> void:
 		var card: ComicButton = add_card("", func() -> void: _details.show_weapon(weapon), CardArt.weapon(weapon.id, Color(0.24, 0.36, 0.5) if weapon is MeleeWeaponData else Color(0.5, 0.26, 0.24)), 216.0, grid)
 		card.focus_entered.connect(func() -> void: backdrop.scene.weapon = weapon.id)
 		_buttons.append(card)
-	add_button("Back", close)
+	add_back()
 
 
 func _refresh() -> void:

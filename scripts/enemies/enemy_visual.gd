@@ -14,6 +14,9 @@ const CARRYING: Array[Enemy.State] = [Enemy.State.PATROL, Enemy.State.ALERT, Ene
 const LIMP: Array[Enemy.State] = [
 	Enemy.State.STAGGER, Enemy.State.KNOCKDOWN, Enemy.State.LAUNCHED, Enemy.State.DEAD, Enemy.State.EXECUTED, Enemy.State.GETUP, Enemy.State.SCRIPTED,
 ]
+## How long a wound spurts after a cut, and the time between two drops.
+const SPURT_TIME: float = 0.9
+const SPURT_STEP: float = 0.05
 ## Blows and habits that need the other hand.
 const HANDY: Array[StringName] = [&"cross", &"shield_bash", &"high_kick", &"flip_kick", &"sweep", &"beckon", &"stretch", &"crack_knuckles"]
 
@@ -40,12 +43,18 @@ var _act_wait: float = randf_range(1.0, 4.0)
 var _shot_age: float = 9.0
 ## How firmly the other hand is on the weapon, from 0 to 1.
 var _support: float = 0.0
+## What is left of him to draw, how he stood when he was cut, and how long the wound still spurts.
+var _parts: int = FigureArt.WHOLE
+var _cut_pose: PackedFloat32Array
+var _spurt: float = 0.0
+var _spurt_wait: float = 0.0
 
 
 func _ready() -> void:
 	_look = Cast.get_look(enemy.data.id, enemy.outfit)
 	_weapon = enemy.data.weapon if enemy.data.weapon != &"" else WEAPONS.get(enemy.data.id, &"")
 	_clock = randf() * 5.0
+	enemy.severed.connect(_on_severed)
 	enemy.get_node("Health").damaged.connect(func(hit: HitData, _amount: float) -> void:
 		_flinch = 1.0
 		_act = &""
@@ -62,6 +71,8 @@ func _process(delta: float) -> void:
 	_flinch = maxf(_flinch - delta * 5.0, 0.0)
 	_reel = maxf(_reel - delta * 3.2, 0.0)
 	_update_act(delta)
+	if _spurt > 0.0:
+		_bleed(delta)
 	if _was_up and enemy.is_grounded():
 		ImpactEffect.spawn(enemy.get_parent(), enemy.global_position + Vector2(0.0, -enemy.height), ImpactEffect.Style.DUST, Color(0.8, 0.78, 0.8), 60.0 * enemy.data.size)
 	_was_up = not enemy.is_grounded()
@@ -82,11 +93,41 @@ func _process(delta: float) -> void:
 		_pose[Pose.ROOT] = _get_turn()
 	# Put on last, so that the hand stays on the weapon while poses flow into each other.
 	_support = move_toward(_support, float(_wants_both_hands()), delta * 11.0)
-	WeaponGrip.attach(_pose, _look.bulk, _weapon, smoothstep(0.0, 1.0, _support))
+	if _parts == FigureArt.WHOLE:
+		WeaponGrip.attach(_pose, _look.bulk, _weapon, smoothstep(0.0, 1.0, _support))
 	# The Performance profile changes poses 30 times a second. Movement stays at full rate.
 	var skips: bool = SettingsManager.get_value(&"performance_mode") and (Engine.get_process_frames() + get_instance_id()) % 2 == 0
 	if not skips and InkBatch.is_near_view(self, 260.0):
 		queue_redraw()
+
+
+## The part goes over to GoreLayer in the pose in which it is drawn at this moment, so nothing jumps.
+func _on_severed(cut: StringName, hit: HitData) -> void:
+	_parts = FigureArt.WHOLE & ~int(Dismemberment.PARTS[cut])
+	_cut_pose = _pose.duplicate()
+	_spurt = SPURT_TIME
+	_spurt_wait = 0.0
+	_act = &""
+	get_tree().call_group(&"gore", &"throw_piece", cut, global_transform * _get_base(), _look, _pose, _weapon if cut in [&"arm", &"forearm", &"waist"] else &"", hit, Dismemberment.get_side(hit))
+
+
+func _get_base() -> Transform2D:
+	return Transform2D(0.0, Vector2(enemy.facing, 1.0) * enemy.data.size, 0.0, Vector2(0.0, -enemy.height))
+
+
+## The wound beats a few times, weaker each time.
+func _bleed(delta: float) -> void:
+	_spurt -= delta
+	_spurt_wait -= delta
+	if _spurt_wait > 0.0:
+		return
+	_spurt_wait = SPURT_STEP
+	var wound: Transform2D = global_transform * _get_base() * FigureArt.get_joint(_pose, _look.bulk, Dismemberment.JOINTS[enemy.cut])
+	var way: Vector2 = wound.x.normalized()
+	if enemy.cut == &"waist":
+		way = Vector2.UP
+	var beat: float = (0.45 + 0.55 * absf(sin(_spurt * 11.0))) * _spurt / SPURT_TIME
+	get_tree().call_group(&"blood", &"drip", wound.origin, way * 620.0 * beat, 6.5)
 
 
 ## Called for every shot, so gun and body kick with it.
@@ -207,7 +248,7 @@ func _get_pose() -> PackedFloat32Array:
 			return Pose.make({"root": -0.95 + roll, "root_y": -34.0, "lean": -0.35, "head": -0.4, "arm_f": 2.2 + roll, "elbow_f": 0.3, "arm_b": 1.7, "elbow_b": 0.4, "leg_f": 0.9, "knee_f": 0.9, "leg_b": 0.1, "knee_b": 0.7, "drop": 0.0, "weapon": 0.4})
 		Enemy.State.EXECUTED:
 			if enemy.executioner != null and enemy.executioner.target == enemy:
-				return FinisherLibrary.sample(enemy.executioner.weapon, "enemy", enemy.executioner.get_share())[1]
+				return FinisherLibrary.sample(enemy.executioner.move_id, "enemy", enemy.executioner.get_share())[1]
 			return _get_stagger()
 		Enemy.State.DEAD:
 			return _get_death()
@@ -262,6 +303,8 @@ func _get_wounds() -> int:
 
 ## How somebody falls depends on what struck him.
 func _get_death() -> PackedFloat32Array:
+	if enemy.cut != &"":
+		return _get_cut_death()
 	var on_back: Dictionary = {"root": -PI * 0.5, "root_y": -18.0, "arm_f": 0.9, "elbow_f": 0.2, "arm_b": -0.6, "leg_f": 0.5, "knee_f": 0.7, "leg_b": 0.0, "drop": 0.0, "weapon": 0.6}
 	var on_face: Dictionary = {"root": PI * 0.47, "root_y": -18.0, "lean": 0.1, "head": 0.2, "arm_f": 2.4, "elbow_f": 0.4, "arm_b": 0.4, "leg_f": 0.1, "knee_f": 0.2, "leg_b": -0.1, "drop": 0.0, "weapon": 0.6}
 	var kneeling: Dictionary = FinisherLibrary.KNEEL.merged({"lean": 0.25, "head": 0.6})
@@ -296,6 +339,46 @@ func _get_death() -> PackedFloat32Array:
 	if is_flying:
 		# Axe, shotgun and blasts throw him, arms and legs last.
 		return Pose.make({"root": -1.0 - enemy.time * 3.2, "root_y": -50.0, "lean": 0.4, "arm_f": 2.3, "elbow_f": 0.2, "arm_b": 1.8, "leg_f": 1.3, "knee_f": 0.4, "leg_b": 0.8, "knee_b": 0.3, "drop": 0.0})
+	return Pose.make(on_back)
+
+
+## Each cut has its own way of falling. Large people take longer to understand what has happened.
+func _get_cut_death() -> PackedFloat32Array:
+	var time: float = enemy.time / (1.35 if enemy.data.size > Dismemberment.LARGE else 1.0)
+	var is_clean: bool = enemy.last_hit.weapon == &"katana"
+	var on_back: Dictionary = {"root": -PI * 0.5, "root_y": -18.0, "arm_f": 0.9, "elbow_f": 0.2, "arm_b": -0.6, "leg_f": 0.5, "knee_f": 0.7, "leg_b": 0.0, "drop": 0.0, "weapon": 0.6}
+	var on_face: Dictionary = {"root": PI * 0.47, "root_y": -18.0, "lean": 0.1, "head": 0.2, "arm_f": 2.2, "elbow_f": 0.4, "arm_b": 0.4, "leg_f": 0.1, "knee_f": 0.2, "leg_b": -0.1, "drop": 0.0, "weapon": 0.6}
+	if enemy.died_lying:
+		return Pose.make(on_back)
+	if not enemy.is_grounded():
+		return Pose.make({"root": -1.0 - enemy.time * 2.6, "root_y": -50.0, "lean": 0.4, "arm_f": 2.3, "elbow_f": 0.2, "arm_b": 1.8, "leg_f": 1.3, "knee_f": 0.4, "leg_b": 0.8, "knee_b": 0.3, "drop": 0.0})
+	if is_clean and enemy.time < GoreLayer.SLIDE_TIME:
+		return _cut_pose
+	var kneeling: Dictionary = FinisherLibrary.KNEEL.merged({"lean": 0.12})
+	match enemy.cut:
+		&"head":
+			# The body does not know it yet.
+			if time < 0.4 and not enemy.last_hit.is_execution:
+				return Pose.make({"lean": -0.12 + sin(_clock * 17.0) * 0.05, "drop": 8.0, "arm_f": 0.35, "elbow_f": 0.25, "arm_b": 0.1, "elbow_b": 0.25, "leg_f": 0.3, "knee_f": 0.3, "leg_b": -0.25, "weapon": 1.6})
+			return Pose.make(kneeling if time < 0.85 else (on_face if is_clean else on_back))
+		&"arm", &"forearm":
+			# He reels, and the other hand goes to the wound.
+			var hold: Dictionary = {"arm_b": 0.75, "elbow_b": 2.35, "arm_f": 0.3 + sin(_clock * 20.0) * 0.12, "elbow_f": 0.4}
+			if time < 0.5 and not enemy.last_hit.is_execution:
+				return Pose.make({"lean": -0.32, "head": -0.45, "drop": 12.0, "leg_f": 0.55, "knee_f": 0.6, "leg_b": -0.45, "knee_b": 0.3}.merged(hold))
+			return Pose.make(kneeling.merged({"lean": 0.45, "head": 0.4}, true).merged(hold, true) if time < 1.05 else on_face)
+		&"leg", &"shin":
+			# Nothing carries that side any more.
+			if time < 0.16:
+				return Pose.make({"lean": 0.35, "root": 0.22, "drop": 26.0, "leg_f": 0.5, "knee_f": 0.9, "leg_b": -0.1, "knee_b": 0.7, "arm_f": 1.7, "elbow_f": 0.3, "arm_b": 1.3, "elbow_b": 0.4})
+			if time < 0.36:
+				return Pose.make({"lean": 0.4, "root": 0.75, "root_y": -8.0, "drop": 34.0, "leg_f": 0.5, "knee_f": 0.9, "leg_b": -0.3, "knee_b": 0.9, "arm_f": 2.3, "elbow_f": 0.2, "arm_b": 2.0, "elbow_b": 0.3})
+			return Pose.make(on_face)
+		&"waist":
+			# Only the legs are left to stand here.
+			if time < 0.42:
+				return Pose.make({"drop": 8.0 + time * 30.0, "leg_f": 0.3, "knee_f": 0.3 + sin(_clock * 23.0) * 0.12, "leg_b": -0.28, "knee_b": 0.25})
+			return Pose.make({"drop": 52.0, "leg_f": 1.5, "knee_f": 2.0, "leg_b": 0.2, "knee_b": 1.9} if time < 0.72 else on_back)
 	return Pose.make(on_back)
 
 
@@ -361,7 +444,7 @@ func _paint() -> void:
 		InkArt.glow(ink, Vector2(0, -130), 190.0 + sin(_clock * 8.0) * 14.0, Color(1.0, 0.25, 0.1, 0.4))
 	if enemy.get_temper() != &"" and enemy.can_fight():
 		_draw_temper(size)
-	var alpha: float = clampf((Enemy.DEAD_TIME - enemy.time) * 2.5, 0.0, 1.0) if enemy.state == Enemy.State.DEAD else 1.0
+	var alpha: float = clampf((enemy.get_dead_time() - enemy.time) * 2.5, 0.0, 1.0) if enemy.state == Enemy.State.DEAD else 1.0
 	self_modulate.a = alpha
 	var jolt: Vector2 = Vector2(randf_range(-6, 6) * _flinch, -enemy.height)
 	var base: Transform2D = Transform2D(0.0, Vector2(enemy.facing * size, size), 0.0, jolt)
@@ -371,7 +454,7 @@ func _paint() -> void:
 	if enemy is Boss:
 		if enemy.get_phase().has_ghosts and enemy.state in [Enemy.State.STRIKE, Enemy.State.WINDUP]:
 			_draw_ghosts()
-	FigureArt.draw(ink, base, _look, _pose, _weapon, maxf(_flinch * 0.75, pulse), mood, &"", NAN, {"action": GunPose.get_action(_weapon, _shot_age), "has_plate": enemy.health.armour > 0.0})
+	FigureArt.draw(ink, base, _look, _pose, _weapon, maxf(_flinch * 0.75, pulse), mood, &"", NAN, {"action": GunPose.get_action(_weapon, _shot_age), "has_plate": enemy.health.armour > 0.0, "parts": _parts})
 	_draw_wounds(base)
 	if enemy.shield_left > 0.0:
 		_draw_shield(base)
@@ -404,7 +487,7 @@ func _get_mood() -> StringName:
 ## Cuts that open as his health goes down.
 func _draw_wounds(base: Transform2D) -> void:
 	var wounds: int = _get_wounds()
-	if wounds == 0 or not SettingsManager.get_value(&"blood"):
+	if wounds == 0 or not _parts & FigureArt.Part.BODY or not SettingsManager.get_value(&"blood"):
 		return
 	ink.draw_set_transform_matrix(base * Transform2D(_pose[Pose.ROOT], Vector2(0.0, _pose[Pose.ROOT_Y])) * Transform2D(_pose[Pose.LEAN], Vector2(0, -FigureArt.HIP_HEIGHT + _pose[Pose.HIP_DROP])))
 	for i: int in 2 if wounds == 1 else 5:

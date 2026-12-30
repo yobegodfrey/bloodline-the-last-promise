@@ -8,6 +8,8 @@ var ink: InkBatch = InkBatch.new()
 
 ## What touch players do instead of pressing a button.
 const TOUCH_WORDS: Dictionary = {&"sprint": "the stick at its edge", &"aim": "dragging it"}
+## The same for those who move with arrows, which always run.
+const ARROW_WORDS: Dictionary = {&"sprint": "either arrow", &"aim": "dragging it"}
 
 var objective: String = ""
 var chase: Chase
@@ -62,15 +64,16 @@ func show_notice(text: String) -> void:
 
 
 static func expand(text: String) -> String:
-	if InputManager.device_kind == InputManager.DeviceKind.TOUCH:
+	var words: Dictionary = ARROW_WORDS if SettingsManager.get_value(&"touch_arrows") else TOUCH_WORDS
+	if InputManager.device_kind == InputManager.DeviceKind.TOUCH and words == TOUCH_WORDS:
 		text = text.replace("{move_left} {move_right}", "the stick")
 	for action: StringName in InputMap.get_actions():
 		var token: String = "{%s}" % action
 		if token in text:
 			var prompt: String = InputPrompts.for_action(action)
 			if prompt.is_empty():
-				if TOUCH_WORDS.has(action):
-					text = text.replace(token, TOUCH_WORDS[action])
+				if words.has(action):
+					text = text.replace(token, words[action])
 					continue
 				prompt = TouchLayout.get_label(action)
 			text = text.replace(token, "[%s]" % prompt)

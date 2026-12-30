@@ -24,6 +24,8 @@ var art: Callable
 var is_closed: bool = false
 ## Largest height of the letters, compared with the button.
 var letter_share: float = 0.36
+## Colour of the paper it is cut from.
+var paper: Color = PAPER
 var ink: InkBatch = InkBatch.new()
 
 var _heat: float = 0.0
@@ -48,6 +50,13 @@ func _init(words: String = "") -> void:
 		_flash = 1.0
 		set_process(true))
 	set_process(false)
+
+
+## For one of several answers: the one that counts has a tick and a colour of its own.
+func set_chosen(on: bool) -> void:
+	symbol = &"check" if on else &"ring"
+	paper = Color(0.55, 0.86, 0.76) if on else PAPER
+	queue_redraw()
 
 
 static func get_bold() -> Font:
@@ -111,7 +120,7 @@ func _paint() -> void:
 	var sink: Vector2 = Vector2(6, 7) * _push
 	var place: Transform2D = Transform2D(tilt, Vector2(grow, grow), 0.0, middle + sink + Vector2(5.0 * _heat, 0) * float(not art.is_valid()))
 	var half: Vector2 = middle - Vector2(12, 9)
-	var fill: Color = PAPER.lerp(GOLD, _heat)
+	var fill: Color = paper.lerp(PAPER if paper == GOLD else GOLD, _heat)
 	var word: Color = InkArt.INK
 	if is_closed or disabled:
 		fill = DIM.lerp(Color(0.58, 0.55, 0.66), _heat)

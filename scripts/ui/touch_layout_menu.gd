@@ -9,7 +9,7 @@ const PANEL_WIDTH: float = 800.0
 const NUDGE: float = 10.0
 const SIZE_STEP: float = 0.1
 const FADE_STEP: float = 0.1
-const NAMES: Dictionary = {TouchLayout.STICK: "Movement stick", &"pause": "Pause"}
+const NAMES: Dictionary = {TouchLayout.STICK: "Movement stick", &"move_left": "Move left", &"move_right": "Move right", &"pause": "Pause"}
 const HELP: String = "Drag a control to move it. Nothing changes until you save."
 
 var mode: Mode = Mode.EDIT
@@ -36,7 +36,7 @@ func _ready() -> void:
 	add_child(_preview)
 	# Above the background, below the panel.
 	move_child(_preview, 1)
-	for control: TouchControl in _preview.get_controls():
+	for control: TouchControl in _preview.get_controls() + [_preview.joystick] + _preview.arrows:
 		control.is_muted = true
 	_preview.joystick.shows_field = true
 	hide()
@@ -46,6 +46,9 @@ func open() -> void:
 	_preview.draft = SettingsManager.touch_layout.duplicate(true)
 	_is_changed = false
 	_wants_out = false
+	_preview.refresh()
+	if _preview.get_control(selected) == null:
+		selected = &"interact"
 	_set_mode(Mode.EDIT)
 	super()
 	_refresh()
@@ -135,6 +138,8 @@ func _turns_page() -> bool:
 
 func _build() -> void:
 	content.custom_minimum_size.x = PANEL_WIDTH
+	add_back(_cancel)
+	title.letters = 56.0
 	content.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_BEGIN
 	_help = add_label(HELP)
 	_help.add_theme_font_size_override(&"font_size", 28)
@@ -209,9 +214,8 @@ func _process(_delta: float) -> void:
 
 
 func _grab(point: Vector2) -> bool:
-	for button: Node in content.find_children("*", "Button", true, false):
-		if button.is_visible_in_tree() and button.get_global_rect().has_point(point):
-			return false
+	if find_button(point) != null:
+		return false
 	for control: TouchControl in _preview.get_controls():
 		if control.home.distance_to(point) <= control.radius * TouchButton.HIT_MARGIN:
 			if mode == Mode.NUDGE:
@@ -256,7 +260,7 @@ func _nudge(way: Vector2) -> void:
 
 
 func _choose(way: int) -> void:
-	var all: Array = TouchLayout.CONTROLS.keys()
+	var all: Array[StringName] = TouchLayout.get_actions(_preview.uses_arrows)
 	select(all[posmod(all.find(selected) + way, all.size())])
 
 
@@ -299,7 +303,7 @@ func _refresh() -> void:
 	_preview.refresh()
 	for control: TouchControl in _preview.get_controls():
 		control.self_modulate = Color.WHITE
-		if control is TouchButton:
+		if control != _preview.joystick:
 			control.set_highlighted(control.action == selected and mode != Mode.TRY)
 	_preview.joystick.modulate = Color(1.0, 0.85, 0.45, _preview.joystick.modulate.a) if selected == TouchLayout.STICK and mode != Mode.TRY else Color(1, 1, 1, _preview.joystick.modulate.a)
 	var entry: Dictionary = TouchLayout.get_entry(_preview.draft, selected)

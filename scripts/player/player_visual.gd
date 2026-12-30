@@ -376,7 +376,7 @@ func _get_carry_pose() -> PackedFloat32Array:
 
 func _get_finisher_pose() -> PackedFloat32Array:
 	var state: PlayerExecuteState = get_parent().state_machine.get_node(^"Execute")
-	return FinisherLibrary.sample(state.weapon, "player", state.get_share())[1] if FinisherLibrary.MOVES.has(state.weapon) else Pose.make()
+	return FinisherLibrary.sample(state.move_id, "player", state.get_share())[1] if FinisherLibrary.MOVES.has(state.move_id) else Pose.make()
 
 
 ## Aiming, firing and loading. The barrel lies on the line of the shot; see GunPose.

@@ -5,14 +5,18 @@ extends RefCounted
 ## player: [time, distance from the enemy along his facing, pose changes]
 ## enemy: [time, height, pose changes]
 ## beats: [time, sound, shake]. The last one kills; the others only hurt to look at.
+## cuts: what the last blow may take off, see Dismemberment.
 
 const KNEEL: Dictionary = {"drop": 52.0, "leg_f": 1.5, "knee_f": 2.0, "leg_b": 0.2, "knee_b": 1.9, "arm_f": 0.2, "elbow_f": 0.2, "arm_b": 0.0, "elbow_b": 0.2, "weapon": 1.4}
 const DAZED: Dictionary = {"lean": -0.18, "head": -0.3, "arm_f": 0.5, "elbow_f": 0.9, "arm_b": -0.3, "elbow_b": 0.6, "weapon": 1.6}
 
+## Weapons with more than one. They take turns.
+const VARIANTS: Dictionary = {&"katana": [&"katana", &"katana_cross"], &"axe": [&"axe", &"axe_fell"]}
+
 const MOVES: Dictionary = {
 	# One pass, a held breath, and then the cut opens.
 	&"katana": {
-		"seconds": 1.2, "beats": [[0.3, &"finish_katana", 0.35], [0.72, &"finish_cut", 0.6]], "kick": 90.0,
+		"seconds": 1.2, "beats": [[0.3, &"finish_katana", 0.35], [0.72, &"finish_cut", 0.6]], "kick": 90.0, "cuts": [&"head"],
 		"player": [
 			[0.0, -130.0, {"drop": 36.0, "lean": 0.55, "leg_f": 1.1, "knee_f": 1.35, "leg_b": -0.9, "arm_f": -0.6, "elbow_f": 0.3, "arm_b": 0.3, "weapon": 2.5}],
 			[0.24, -140.0, {"drop": 42.0, "lean": 0.62, "leg_f": 1.15, "knee_f": 1.5, "leg_b": -0.95, "arm_f": -0.8, "elbow_f": 0.3, "arm_b": 0.4, "weapon": 2.6}],
@@ -25,7 +29,7 @@ const MOVES: Dictionary = {
 	},
 	# A boot to the knee, then all his weight behind one blow.
 	&"axe": {
-		"seconds": 1.3, "beats": [[0.13, &"impact", 0.25], [0.58, &"finish_axe", 1.0]], "kick": 60.0,
+		"seconds": 1.3, "beats": [[0.13, &"impact", 0.25], [0.58, &"finish_axe", 1.0]], "kick": 60.0, "cuts": [&"arm", &"head"],
 		"player": [
 			[0.0, -105.0, {"lean": -0.2, "leg_f": 1.3, "knee_f": 1.7, "arm_f": 0.8, "elbow_f": 1.4, "weapon": -1.6}],
 			[0.13, -100.0, {"lean": -0.5, "head": 0.3, "leg_f": 1.35, "knee_f": 0.0, "leg_b": -0.1, "knee_b": 0.2, "arm_f": 0.6, "elbow_f": 1.6, "weapon": -1.8}],
@@ -37,6 +41,36 @@ const MOVES: Dictionary = {
 			[1.0, -104.0, {"arm_f": 0.75, "elbow_f": 2.0, "weapon": -2.3}],
 		],
 		"enemy": [[0.0, 0.0, DAZED], [0.14, 0.0, {"lean": 0.3, "drop": 26.0, "leg_f": 0.9, "knee_f": 1.6}], [0.24, 0.0, KNEEL], [0.54, 0.0, KNEEL], [0.6, 0.0, {"drop": 62.0, "lean": 1.0, "head": 0.9, "leg_f": 1.5, "knee_f": 2.2, "leg_b": 0.2, "knee_b": 2.0, "arm_f": -0.5, "arm_b": -0.7}], [1.0, 0.0, {"drop": 62.0, "lean": 1.0, "head": 0.9, "leg_f": 1.5, "knee_f": 2.2}]],
+	},
+	# The first cut opens his guard on the way up. The second goes straight through, and he walks past.
+	&"katana_cross": {
+		"seconds": 1.15, "beats": [[0.2, &"hit_katana", 0.25], [0.5, &"finish_cross", 0.6]], "kick": 60.0, "cuts": [&"waist"],
+		"player": [
+			[0.0, -118.0, {"drop": 40.0, "lean": 0.5, "leg_f": 1.1, "knee_f": 1.6, "leg_b": -0.7, "arm_f": -0.5, "elbow_f": 0.2, "arm_b": 0.4, "weapon": 2.0}],
+			[0.14, -112.0, {"drop": 44.0, "lean": 0.55, "leg_f": 1.1, "knee_f": 1.7, "leg_b": -0.7, "arm_f": -0.4, "elbow_f": 0.1, "arm_b": 0.4, "weapon": 1.9}],
+			[0.22, -100.0, {"drop": -2.0, "lean": -0.2, "leg_f": 0.4, "leg_b": -0.45, "arm_f": 2.7, "elbow_f": 0.1, "arm_b": 2.2, "elbow_b": 0.6, "weapon": -1.4}],
+			[0.42, -108.0, {"drop": 24.0, "lean": -0.12, "leg_f": 0.8, "knee_f": 1.0, "leg_b": -0.7, "arm_f": -0.9, "elbow_f": 0.5, "arm_b": 0.5, "elbow_b": 1.4, "weapon": 3.0}],
+			[0.5, -20.0, {"drop": 36.0, "lean": 0.42, "leg_f": 1.2, "knee_f": 1.4, "leg_b": -0.95, "arm_f": 1.55, "elbow_f": 0.0, "arm_b": -0.5, "weapon": 0.0}],
+			[0.56, 105.0, {"drop": 36.0, "lean": 0.5, "leg_f": 1.25, "knee_f": 1.4, "leg_b": -1.0, "arm_f": 2.1, "elbow_f": 0.1, "arm_b": -0.8, "weapon": -0.5}],
+			[0.78, 128.0, {"drop": 30.0, "lean": 0.3, "leg_f": 1.1, "knee_f": 1.2, "leg_b": -0.9, "arm_f": 2.0, "elbow_f": 0.1, "arm_b": -0.6, "weapon": -0.4}],
+			[1.0, 132.0, {"drop": 6.0, "arm_f": 0.4, "elbow_f": 0.8, "weapon": 1.1}],
+		],
+		"enemy": [[0.0, 0.0, DAZED], [0.18, 0.0, DAZED], [0.25, 0.0, {"lean": -0.35, "head": -0.5, "arm_f": 2.4, "elbow_f": 0.4, "arm_b": 2.0, "elbow_b": 0.5, "leg_f": 0.4, "leg_b": -0.4}], [0.5, 0.0, {"lean": -0.15, "head": -0.2, "arm_f": 1.6, "elbow_f": 0.5, "arm_b": 1.3, "elbow_b": 0.6, "leg_f": 0.35, "leg_b": -0.35}], [1.0, 0.0, KNEEL]],
+	},
+	# Doubled over by the haft, then felled like a tree, from the side and with everything he has.
+	&"axe_fell": {
+		"seconds": 1.35, "beats": [[0.18, &"impact", 0.35], [0.56, &"finish_fell", 1.0]], "kick": 120.0, "cuts": [&"head", &"waist"],
+		"player": [
+			[0.0, -104.0, {"lean": 0.0, "arm_f": 0.6, "elbow_f": 1.9, "arm_b": 0.5, "elbow_b": 1.7, "weapon": -2.2, "leg_f": 0.4, "leg_b": -0.4}],
+			[0.18, -82.0, {"lean": 0.45, "drop": 22.0, "leg_f": 1.0, "knee_f": 1.0, "leg_b": -0.8, "arm_f": 1.2, "elbow_f": 0.7, "arm_b": 1.2, "elbow_b": 0.5, "weapon": -2.0}],
+			[0.36, -104.0, {"lean": -0.28, "head": 0.25, "drop": 20.0, "leg_f": 0.7, "knee_f": 0.8, "leg_b": -0.75, "knee_b": 0.3, "arm_f": -1.2, "elbow_f": 0.4, "arm_b": 0.2, "elbow_b": 1.0, "weapon": 3.3}],
+			[0.5, -106.0, {"lean": -0.36, "head": 0.3, "drop": 26.0, "leg_f": 0.75, "knee_f": 1.0, "leg_b": -0.8, "knee_b": 0.4, "arm_f": -1.35, "elbow_f": 0.4, "arm_b": 0.1, "elbow_b": 1.0, "weapon": 3.5}],
+			[0.56, -90.0, {"lean": 0.35, "drop": 30.0, "leg_f": 1.1, "knee_f": 1.2, "leg_b": -0.9, "arm_f": 1.5, "elbow_f": 0.0, "arm_b": 1.4, "elbow_b": 0.0, "weapon": 0.05}],
+			[0.66, -86.0, {"lean": 0.6, "drop": 34.0, "leg_f": 1.15, "knee_f": 1.35, "leg_b": -0.95, "arm_f": 2.5, "elbow_f": 0.2, "arm_b": 2.2, "elbow_b": 0.3, "weapon": -0.9}],
+			[0.82, -90.0, {"lean": 0.5, "drop": 30.0, "leg_f": 1.1, "knee_f": 1.3, "leg_b": -0.9, "arm_f": 2.4, "elbow_f": 0.4, "arm_b": 2.1, "elbow_b": 0.5, "weapon": -1.0}],
+			[1.0, -104.0, {"arm_f": 0.75, "elbow_f": 2.0, "weapon": -2.3}],
+		],
+		"enemy": [[0.0, 0.0, DAZED], [0.16, 0.0, DAZED], [0.22, 0.0, {"lean": 0.7, "head": 0.3, "drop": 24.0, "leg_f": 0.7, "knee_f": 1.0, "arm_f": 0.6, "elbow_f": 1.9, "arm_b": 0.5, "elbow_b": 1.9}], [0.5, 0.0, {"lean": 0.12, "head": -0.1, "drop": 14.0, "leg_f": 0.5, "knee_f": 0.7, "arm_f": 0.5, "elbow_f": 1.2, "arm_b": 0.4, "elbow_b": 1.2}], [1.0, 0.0, KNEEL]],
 	},
 	# Three quick ones in front, round the back, and both blades down.
 	&"knives": {
@@ -114,6 +148,12 @@ const MOVES: Dictionary = {
 		"enemy": [[0.0, 0.0, DAZED], [0.16, 0.0, {"lean": 0.25, "drop": 16.0}], [0.36, 74.0, {"lean": -0.1, "head": -0.5, "drop": 0.0, "leg_f": 0.2, "knee_f": 0.5, "leg_b": -0.1, "knee_b": 0.6, "arm_f": 1.0, "elbow_f": 1.7, "arm_b": 0.8, "elbow_b": 1.7}], [0.52, 78.0, {"lean": -0.05, "head": -0.55, "drop": 0.0, "leg_f": 0.5, "knee_f": 0.8, "leg_b": -0.4, "knee_b": 0.8, "arm_f": 1.0, "elbow_f": 1.7, "arm_b": 0.8, "elbow_b": 1.7}], [1.0, 78.0, {}]],
 	},
 }
+
+
+## The finisher a weapon uses next, given the last one.
+static func pick(weapon: StringName, last: StringName) -> StringName:
+	var all: Array = VARIANTS.get(weapon, [weapon])
+	return all[(all.find(last) + 1) % all.size()]
 
 
 ## Returns [distance or height, pose, whether he has turned round] at a share of the whole.

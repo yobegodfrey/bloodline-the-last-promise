@@ -390,6 +390,30 @@ There the bot gave up in the first section. With the same random numbers 0.12.0 
 touch change is not the cause: only the luck of the run had shifted. Over seven other seeds the bot needed 2 to 8 retries in 0.12.0, and 1 to 14 in 0.12.1, giving up in one.
 The yard wall of Level 10 is therefore a gamble on Hard. The test now allows the bot a second try on Hard. Retries in this run: Easy 0, Medium 6 in 36 runs, Hard 43.
 
+## Back button, dismemberment and two ways to move (0.15.0), 30 December 2026
+
+New suite `suite_gore`, and more in `suite_touch`, `suite_menus` and `suite_ui`. The bot also plays every level on Medium with the two arrows: `level_01_medium_arrows` and so on.
+
+| Test | Result |
+|---|---|
+| Back stands still and uncovered at every place of the scroll bar, on seven pages and five shapes of screen, and has the size of a thumb | Pass |
+| From the pause menu, Back returns to it with one finger and with another resting on the glass; the game stays paused and settings are kept | Pass |
+| Back can be reached by pad, and every other control still can | Pass |
+| Every move of axe and katana is known as a cut in one direction, or as a push or stab that never cuts | Pass |
+| Chance and choice follow weapon, strength, direction, height, health left, size, shield, armour and finishers; every ordinary enemy checked, bosses never | Pass |
+| With real key presses the part leaves in the tick of the hit, from where it was drawn, while the blade passes; some of twelve die whole | Pass |
+| Limbs come to rest on the ground or on a crate, are stopped by walls, never exceed 12 (6 with Performance graphics) and are gone after 4.2 seconds | Pass |
+| Interact is absent out of reach and takes no touch, appears at the place the player chose on every visit, is used once per press however long it is held, and shrinks away | Pass |
+| Stick and arrows change at once, also under a thumb; nothing stays pressed; both cover the same distance in the same time; the choice survives a restart | Pass |
+| All ten other buttons while an arrow is held; the last arrow pressed decides; sliding across and up and down | Pass |
+| Every layout on every screen shape, with the arrows as well | Pass |
+
+Twelve limbs moving at once cost about 0.6 ms to draw and 0.1 ms to move on the PC.
+
+**On the Android emulator** (Android 1080 x 2400, real touch events, two fingers): walking with the stick or an arrow while a second finger uses a sign; the button coming and going;
+settings scrolled from top to bottom with Back in place; change to arrows and Interact dragged elsewhere, both still there after the app was killed and reopened; a brawl with a katana finisher
+that took off a head. No errors in the log. Found there and fixed: a swipe that started on a button did not scroll. **Not tested:** real thumbs, a physical phone or controller, and how the new sounds are heard.
+
 ## Fury button only at a full meter (0.14.2), 30 December 2026
 
 `suite_touch` now checks that the button is neither drawn nor pressable below 100% (also at 99.9%), appears at 100%, unleashes Ghost Fury and is gone at once, leaves nothing pressed,
@@ -509,3 +533,4 @@ Severity: critical, high, medium or low.
 | 35 | Medium | Enemy grenades set off gas canisters beside Mabullet | Rico on Hard | Fixed: only Mabullet can set them off |
 | 36 | High | Pressing Interact on the left of a touch screen moved Mabullet instead. Reported by the owner | Stand at a thing on the left, press the balloon | Fixed in the input handling, tested, also on the emulator |
 | 37 | Low | The first hint named "Move Left" and "Move Right" buttons on a touch screen | Start Level 1 by touch after using a key | Fixed, tested |
+| 38 | Medium | A swipe that started on a button did not scroll the menu | Settings on a touch screen, swipe over the buttons | Fixed, checked on the emulator |

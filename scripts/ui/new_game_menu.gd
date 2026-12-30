@@ -34,4 +34,4 @@ func _build() -> void:
 	var grid: GridContainer = add_grid(3)
 	for level: int in CARDS.size():
 		add_card(CARDS[level][0], started.emit.bind(level), CardArt.head(CARDS[level][1], CARDS[level][2], CARDS[level][3]), 610.0, grid)
-	add_button("Back", close)
+	add_back()

@@ -126,6 +126,11 @@ flinching for a moment and strikes back, so one button is never enough. Heavy at
 weapon from `FinisherLibrary`, which holds the poses of both people, the distances, and the beats with their sounds. Both read the same clock.
 If anything interrupts it, `exit()` lets the enemy go, and an enemy held too long frees himself.
 
+**Dismemberment:** when a blow kills, `Enemy._on_died` asks `Dismemberment.choose()` for a cut. `WAYS` says which way the edge travels in each move (moves that push or stab are
+missing), `TARGETS` what that weapon can take off in that direction, and `get_chance()` weighs strength, what was left of him, size and finishers. `Enemy.severed` goes out in the same
+tick as the hit. `EnemyVisual` then draws him without the part (`detail.parts` in `FigureArt.draw()`), and hands the part, in the pose of that moment, to `GoreLayer`, which moves up to
+12 of them and reuses them. A new move of the axe or katana needs an entry in `WAYS`; `suite_gore` checks it. The dice are its own, so looks never change a fight.
+
 **Blood** (`BloodLayer`) is one node with two meshes and fixed limits. It can be turned off in Settings.
 
 ## Things to use
@@ -191,7 +196,7 @@ A new weapon needs an entry in `WeaponGrip.GRIPS`, a drawing, and for a gun a fl
 ## Menus
 
 Every screen extends `MenuScreen`. `add_submenu()` stacks one on another: the one behind is hidden, B closes only the
-top one, and focus returns to the button that opened it. `suite_progress` walks through all of them with a D-pad.
+top one, and focus returns to the button that opened it. `add_back()` puts the way back into `_header`, above the `ScrollContainer`; never add it to `content`. `suite_progress` walks through all of them with a D-pad.
 
 ### How a page is drawn
 
@@ -324,6 +329,13 @@ A piece adds light or movement by appending an entry such as `["neon", rect, col
 `Interactable` owns an `InteractPrompt`, a balloon drawn in the world. It places itself over the thing but above Mabullet's head, and shrinks to the key when an
 enemy is within 640 pixels. A press leaves a short-lived copy behind, because the thing itself may vanish at once.
 `Breakable` and `LiftGate` come from `objects.json` like the rest. Enemies raise a shutter that is in their way.
+
+`PlayerInput.interact_changed` shows and hides the touch button. Anything that is an `Interactable` gets this for free.
+
+## Moving by touch
+
+`TouchControls` shows either `TouchJoystick` or two `TouchArrow`, by the setting `touch_arrows`. All of them send the same actions, so nothing else in the game knows the difference.
+`TouchLayout.get_actions()` lists what is on the screen in each mode.
 
 ## Ambience
 

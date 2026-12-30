@@ -34,6 +34,9 @@ func _update_stick() -> void:
 	way = way.limit_length(1.0) * (1.0 if _held.get(KEY_SHIFT, false) else 0.85)
 	if way.is_equal_approx(_stick):
 		return
+	if level.touch.uses_arrows:
+		_update_arrow(way)
+		return
 	var rest: Vector2 = level.touch.joystick.home
 	if _stick == Vector2.ZERO:
 		_touch(0, rest, true)
@@ -45,6 +48,27 @@ func _update_stick() -> void:
 	event.index = 0
 	event.position = get_viewport().get_screen_transform() * (rest + way * level.touch.joystick.radius)
 	Input.parse_input_event(event)
+
+
+## With arrows: a thumb on one of them, slid up or down where the stick would be pushed that way.
+func _update_arrow(way: Vector2) -> void:
+	var is_same: bool = _stick != Vector2.ZERO and signf(way.x) == signf(_stick.x)
+	var last: TouchArrow = level.touch.arrows[1] if _get_side(_stick) > 0.0 else level.touch.arrows[0]
+	var arrow: TouchArrow = level.touch.arrows[1] if _get_side(way) > 0.0 else level.touch.arrows[0]
+	if _stick != Vector2.ZERO and (way == Vector2.ZERO or not is_same):
+		_touch(0, last.home, false)
+	if way != Vector2.ZERO and not is_same:
+		_touch(0, arrow.home, true)
+	_stick = way
+	if way != Vector2.ZERO:
+		var event: InputEventScreenDrag = InputEventScreenDrag.new()
+		event.index = 0
+		event.position = get_viewport().get_screen_transform() * (arrow.home + Vector2(0.0, signf(way.y) * arrow.radius if absf(way.y) > 0.3 else 0.0))
+		Input.parse_input_event(event)
+
+
+func _get_side(way: Vector2) -> float:
+	return way.x if way.x != 0.0 else float(level.player.facing)
 
 
 func _touch(finger: int, point: Vector2, pressed: bool) -> void:

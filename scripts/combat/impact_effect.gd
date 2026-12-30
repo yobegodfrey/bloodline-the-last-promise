@@ -3,15 +3,15 @@ extends Node2D
 ## What a blow looks like where it lands. Every weapon and kind of hit has its own shape.
 ## Finished effects wait, hidden, to be used again.
 
-enum Style { SLASH, CHOP, STAB, BULLET, BLAST, GUARD, EVADE, DUST, STRIKE, GRAZE }
+enum Style { SLASH, CHOP, STAB, BULLET, BLAST, GUARD, EVADE, DUST, STRIKE, GRAZE, CUT, HACK }
 
 const LIFETIMES: Dictionary = {
 	Style.SLASH: 0.2, Style.CHOP: 0.28, Style.STAB: 0.16, Style.BULLET: 0.16, Style.BLAST: 0.6, Style.GUARD: 0.2, Style.EVADE: 0.3,
-	Style.DUST: 0.42, Style.STRIKE: 0.18, Style.GRAZE: 0.26,
+	Style.DUST: 0.42, Style.STRIKE: 0.18, Style.GRAZE: 0.26, Style.CUT: 0.24, Style.HACK: 0.34,
 }
 const WEAPON_STYLES: Dictionary = {&"katana": Style.SLASH, &"axe": Style.CHOP, &"knives": Style.STAB}
 const WORDS: Dictionary = {
-	Style.SLASH: ["SHING!", "SLASH!"], Style.CHOP: ["KRAK!", "WHUMP!"], Style.STAB: ["SNIKT!", "THWIP!"], Style.BLAST: ["BOOM!", "KA-BOOM!"],
+	Style.SLASH: ["SHING!", "SLASH!"], Style.CHOP: ["KRAK!", "WHUMP!"], Style.STAB: ["SNIKT!", "THWIP!"], Style.BLAST: ["BOOM!", "KA-BOOM!"], Style.CUT: ["SHIIING!", "SLICE!", "SWISH!"], Style.HACK: ["CHOP!", "KRUNCH!", "THUNK!"],
 }
 
 var ink: InkBatch = InkBatch.new()
@@ -94,6 +94,27 @@ func _paint(progress: float) -> void:
 			_star(9, radius * (0.6 + progress * 0.7), 0.45, Color(color, fade))
 			_star(9, radius * (0.35 + progress * 0.4), 0.5, Color(1.0, 0.95, 0.7, fade))
 			_chips(8, progress, Color(0.35, 0.3, 0.32, fade))
+		Style.CUT:
+			# One line right through him, thin as the edge. It is there at once and closes from its tail.
+			var along: Vector2 = Vector2.from_angle(angle)
+			var tail: Vector2 = along * radius * 2.3 * lerpf(-1.0, 0.7, progress)
+			var tip: Vector2 = along * radius * 2.6
+			var side: Vector2 = along.orthogonal() * (9.0 * fade + 1.0)
+			ink.draw_colored_polygon(PackedVector2Array([tail, side * 1.9, tip, -side * 1.9]), Color(InkArt.INK, minf(fade * 1.6, 1.0)))
+			ink.draw_colored_polygon(PackedVector2Array([tail, side, tip, -side]), Color(1.0, 1.0, 1.0, minf(fade * 2.0, 1.0)))
+			_sparks(4, progress, 2.4, Color(0.85, 0.95, 1.0, fade))
+		Style.HACK:
+			# A wedge driven in, cracks running away from it, and splinters.
+			_star(11, radius * (0.8 + progress * 0.7), 0.5, Color(InkArt.INK, fade))
+			_star(11, radius * (0.68 + progress * 0.6), 0.5, Color(0.8, 0.08, 0.08, fade))
+			_star(7, radius * (0.4 + progress * 0.3), 0.45, Color(1.0, 0.93, 0.75, fade))
+			for i: int in 5:
+				var crack: Vector2 = Vector2.from_angle(angle + (i - 2) * 0.42)
+				var bend: Vector2 = crack.orthogonal() * radius * 0.12 * (1.0 if i % 2 == 0 else -1.0)
+				var far: float = radius * (1.2 + progress * 0.9)
+				ink.draw_line(crack * radius * 0.6, crack * far * 0.8 + bend, Color(InkArt.INK, fade), 9.0 * fade + 1.0)
+				ink.draw_line(crack * far * 0.8 + bend, crack * far * 1.15, Color(InkArt.INK, fade), 5.0 * fade + 1.0)
+			_chips(10, progress, Color(0.5, 0.05, 0.07, fade))
 		Style.STAB:
 			_cut(angle + 0.35, radius * 1.7, 9.0 * fade, color)
 			_cut(angle - 0.35, radius * 1.7, 9.0 * fade, color)

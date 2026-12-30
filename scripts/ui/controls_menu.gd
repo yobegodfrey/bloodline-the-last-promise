@@ -5,32 +5,30 @@ extends MenuScreen
 ## A pad has no spare "cancel" button while listening, so listening ends by itself.
 const LISTEN_SECONDS: float = 5.0
 const AXIS_CAPTURE: float = 0.6
-const SLIDERS: Array = [
-	[&"music_volume", "Music volume"],
-	[&"sfx_volume", "Sound effects volume"],
-	[&"dialogue_speed", "Dialogue speed"],
-	[&"subtitle_scale", "Dialogue text size"],
-	[&"hud_scale", "HUD size"],
-	[&"stick_deadzone", "Stick dead zone"],
-	[&"stick_sensitivity", "Stick sensitivity"],
-	[&"touch_stick_sensitivity", "Touch joystick sensitivity"],
-	[&"touch_scale", "Touch control size"],
-	[&"touch_opacity", "Touch control opacity"],
-	[&"camera_shake", "Camera shake"],
+## Heading, then its rows: [key, text] is a slider for a number and a switch for the rest. A switch whose two states have
+## names of their own lists them: off, then on.
+const SECTIONS: Array = [
+	["Sound and words", [
+		[&"music_volume", "Music volume"], [&"sfx_volume", "Sound effects volume"], [&"dialogue_speed", "Dialogue speed"], [&"subtitle_scale", "Dialogue text size"],
+		[&"hud_scale", "HUD size"],
+	]],
+	["Touch controls", [
+		MOVEMENT, LAYOUT,
+		[&"touch_stick_sensitivity", "Touch joystick sensitivity"], [&"touch_scale", "Touch control size"], [&"touch_opacity", "Touch control opacity"],
+		[&"touch_always_visible", "Always show touch controls"],
+	]],
+	["Controller", [
+		[&"stick_deadzone", "Stick dead zone"], [&"stick_sensitivity", "Stick sensitivity"], [&"vibration", "Controller vibration"], [&"invert_aim_y", "Invert vertical aim"],
+	]],
+	["Picture and impact", [
+		[&"camera_shake", "Camera shake"], [&"hit_stop", "Freeze on impact"], [&"screen_flash", "Screen flashes"], [&"blood", "Blood"],
+		[&"dismemberment", "Severed limbs, needs blood"], [&"reduced_effects", "Reduced effects"], [&"performance_mode", "Graphics", "Quality", "Performance"],
+		[&"battery_saver", "Save battery, 30 frames per second"], [&"show_fps", "Show frame rate"],
+	]],
 ]
-const TOGGLES: Array = [
-	[&"vibration", "Controller vibration"],
-	[&"invert_aim_y", "Invert vertical aim"],
-	[&"touch_always_visible", "Always show touch controls"],
-	[&"hit_stop", "Freeze on impact"],
-	[&"screen_flash", "Screen flashes"],
-	[&"blood", "Blood"],
-	[&"reduced_effects", "Reduced effects"],
-	[&"battery_saver", "Save battery, 30 frames per second"],
-	[&"show_fps", "Show frame rate"],
-]
-## Toggles whose two states have names of their own: off, then on.
-const CHOICES: Array = [[&"performance_mode", "Graphics", "Quality", "Performance"]]
+## Rows with a shape of their own.
+const MOVEMENT: StringName = &"movement"
+const LAYOUT: StringName = &"layout"
 
 var _show_pad: bool = true
 var _layout_editor: TouchLayoutMenu = TouchLayoutMenu.new()
@@ -76,20 +74,24 @@ func _get_scene() -> Dictionary:
 
 
 func _build() -> void:
-	for row: Array in SLIDERS:
-		_add_slider(row[0], row[1])
-		if row[0] == &"touch_opacity":
-			add_button("Touch controls: place, size, opacity", func() -> void: _layout_editor.open())
-	for row: Array in CHOICES:
-		_add_toggle(row[0], row[1], row[2], row[3])
-	for row: Array in TOGGLES:
-		_add_toggle(row[0], row[1])
+	add_back()
+	for section: Array in SECTIONS:
+		add_heading(section[0])
+		for row: Variant in section[1]:
+			if row is StringName and row == MOVEMENT:
+				_add_options(&"touch_arrows", "Movement control mode", ["Analog Joystick", "Left/Right Buttons"])
+			elif row is StringName:
+				add_button("Touch controls: place, size, opacity", func() -> void: _layout_editor.open())
+			elif SettingsManager.RANGES.has(row[0]):
+				_add_slider(row[0], row[1])
+			else:
+				_add_toggle.callv(row)
+	add_heading("Bindings")
 	_device_button = add_button("", _toggle_binding_device)
 	_status = add_caption()
 	for action: StringName in InputRemapper.KEYBOARD_ACTIONS:
 		_binding_buttons[action] = add_button("", _listen_for.bind(action))
 	add_button("Restore defaults", _restore_defaults)
-	add_button("Back", close)
 	InputManager.device_changed.connect(func(_kind: InputManager.DeviceKind) -> void: _refresh_bindings())
 	_refresh_bindings()
 
@@ -216,6 +218,29 @@ func _add_toggle(key: StringName, text: String, off: String = "Off", on_text: St
 		if key == &"vibration" and on:
 			InputManager.rumble(0.4, 0.6, 0.25)
 	)
+	_refreshers[key] = refresh
+	refresh.call()
+
+
+## Both states of a setting side by side, off first. The one in use is marked.
+func _add_options(key: StringName, text: String, names: Array[String]) -> void:
+	var label: Label = Label.new()
+	label.text = text
+	label.add_theme_font_override(&"font", ComicButton.get_bold())
+	content.add_child(label)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 14)
+	content.add_child(row)
+	var buttons: Array[ComicButton] = []
+	var refresh: Callable = func() -> void:
+		for i: int in buttons.size():
+			buttons[i].set_chosen(i == int(SettingsManager.get_value(key)))
+	for i: int in names.size():
+		var button: ComicButton = add_button(names[i], func() -> void:
+			SettingsManager.set_value(key, i == 1)
+			refresh.call(), row)
+		button.custom_minimum_size.y = 100.0
+		buttons.append(button)
 	_refreshers[key] = refresh
 	refresh.call()
 

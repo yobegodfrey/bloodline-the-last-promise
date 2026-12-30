@@ -1,4 +1,4 @@
-# Known issues, version 0.14.2
+# Known issues, version 0.15.0
 
 No critical or high-severity bug is known. These are limits and open questions.
 
@@ -8,6 +8,8 @@ No critical or high-severity bug is known. These are limits and open questions.
 - The new characters, hands, firearms, menus, music and sound have not been approved. The audio was measured, but its maker cannot hear it.
 - Touch was tested on the emulator with several fingers, not with real thumbs. Android's back swipe can still take a touch that starts at the very edge; the controls then let go.
 - No AAB with the owner's key exists yet, and none has been uploaded to a store.
+
+- Dismemberment may raise the age rating (IARC, PEGI, ESRB). Answer the questionnaire with it in mind. Players can turn it off with "Severed limbs" or "Blood" in Settings.
 
 ## Differences from the design document
 - Levels are longer since enemies withstand more, but still far from about 30 minutes. The bot needs 4 to 6 minutes.
@@ -28,5 +30,6 @@ No critical or high-severity bug is known. These are limits and open questions.
 - One save slot. New game erases it after a warning.
 - Uninstalling the app deletes the save, and Android does not back it up.
 - Hard is demanding: see the numbers in the test report. The bot uses none of the objects on purpose.
+- A swipe up or down that starts on a slider changes the slider instead of scrolling. Start on the words or a button.
 - Scenery is drawn by code in one style. It is far richer than before, but it is not hand-painted art.
 - The people on the pavement are simple figures and cannot be spoken to or hurt.

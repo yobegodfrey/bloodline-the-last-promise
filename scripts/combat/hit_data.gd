@@ -27,6 +27,8 @@ var order: int = 0
 ## Name of the move or gun, so that bosses recognise what they have just seen.
 var move: StringName = &""
 var source: Node2D
+## Health of whoever took it, just before. Set by Health.
+var health_before: float = 0.0
 
 static var _last_swing_id: int = 0
 

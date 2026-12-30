@@ -50,6 +50,12 @@ func get_mark() -> int:
 	return _points.size()
 
 
+## Makes everything collected after `mark` more transparent.
+func fade_since(mark: int, alpha: float) -> void:
+	for i: int in range(mark, _colors.size()):
+		_colors[i].a *= alpha
+
+
 ## Cuts everything collected after `mark` to a box in the space of `place`. Only for pictures inside a frame.
 func clip_since(mark: int, place: Transform2D, box: Rect2) -> void:
 	var back: Transform2D = place.affine_inverse()

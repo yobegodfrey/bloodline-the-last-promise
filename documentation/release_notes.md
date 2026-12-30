@@ -1,5 +1,17 @@
 # Release notes
 
+## 0.15.0, 30 December 2026
+
+- The Back button stands beside the heading of every menu, outside the part that scrolls. It is always in view and leads back one page, never into the fight.
+- Settings are sorted under headings. A swipe may start on a button and still scrolls the page.
+- Axe and katana can take off a head, an arm, a hand, a leg or half a man. It depends on the weapon, the direction and strength of the blow, how much was left of him, his size, shield and armour. Many still fall whole, and bosses always do.
+- The axe hacks: a new heavy chop, a hard stop, a shaking picture and bone in the sound. The katana slices: one white line, a breath of silence, and then something slides.
+- A second finisher for each of the two. They take turns.
+- Limbs fly, bounce off crates, roll, bleed and disappear after a few seconds. "Severed limbs" in Settings turns them off, and so does turning off blood.
+- Movement control mode in Settings: Analog Joystick or Left/Right Buttons. It changes at once, is remembered, and both are equally fast. The two buttons can be moved and resized like all others.
+- The Interact button is there only beside something that can be used. It pops up where you have put it and shrinks away afterwards.
+- Mabullet turns round about twice as quickly, on every device.
+
 ## 0.14.2, 30 December 2026
 
 - On a touch screen the Fury button appears only when the meter is full, and disappears as soon as it is used. The layout editor always shows it.

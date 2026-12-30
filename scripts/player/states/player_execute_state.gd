@@ -10,6 +10,8 @@ const SAFE_AFTER: float = 0.45
 const REACH_TIME: float = 0.08
 
 var weapon: StringName = &""
+## Which of the finishers of this weapon.
+var move_id: StringName = &""
 var target: Enemy
 
 var _elapsed: float = 0.0
@@ -26,6 +28,7 @@ func enter() -> void:
 	_elapsed = 0.0
 	_beat = 0
 	weapon = player.combat.execution_weapon
+	move_id = FinisherLibrary.pick(weapon, move_id)
 	target = player.combat.find_finishable()
 	if target == null:
 		return
@@ -52,7 +55,7 @@ func exit() -> void:
 
 
 func get_move() -> Dictionary:
-	return FinisherLibrary.MOVES[weapon]
+	return FinisherLibrary.MOVES[move_id]
 
 
 func get_share() -> float:
@@ -68,14 +71,14 @@ func physics_update(delta: float) -> StringName:
 		# He is driven the last steps to it.
 		target.position.x = lerpf(_grab_x, _wall_x, smoothstep(0.08, 0.3, share))
 		_origin = target.position.x
-	var place: Array = FinisherLibrary.sample(weapon, "player", share)
+	var place: Array = FinisherLibrary.sample(move_id, "player", share)
 	var goal: float = _origin + place[0] * _side
 	# Walls still count, so he moves by speed rather than being put there.
 	var hurry: float = delta if _elapsed > REACH_TIME else REACH_TIME * 0.5
 	player.velocity.x = clampf((goal - player.position.x) / hurry, -4200.0, 4200.0)
 	player.facing = -_side if place[2] else _side
 	if is_instance_valid(target) and target.state == Enemy.State.EXECUTED:
-		target.height = target.floor_height + FinisherLibrary.sample(weapon, "enemy", share)[0]
+		target.height = target.floor_height + FinisherLibrary.sample(move_id, "enemy", share)[0]
 	var beats: Array = get_move().beats
 	while _beat < beats.size() and share >= beats[_beat][0]:
 		_strike(beats[_beat], _beat == beats.size() - 1)
@@ -106,6 +109,7 @@ func _strike(beat: Array, is_last: bool) -> void:
 	hit.is_execution = true
 	hit.knocks_down = true
 	hit.weapon = weapon
+	hit.move = move_id
 	hit.swing_id = _swing_id
 	hit.source = player
 	hit.knockback = Vector2(float(get_move().kick) * _side, 0.0)

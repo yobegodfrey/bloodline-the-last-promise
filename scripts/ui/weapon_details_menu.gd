@@ -56,7 +56,7 @@ func _build() -> void:
 	_status = add_caption()
 	add_label("Mastery grows as you land hits with this weapon.")
 	content.add_child(_rewards)
-	add_button("Back", close)
+	add_back()
 
 
 func _get_current() -> Resource:

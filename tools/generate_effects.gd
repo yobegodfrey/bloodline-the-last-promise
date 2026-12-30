@@ -18,17 +18,17 @@ const VOWELS: Array = [[600.0, 1050.0, 2400.0], [760.0, 1250.0, 2600.0], [480.0,
 ## Sounds heard again and again come in three takes.
 const TAKES: Array[String] = [
 	"swing_katana", "swing_katana_heavy", "swing_axe", "swing_axe_heavy", "swing_knives", "swing_knives_heavy", "swing_enemy", "hit_katana", "hit_katana_heavy", "hit_axe", "hit_axe_heavy", "hit_knives",
-	"hit_knives_heavy", "hit_pistol", "hit_rifle", "hit_shotgun", "hit_armour", "body", "shell", "ricochet", "grunt", "grunt_heavy", "shout", "effort", "hurt", "step", "step_metal",
+	"hit_knives_heavy", "hit_pistol", "hit_rifle", "hit_shotgun", "hit_armour", "sever_katana", "sever_axe", "limb_land", "body", "shell", "ricochet", "grunt", "grunt_heavy", "shout", "effort", "hurt", "step", "step_metal",
 	"bullet_by", "wood_break", "step_wood", "step_soft", "block", "fall", "pistol", "rifle", "shotgun", "enemy_shot",
 ]
 ## Interface sounds stay below the fight.
 const QUIET: Dictionary = {
-	"grunt": 0.62, "grunt_heavy": 0.68, "shout": 0.55, "effort": 0.5, "hurt": 0.85, "fall": 0.75, "swing_katana": 0.62, "swing_katana_heavy": 0.74, "swing_axe": 0.72, "swing_axe_heavy": 0.85, "swing_knives": 0.5, "swing_knives_heavy": 0.62, "swing_enemy": 0.6, "shell": 0.28, "ricochet": 0.4, "tier": 0.6, "tier_up_2": 0.55, "tier_up_3": 0.6, "tier_up_4": 0.7, "milestone": 0.55, "combo_end": 0.55, "combo_break": 0.6, "switch_blade": 0.6, "lift": 0.5, "aim_raise": 0.4, "aim_lock": 0.55, "bullet_by": 0.6, "perfect": 0.7, "note_open": 0.55, "body": 0.8, "stinger": 0.8, "evade": 0.7,
+	"sever_katana": 0.8, "limb_land": 0.6, "grunt": 0.62, "grunt_heavy": 0.68, "shout": 0.55, "effort": 0.5, "hurt": 0.85, "fall": 0.75, "swing_katana": 0.62, "swing_katana_heavy": 0.74, "swing_axe": 0.72, "swing_axe_heavy": 0.85, "swing_knives": 0.5, "swing_knives_heavy": 0.62, "swing_enemy": 0.6, "shell": 0.28, "ricochet": 0.4, "tier": 0.6, "tier_up_2": 0.55, "tier_up_3": 0.6, "tier_up_4": 0.7, "milestone": 0.55, "combo_end": 0.55, "combo_break": 0.6, "switch_blade": 0.6, "lift": 0.5, "aim_raise": 0.4, "aim_lock": 0.55, "bullet_by": 0.6, "perfect": 0.7, "note_open": 0.55, "body": 0.8, "stinger": 0.8, "evade": 0.7,
 	"ui_move": 0.35, "ui_accept": 0.45, "blip": 0.3, "page": 0.5, "pickup": 0.6, "checkpoint": 0.7, "warning": 0.5, "alert": 0.6, "denied": 0.45, "steam": 0.7, "alarm": 0.6,
 }
 ## Size of the room around a sound, and how much of it is heard.
 const ROOMS: Dictionary = {
-	"finish_katana": [0.8, 0.6], "finish_cut": [0.7, 0.5], "finish_axe": [0.8, 0.6], "finish_knives": [0.6, 0.45], "finish_wall": [0.7, 0.5], "finish_pistol": [1.0, 0.8], "finish_rifle": [0.9, 0.7], "finish_shotgun": [1.0, 0.9], "slam_body": [0.7, 0.45], "launch": [0.4, 0.2], "ricochet": [0.6, 0.5],
+	"finish_katana": [0.8, 0.6], "finish_cut": [0.7, 0.5], "finish_axe": [0.8, 0.6], "finish_cross": [0.8, 0.6], "finish_fell": [0.8, 0.6], "sever_katana": [0.7, 0.45], "sever_axe": [0.6, 0.4], "finish_knives": [0.6, 0.45], "finish_wall": [0.7, 0.5], "finish_pistol": [1.0, 0.8], "finish_rifle": [0.9, 0.7], "finish_shotgun": [1.0, 0.9], "slam_body": [0.7, 0.45], "launch": [0.4, 0.2], "ricochet": [0.6, 0.5],
 	"pistol": [0.8, 0.55], "rifle": [0.7, 0.5], "shotgun": [0.9, 0.7], "enemy_shot": [0.8, 0.45], "explosion": [1.0, 0.8], "slam": [0.8, 0.5], "crash": [0.8, 0.6], "roar": [0.8, 0.6],
 	"milestone": [0.8, 0.5], "tier_up_4": [0.9, 0.6], "perfect": [0.9, 0.7], "drum_hit": [0.6, 0.4], "wood_break": [0.5, 0.3],
 	"boss_fall": [0.9, 0.7], "stinger": [0.9, 0.7], "fury": [0.8, 0.6], "impact": [0.7, 0.45], "door": [0.7, 0.5], "train": [0.8, 0.4], "guard_break": [0.6, 0.4], "shout": [0.5, 0.25], "zap": [0.5, 0.3],
@@ -80,6 +80,12 @@ const SOUNDS: Dictionary = {
 	"finish_katana": [["swish", 0.0, 0.34, 900, 7200, 1.0, 2.2], ["metal", 0.04, 1.3, 2050, 0, 0.4, 2.6], ["boom", 0.0, 0.2, 200, 80, 0.6, 2.0]],
 	"finish_cut": [["noise", 0.0, 0.08, 2400, 14000, 1.6, 0], ["wet", 0.0, 0.6, 500, 6000, 1.3, 0], ["boom", 0.02, 0.6, 180, 36, 1.4, 3.8]],
 	"finish_axe": [["noise", 0.0, 0.1, 600, 9000, 1.8, 0], ["wet", 0.0, 0.6, 160, 2400, 1.5, 0], ["noise", 0.05, 0.04, 1400, 6000, 1.0, 0], ["noise", 0.1, 0.05, 1200, 5000, 0.8, 0], ["boom", 0.0, 1.0, 150, 26, 1.9, 5.4]],
+	"finish_cross": [["swish", 0.0, 0.2, 1200, 8200, 0.9, 2.2], ["noise", 0.02, 0.06, 2600, 14000, 1.5, 0], ["wet", 0.03, 0.55, 450, 5600, 1.3, 0], ["metal", 0.02, 1.1, 1740, 0, 0.32, 3.0], ["boom", 0.03, 0.6, 165, 34, 1.4, 3.8]],
+	"finish_fell": [["swish", 0.0, 0.14, 200, 1500, 0.6, 1.1], ["noise", 0.02, 0.09, 500, 8000, 1.8, 0], ["wet", 0.02, 0.7, 140, 2200, 1.6, 0], ["noise", 0.08, 0.05, 1200, 5200, 1.0, 0], ["noise", 0.15, 0.05, 1000, 4600, 0.7, 0], ["boom", 0.02, 1.1, 135, 24, 2.0, 5.6]],
+	# Something comes off: the sword leaves a ringing edge and a moment of silence, the axe goes through bone.
+	"sever_katana": [["noise", 0.0, 0.035, 4200, 15000, 1.4, 0], ["metal", 0.0, 0.9, 2480, 0, 0.34, 3.6], ["swish", 0.0, 0.16, 2400, 8600, 0.8, 2.3], ["wet", 0.1, 0.34, 700, 6200, 0.9, 0]],
+	"sever_axe": [["noise", 0.0, 0.08, 500, 7000, 1.6, 0], ["noise", 0.035, 0.03, 1700, 6500, 1.3, 0], ["noise", 0.075, 0.035, 1400, 5600, 1.1, 0], ["noise", 0.12, 0.03, 1900, 6000, 0.7, 0], ["wet", 0.03, 0.5, 180, 2400, 1.4, 0], ["boom", 0.0, 0.55, 150, 30, 1.7, 4.6]],
+	"limb_land": [["boom", 0.0, 0.16, 170, 62, 1.0, 2.2], ["wet", 0.0, 0.16, 250, 2400, 0.7, 0], ["noise", 0.05, 0.07, 250, 1800, 0.4, 0]],
 	"finish_knives": [["noise", 0.0, 0.04, 3000, 14000, 1.5, 0], ["wet", 0.0, 0.3, 700, 6500, 1.3, 0], ["metal", 0.0, 0.5, 2600, 0, 0.25, 6.0], ["wet", 0.22, 0.4, 400, 3600, 0.8, 0], ["boom", 0.0, 0.4, 220, 48, 1.2, 3.2]],
 	"finish_wall": [["noise", 0.0, 0.07, 700, 8000, 1.7, 0], ["wet", 0.0, 0.5, 300, 3200, 1.2, 0], ["noise", 0.05, 0.05, 1100, 5200, 0.9, 0], ["boom", 0.0, 0.9, 170, 30, 1.8, 4.8], ["metal", 0.02, 0.4, 310, 0, 0.2, 8.0]],
 	"finish_pistol": [["noise", 0.0, 0.035, 1200, 15000, 1.7, 0], ["boom", 0.0, 0.5, 300, 40, 1.5, 4.6], ["noise", 0.01, 0.9, 120, 2400, 0.8, 0], ["wet", 0.02, 0.4, 500, 4200, 0.8, 0]],

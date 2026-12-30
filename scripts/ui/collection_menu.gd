@@ -33,7 +33,7 @@ func _build() -> void:
 		var grid: GridContainer = add_grid(3)
 		for item: Dictionary in level.collectibles:
 			_entries.append([item, add_button("", _read.bind(item, level), grid)])
-	add_button("Back", close)
+	add_back()
 	add_child(_reader)
 
 

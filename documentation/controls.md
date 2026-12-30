@@ -51,8 +51,10 @@ Mouse buttons are deliberately unbound. Godot emulates a mouse click from each t
 ## Touch layout
 
 - Left: floating joystick for `move_*`. Pushing it to the edge runs. It starts only inside its own round field.
+- Or, with "Movement control mode" set to Left/Right Buttons, two arrows. Holding one runs, as fast as the stick at its edge. The arrow pressed last decides, a thumb may slide
+  from one to the other, and sliding it up or down on an arrow adds that direction for launchers, low attacks and dropping from platforms.
 - Right: light, heavy, shoot, jump, dodge, guard, Ghost Fury, Interact. Light always attacks.
-- Interact lights up beside something that can be used. Tapping the balloon over the thing does the same.
+- Interact appears beside something that can be used, at the place chosen in the layout editor, and shrinks away afterwards. While it is not there it takes no finger. Tapping the balloon over the thing does the same.
 - Top right: reload, switch melee, switch ranged, pause.
 - Dragging from Shoot aims. Tapping Shoot fires at the nearest enemy in front.
 - The Ghost Fury button appears only when the meter is at 100% and disappears once it is used. In the layout editor it is always shown, so it can be moved.
@@ -60,14 +62,14 @@ Mouse buttons are deliberately unbound. Godot emulates a mouse click from each t
 
 ### Who gets a finger
 
-`TouchControls` decides once, when the finger lands: a button, then the balloon, then the stick. The finger stays with that control until it is lifted, wherever
+`TouchControls` decides once, when the finger lands: a button or arrow, then the balloon, then the stick. The finger stays with that control until it is lifted, wherever
 it slides, and nothing else in the game sees it. A near miss beside a button is ignored instead of starting the stick. Each control keeps its own
 fingers and its own presses under a device number of their own, so it never releases a key or pad button. A touch that Android takes back, a pause, a
 scene, another app in front or leaving the level releases everything.
 
 ### Changing the layout
 
-Settings, "Touch controls: place, size, opacity". Every control, the stick included, can go anywhere, from 70% to 160% of its size and from 20% to 100%
+Settings, "Touch controls: place, size, opacity". Every control, the stick or the arrows included, can go anywhere, from 70% to 160% of its size and from 20% to 100%
 opacity. "Try it" shows what each finger presses. Nothing counts until Save; Reset works for one control or all. The sliders in Settings change all controls together.
 
 `TouchLayout.solve` makes any layout fit any screen: places are measured from the nearest corner of the safe area, controls keep a gap between each other and to the
@@ -134,7 +136,7 @@ hurt or falls, when he swings at nothing twice in a row, and when he reloads.
 
 ## Menus
 
-D-pad or left stick moves, A accepts, B goes back one screen. Every control in every menu can be reached this way.
+D-pad or left stick moves, A accepts, B goes back one screen. The Back button beside the heading does the same and never scrolls away; it is reached by going up from the first row. Every control in every menu can be reached this way.
 The touch layout can be changed by pad as well: pick a control with < and >, then "Move with arrows".
 
 ## Reading enemy attacks

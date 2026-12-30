@@ -13,6 +13,7 @@ func run() -> void:
 	await _test_transitions()
 	await _test_calm()
 	await _test_screens()
+	await _test_way_back()
 	await _test_results()
 	await _test_defeat_page()
 	await _test_memory()
@@ -146,6 +147,85 @@ func _test_screens() -> void:
 		check(exit.back().get_global_rect().end.y <= view.end.y + 1.0, "the whole cover fits without scrolling on %s" % shape)
 	get_tree().root.size = before
 	await _close_main()
+
+
+## The way back stands still while everything else scrolls, on every page and every shape of screen.
+func _test_way_back() -> void:
+	var before: Vector2i = get_tree().root.size
+	await _open_main()
+	for shape: Vector2i in SCREENS:
+		get_tree().root.size = shape
+		await frames(3)
+		for menu: MenuScreen in [main._new_game, main._levels, main._weapons, main._collection, main._practice, main._credits, main._controls]:
+			menu.open()
+			await frames(3)
+			var name_: String = "%s on %s" % [menu.title.words, shape]
+			check(menu.content.find_children("*", "Button", true, false).all(func(button: Button) -> bool: return button.mouse_filter == Control.MOUSE_FILTER_PASS), "%s: a swipe may start on any button" % name_)
+			var place: Rect2 = menu._back.get_global_rect()
+			var bar: VScrollBar = menu._scroll.get_v_scroll_bar()
+			var steps: int = 6 if menu == main._controls else 2
+			for i: int in steps + 1:
+				menu._scroll.scroll_vertical = int((bar.max_value - bar.page) * i / steps)
+				await frames(1)
+				check(menu._back.get_global_rect() == place and menu._back.is_visible_in_tree(), "%s: Back stands still, %d of %d" % [name_, i, steps])
+				check(menu.find_button(place.get_center()) == menu._back, "%s: and nothing covers it" % name_)
+			check(get_viewport().get_visible_rect().encloses(place) and place.size.x >= 200.0 and place.size.y >= 84.0, "%s: Back is on the screen and large enough" % name_)
+			check(place.end.y <= menu._scroll.get_global_rect().position.y + 1.0, "%s: above everything that scrolls" % name_)
+			menu.close()
+	get_tree().root.size = before
+	await _close_main()
+	# In the middle of a game: settings lead back to the pause menu, not into the fight, and keep what was changed.
+	var stage: PlayableStage = (load("res://scenes/gameplay/movement_test.tscn") as PackedScene).instantiate()
+	add_child(stage)
+	stage.process_mode = Node.PROCESS_MODE_PAUSABLE
+	await frames(3)
+	stage.pause()
+	var controls: ControlsMenu = stage.pause_menu._controls
+	for finger: int in [0, 1]:
+		controls.open()
+		await frames(20)
+		SettingsManager.set_value(&"music_volume", 0.35)
+		controls._scroll.scroll_vertical = 900
+		await frames(2)
+		var point: Vector2 = controls._back.get_global_rect().get_center()
+		if finger == 1:
+			# The other thumb still rests on the glass.
+			send_touch(0, Vector2(300, 900), true)
+			await frames(2)
+		send_touch(finger, point, true)
+		await frames(3)
+		send_touch(finger, point, false)
+		await frames(3)
+		if finger == 1:
+			send_touch(0, Vector2(300, 900), false)
+			await frames(2)
+		check(not controls.visible and stage.pause_menu.visible and stage.pause_menu._margin.visible, "finger %d: Back leads to the pause menu" % finger)
+		check(get_tree().paused, "finger %d: the game does not go on" % finger)
+		check(is_equal_approx(SettingsManager.get_value(&"music_volume"), 0.35), "finger %d: and the settings are kept" % finger)
+	# The two answers to one question.
+	controls.open()
+	await frames(20)
+	var options: Array[ComicButton] = []
+	for button: Button in controls.content.find_children("*", "Button", true, false):
+		if button.text in ["Analog Joystick", "Left/Right Buttons"]:
+			options.append(button)
+	check(options.size() == 2 and options[0].symbol == &"check" and options[1].symbol == &"ring", "the stick is chosen at first")
+	options[1].pressed.emit()
+	check(stage.touch.uses_arrows and options[1].symbol == &"check" and options[0].symbol == &"ring", "one press changes the controls behind the menu")
+	options[1].pressed.emit()
+	check(stage.touch.uses_arrows, "pressing it again changes nothing")
+	controls._layout_editor.open()
+	await frames(3)
+	check(controls._layout_editor._preview.uses_arrows and controls._layout_editor._preview.get_control(&"move_left") != null, "the layout editor shows them, too")
+	controls._layout_editor._back.pressed.emit()
+	check(not controls._layout_editor.visible and controls.visible, "and leads back to the settings")
+	options[0].pressed.emit()
+	check(not stage.touch.uses_arrows, "and back to the stick")
+	controls.close()
+	stage.pause_menu.close()
+	SettingsManager.reset_values()
+	stage.queue_free()
+	await frames(2)
 
 
 func _test_results() -> void:

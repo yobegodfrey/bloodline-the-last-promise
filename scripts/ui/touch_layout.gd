@@ -7,11 +7,15 @@ extends RefCounted
 ## to the nearest corner on every screen shape.
 
 const STICK: StringName = &"stick"
+## The two buttons that can take the place of the stick.
+const ARROWS: Array[StringName] = [&"move_left", &"move_right"]
 const TOP: Vector2 = Vector2(1, 0)
 const BOTTOM: Vector2 = Vector2(1, 1)
 ## Action -> label, corner, way from the corner, radius. The first ones keep their place when there is too little room.
 const CONTROLS: Dictionary = {
 	STICK: ["Stick", Vector2(0, 1), Vector2(240, -230), 130.0],
+	&"move_left": ["Left", Vector2(0, 1), Vector2(142, -190), 98.0],
+	&"move_right": ["Right", Vector2(0, 1), Vector2(380, -190), 98.0],
 	&"jump": ["Jump", BOTTOM, Vector2(-130, -130), 80.0],
 	&"attack_light": ["Light", BOTTOM, Vector2(-320, -120), 86.0],
 	&"attack_heavy": ["Heavy", BOTTOM, Vector2(-475, -290), 78.0],
@@ -36,18 +40,28 @@ const SHRINK: float = 0.93
 const SMALLEST: float = 0.3
 
 
+## The controls on the screen: everything, with either the stick or the two arrows.
+static func get_actions(uses_arrows: bool) -> Array[StringName]:
+	var result: Array[StringName] = []
+	for action: StringName in CONTROLS:
+		if not (action == STICK if uses_arrows else action in ARROWS):
+			result.append(action)
+	return result
+
+
 ## Returns {"fit": float, action: [centre, radius], ...}. When everything cannot fit, all of it shrinks together.
-static func solve(custom: Dictionary, area: Rect2, fit: float) -> Dictionary:
+static func solve(custom: Dictionary, area: Rect2, fit: float, uses_arrows: bool = false) -> Dictionary:
+	var actions: Array[StringName] = get_actions(uses_arrows)
 	while true:
 		var placed: Dictionary = {"fit": fit}
-		for action: StringName in CONTROLS:
+		for action: StringName in actions:
 			var entry: Dictionary = get_entry(custom, action)
 			var radius: float = CONTROLS[action][3] * entry.size * fit
 			var point: Vector2 = find_free(placed, action, get_corner(area, entry.corner) + entry.at * fit, radius, area)
 			if not point.is_finite():
 				break
 			placed[action] = [point, radius]
-		if placed.size() > CONTROLS.size() or fit < SMALLEST:
+		if placed.size() > actions.size() or fit < SMALLEST:
 			return placed
 		fit *= SHRINK
 	return {}

@@ -7,6 +7,8 @@ signal defeated(enemy: Enemy)
 signal sounded(sound: StringName)
 ## A short word for everyone to read. True when it means danger.
 signal called_out(word: String, is_threat: bool)
+## The blow that killed him took something off. See Dismemberment.
+signal severed(cut: StringName, hit: HitData)
 
 enum State {
 	PATROL, ALERT, ENGAGE, WINDUP, STRIKE, RECOVER, BLOCK, DODGE, STAGGER, KNOCKDOWN, GETUP, DEAD, SCRIPTED,
@@ -31,6 +33,8 @@ const STAGGER_TIME: float = 0.5
 const DOWN_TIME: float = 1.05
 const GETUP_TIME: float = 0.35
 const DEAD_TIME: float = 1.9
+## Added when he was cut, so there is time to fall apart.
+const CUT_TIME: float = 1.0
 ## Launched bodies fall slowly, but not for ever: after this time nothing holds them up.
 const LAUNCH_GRAVITY: float = 0.52
 const LONGEST_JUGGLE: float = 2.6
@@ -80,6 +84,10 @@ var wall: Ledge
 var executioner: PlayerExecuteState
 ## The blow that felled him, which decides how he falls.
 var last_hit: HitData
+## What it took off, or empty.
+var cut: StringName = &""
+## Whether he was lying down when it came.
+var died_lying: bool = false
 var shield_left: float = 0.0
 var shield_full: float = 0.0
 ## Clothing from Cast.OUTFITS, set by the encounter.
@@ -224,6 +232,11 @@ func vault(to_x: float) -> void:
 	velocity = Vector2((to_x - position.x) / (2.0 * _vertical_speed / GRAVITY), 0.0)
 	is_vaulting = true
 	sounded.emit(&"swing_enemy")
+
+
+## Seconds the body stays.
+func get_dead_time() -> float:
+	return DEAD_TIME + (CUT_TIME if cut != &"" else 0.0)
 
 
 ## Taken hold of by a finisher.
@@ -378,7 +391,7 @@ func _update_state(delta: float) -> void:
 			if time >= LONGEST_EXECUTION:
 				release()
 		State.DEAD:
-			if time >= DEAD_TIME:
+			if time >= get_dead_time():
 				queue_free()
 
 
@@ -628,7 +641,26 @@ func _on_died(hit: HitData) -> void:
 	attack.cancel()
 	executioner = null
 	var was_down: bool = is_down()
+	died_lying = was_down
+	cut = Dismemberment.choose(self, hit)
 	velocity = hit.knockback
 	_vertical_speed = 0.0 if was_down or hit.is_execution and absf(hit.knockback.x) < 200.0 else LAUNCH * (1.35 if hit.weapon in [&"axe", &"shotgun"] or hit.kind == HitData.Kind.EXPLOSIVE else 0.6)
+	if cut != &"" and not was_down:
+		_yield_to_cut(hit)
 	change_state(State.DEAD)
+	if cut != &"":
+		severed.emit(cut, hit)
 	defeated.emit(self)
+
+
+## A clean cut hardly moves him. The axe drags him along, and off his feet if it was only an arm that gave way.
+func _yield_to_cut(hit: HitData) -> void:
+	if hit.weapon == &"katana":
+		velocity *= 0.15
+		_vertical_speed = 0.0
+	elif cut in [&"arm", &"forearm"] and not hit.is_execution:
+		velocity *= 0.8
+		_vertical_speed = LAUNCH * 0.75
+	else:
+		velocity *= 0.4
+		_vertical_speed = 0.0
