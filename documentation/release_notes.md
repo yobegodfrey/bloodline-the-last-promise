@@ -1,5 +1,11 @@
 # Release notes
 
+## 0.14.1, 30 December 2026
+
+- Hands have a grip of their own for each direction. Facing left, only fingers wrap around the weapon, and no thumb is seen. Facing right, the thumb lies against the weapon and only fingertips curl round it.
+- This holds for every gun, blade, club and grenade, for both hands, for Mabullet and for his enemies, also while loading and rolling.
+- Mabullet's bracelet is seen again when he faces right.
+
 ## 0.14.0, 30 December 2026
 
 - New hands for everybody: back, palm, thumb and jointed fingers that close around what is held. Hilts, pistol grips, handguards, front grips and grenades each have their own way of being held; empty hands are fists, hang open, or spread under a load.

@@ -390,6 +390,19 @@ There the bot gave up in the first section. With the same random numbers 0.12.0 
 touch change is not the cause: only the luck of the run had shifted. Over seven other seeds the bot needed 2 to 8 retries in 0.12.0, and 1 to 14 in 0.12.1, giving up in one.
 The yard wall of Level 10 is therefore a gamble on Hard. The test now allows the bot a second try on Hard. Retries in this run: Easy 0, Medium 6 in 36 runs, Hard 43.
 
+## Grips for each direction (0.14.1), 30 December 2026
+
+| Rule | Result |
+|---|---|
+| No grip for the left has a thumb; every grip for the right has one (a pistol's second hand stays behind the first), and its fingers are tips no longer than 4.5 units | Pass |
+| Every weapon is held differently on either side, and left is not right turned round | Pass |
+| While moving and striking with each blade, the hand of the side he faces is the one shown | Pass |
+
+**Checked by eye in the running game, close up, facing left and right:** pistol, rifle and shotgun firing and loading; katana, axe and knives standing, walking, running, jumping, landing, parrying and striking; rolls with the katana; a rifleman on both sides and a gunman facing right.
+All eight guns and eight other weapons in still pictures from both sides. On the Android emulator: pistol and rifle fired by touch both ways, no script errors. Not tried on a real phone.
+
+**Full run:** 84 suites, 22,447 checks, none failed. In the first run Windows did not start the program for `level_09_hard`; it passed when run again.
+
 ## Hands and firearms (0.14.0), 30 December 2026
 
 New suite `suite_grips`:

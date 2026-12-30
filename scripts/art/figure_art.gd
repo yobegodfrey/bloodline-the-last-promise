@@ -43,11 +43,14 @@ const BOOT: Array[Vector2] = [
 ##   held                something small in the far hand, such as a magazine
 ##   over                fingers of the far hand to draw in front of the weapon, when it does more than hold it
 ##   has_plate           armour on the chest
+##   is_mirrored         the node that draws him is turned round, which cannot be seen from `base`
 ##   near, far           how empty hands are held: fist, open or splayed
 static func draw(
 	canvas: InkBatch, base: Transform2D, look: FigureLook, pose: PackedFloat32Array, weapon: StringName = &"",
 	flash: float = 0.0, mood: StringName = &"determined", off_weapon: StringName = &"", off_angle: float = NAN, detail: Dictionary = {}
 ) -> void:
+	# Hands look different from the left and from the right: see HandArt.
+	var is_left: bool = (base.determinant() < 0.0) != bool(detail.get("is_mirrored", false))
 	# Few steps of brightness, so stored parts can be reused.
 	flash = snappedf(flash, 0.125)
 	base = base * Transform2D(pose[Pose.ROOT], Vector2(0.0, pose[Pose.ROOT_Y]))
@@ -66,12 +69,14 @@ static func draw(
 	var held: StringName = off_weapon
 	var held_angle: float = pose[Pose.WEAPON] if is_nan(off_angle) else off_angle
 	if held != &"":
+		if not is_left:
+			HandArt.draw_hand(canvas, base, look, far_hand, _get_forearm(pose, true), true, flash)
 		WeaponArt.draw(canvas, base * Transform2D(held_angle, far_hand), held)
 	var small: StringName = detail.get("held", &"")
 	var far_hold: StringName = WeaponGrip.get_grip(held).hold if held != &"" else detail.get("far", &"")
 	if is_helping or small != &"":
 		far_hold = &"palm"
-	_arm(canvas, base, look, far, pose[Pose.ARM_B], pose[Pose.ELBOW_B], true, flash, far_hold if far_hold != &"" else _rest(far_hand, hip), held_angle)
+	_arm(canvas, base, look, far, pose[Pose.ARM_B], pose[Pose.ELBOW_B], true, flash, far_hold if far_hold != &"" else _rest(far_hand, hip), held_angle, is_left)
 	# Cloth trails behind whichever leg is further back.
 	var sway: float = clampf(minf(pose[Pose.LEG_B], pose[Pose.LEG_F]) * 0.75 - pose[Pose.LEAN] * 0.35, -1.3, 0.3)
 	if look.tails > 0.0:
@@ -96,16 +101,23 @@ static func draw(
 	if small != &"":
 		# Held in front of the body, under the gun.
 		WeaponArt.draw(canvas, base * Transform2D(pose[Pose.WEAPON], far_hand), small)
-		HandArt.draw_support(canvas, base, look, far_hand, &"upright", pose[Pose.WEAPON], flash)
+		HandArt.draw(canvas, base, look, far_hand, 0.0, &"upright", pose[Pose.WEAPON], true, is_left, flash)
 	if grip.hold != &"":
+		if not is_left:
+			HandArt.draw_hand(canvas, base, look, near_hand, _get_forearm(pose, false), false, flash)
 		WeaponArt.draw(canvas, base * Transform2D(pose[Pose.WEAPON], near_hand), weapon, action, detail.get("is_loaded", true))
 	var near_hold: StringName = grip.hold if grip.hold != &"" else detail.get("near", _rest(near_hand, hip))
-	_arm(canvas, base, look, near, pose[Pose.ARM_F], pose[Pose.ELBOW_F], false, flash, near_hold, pose[Pose.WEAPON])
+	_arm(canvas, base, look, near, pose[Pose.ARM_F], pose[Pose.ELBOW_F], false, flash, near_hold, pose[Pose.WEAPON], is_left)
 	if detail.get("over", &"") != &"":
-		HandArt.draw_support(canvas, base, look, far_hand, detail.over, pose[Pose.WEAPON], flash)
+		HandArt.draw(canvas, base, look, far_hand, 0.0, detail.over, pose[Pose.WEAPON], true, is_left, flash)
 	elif is_helping:
-		HandArt.draw_support(canvas, base, look, far_hand, grip.over, pose[Pose.WEAPON], flash)
+		HandArt.draw(canvas, base, look, far_hand, 0.0, grip.over, pose[Pose.WEAPON], true, is_left, flash)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## The angle of a forearm on the screen.
+static func _get_forearm(pose: PackedFloat32Array, is_far: bool) -> float:
+	return PI * 0.5 - (pose[Pose.ARM_B] + pose[Pose.ELBOW_B] if is_far else pose[Pose.ARM_F] + pose[Pose.ELBOW_F])
 
 
 ## Draws a head of radius 1 around the origin in `place`, turned three quarters to the right.
@@ -226,7 +238,7 @@ static func _leg(canvas: InkBatch, base: Transform2D, look: FigureLook, hip: Vec
 
 static func _arm(
 	canvas: InkBatch, base: Transform2D, look: FigureLook, shoulder: Vector2, angle: float, bend: float, is_far: bool, flash: float,
-	hold: StringName, turn: float
+	hold: StringName, turn: float, is_left: bool
 ) -> void:
 	var elbow: Vector2 = shoulder + _down(angle) * UPPER_ARM
 	var hand: Vector2 = elbow + _down(angle + bend) * FOREARM
@@ -235,8 +247,13 @@ static func _arm(
 	var upper: String = side + ("_up" if elbow.y < shoulder.y else "")
 	var lower: String = side + ("_up" if hand.y < elbow.y else "")
 	_part(canvas, base * Transform2D((elbow - shoulder).angle(), shoulder), look, StringName("arm_" + upper), flash, func() -> void: _upper_arm(canvas, look, is_far, elbow.y < shoulder.y, flash))
-	_part(canvas, base * Transform2D((hand - elbow).angle(), elbow), look, StringName("forearm_" + lower), flash, func() -> void: _forearm(canvas, look, is_far, hand.y < elbow.y, flash))
-	HandArt.draw(canvas, base, look, hand, (hand - elbow).angle(), hold, turn, is_far, flash)
+	# A hand behind the weapon leaves the grip free, so the sleeve or skin ends at the wrist.
+	var is_behind: bool = not is_left and not hold in HandArt.EMPTY and hold != &"palm"
+	_part(canvas, base * Transform2D((hand - elbow).angle(), elbow), look, StringName(("wrist_" if is_behind else "forearm_") + lower), flash, func() -> void: _forearm(canvas, look, is_far, hand.y < elbow.y, is_behind, flash))
+	if not is_behind:
+		HandArt.draw_hand(canvas, base, look, hand, (hand - elbow).angle(), is_far, flash)
+	if hold != &"palm":
+		HandArt.draw(canvas, base, look, hand, (hand - elbow).angle(), hold, turn, is_far, is_left, flash)
 
 
 static func _tone(color: Color, is_far: bool, flash: float) -> Color:
@@ -291,8 +308,10 @@ static func _upper_arm(canvas: InkBatch, look: FigureLook, is_far: bool, is_rais
 			stroke(canvas, at * Vector2(1, b), at * Vector2(1, b) + Vector2(11, 0), 7.0, lit(Color(0.85, 0.86, 0.9), flash))
 
 
-static func _forearm(canvas: InkBatch, look: FigureLook, is_far: bool, is_raised: bool, flash: float) -> void:
+static func _forearm(canvas: InkBatch, look: FigureLook, is_far: bool, is_raised: bool, is_short: bool, flash: float) -> void:
 	var b: float = look.bulk
+	if is_short:
+		canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2(0.8, 1.0))
 	var is_bare: bool = look.bare_arms or look.rolled
 	var dark: Vector2 = Vector2(0, (-9.0 if is_raised else 9.0) * b)
 	solid(canvas, scaled(FOREARM_SHAPE, b), _tone(look.skin if is_bare else look.top, is_far, flash), dark)
@@ -312,6 +331,7 @@ static func _forearm(canvas: InkBatch, look: FigureLook, is_far: bool, is_raised
 	if look.bracelet and is_far == false:
 		canvas.draw_line(Vector2(FOREARM - 6, -9 * b), Vector2(FOREARM - 6, 9 * b), InkArt.INK, 8.0)
 		canvas.draw_line(Vector2(FOREARM - 6, -8 * b), Vector2(FOREARM - 6, 8 * b), lit(look.accent, flash), 5.0)
+	canvas.draw_set_transform(Vector2.ZERO)
 
 
 static func _tattoo(canvas: InkBatch, length: float, half: float) -> void:

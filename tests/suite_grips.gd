@@ -19,6 +19,7 @@ func run() -> void:
 	_test_data()
 	_test_silhouettes()
 	_test_reach()
+	_test_sides()
 	_test_loading()
 	for side: int in [1, -1]:
 		for id: StringName in OWN:
@@ -75,6 +76,29 @@ func _get_cells(id: StringName) -> Dictionary:
 				if Geometry2D.point_is_inside_triangle(Vector2(x, y) * CELL, corners[0], corners[1], corners[2]):
 					cells[Vector2i(x, y)] = true
 	return cells
+
+
+## Facing left no thumb is ever seen. Facing right there is a thumb, and of the fingers only the tips.
+func _test_sides() -> void:
+	for hold: StringName in HandArt.LEFT:
+		check(not HandArt.LEFT[hold].has("thumb") and HandArt.LEFT[hold].fingers.size() >= 3, "%s, left: fingers and no thumb" % hold)
+		var right: Dictionary = HandArt.RIGHT[hold]
+		check(right.has("thumb") or hold == &"aid", "%s, right: a thumb" % hold)
+		for finger: Array in right.fingers:
+			check(finger.size() == 2 and (finger[0] as Vector2).distance_to(finger[1]) <= 4.5, "%s, right: only the tip of a finger" % hold)
+	for id: StringName in WeaponGrip.GRIPS:
+		var grip: Dictionary = WeaponGrip.get_grip(id)
+		check(HandArt.get_config(grip.hold, true) != HandArt.get_config(grip.hold, false) and HandArt.RIGHT[grip.hold].has("thumb"), "%s: held differently on either side, with a thumb on the right" % id)
+		check(not grip.has("over") or HandArt.LEFT.has(grip.over) and HandArt.RIGHT.has(grip.over), "%s: the other hand as well" % id)
+		# A figure that is mirrored by its node looks like one that is mirrored while it is drawn.
+		var pose: PackedFloat32Array = Pose.make()
+		var look: FigureLook = Cast.get_look(&"mabullet")
+		var flip: Transform2D = Transform2D(0.0, Vector2(-1, 1), 0.0, Vector2.ZERO)
+		var inks: Array[InkBatch] = [InkBatch.new(), InkBatch.new(), InkBatch.new()]
+		FigureArt.draw(inks[0], flip, look, pose, id)
+		FigureArt.draw(inks[1], Transform2D.IDENTITY, look, pose, id, 0.0, &"determined", &"", NAN, {"is_mirrored": true})
+		FigureArt.draw(inks[2], Transform2D.IDENTITY, look, pose, id)
+		check(inks[0]._colors == inks[1]._colors and inks[0]._colors != inks[2]._colors, "%s: left is not right turned round" % id)
 
 
 ## Aimed at any angle a shot can take, both hands are on the gun and the barrel is on the line.
@@ -174,17 +198,20 @@ func _test_blade(id: StringName, side: int) -> void:
 	await frames(30)
 	var held: Dictionary = {}
 	var broken: int = 0
+	var turned: int = 0
 	for action: Array in [[KEY_D if side > 0 else KEY_A, 20], [KEY_SPACE, 40], [KEY_J, 24], [KEY_J, 24], [KEY_K, 40], [KEY_L, 40]]:
 		send_key(action[0], true)
 		for i: int in action[1]:
 			await frames(1)
 			held[player.visual._get_shown()] = true
+			turned += int(player.visual._detail.get("is_mirrored", false) != (player.visual.scale.x < 0.0))
 			for joint: float in player.visual._pose:
 				broken += int(not is_finite(joint))
 			if i == 5 and action[0] != KEY_D and action[0] != KEY_A:
 				send_key(action[0], false)
 		send_key(action[0], false)
 	check(held.keys() == [id], "%s, side %d: it stays in his hand through everything, %s" % [id, side, held.keys()])
+	check(turned <= 2, "%s, side %d: the hand of this side is shown, %d wrong" % [id, side, turned])
 	check(broken == 0, "%s, side %d: and no joint breaks" % [id, side])
 
 

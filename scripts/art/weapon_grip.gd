@@ -22,14 +22,14 @@ const GRIPS: Dictionary = {
 	&"twin_sticks": {"hold": &"bar"}, &"baton": {"hold": &"bar"}, &"cane": {"hold": &"bar"}, &"chain": {"hold": &"bar"},
 	&"charge": {"hold": &"ball"},
 	&"pistol": {
-		"hold": &"pistol", "support": Vector2(4, 5), "over": &"pistol", "muzzle": Vector2(51, -20), "eject": Vector2(17, -26), "well": Vector2(-7, 18), "rack": Vector2(37, -21),
+		"hold": &"pistol", "support": Vector2(4, 5), "over": &"aid", "muzzle": Vector2(51, -20), "eject": Vector2(17, -26), "well": Vector2(-7, 18), "rack": Vector2(37, -21),
 		"line": 187.0, "out": 52.0, "push": 9.0, "climb": 0.34, "stow": &"hip",
 	},
 	&"revolver": {
-		"hold": &"pistol", "support": Vector2(4, 5), "over": &"pistol", "muzzle": Vector2(69, -20), "line": 187.0, "out": 50.0, "push": 8.0, "climb": 0.5, "stow": &"hip",
+		"hold": &"pistol", "support": Vector2(4, 5), "over": &"aid", "muzzle": Vector2(69, -20), "line": 187.0, "out": 50.0, "push": 8.0, "climb": 0.5, "stow": &"hip",
 	},
 	&"hand_cannon": {
-		"hold": &"pistol", "support": Vector2(4, 5), "over": &"pistol", "muzzle": Vector2(70, -22), "eject": Vector2(18, -30), "line": 187.0, "out": 50.0, "push": 12.0, "climb": 0.5, "stow": &"hip",
+		"hold": &"pistol", "support": Vector2(4, 5), "over": &"aid", "muzzle": Vector2(70, -22), "eject": Vector2(18, -30), "line": 187.0, "out": 50.0, "push": 12.0, "climb": 0.5, "stow": &"hip",
 	},
 	&"smg": {
 		"hold": &"pistol", "support": Vector2(33, 3), "over": &"upright", "steady": true, "muzzle": Vector2(78, -16), "eject": Vector2(8, -22), "line": 180.0, "out": 30.0, "push": 5.0, "climb": 0.1, "stow": &"hip",

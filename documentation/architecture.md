@@ -181,6 +181,7 @@ A new enemy type or boss normally needs only a new resource, not code.
 `WeaponGrip` is the only place that knows where a weapon is held, where the other hand goes, and where barrel, ejection port and magazine well are. Everything else reads it:
 
 - `WeaponArt` and `GunArt` draw the weapon with the gripping hand at the origin. `HandArt` draws the hand that fits it, and the fingers of the other hand in front of it.
+- `HandArt.LEFT` and `HandArt.RIGHT` hold the grips for the two directions. Neither is the mirror image of the other: facing left the hand is in front of the weapon without a thumb, facing right it is behind it, with the thumb and fingertips in front. `FigureArt.draw()` reads the direction from its transform; a node that is turned round itself passes `is_mirrored`.
 - `FigureArt.reach()` bends an arm so that its hand lands on a point. `WeaponGrip.attach()` uses it to put the second hand on the weapon. Both visuals call it last, after poses have been blended, so the hand stays there while the body moves.
 - `GunPose` holds the shared poses for carrying, aiming and loading. The barrel is laid on the line of the shot, and `GunPose.get_muzzle()` returns its end for the same line, so flash, bullet and drawing agree.
 - What a shot hits is still decided at `Gun.SHOT_HEIGHT` and `EnemyProjectile.FLIGHT_HEIGHT`. The drawing follows the rules, never the other way round.

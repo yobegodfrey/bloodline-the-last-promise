@@ -1,45 +1,101 @@
 class_name HandArt
 extends RefCounted
-## Draws hands: a back or palm that follows the forearm, and fingers that close around whatever is held.
+## Draws hands. People hold their weapon in the same hand whichever way they face, so the two directions show different
+## sides of it and have configurations of their own, LEFT and RIGHT. Neither is the mirror image of the other:
 ##
-## The near hand is seen from its back, the far one from its palm. Kinds of grip:
-##   fist, open       empty hands
-##   bar              handles, hilts and shafts: four fingers across
-##   pistol           three fingers around a grip and one along the trigger
-##   palm             only the hand; its fingers are drawn later, in front of the weapon
-##   ball             fingers over something round
-##   under, upright   the supporting hand below a barrel, or around a front grip
-##   top              the same hand pulling a slide from above
+##   facing left    the back of the hand is in front of the weapon. Fingers wrap around it. There is no thumb and no palm.
+##   facing right   the hand is behind the weapon. The thumb lies against it on this side, and only fingertips curl round.
+##
+## Figures are drawn facing right and mirrored as a whole, so all points are written for that direction, in the weapon's
+## own space: the grip is at (0, 0), +x runs along the weapon, +y is down.
+##
+##   bar              handles, hilts and shafts. Written for a wrist above the handle, and turned over when it is below
+##   pistol           the slanted grip of a gun, with one finger at the trigger
+##   ball             something round
+##   under, upright   the other hand below a barrel, or around a front grip
+##   aid              the other hand around the first one on a pistol
+##   top              the other hand pulling a slide from above
 
 const INK: float = 1.9
 const THICK: float = 6.4
 
-## The back of the hand, from the wrist toward the knuckles.
+## Every finger and thumb is a line of two or three points, from the hand to the tip. `back` is the back of the hand.
+const LEFT: Dictionary = {
+	&"bar": {
+		"back": [Vector2(-12, -6), Vector2(-8, -9.5), Vector2(6, -9), Vector2(12, -5), Vector2(12.5, 2), Vector2(-12, 3)],
+		"fingers": [[Vector2(-8.6, 0.6), Vector2(-9.8, 6.6)], [Vector2(-2.5, 0.6), Vector2(-3.7, 8.4)], [Vector2(3.6, 0.6), Vector2(2.4, 9)], [Vector2(9.7, 0.6), Vector2(8.5, 8.2)]],
+	},
+	&"pistol": {
+		"back": [Vector2(-12, -6), Vector2(-6, -10.5), Vector2(4, -10), Vector2(6, -3), Vector2(2, 14), Vector2(-9, 13), Vector2(-13, 4)],
+		"fingers": [[Vector2(-3.4, 11.6), Vector2(3.6, 11.4)], [Vector2(-2, 5.8), Vector2(5.6, 5.4)], [Vector2(-0.6, 0), Vector2(7.4, -0.4)], [Vector2(0.6, -5.8), Vector2(8, -6), Vector2(13, -4.4)]],
+	},
+	&"ball": {
+		"back": [Vector2(-9, -7), Vector2(-2, -11), Vector2(6, -9), Vector2(6, 3), Vector2(-4, 8), Vector2(-9, 5)],
+		"fingers": [[Vector2(-1, 5), Vector2(6, 6)], [Vector2(1, 0), Vector2(9, 0.5)], [Vector2(2, -5), Vector2(10, -5.5)], [Vector2(1, -10), Vector2(8.5, -12)]],
+	},
+	&"under": {"fingers": [[Vector2(-10.4, 5.5), Vector2(-8.2, -4)], [Vector2(-4.3, 5.5), Vector2(-2.1, -6)], [Vector2(1.8, 5.5), Vector2(4, -6.6)], [Vector2(7.9, 5.5), Vector2(10.1, -5)]]},
+	&"upright": {"fingers": [[Vector2(7.5, 9.5), Vector2(-5.5, 10.5)], [Vector2(7.5, 3.9), Vector2(-5.5, 4.9)], [Vector2(7.5, -1.7), Vector2(-5.5, -0.7)], [Vector2(7.5, -7.3), Vector2(-5.5, -6.3)]]},
+	&"aid": {"fingers": [[Vector2(6.9, 11), Vector2(-4.1, 11.8)], [Vector2(8.3, 5.2), Vector2(-2.7, 6)], [Vector2(9.8, -0.6), Vector2(-1.2, 0.2)]]},
+	&"top": {"fingers": [[Vector2(-9.8, -9), Vector2(-8.6, 3.4)], [Vector2(-3.7, -9), Vector2(-2.5, 5)], [Vector2(2.4, -9), Vector2(3.6, 5.4)], [Vector2(8.5, -9), Vector2(9.7, 4)]]},
+}
+const RIGHT: Dictionary = {
+	&"bar": {
+		"thumb": [Vector2(-8, -7.5), Vector2(-1, -4.5), Vector2(8.5, -3)],
+		"fingers": [[Vector2(-7.6, 7.4), Vector2(-7.2, 4.6)], [Vector2(-1.6, 8), Vector2(-1.2, 4.6)], [Vector2(4.4, 8), Vector2(4.8, 4.6)], [Vector2(10.4, 7.4), Vector2(10.8, 4.8)]],
+	},
+	&"pistol": {
+		"thumb": [Vector2(-10, -2), Vector2(-5, -8), Vector2(7, -9)],
+		"fingers": [[Vector2(5, 12.2), Vector2(1.6, 12.4)], [Vector2(6.4, 6.4), Vector2(2.8, 6.6)], [Vector2(8, 0.6), Vector2(4.2, 0.8)], [Vector2(15, -4.2), Vector2(12.4, -3.6)]],
+	},
+	&"ball": {
+		"thumb": [Vector2(-7, -3), Vector2(-1, -9), Vector2(6, -11)],
+		"fingers": [[Vector2(10, 5), Vector2(8.6, 2.4)], [Vector2(16, 2), Vector2(13.4, 0.4)], [Vector2(20.6, -3), Vector2(17.4, -3.4)]],
+	},
+	&"under": {
+		"thumb": [Vector2(-11, 5), Vector2(-9, -3), Vector2(-1, -8.5)],
+		"fingers": [[Vector2(-3.4, 6.4), Vector2(-3, 2.6)], [Vector2(2.6, 6.8), Vector2(3, 2.4)], [Vector2(8.6, 6.4), Vector2(9, 2.6)]],
+	},
+	&"upright": {
+		"thumb": [Vector2(-9, 0), Vector2(-5, -7), Vector2(4.5, -8.5)],
+		"fingers": [[Vector2(8, 10), Vector2(4.6, 10.2)], [Vector2(8, 4.4), Vector2(4.6, 4.6)], [Vector2(8, -1.2), Vector2(4.6, -1)]],
+	},
+	# It stays behind the first hand, whose thumb and fingertips are what can be seen.
+	&"aid": {"fingers": []},
+	&"top": {
+		"thumb": [Vector2(-10, -7), Vector2(-7, 0), Vector2(0, 3.5)],
+		"fingers": [[Vector2(-0.6, -9), Vector2(-0.2, -5.4)], [Vector2(5.4, -9), Vector2(5.8, -5.2)], [Vector2(11.4, -8.6), Vector2(11.8, -5.4)]],
+	},
+}
+const EMPTY: Array[StringName] = [&"fist", &"open", &"splayed"]
+
+## The hand itself, from the wrist toward the knuckles.
 const BACK: Array[Vector2] = [
 	Vector2(-9, -6.5), Vector2(-2, -9), Vector2(6, -9.5), Vector2(10.5, -6), Vector2(11, 4), Vector2(7, 9), Vector2(-2, 8.5), Vector2(-9, 6.5),
 ]
 
 
-## `way` is the angle of the forearm and `turn` that of the weapon.
-static func draw(
-	canvas: InkBatch, base: Transform2D, look: FigureLook, at: Vector2, way: float, hold: StringName, turn: float, is_far: bool, flash: float
-) -> void:
+## What a grip looks like from the side that is seen.
+static func get_config(hold: StringName, is_left: bool) -> Dictionary:
+	return (LEFT if is_left else RIGHT).get(hold, {})
+
+
+## The hand without its fingers. It has to be drawn before the weapon for somebody who faces right.
+static func draw_hand(canvas: InkBatch, base: Transform2D, look: FigureLook, at: Vector2, way: float, is_far: bool, flash: float) -> void:
 	var is_up: bool = sin(way) < 0.0
 	_part(canvas, base * Transform2D(way, at), look, [&"back", is_far, is_up], flash, func() -> void: _back(canvas, look, is_far, is_up, flash))
-	match hold:
-		&"palm":
-			pass
-		&"fist", &"open", &"splayed":
-			_part(canvas, base * Transform2D(way, at), look, [hold, is_far, is_up], flash, func() -> void: _empty(canvas, look, hold, is_far, is_up, flash))
-		_:
-			# Fingers close on the side away from the wrist.
-			var side: int = roundi(sin(way - turn) * 1.3)
-			_part(canvas, base * Transform2D(turn, at), look, [hold, is_far, side], flash, func() -> void: _closed(canvas, look, hold, is_far, side, flash))
 
 
-## Fingers of the supporting hand, which show in front of the weapon.
-static func draw_support(canvas: InkBatch, base: Transform2D, look: FigureLook, at: Vector2, over: StringName, turn: float, flash: float) -> void:
-	_part(canvas, base * Transform2D(turn, at), look, [&"over", over], flash, func() -> void: _over(canvas, look, over, flash))
+## Everything in front of the weapon. `way` is the angle of the forearm and `turn` that of the weapon.
+static func draw(
+	canvas: InkBatch, base: Transform2D, look: FigureLook, at: Vector2, way: float, hold: StringName, turn: float, is_far: bool, is_left: bool, flash: float
+) -> void:
+	if hold in EMPTY:
+		var is_up: bool = sin(way) < 0.0
+		_part(canvas, base * Transform2D(way, at), look, [hold, is_far, is_up, is_left], flash, func() -> void: _empty(canvas, look, hold, is_far, is_up, is_left, flash))
+		return
+	# Fingers close on the side away from the wrist.
+	var is_over: bool = hold == &"bar" and sin(way - turn) < -0.4
+	_part(canvas, base * Transform2D(turn, at), look, [hold, is_far, is_left, is_over], flash, func() -> void: _grip(canvas, look, get_config(hold, is_left), is_far, is_over, flash))
 
 
 static func _part(canvas: InkBatch, place: Transform2D, look: FigureLook, part: Array, flash: float, painter: Callable) -> void:
@@ -65,23 +121,41 @@ static func _back(canvas: InkBatch, look: FigureLook, is_far: bool, is_up: bool,
 		canvas.draw_line(Vector2(-7, -7) * s, Vector2(-7, 7) * s, InkArt.INK, 2.2)
 
 
-static func _empty(canvas: InkBatch, look: FigureLook, hold: StringName, is_far: bool, is_up: bool, flash: float) -> void:
+static func _grip(canvas: InkBatch, look: FigureLook, config: Dictionary, is_far: bool, is_over: bool, flash: float) -> void:
+	var s: float = _get_size(look)
+	var place: Transform2D = Transform2D(0.0, Vector2(s, -s if is_over else s), 0.0, Vector2.ZERO)
+	var color: Color = _get_color(look, is_far, flash)
+	var has_thumb: bool = config.has("thumb")
+	# Thumb and fingertips catch the light, so they stand out from the weapon at the size of the game.
+	var dark: Vector2 = Vector2(1.8, 4.4) if has_thumb else Vector2(1.4, 2.0)
+	var has_nails: bool = has_thumb and not FigureLook.has_color(look.gloves)
+	if config.has("back"):
+		FigureArt.solid(canvas, place * PackedVector2Array(config.back), color, Vector2(-1.5, 3.0), INK, 0.3)
+	for line: Array in config.get("fingers", []):
+		_digit(canvas, place * PackedVector2Array(line), THICK * s, color.lightened(0.06) if has_thumb else color, dark, has_nails)
+	if config.has("thumb"):
+		_digit(canvas, place * PackedVector2Array(config.thumb), 7.4 * s, color.lightened(0.13), dark, has_nails)
+
+
+static func _empty(canvas: InkBatch, look: FigureLook, hold: StringName, is_far: bool, is_up: bool, is_left: bool, flash: float) -> void:
 	var s: float = _get_size(look)
 	var color: Color = _get_color(look, is_far, flash)
 	var dark: Vector2 = Vector2(0, -2.2 if is_up else 2.2)
 	if hold == &"fist":
 		# Knuckles in front. From the palm side the fingertips are folded in, with the thumb across them.
+		var is_palm: bool = is_far and not is_left
 		for i: int in 4:
 			var y: float = (3 - i) * 5.0 - 7.4
 			var long: float = [1.0, 2.4, 2.6, 1.6][3 - i]
-			_finger(canvas, Vector2(3.0 if is_far else 7.5, y) * s, Vector2(9.5 + long, y * 0.94) * s, THICK * s, color, dark)
-		if is_far:
+			_finger(canvas, Vector2(3.0 if is_palm else 7.5, y) * s, Vector2(9.5 + long, y * 0.94) * s, THICK * s, color, dark)
+		if is_palm:
 			_finger(canvas, Vector2(-1, -7.5) * s, Vector2(7.5, -1.5) * s, 6.6 * s, color.lightened(0.05), dark)
-		else:
+		elif not is_left:
 			_finger(canvas, Vector2(1, -9) * s, Vector2(9.5, -10) * s, 5.4 * s, color, dark)
 		return
 	var spread: float = 1.7 if hold == &"splayed" else 1.0
-	_finger(canvas, Vector2(-2, -7) * s, Vector2(8.5, -12.5 - 3.0 * (spread - 1.0)) * s, 6.0 * s, color, dark)
+	if not is_left:
+		_finger(canvas, Vector2(-2, -7) * s, Vector2(8.5, -12.5 - 3.0 * (spread - 1.0)) * s, 6.0 * s, color, dark)
 	for i: int in 4:
 		var y: float = (3 - i) * 4.7 - 6.6
 		var middle: Vector2 = Vector2(14, y * lerpf(1.0, spread, 0.5) + 0.6)
@@ -89,66 +163,15 @@ static func _empty(canvas: InkBatch, look: FigureLook, hold: StringName, is_far:
 		_bent(canvas, Vector2(7, y) * s, middle * s, tip * s, 5.8 * s, color, dark)
 
 
-static func _closed(canvas: InkBatch, look: FigureLook, hold: StringName, is_far: bool, side: int, flash: float) -> void:
-	var s: float = _get_size(look)
-	var color: Color = _get_color(look, is_far, flash)
-	var dark: Vector2 = Vector2(0.6, 2.4)
-	match hold:
-		&"pistol":
-			# Along the slanted grip, little finger first.
-			for i: int in 3:
-				var y: float = 11.6 - i * 5.7
-				_finger(canvas, Vector2(-6.5 - y * 0.3, y) * s, Vector2(7.0 - y * 0.28, y - 0.8) * s, THICK * s, color, dark)
-			_bent(canvas, Vector2(-3, -5) * s, Vector2(8, -6) * s, Vector2(14.5, -3.2) * s, 5.6 * s, color, dark)
-			# The web between thumb and finger sits high behind the grip.
-			FigureArt.solid(canvas, _capsule(Vector2(-8.5, -7) * s, Vector2(-6, 7) * s, 8.0 * s), color, Vector2(-2, 2), 0.0, 0.0)
-		&"ball":
-			for i: int in 4:
-				var turn: float = -1.7 + i * 0.62
-				var root: Vector2 = Vector2(7, 0) + Vector2.from_angle(turn - 0.5) * 11.0
-				_bent(canvas, Vector2(2, -6 + i * 3.6) * s, root * s, (Vector2(7, 0) + Vector2.from_angle(turn) * 9.0) * s, 5.8 * s, color, dark)
-		_:
-			# The back of the hand lies over the handle, and the fingers close below it.
-			var up: float = -1.0 if side < 0 else 1.0
-			FigureArt.solid(canvas, Transform2D(0.0, Vector2(s, s * up), 0.0, Vector2.ZERO) * PackedVector2Array([
-				Vector2(-12, -6), Vector2(-8, -9.5), Vector2(6, -9), Vector2(12, -5), Vector2(12.5, 2), Vector2(-12, 3),
-			]), color, Vector2(-1.5, 3.0), INK, 0.3)
-			for i: int in 4:
-				var x: float = -9.2 + i * 6.1
-				var long: float = [6.6, 8.4, 9.0, 8.2][i]
-				_finger(canvas, Vector2(x + 0.6, 0.6 * up) * s, Vector2(x - 0.6, long * up) * s, 6.2 * s, color, Vector2(1.6, 1.8))
-
-
-static func _over(canvas: InkBatch, look: FigureLook, over: StringName, flash: float) -> void:
-	var s: float = _get_size(look)
-	var color: Color = _get_color(look, true, flash).lightened(0.05)
-	var dark: Vector2 = Vector2(1.4, 1.8)
-	match over:
-		&"pistol":
-			# Around the fingers that are already there.
-			for i: int in 3:
-				var y: float = 10.4 - i * 5.8
-				_finger(canvas, Vector2(9.5 - y * 0.25, y + 0.6) * s, Vector2(-1.5 - y * 0.25, y + 1.4) * s, 6.0 * s, color, dark)
-		&"top":
-			for i: int in 4:
-				var x: float = -9.2 + i * 6.1
-				_finger(canvas, Vector2(x - 0.6, -9.0) * s, Vector2(x + 0.6, [3.4, 5.0, 5.4, 4.0][i]) * s, THICK * s, color, dark)
-		&"upright":
-			for i: int in 4:
-				var y: float = 9.5 - i * 5.6
-				_finger(canvas, Vector2(7.5, y) * s, Vector2(-5.5, y + 1.0) * s, 5.8 * s, color, dark)
-		&"under":
-			for i: int in 4:
-				var x: float = -9.4 + i * 6.1
-				var high: float = [-6.0, -8.2, -8.8, -7.2][i]
-				_finger(canvas, Vector2(x - 1.0, 5.5) * s, Vector2(x + 1.2, high) * s, THICK * s, color, dark)
-				# Nails.
-				if not FigureLook.has_color(look.gloves):
-					canvas.draw_line(Vector2(x + 1.1, high + 0.6) * s, Vector2(x + 1.3, high - 1.4) * s, color.lerp(Color(1.0, 0.9, 0.8), 0.45), 2.6 * s)
-		_:
-			for i: int in 4:
-				var x: float = -9.2 + i * 6.1
-				_finger(canvas, Vector2(x - 0.6, 7.6) * s, Vector2(x + 0.8, [-0.6, -2.0, -2.6, -1.4][i]) * s, THICK * s, color, dark)
+## One finger or thumb along a line, with a nail at its end when the tip is turned this way.
+static func _digit(canvas: InkBatch, line: PackedVector2Array, width: float, color: Color, dark: Vector2, has_nail: bool) -> void:
+	if line.size() > 2:
+		_bent(canvas, line[0], line[1], line[2], width, color, dark)
+	else:
+		_finger(canvas, line[0], line[1], width, color, dark)
+	if has_nail:
+		var way: Vector2 = (line[-1] - line[-2]).normalized()
+		canvas.draw_line(line[-1] - way * width * 0.05, line[-1] + way * width * 0.3, color.lerp(Color(1.0, 0.9, 0.8), 0.5), width * 0.42)
 
 
 static func _finger(canvas: InkBatch, from: Vector2, to: Vector2, width: float, color: Color, dark: Vector2) -> void:

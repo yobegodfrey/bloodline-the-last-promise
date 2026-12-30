@@ -1,4 +1,4 @@
-# Known issues, version 0.14.0
+# Known issues, version 0.14.1
 
 No critical or high-severity bug is known. These are limits and open questions.
 

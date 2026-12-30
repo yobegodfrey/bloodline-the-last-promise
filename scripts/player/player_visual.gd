@@ -454,6 +454,7 @@ func _paint() -> void:
 		_detail.merge({"near": &"splayed", "far": &"splayed"})
 	elif animation == &"run":
 		_detail.far = &"fist"
+	_detail.is_mirrored = global_transform.determinant() < 0.0
 	FigureArt.draw(ink, place, _look, pose, weapon, _flash, face, off_hand, off_angle, _detail)
 	_draw_litter()
 
