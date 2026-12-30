@@ -26,12 +26,13 @@ const PRACTICE: Array[EnemyData] = [
 	preload("res://resources/enemies/ringleader.tres"),
 ]
 
-var _result: Label
+var _result: ComicCaption
 var _difficulty: Button
 
 
 func show_result(text: String) -> void:
 	_result.text = text
+	_result.visible = not text.is_empty()
 	open()
 
 
@@ -39,16 +40,25 @@ func _title() -> String:
 	return "Enemies and boss"
 
 
+func _get_scene() -> Dictionary:
+	return {
+		"actor": &"mabullet", "size": 180.0, "at": Vector2(0.46, 0.6), "bubble": "Who is first?", "voice": &"voice_mabullet",
+		"top": Color(0.2, 0.08, 0.14), "bottom": Color(0.8, 0.28, 0.2), "skyline": ["#3c1422", 0.5, "#ffb070"],
+	}
+
+
 func _build() -> void:
-	_result = Label.new()
-	_result.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	content.add_child(_result)
+	_result = add_caption()
+	_result.hide()
 	_difficulty = add_button("", _cycle_difficulty)
 	_refresh()
+	var fights: GridContainer = add_grid(2)
 	for encounter: EncounterData in ENCOUNTERS:
-		add_button(encounter.title, func() -> void: chosen.emit(encounter))
+		add_button(encounter.title, func() -> void: chosen.emit(encounter), fights)
+	add_heading("One at a time")
+	var grid: GridContainer = add_grid(4)
 	for enemy: EnemyData in PRACTICE:
-		add_button("Practice: %s" % enemy.display_name, func() -> void: chosen.emit(EncounterData.create_single(enemy)))
+		add_card(enemy.display_name, func() -> void: chosen.emit(EncounterData.create_single(enemy)), CardArt.head(enemy.id, &"angry", Cast.get_look(enemy.id).accent.darkened(0.25)), 230.0, grid)
 	add_button("Quit to menu", left.emit)
 
 
@@ -58,7 +68,7 @@ func _cycle_difficulty() -> void:
 
 
 func _refresh() -> void:
-	_difficulty.text = "Difficulty: %s" % GameSession.difficulty.display_name
+	_difficulty.text = "Difficulty:  %s" % GameSession.difficulty.display_name
 
 
 func _cancel() -> void:

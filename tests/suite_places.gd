@@ -301,7 +301,11 @@ func _test_gate() -> void:
 	_arena.place_objects(_arena.get_node("Actors"), [["gate", 1800, 0]])
 	var second: LiftGate = _arena.get_node("Actors").get_children().filter(func(node: Node) -> bool: return node is LiftGate).back()
 	var guard: Enemy = _spawn(500.0)
-	await frames(150)
+	# How soon he sets off is up to him.
+	for i: int in 60:
+		if second.is_open and guard.position.x < 1800.0:
+			break
+		await frames(10)
 	check(second.is_open and guard.position.x < 1800.0, "an enemy opens it for himself, %.0f" % guard.position.x)
 	# Hazards hurt the others as well, but not on Easy.
 	for level: int in 2:

@@ -13,6 +13,10 @@ func _title() -> String:
 	return "Credits"
 
 
+func _get_scene() -> Dictionary:
+	return {"doodle": "family", "bubble": "Thank you\nfor playing.", "top": Color(0.2, 0.14, 0.32), "bottom": Color(0.9, 0.5, 0.36), "edge": ComicButton.GOLD, "at": Vector2(0.45, 0.5)}
+
+
 func _build() -> void:
 	_add_paragraph("BLOODLINE: THE LAST PROMISE\nAn original game. All characters, places and organisations are invented.")
 	_add_paragraph("Art, music and sound effects were generated for this game by its own code, written with Claude, an AI model by Anthropic.")

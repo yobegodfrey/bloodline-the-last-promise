@@ -390,6 +390,34 @@ There the bot gave up in the first section. With the same random numbers 0.12.0 
 touch change is not the cause: only the luck of the run had shifted. Over seven other seeds the bot needed 2 to 8 retries in 0.12.0, and 1 to 14 in 0.12.1, giving up in one.
 The yard wall of Level 10 is therefore a gamble on Hard. The test now allows the bot a second try on Hard. Retries in this run: Easy 0, Medium 6 in 36 runs, Hard 43.
 
+## Comic menus (0.13.0), 30 December 2026
+
+New suite `suite_menus`:
+
+| Rule | Result |
+|---|---|
+| Every letter, digit and sign can be drawn with its outline; words shrink to fit | Pass |
+| A button lights up, goes down, answers the press, and costs nothing at rest | Pass |
+| A page has the focus and reacts while the colours still sweep; hasty opening and closing leaves nothing half open; a sweep outlives a menu that is gone | Pass |
+| With reduced effects nothing sweeps or pops | Pass |
+| Eight pages on five screen shapes: every button is on the screen, at least 84 high and 200 wide; the cover never scrolls | Pass |
+| Results: goals, stars one by one, "Next level" at once; the page of a defeat | Pass |
+| Opening a page again and again leaves nothing behind in memory | Pass |
+
+The older suites still check every control of every menu by pad, Back, focus, Continue, New game with its warning, difficulty, level selection, upgrades, settings, pause and resume.
+Pages with columns are now walked with all four arrows.
+
+**Found on the way:** a sweep that ended after its menu was gone caused an error, and very quick opening and closing hid the cover. Both were fixed before release.
+
+**Cost on the PC:** 1.4 ms per frame for the cover, up to 45 draw calls and 70 MB of video memory. Opening the largest page took 28 ms in one frame at first and about 10 ms after the pictures were
+drawn one by one.
+
+**On the Android emulator:** cover, new game, level selection, weapons, practice, settings, Continue, pause, weapons from the pause, a slider moved by touch and saved, the Back key, resume. The emulator was slow that day:
+10 frames per second with an empty screen, 8 to 10 in Level 1, 15 to 17 in the menus. The menus are therefore lighter than the game, but the true rate on a phone is unknown.
+
+**Full run:** 83 suites, 22,083 checks. One failed: the enemy who raises a shutter had not walked through yet. It fails about once in six runs in 0.12.1 as well, because he
+sometimes sets off late; the test now waits for him and passed six times in a row. The last changes after the snapshot touched only the main menu and were checked with the menu suites.
+
 ## Bug tracker
 
 

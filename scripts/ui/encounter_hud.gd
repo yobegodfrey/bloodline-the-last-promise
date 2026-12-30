@@ -16,6 +16,8 @@ var _title_left: float = 0.0
 var _title_total: float = 1.0
 ## Who is being introduced, or empty.
 var _portrait: StringName = &""
+## Set while the page of a defeat is shown.
+var _headline: String = ""
 
 
 func _ready() -> void:
@@ -30,6 +32,13 @@ func show_title(title: String, subtitle: String = "", seconds: float = 2.0) -> v
 	_title_left = seconds
 	_title_total = maxf(seconds, 0.1)
 	_portrait = &""
+	_headline = ""
+
+
+## He is down, or something went wrong. The page tears, and somebody calls him back.
+func show_defeat(headline: String, line: String, seconds: float) -> void:
+	show_title("", line, seconds)
+	_headline = headline
 
 
 func _process(delta: float) -> void:
@@ -70,6 +79,9 @@ func _draw_title(safe: Rect2) -> void:
 	var age: float = _title_total - _title_left
 	var slide: float = ease(clampf(age * 4.0, 0.0, 1.0), 0.25) * minf(_title_left * 5.0, 1.0)
 	var centre: float = safe.get_center().x
+	if _headline != "":
+		_draw_defeat(safe, age)
+		return
 	if _title.is_empty():
 		_centred(Vector2(centre, 432), _subtitle, 40, Color(1, 1, 1, slide))
 		return
@@ -124,3 +136,39 @@ func _draw_arrows(safe: Rect2) -> void:
 func _centred(at: Vector2, text: String, font_size: int, color: Color) -> void:
 	ink.draw_string_outline(ThemeDB.fallback_font, at - Vector2(600, 0), text, HORIZONTAL_ALIGNMENT_CENTER, 1200, font_size, 10, Color(0, 0, 0, color.a))
 	ink.draw_string(ThemeDB.fallback_font, at - Vector2(600, 0), text, HORIZONTAL_ALIGNMENT_CENTER, 1200, font_size, color)
+
+
+## Three panels: his face on the ground, the word, and Nia.
+func _draw_defeat(safe: Rect2, age: float) -> void:
+	var fade: float = clampf(age * 3.0, 0.0, 1.0)
+	ink.draw_rect(Rect2(Vector2.ZERO, size), Color(0.16, 0.02, 0.05, 0.62 * fade))
+	var centre: Vector2 = Vector2(safe.get_center().x, size.y * 0.5 - 20.0)
+	var wide: float = minf(safe.size.x * 0.3, 620.0)
+	for i: int in 2:
+		var share: float = ease(clampf((age - 0.08 - i * 0.5) / 0.2, 0.0, 1.0), 0.25)
+		if share <= 0.0:
+			continue
+		var way: float = -1.0 if i == 0 else 1.0
+		var box: Rect2 = Rect2(-wide * 0.5, -230, wide, 460)
+		var place: Transform2D = Transform2D(Vector2(1, 0.02 * way), Vector2(-0.12, 1), centre + Vector2(way * (wide * 0.5 + 24.0 + (1.0 - share) * size.x * 0.5), way * 26.0))
+		ink.draw_set_transform_matrix(place)
+		for layer: Array in [[20.0, InkArt.INK], [13.0, ComicButton.PAPER], [5.0, InkArt.INK]]:
+			ink.draw_rect(box.grow(layer[0]), layer[1])
+		var top: Color = Color(0.3, 0.05, 0.1) if i == 0 else Color(0.98, 0.7, 0.28)
+		var foot: Color = Color(0.1, 0.04, 0.1) if i == 0 else Color(0.92, 0.42, 0.3)
+		ink.draw_polygon(PackedVector2Array([box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]), PackedColorArray([top, top, foot, foot]))
+		var mark: int = ink.get_mark()
+		CardArt._rays(ink, Vector2.ZERO, 700.0, Color(1, 1, 1, 0.08), 0.2)
+		var tilt: Transform2D = place * Transform2D(-1.15 if i == 0 else 0.0, Vector2(0, 60 if i == 0 else 10))
+		ComicArt._bust(ink, tilt, &"mabullet" if i == 0 else &"nia", Vector2.ZERO, Vector2(128.0 * -way, 128.0), Blinker.get_shut(&"worried") if i == 0 and age < 1.3 else &"worried")
+		ink.clip_since(mark, place, box)
+	var slam: float = clampf((age - 0.28) / 0.14, 0.0, 1.0)
+	if slam > 0.0:
+		var large: float = 1.0 + (1.0 - slam) * 1.6
+		var tall: float = InkLetters.fit(_headline, 170.0, safe.size.x - 200.0)
+		InkLetters.draw_centred(ink, _headline, Vector2.ZERO, tall, ComicButton.PAPER, 15.0, Vector2(14, 16), ComicButton.RED, Transform2D(-0.05, Vector2(large, large), 0.0, centre + Vector2(0, -270)))
+	if age > 0.75:
+		var font: Font = ComicButton.get_bold()
+		var width: float = font.get_string_size(_subtitle, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x + 90.0
+		InkArt.panel(ink, Rect2(centre.x - width * 0.5, centre.y + 250.0, width, 82.0), Color(1.0, 0.86, 0.45), 12.0, 7.0)
+		ink.draw_string(font, Vector2(centre.x - width * 0.5, centre.y + 306.0), _subtitle, HORIZONTAL_ALIGNMENT_CENTER, width, 40, InkArt.INK)

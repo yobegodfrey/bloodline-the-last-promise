@@ -77,9 +77,9 @@ func _icon_mark(size: Vector2) -> void:
 
 
 func _loading(size: Vector2) -> void:
-	InkArt.text(ink, Vector2(size.x * 0.5, 230), "BLOODLINE", 170, Color(1.0, 0.8, 0.35), 34, 1300.0)
-	ink.draw_line(Vector2(180, 285), Vector2(1020, 262), RED, 14.0)
-	InkArt.text(ink, Vector2(size.x * 0.5, 380), "THE LAST PROMISE", 84, Color(0.97, 0.95, 0.88), 20, 1300.0)
+	InkLetters.draw_centred(ink, "BLOODLINE", Vector2(size.x * 0.5, 170), 190.0, Color(1.0, 0.8, 0.3), 14.0, Vector2(12, 14), ComicButton.RED)
+	ink.draw_line(Vector2(70, 304), Vector2(1130, 286), Color(0.88, 0.14, 0.16), 12.0)
+	InkLetters.draw_centred(ink, "THE LAST PROMISE", Vector2(size.x * 0.5, 390), 84.0, ComicButton.PAPER, 9.0, Vector2(7, 8), ComicButton.RED)
 
 
 func _sheet_mabullet(size: Vector2) -> void:

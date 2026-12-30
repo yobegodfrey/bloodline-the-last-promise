@@ -1,16 +1,24 @@
 class_name MenuScreen
 extends Control
-## Base for full-screen menus. Keeps a control focused whenever a pad or keyboard is in use.
+## Base for full-screen menus. Each is a page of a comic: an illustration, a heading and a panel with the choices.
+## Keeps a control focused whenever a pad or keyboard is in use.
+##
+## Whatever moves on a page is only drawn moving. The controls stand in their place from the first frame and react at once.
 
 signal closed
 
 const ACCENT: Color = Color(1.0, 0.72, 0.2)
-const ROW_HEIGHT: float = 84.0
-const CONTENT_WIDTH: float = 1000.0
+const ROW_HEIGHT: float = 88.0
+## Time between two buttons that pop up. After a while the rest, mostly out of view, follows faster.
+const POP_STEP: float = 0.022
+const LONGEST_POP: float = 0.3
 
 var content: VBoxContainer = VBoxContainer.new()
+var backdrop: MenuBackdrop
+var title: ComicTitle = ComicTitle.new()
 
 var _margin: MarginContainer = MarginContainer.new()
+var _column: VBoxContainer = VBoxContainer.new()
 var _last_focus: Control
 
 
@@ -51,13 +59,66 @@ func _input(event: InputEvent) -> void:
 
 
 func open() -> void:
+	var turns: bool = _turns_page()
+	if turns:
+		for button: Node in content.find_children("*", "Button", true, false):
+			if button is ComicButton:
+				button.hold()
 	show()
 	restore_focus()
+	if turns:
+		# Seen when the sweeping colours cover the screen. It listens to the player from now on.
+		modulate.a = 0.0
+		SceneRouter.turn_page(true, _appear)
+	else:
+		_appear()
 
 
 func close() -> void:
+	var parent: MenuScreen = get_parent() as MenuScreen
+	var was_open: bool = visible
+	modulate.a = 1.0
 	hide()
+	_cover_parent(false)
+	if was_open and parent != null and _turns_page():
+		parent._margin.modulate.a = 0.0
+		SceneRouter.turn_page(false, parent._return)
 	closed.emit()
+
+
+## Called while the colours hide the screen. These are methods, not lambdas, so a page that is gone by then is simply left out.
+func _appear() -> void:
+	modulate.a = 1.0
+	_cover_parent(visible)
+	if visible:
+		enter()
+
+
+func _return() -> void:
+	_margin.modulate.a = 1.0
+	enter()
+
+
+## A picture nobody can see is not drawn.
+func _cover_parent(is_covered: bool) -> void:
+	var parent: MenuScreen = get_parent() as MenuScreen
+	if parent != null:
+		parent.backdrop.visible = not is_covered
+
+
+## Plays the entrance of the page.
+func enter() -> void:
+	backdrop.enter()
+	if SettingsManager.get_value(&"reduced_effects"):
+		return
+	title.slam()
+	var delay: float = 0.03
+	for button: Node in content.find_children("*", "Button", true, false):
+		if button is ComicButton:
+			button.appear(delay)
+			if not button.is_visible_in_tree():
+				continue
+			delay += POP_STEP if delay < LONGEST_POP else POP_STEP * 0.4
 
 
 ## Touch players do not need a highlight; everyone else must always have one.
@@ -102,15 +163,52 @@ func add_label(text: String = "") -> Label:
 	return label
 
 
-func add_button(text: String, callback: Callable) -> Button:
-	var button: Button = Button.new()
-	button.text = text
+## A narrator's box.
+func add_caption(text: String = "") -> ComicCaption:
+	var caption: ComicCaption = ComicCaption.new()
+	caption.text = text
+	content.add_child(caption)
+	return caption
+
+
+## A line of lettering between groups of buttons.
+func add_heading(text: String) -> ComicTitle:
+	var heading: ComicTitle = ComicTitle.new()
+	heading.words = text
+	heading.letters = 34.0
+	heading.custom_minimum_size.y = 74.0
+	heading.strip = Color(0.3, 0.24, 0.46)
+	content.add_child(heading)
+	return heading
+
+
+func add_button(text: String, callback: Callable, into: Control = null) -> Button:
+	var button: ComicButton = ComicButton.new(text)
 	button.custom_minimum_size.y = ROW_HEIGHT
-	button.pressed.connect(AudioManager.play.bind(&"ui_accept"))
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.pressed.connect(func() -> void: AudioManager.play(&"menu_back" if text in ["Back", "Cancel"] else &"menu_select", -3.0, 0.04))
 	if callback.is_valid():
 		button.pressed.connect(callback)
-	content.add_child(button)
+	(into if into != null else content).add_child(button)
 	return button
+
+
+## A button with a picture above its caption.
+func add_card(text: String, callback: Callable, art: Callable, height: float, into: Control) -> ComicButton:
+	var card: ComicButton = add_button(text, callback, into)
+	card.art = art
+	card.custom_minimum_size.y = height
+	return card
+
+
+func add_grid(columns: int) -> GridContainer:
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = columns
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override(&"h_separation", 16)
+	grid.add_theme_constant_override(&"v_separation", 12)
+	content.add_child(grid)
+	return grid
 
 
 ## Override to add rows to `content`.
@@ -120,6 +218,7 @@ func _build() -> void:
 
 ## Override to change what Back does.
 func _cancel() -> void:
+	AudioManager.play(&"menu_back", -5.0, 0.04)
 	close()
 
 
@@ -127,9 +226,18 @@ func _title() -> String:
 	return ""
 
 
-## Override to let a picture behind the menu show through.
-func _get_shade() -> float:
-	return 0.94
+## Override to choose the illustration. See MenuBackdrop.
+func _get_scene() -> Dictionary:
+	return {}
+
+
+func _create_backdrop() -> MenuBackdrop:
+	return MenuBackdrop.new(_get_scene())
+
+
+## Colours sweep across the screen when this page opens or closes.
+func _turns_page() -> bool:
+	return is_inside_tree() and not SettingsManager.get_value(&"reduced_effects")
 
 
 func _find_focusable(from: Node) -> Control:
@@ -152,81 +260,64 @@ func _on_focus_changed(control: Control) -> void:
 
 func _apply_safe_area() -> void:
 	var full: Rect2 = get_viewport_rect()
-	var safe: Rect2 = SafeArea.get_rect(get_viewport())
-	_margin.add_theme_constant_override(&"margin_left", int(safe.position.x) + 48)
-	_margin.add_theme_constant_override(&"margin_top", int(safe.position.y) + 40)
-	_margin.add_theme_constant_override(&"margin_right", int(full.end.x - safe.end.x) + 48)
-	_margin.add_theme_constant_override(&"margin_bottom", int(full.end.y - safe.end.y) + 40)
+	var room: Rect2 = backdrop.fit(full.size, SafeArea.get_rect(get_viewport()))
+	_margin.add_theme_constant_override(&"margin_left", int(room.position.x))
+	_margin.add_theme_constant_override(&"margin_top", int(room.position.y))
+	_margin.add_theme_constant_override(&"margin_right", int(full.end.x - room.end.x))
+	_margin.add_theme_constant_override(&"margin_bottom", int(full.end.y - room.end.y))
 
 
 func _create_frame() -> void:
-	var background: ColorRect = ColorRect.new()
-	background.color = Color(0.06, 0.05, 0.09, _get_shade())
-	background.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(background)
+	backdrop = _create_backdrop()
+	add_child(backdrop)
 	_margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_margin)
-	var column: VBoxContainer = VBoxContainer.new()
-	column.add_theme_constant_override(&"separation", 24)
-	_margin.add_child(column)
-	var heading: Label = Label.new()
-	heading.text = _title()
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_font_override(&"font", InkArt.get_title_font())
-	heading.add_theme_color_override(&"font_color", Color(1.0, 0.8, 0.35))
-	heading.add_theme_color_override(&"font_outline_color", InkArt.INK)
-	heading.add_theme_constant_override(&"outline_size", 18)
-	heading.add_theme_font_size_override(&"font_size", 66)
-	column.add_child(heading)
+	_column.add_theme_constant_override(&"separation", 14)
+	_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_margin.add_child(_column)
+	title.words = _title()
+	_column.add_child(title)
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
-	column.add_child(scroll)
-	content.custom_minimum_size.x = CONTENT_WIDTH
-	content.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER
-	content.add_theme_constant_override(&"separation", 14)
-	scroll.add_child(content)
+	_column.add_child(scroll)
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_theme_constant_override(&"separation", 10)
+	# Keeps the shadows and the frame of the chosen button away from the scroll bar.
+	var gap: MarginContainer = MarginContainer.new()
+	gap.add_theme_constant_override(&"margin_right", 16)
+	gap.add_theme_constant_override(&"margin_left", 6)
+	gap.add_theme_constant_override(&"margin_top", 6)
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	gap.mouse_filter = Control.MOUSE_FILTER_PASS
+	scroll.add_child(gap)
+	gap.add_child(content)
 
 
 func _create_theme() -> Theme:
 	var result: Theme = Theme.new()
-	result.default_font_size = 34
-	result.set_stylebox(&"normal", &"Button", _create_plate(Color(0.17, 0.14, 0.23, 0.94), InkArt.INK))
-	result.set_stylebox(&"hover", &"Button", _create_plate(Color(0.27, 0.2, 0.32, 0.96), InkArt.INK))
-	result.set_stylebox(&"pressed", &"Button", _create_plate(Color(0.78, 0.2, 0.19), InkArt.INK))
-	result.set_stylebox(&"disabled", &"Button", _create_plate(Color(0.14, 0.13, 0.17, 0.7), InkArt.INK))
-	var focus: StyleBoxFlat = _create_plate(Color(0.78, 0.2, 0.19, 0.4), ACCENT)
-	focus.shadow_size = 0
-	result.set_stylebox(&"focus", &"Button", focus)
-	result.set_color(&"font_color", &"Button", Color(0.97, 0.95, 0.88))
-	result.set_color(&"font_focus_color", &"Button", Color.WHITE)
-	# Sliders have no focus outline in Godot, so the filled part changes colour instead.
-	result.set_stylebox(&"slider", &"HSlider", _create_bar(Color(0.25, 0.24, 0.3)))
-	result.set_stylebox(&"grabber_area", &"HSlider", _create_bar(Color(0.6, 0.6, 0.66)))
-	result.set_stylebox(&"grabber_area_highlight", &"HSlider", _create_bar(ACCENT))
+	result.default_font_size = 31
+	result.set_color(&"font_color", &"Label", Color(0.97, 0.95, 0.88))
+	var mark: StyleBoxFlat = StyleBoxFlat.new()
+	mark.bg_color = Color(ACCENT, 0.14)
+	mark.skew = Vector2(0.05, 0.0)
+	result.set_stylebox(&"focus", &"Label", mark)
+	var track: StyleBoxFlat = _create_bar(Color(0.05, 0.04, 0.075, 0.8))
+	result.set_stylebox(&"scroll", &"VScrollBar", track)
+	result.set_stylebox(&"grabber", &"VScrollBar", _create_bar(ComicButton.PAPER))
+	result.set_stylebox(&"grabber_highlight", &"VScrollBar", _create_bar(ACCENT))
+	result.set_stylebox(&"grabber_pressed", &"VScrollBar", _create_bar(ComicButton.RED))
 	return result
-
-
-## A slanted plate with an ink edge, like the panels in the game.
-func _create_plate(color: Color, edge: Color) -> StyleBoxFlat:
-	var plate: StyleBoxFlat = StyleBoxFlat.new()
-	plate.bg_color = color
-	plate.border_color = edge
-	plate.set_border_width_all(5)
-	plate.skew = Vector2(0.14, 0.0)
-	plate.shadow_color = Color(InkArt.INK, 0.7)
-	plate.shadow_size = 2
-	plate.shadow_offset = Vector2(6, 7)
-	plate.set_content_margin_all(10.0)
-	plate.anti_aliasing = true
-	return plate
 
 
 func _create_bar(color: Color) -> StyleBoxFlat:
 	var bar: StyleBoxFlat = StyleBoxFlat.new()
 	bar.bg_color = color
-	bar.set_corner_radius_all(8)
-	bar.content_margin_top = 9.0
-	bar.content_margin_bottom = 9.0
+	bar.border_color = InkArt.INK
+	bar.set_border_width_all(3)
+	bar.content_margin_left = 9.0
+	bar.content_margin_right = 9.0
 	return bar

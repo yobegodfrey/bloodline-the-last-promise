@@ -2,7 +2,7 @@ class_name CollectionMenu
 extends MenuScreen
 ## Notes found in the levels. A found one opens again as its comic page.
 
-var _text: Label
+var _text: ComicCaption
 var _entries: Array = []
 var _reader: NoteReader = NoteReader.new()
 
@@ -16,16 +16,23 @@ func _title() -> String:
 	return "Collection"
 
 
+func _get_scene() -> Dictionary:
+	return {
+		"actor": &"nia", "mood": &"happy", "size": 176.0, "at": Vector2(0.5, 0.58), "bubble": "I draw everything I see.\nDid you find them?", "voice": &"voice_nia",
+		"top": Color(0.98, 0.74, 0.3), "bottom": Color(0.93, 0.42, 0.34), "ray": Color(1.0, 0.95, 0.7, 0.3), "dots": Color(0.6, 0.15, 0.2, 0.3), "edge": ComicButton.GOLD,
+	}
+
+
 func _build() -> void:
-	_text = add_label()
-	_text.modulate = ACCENT
-	_text.custom_minimum_size.y = 110.0
+	_text = add_caption()
+	_text.custom_minimum_size.y = 76.0
 	for level: Dictionary in Campaign.get_levels():
 		if not level.has("collectibles"):
 			continue
-		add_label(level.title)
+		add_heading(level.title)
+		var grid: GridContainer = add_grid(3)
 		for item: Dictionary in level.collectibles:
-			_entries.append([item, add_button("", _read.bind(item, level))])
+			_entries.append([item, add_button("", _read.bind(item, level), grid)])
 	add_button("Back", close)
 	add_child(_reader)
 
@@ -36,6 +43,8 @@ func _refresh() -> void:
 		var has_it: bool = entry[0].id in SaveManager.data.collectibles
 		found += int(has_it)
 		entry[1].text = entry[0].title if has_it else "Not found yet"
+		entry[1].is_closed = not has_it
+		entry[1].queue_redraw()
 	_text.text = "%d of %d notes found." % [found, _entries.size()]
 
 

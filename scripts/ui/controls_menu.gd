@@ -35,7 +35,7 @@ const CHOICES: Array = [[&"performance_mode", "Graphics", "Quality", "Performanc
 var _show_pad: bool = true
 var _layout_editor: TouchLayoutMenu = TouchLayoutMenu.new()
 var _device_button: Button
-var _status: Label
+var _status: ComicCaption
 var _binding_buttons: Dictionary = {}
 var _listening: StringName = &""
 var _time_left: float = 0.0
@@ -68,6 +68,13 @@ func _title() -> String:
 	return "Settings"
 
 
+func _get_scene() -> Dictionary:
+	return {
+		"actor": &"dez", "mood": &"happy", "size": 175.0, "at": Vector2(0.47, 0.6), "bubble": "Set it up the way\nyou like it.", "voice": &"voice_low",
+		"top": Color(0.1, 0.16, 0.26), "bottom": Color(0.42, 0.5, 0.56), "skyline": ["#1d2c40", 0.5, "#ffe0a0"], "edge": Color(0.35, 0.62, 0.7),
+	}
+
+
 func _build() -> void:
 	for row: Array in SLIDERS:
 		_add_slider(row[0], row[1])
@@ -78,9 +85,7 @@ func _build() -> void:
 	for row: Array in TOGGLES:
 		_add_toggle(row[0], row[1])
 	_device_button = add_button("", _toggle_binding_device)
-	_status = Label.new()
-	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	content.add_child(_status)
+	_status = add_caption()
 	for action: StringName in InputRemapper.KEYBOARD_ACTIONS:
 		_binding_buttons[action] = add_button("", _listen_for.bind(action))
 	add_button("Restore defaults", _restore_defaults)
@@ -148,7 +153,7 @@ func _toggle_binding_device() -> void:
 func _refresh_bindings() -> void:
 	if is_listening():
 		return
-	_device_button.text = "Bindings shown: %s" % ("Controller" if _show_pad else "Keyboard")
+	_device_button.text = "Bindings shown:  %s" % ("Controller" if _show_pad else "Keyboard")
 	for action: StringName in _binding_buttons:
 		var button: Button = _binding_buttons[action]
 		button.visible = not _show_pad or action in InputRemapper.PAD_ACTIONS
@@ -171,9 +176,10 @@ func _add_slider(key: StringName, text: String) -> void:
 	content.add_child(row)
 	var label: Label = Label.new()
 	label.text = text
-	label.custom_minimum_size.x = 480.0
+	label.custom_minimum_size.x = 430.0
+	label.add_theme_font_override(&"font", ComicButton.get_bold())
 	row.add_child(label)
-	var slider: HSlider = HSlider.new()
+	var slider: ComicSlider = ComicSlider.new()
 	var limits: Vector2 = SettingsManager.RANGES[key]
 	slider.min_value = limits.x
 	slider.max_value = limits.y
@@ -188,6 +194,7 @@ func _add_slider(key: StringName, text: String) -> void:
 	var refresh: Callable = func() -> void:
 		slider.set_value_no_signal(SettingsManager.get_value(key))
 		number.text = "%d%%" % roundi(slider.value * 100.0)
+	number.add_theme_font_override(&"font", ComicButton.get_bold())
 	slider.focus_entered.connect(func() -> void: label.modulate = ACCENT)
 	slider.focus_exited.connect(func() -> void: label.modulate = Color.WHITE)
 	slider.value_changed.connect(func(value: float) -> void:

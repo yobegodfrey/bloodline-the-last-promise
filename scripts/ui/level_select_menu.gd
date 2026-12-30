@@ -8,8 +8,8 @@ const DIFFICULTY_NAMES: Array[String] = ["Easy", "Medium", "Hard"]
 
 var _difficulty: int = 1
 var _difficulty_button: Button
-var _status: Label
-var _buttons: Array[Button] = []
+var _status: ComicCaption
+var _buttons: Array[ComicButton] = []
 
 
 func open() -> void:
@@ -22,25 +22,31 @@ func _title() -> String:
 	return "Level selection"
 
 
+func _get_scene() -> Dictionary:
+	return {"kind": &"wide", "top": Color(0.08, 0.1, 0.24), "bottom": Color(0.36, 0.22, 0.48), "centre": Vector2(0.5, 0.3), "edge": ComicButton.GOLD}
+
+
 func _build() -> void:
-	_status = add_label()
-	_status.modulate = ACCENT
+	_status = add_caption()
 	_difficulty_button = add_button("", func() -> void:
 		_difficulty = (_difficulty + 1) % DIFFICULTY_NAMES.size()
 		_refresh())
 	var act: String = ""
+	var grid: GridContainer
 	for i: int in Campaign.get_levels().size():
 		var level: Dictionary = Campaign.get_levels()[i]
 		if level.act != act:
 			act = level.act
-			add_label(act)
-		_buttons.append(add_button("", _choose.bind(i)))
+			add_heading(act)
+			grid = add_grid(3)
+		_buttons.append(add_card("", _choose.bind(i), CardArt.level(level, func() -> bool: return Campaign.is_unlocked(i)), 270.0, grid))
+	_difficulty_button.focus_neighbor_bottom = _difficulty_button.get_path_to(_buttons[0])
 	add_button("Back", close)
 
 
 func _refresh() -> void:
 	_status.text = "Starting a level replaces your current checkpoint." if SaveManager.data.checkpoint != "" else "Choose a level."
-	_difficulty_button.text = "Difficulty: %s" % DIFFICULTY_NAMES[_difficulty]
+	_difficulty_button.text = "Difficulty:  %s" % DIFFICULTY_NAMES[_difficulty]
 	for i: int in _buttons.size():
 		var level: Dictionary = Campaign.get_levels()[i]
 		var record: Dictionary = SaveManager.data.levels.get(level.id, {})
@@ -53,8 +59,9 @@ func _refresh() -> void:
 			state = "Not finished"
 		else:
 			state = "%d of 3 stars   %d:%02d" % [record.stars, int(record.best_time) / 60, int(record.best_time) % 60]
-		_buttons[i].text = "%d.  %s   |   %s" % [i + 1, level.title, state]
-		_buttons[i].modulate = Color.WHITE if Campaign.is_built(level) and Campaign.is_unlocked(i) else Color(1, 1, 1, 0.5)
+		_buttons[i].text = "%s   |   %s" % [level.title, state]
+		_buttons[i].is_closed = not (Campaign.is_built(level) and Campaign.is_unlocked(i))
+		_buttons[i].queue_redraw()
 
 
 ## Closed levels can still be focused, so a controller player learns why they are closed.

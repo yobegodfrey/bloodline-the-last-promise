@@ -454,14 +454,14 @@ func _on_stage_reached(weapon: Resource, stage: int) -> void:
 
 func _on_defeated(_hit: HitData) -> void:
 	SaveManager.data.run.defeats = int(SaveManager.data.run.defeats) + 1
-	fail("Get up. She's waiting.")
+	fail("Get up. She's waiting.", "Down!")
 
 
 ## Returns to the last checkpoint after a moment.
-func fail(message: String) -> void:
+func fail(message: String, headline: String = "Not yet!") -> void:
 	if _defeat_wait > 0.0 or is_finished:
 		return
-	titles.show_title("", message, DEFEAT_DELAY)
+	titles.show_defeat(headline, message, DEFEAT_DELAY)
 	SaveManager.save()
 	_defeat_wait = DEFEAT_DELAY
 

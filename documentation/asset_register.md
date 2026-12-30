@@ -29,6 +29,7 @@ design of the art on 29 December 2026, then asked for bolder characters and stro
 | 30 kinds of place, redrawn for 0.12: houses, shops, vehicles, street furniture, rooms, skylines, sky, moving lights | `street_art.gd`, `outdoor_art.gd`, `interior_art.gd`, `facade_art.gd`, `shop_art.gd`, `vehicle_art.gd`, `street_kit.gd`, `interior_kit.gd`, `wall_marks.gd`, `skyline_art.gd`, `sky_art.gd`, `scenery_life.gd` and others | in review | Shop, company and place names are invented |
 | Impacts, muzzle flashes, explosions, dust, speed lines, comic words | `impact_effect.gd`, `shot_effect.gd`, `speed_lines.gd` | approved | |
 | Touch buttons, HUD, key and button prompts, menus, ink wipe | `icon_art.gd`, `prompt_art.gd`, `combat_hud.gd`, `menu_screen.gd` | approved | |
+| Comic menus: cover, pages, lettering, cards, symbols, loading picture | `cover_art.gd`, `menu_backdrop.gd`, `ink_letters.gd`, `card_art.gd`, `menu_icons.gd`, `comic_page.gdshader` | in review | |
 | Combo counter, interaction balloon, combat words, things to throw and smash, hanging things, machines | `combo_display.gd`, `interact_prompt.gd`, `combat_callouts.gd`, `object_art.gd`, `breakable_art.gd` | in review | |
 | 36 pictures for the notes: papers and crayon drawings | `note_art.gd`, `data/missions/notes.json` | in review | |
 | 20 music themes | `assets/music/`, made by `tools/generate_audio.gd` | in review | Synthesised guitars, bass, drums, brass and whistle. Made without hearing them: only measured |

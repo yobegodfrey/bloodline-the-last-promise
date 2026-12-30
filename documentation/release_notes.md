@@ -1,5 +1,16 @@
 # Release notes
 
+## 0.13.0, 30 December 2026
+
+- Every menu is now a page of a comic: main menu, new game, level selection, weapons and their details, collection, practice, settings, touch controls, credits, pause, results and the page of a defeat.
+- The main menu is a cover: the name in cut letters over Nia's thread, Mabullet on a roof in front of the evening sun, and panels with Nia and the Don.
+- Lettering of its own, inked buttons with symbols, cards with pictures for levels, weapons, difficulties and enemies, sliders and tick boxes drawn with a pen.
+- People breathe, blink, move now and then and say something. Mabullet holds the weapon that is being chosen.
+- Strips of colour sweep over the screen between pages. The new page reacts from the first moment. "Reduced effects" turns all of this off.
+- Defeat shows Mabullet on the ground and Nia calling him. Stars are hammered on one by one after a level.
+- New sounds for choosing, going back, turning pages, balloons and stars, and short voices without words.
+- Nothing was taken away: all options, settings, saves and controls work as before.
+
 ## 0.12.1, 30 December 2026
 
 - Fixed: on a touch screen, pressing the Interact balloon on the left of the screen moved Mabullet instead of using the thing.

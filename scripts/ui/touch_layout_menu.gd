@@ -124,8 +124,13 @@ func _title() -> String:
 	return "Touch controls"
 
 
-func _get_shade() -> float:
-	return 1.0
+func _get_scene() -> Dictionary:
+	return {"kind": &"plain", "width": PANEL_WIDTH, "top": Color(0.09, 0.08, 0.16), "bottom": Color(0.2, 0.15, 0.3), "ray": Color(1, 1, 1, 0.025), "dots": Color(0.05, 0.04, 0.075, 0.5)}
+
+
+## Controls are dragged here, so they are shown at once.
+func _turns_page() -> bool:
+	return false
 
 
 func _build() -> void:
@@ -139,7 +144,7 @@ func _build() -> void:
 	_fade = _add_stepper("Opacity", func(way: int) -> void: change_fade(selected, way * FADE_STEP))
 	_move = _add_row(["Move with arrows", _set_mode.bind(Mode.NUDGE), "Try it", _set_mode.bind(Mode.TRY)])
 	_add_row(["Reset this one", func() -> void: reset_one(selected), "Reset all", reset_all])
-	_add_row(["Panel up or down", _swap_side, "Cancel", close, "Save", save])
+	_add_row(["Move panel", _swap_side, "Cancel", close, "Save", save])
 
 
 ## The panel sits in the middle, between the hands.

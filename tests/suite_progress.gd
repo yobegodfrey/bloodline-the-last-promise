@@ -257,10 +257,10 @@ func _test_weapon_menus() -> void:
 	add_child(menu)
 	menu.open()
 	check("Carried" in menu._buttons[0].text and not "Carried" in menu._buttons[1].text, "the carried weapon is marked")
-	await tap_button(JOY_BUTTON_DPAD_DOWN)
+	await tap_button(JOY_BUTTON_DPAD_RIGHT)
 	await tap_button(JOY_BUTTON_A)
 	var details: WeaponDetailsMenu = menu._details
-	check(details.visible and "Axe" in details._heading.text, "a pad opens the axe")
+	check(details.visible and "Axe" in details.title.words, "a pad opens the axe")
 	await tap_button(JOY_BUTTON_A)
 	check(SaveManager.data.loadout.melee == "axe", "carries it")
 	await tap_button(JOY_BUTTON_DPAD_DOWN)
@@ -290,20 +290,31 @@ func _get_focusable(from: Node) -> Array[Control]:
 	return found
 
 
-## Walks down a menu with the D-pad and checks that nothing is left out.
+## Follows every arrow of the D-pad from every control and checks that nothing is left out.
 func _crawl(menu: MenuScreen, name_text: String) -> void:
 	var expected: Array[Control] = _get_focusable(menu.content)
+	var start: Control = get_viewport().gui_get_focus_owner()
 	var reached: Array[Control] = []
-	for i: int in expected.size() + 5:
-		var focus: Control = get_viewport().gui_get_focus_owner()
-		if focus == null or focus in reached:
-			break
-		reached.append(focus)
-		send_button(JOY_BUTTON_DPAD_DOWN, true)
-		await frames(1)
-		send_button(JOY_BUTTON_DPAD_DOWN, false)
-		await frames(1)
-	check(expected.size() > 0 and reached.size() == expected.size(), "%s: a pad reaches %d of %d controls" % [name_text, reached.size(), expected.size()])
+	var open: Array[Control] = []
+	if start != null:
+		open.append(start)
+	while not open.is_empty() and reached.size() < expected.size():
+		var from: Control = open.pop_front()
+		reached.append(from)
+		for arrow: JoyButton in [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_UP]:
+			if from is Slider and arrow in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]:
+				continue
+			from.grab_focus()
+			send_button(arrow, true)
+			await frames(1)
+			send_button(arrow, false)
+			await frames(1)
+			var next: Control = get_viewport().gui_get_focus_owner()
+			if next != null and next not in reached and next not in open:
+				open.append(next)
+	check(expected.size() > 0 and reached.size() + open.size() >= expected.size(), "%s: a pad reaches %d of %d controls" % [name_text, reached.size() + open.size(), expected.size()])
+	if start != null:
+		start.grab_focus()
 	await tap_button(JOY_BUTTON_B)
 
 

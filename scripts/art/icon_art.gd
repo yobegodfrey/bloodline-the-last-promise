@@ -4,7 +4,11 @@ extends RefCounted
 
 
 static func draw(ink: InkBatch, at: Vector2, size: float, id: StringName, color: Color = Color.WHITE) -> void:
-	ink.draw_set_transform(at, 0.0, Vector2(size, size))
+	draw_in(ink, Transform2D(0.0, Vector2(size, size), 0.0, at), id, color)
+
+
+static func draw_in(ink: InkBatch, place: Transform2D, id: StringName, color: Color = Color.WHITE) -> void:
+	ink.draw_set_transform_matrix(place)
 	match id:
 		&"attack_light":
 			_blade(ink, -0.8, 0.8, color)

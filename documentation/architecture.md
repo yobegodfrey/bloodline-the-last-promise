@@ -181,6 +181,13 @@ A new enemy type or boss normally needs only a new resource, not code.
 Every screen extends `MenuScreen`. `add_submenu()` stacks one on another: the one behind is hidden, B closes only the
 top one, and focus returns to the button that opened it. `suite_progress` walks through all of them with a D-pad.
 
+### How a page is drawn
+
+`MenuScreen._get_scene()` describes the illustration (who, mood, pose, words, colours) and `MenuBackdrop` draws it: a shader for paper, dots and rays, a district, the person, the panel and
+the balloon. Only the person is redrawn all the time. `CoverArt` is the version for the main menu. `ComicButton` letters its own `text`; what follows `"   |   "` or `":  "` becomes a tag, and a
+button with `art` is a card. `InkLetters` holds the alphabet, `MenuIcons` the symbols, `CardArt` the pictures of cards. `SceneRouter.turn_page()` sweeps the colours. The controls always stand in
+their final place: movement is only drawn, so input never waits for it.
+
 ## Art
 
 Everything is drawn by code in one ink-and-flat-colour style. `Cast` holds each character's look, `Pose` the joint

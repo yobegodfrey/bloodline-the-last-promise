@@ -5,6 +5,16 @@ const SOUNDS: Dictionary = {
 	# The interaction balloon.
 	"prompt_in": [["swish", 0.0, 0.12, 700, 2600, 0.7, 1.4], ["tone", 0.03, 0.1, 620, 930, 0.35, 0]],
 	"prompt_press": [["noise", 0.0, 0.02, 1500, 8000, 0.8, 0], ["boom", 0.0, 0.1, 260, 150, 0.7, 1.6], ["tone", 0.03, 0.16, 780, 1170, 0.3, 0]],
+	# The menus: paper, ink and a hammer. The voices are short sounds without words.
+	"menu_select": [["boom", 0.0, 0.12, 330, 120, 1.0, 2.2], ["noise", 0.0, 0.03, 1200, 9000, 0.9, 0], ["swish", 0.01, 0.16, 1200, 4800, 0.4, 1.4]],
+	"menu_back": [["swish", 0.0, 0.16, 3600, 900, 0.8, 1.2], ["boom", 0.06, 0.09, 220, 120, 0.6, 1.6]],
+	"page_turn": [["swish", 0.0, 0.2, 900, 5200, 0.9, 1.1], ["wet", 0.03, 0.14, 2400, 9000, 0.35, 0], ["boom", 0.16, 0.08, 170, 90, 0.5, 1.5]],
+	"bubble": [["tone", 0.0, 0.07, 420, 700, 0.4, 0], ["noise", 0.0, 0.03, 900, 5000, 0.4, 0]],
+	"title_slam": [["boom", 0.0, 0.6, 150, 36, 1.4, 3.8], ["noise", 0.0, 0.08, 500, 7000, 1.0, 0], ["metal", 0.02, 0.9, 1180, 0, 0.16, 4.0]],
+	"star_hit": [["boom", 0.0, 0.26, 230, 70, 1.1, 2.6], ["metal", 0.0, 0.7, 1320, 0, 0.4, 5.0], ["metal", 0.03, 0.6, 1980, 0, 0.25, 6.0]],
+	"voice_mabullet": [["voice", 0.0, 0.16, 104, 92, 0.8, 0], ["voice", 0.2, 0.26, 98, 78, 0.8, 2]],
+	"voice_nia": [["voice", 0.0, 0.1, 330, 400, 0.6, 1], ["voice", 0.13, 0.16, 390, 340, 0.6, 3]],
+	"voice_low": [["voice", 0.0, 0.14, 140, 126, 0.8, 1], ["voice", 0.18, 0.12, 132, 146, 0.8, 0], ["voice", 0.34, 0.2, 128, 104, 0.8, 2]],
 	# Things that break, roll and burst.
 	"glass_break": [["noise", 0.0, 0.05, 2500, 15000, 1.3, 0], ["metal", 0.0, 0.5, 3900, 0, 0.45, 9.0], ["metal", 0.03, 0.6, 5200, 0, 0.35, 8.0], ["wet", 0.02, 0.6, 3500, 14000, 0.8, 0], ["metal", 0.18, 0.4, 4600, 0, 0.25, 12.0]],
 	"metal_break": [["metal", 0.0, 0.9, 320, 0, 0.8, 5.0], ["metal", 0.02, 0.6, 770, 0, 0.5, 7.0], ["noise", 0.0, 0.08, 800, 9000, 1.1, 0], ["boom", 0.0, 0.4, 170, 50, 1.1, 2.8], ["metal", 0.3, 0.3, 2600, 0, 0.3, 14.0]],
@@ -55,7 +65,7 @@ const SOUNDS: Dictionary = {
 }
 const TAKES: Array[String] = ["glass_break", "metal_break", "stone_break", "step_wet", "step_gravel", "step_tile", "tyre_bounce"]
 const QUIET: Dictionary = {
-	"prompt_in": 0.4, "prompt_press": 0.55, "siren_far": 0.4, "dog_far": 0.4, "horn_far": 0.35, "train_far": 0.5, "bird_call": 0.35, "foghorn": 0.5, "clank_far": 0.4, "gull": 0.4, "bell_far": 0.45, "cheer_far": 0.5,
+	"menu_select": 0.5, "menu_back": 0.4, "page_turn": 0.4, "bubble": 0.35, "title_slam": 0.7, "star_hit": 0.6, "voice_mabullet": 0.45, "voice_nia": 0.35, "voice_low": 0.45, "prompt_in": 0.4, "prompt_press": 0.55, "siren_far": 0.4, "dog_far": 0.4, "horn_far": 0.35, "train_far": 0.5, "bird_call": 0.35, "foghorn": 0.5, "clank_far": 0.4, "gull": 0.4, "bell_far": 0.45, "cheer_far": 0.5,
 	"steam_far": 0.4, "phone_far": 0.35, "radio_far": 0.4, "crow": 0.4, "rubble": 0.5, "coins_far": 0.35, "alarm_far": 0.35, "thunder_far": 0.65, "elevator_far": 0.4, "clock_far": 0.35, "tyre_bounce": 0.7,
 	"step_wet": 0.9, "step_gravel": 0.8, "step_tile": 0.8, "rally": 0.75, "shutter": 0.8,
 }
