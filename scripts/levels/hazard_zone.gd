@@ -16,7 +16,7 @@ const EDGE: Color = Color(1.0, 0.75, 0.2)
 
 var ink: InkBatch = InkBatch.new()
 
-@export_enum("steam", "laser", "current", "fire", "bullets") var kind: String = "steam"
+@export_enum("steam", "laser", "current", "fire", "bullets", "press") var kind: String = "steam"
 ## Half the width of the area, and half the height of its marking on the floor.
 @export var half: Vector2 = Vector2(70, 60)
 @export var rest_time: float = 1.8
@@ -65,7 +65,7 @@ func _physics_process(delta: float) -> void:
 		phase = Phase.DANGER
 		_share = 1.0
 	if phase == Phase.DANGER and before != Phase.DANGER and _is_near():
-		AudioManager.play({"steam": &"steam", "laser": &"zap", "current": &"zap", "fire": &"steam", "bullets": &"rifle"}[kind], -12.0)
+		AudioManager.play_at({"steam": &"steam", "laser": &"zap", "current": &"zap", "fire": &"steam", "bullets": &"rifle", "press": &"slam"}[kind], global_position, -5.0)
 	if phase == Phase.DANGER and _wait <= 0.0 and holds(player.global_position) and player.height < clear_height:
 		_wait = REPEAT
 		_strike()
@@ -73,7 +73,7 @@ func _physics_process(delta: float) -> void:
 	if phase == Phase.DANGER and _crowd_wait <= 0.0 and GameSession.difficulty.level > 0:
 		_strike_others()
 	# At rest it looks the same in every frame, once it has been drawn at rest.
-	if (phase != Phase.REST or _drawn_phase != Phase.REST) and InkBatch.is_near_view(self, half.x + 200.0):
+	if (phase != Phase.REST or _drawn_phase != Phase.REST or kind == "press") and InkBatch.is_near_view(self, half.x + 200.0):
 		_drawn_phase = phase
 		queue_redraw()
 
@@ -157,6 +157,8 @@ func _paint() -> void:
 			_draw_current()
 		"fire":
 			_draw_fire()
+		"press":
+			_draw_press()
 		"bullets":
 			if phase == Phase.DANGER:
 				for i: int in 9:
@@ -212,3 +214,23 @@ func _draw_fire() -> void:
 				Vector2(x - 27 * step[0], 10), Vector2(x - 20 * step[0], -height * 0.4 * step[0]), Vector2(x + sin(_age * 9.0 + i) * 9.0, -height * step[0]),
 				Vector2(x + 22 * step[0], -height * 0.35 * step[0]), Vector2(x + 27 * step[0], 10),
 			]), step[1])
+
+
+## A stamp on two rails. It trembles, comes down, and takes its time going up again.
+func _draw_press() -> void:
+	var total: float = rest_time + warning_time + danger_time
+	var time: float = fmod(_age, total)
+	var up: float = 330.0
+	if phase == Phase.DANGER:
+		up = maxf(330.0 * (1.0 - (time - rest_time - warning_time) / 0.09), 0.0)
+	elif phase == Phase.WARNING:
+		up = 330.0 + sin(_age * 70.0) * 5.0
+	elif time < 0.8 and _age > total:
+		up = 330.0 * time / 0.8
+	for side: float in [-1.0, 1.0]:
+		InkArt.box(ink, Rect2(side * (half.x + 14.0) - 11.0, -640, 22, 646), Color(0.32, 0.34, 0.4), 5.0)
+	ink.draw_line(Vector2(0, -1300), Vector2(0, -up - 150), InkArt.INK, 44.0)
+	ink.draw_line(Vector2(0, -1300), Vector2(0, -up - 150), Color(0.6, 0.63, 0.7), 28.0)
+	InkArt.box(ink, Rect2(-half.x, -up - 160, half.x * 2.0, 160), Color(0.5, 0.36, 0.26), 8.0)
+	for i: int in int(half.x / 20.0):
+		ink.draw_colored_polygon(PackedVector2Array([Vector2(-half.x + i * 40 + 6, -up - 28), Vector2(-half.x + i * 40 + 24, -up - 28), Vector2(-half.x + i * 40 + 14, -up - 6), Vector2(-half.x + i * 40 - 4, -up - 6)]), Color(0.95, 0.76, 0.2))

@@ -24,7 +24,6 @@ Up and down never move Mabullet into or out of the screen. They choose attacks, 
 | `aim_left/right/up/down` | none | Right stick | Right stick |
 | `switch_melee` | 1 | RB | R1 |
 | `switch_ranged` | 2 | LB | L1 |
-| `sprint` | Shift | L3 | L3 |
 | `lock_on` | C | R3 | R3 |
 | `ghost_fury` | Q | LT + Y | L2 + Triangle |
 | `reload` | R | LT + X | L2 + Square |
@@ -50,8 +49,8 @@ Mouse buttons are deliberately unbound. Godot emulates a mouse click from each t
 
 ## Touch layout
 
-- Left: floating joystick for `move_*`. Pushing it to the edge runs. It starts only inside its own round field.
-- Or, with "Movement control mode" set to Left/Right Buttons, two arrows. Holding one runs, as fast as the stick at its edge. The arrow pressed last decides, a thumb may slide
+- Left: floating joystick for `move_*`. He always runs, however far it is pushed. It starts only inside its own round field.
+- Or, with "Movement control mode" set to Left/Right Buttons, two arrows. Holding one runs, as fast as the stick. The arrow pressed last decides, a thumb may slide
   from one to the other, and sliding it up or down on an arrow adds that direction for launchers, low attacks and dropping from platforms.
 - Right: light, heavy, shoot, jump, dodge, guard, Ghost Fury, Interact. Light always attacks.
 - Interact appears beside something that can be used, at the place chosen in the layout editor, and shrinks away afterwards. While it is not there it takes no finger. Tapping the balloon over the thing does the same.
@@ -89,7 +88,7 @@ edge, the nearest free place is used when something is in the way, and everythin
 | Heavy or shoot beside a red mark | Finisher of the blade or of the gun |
 | Light in the air, repeated | Air chain: katana 3, axe 2, knives 4 |
 | Heavy in the air | Plunge. Slams anyone in the air into the ground |
-| Walk against a crate, or jump at its edge | Climb |
+| Run against a crate, or jump at its edge | Climb |
 | Down and jump on a thin platform | Drop through |
 | Switch blade during a combo, then light or heavy | A switch attack of the new blade, 25% stronger. The chain goes on from there |
 | Shoot during a chain | A stronger first shot, with the blade in the other hand. The next blow is a switch attack |

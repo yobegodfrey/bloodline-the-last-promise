@@ -214,7 +214,7 @@ func _move(delta: float) -> void:
 		if not _can_roll():
 			_break()
 			return
-		AudioManager.play(_get_sound())
+		AudioManager.play_at(_get_sound(), global_position)
 		velocity.x *= -0.35
 	var ground: float = Ledge.find_floor(position.x, altitude + 30.0)
 	if state == State.FLYING and altitude <= ground and velocity.y <= 0.0:
@@ -236,7 +236,7 @@ func _touch_down() -> void:
 	if absf(velocity.x) < 60.0:
 		_settle()
 	elif _can_roll():
-		AudioManager.play(_get_sound(), -5.0)
+		AudioManager.play_at(_get_sound(), global_position, -4.0)
 		state = State.ROLLING
 		velocity = Vector2(velocity.x * 0.8, 0.0)
 	else:
@@ -281,7 +281,7 @@ func _strike(from: float, to: float) -> void:
 		if not _can_roll():
 			_break(target)
 			return
-		AudioManager.play(_get_sound())
+		AudioManager.play_at(_get_sound(), global_position)
 		velocity.x *= 0.82
 		if _struck.size() >= KINDS[kind].hits:
 			_break()
@@ -309,10 +309,10 @@ func _break(first: Hurtbox = null) -> void:
 	if kind == &"gas":
 		var label: String = "BLAST" if credits_player else ""
 		get_tree().call_group(&"blast_effects", &"explode", global_position + Vector2(0, -altitude - 50.0))
-		AudioManager.play(&"explosion", -3.0)
+		AudioManager.play_at(&"explosion", global_position)
 		Blast.detonate(self, BLAST_RADIUS, BLAST_DAMAGE, PLAYER_SHARE, label)
 		return
-	AudioManager.play(_get_sound())
+	AudioManager.play_at(_get_sound(), global_position)
 	ImpactEffect.spawn(get_parent(), global_position + Vector2(0, -altitude - 30.0), ImpactEffect.Style.CHOP, Color(0.85, 0.6, 0.35), 58.0)
 	if kind in [&"box", &"chair"] and credits_player:
 		_splinter(first)

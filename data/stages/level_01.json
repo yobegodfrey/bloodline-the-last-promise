@@ -1,0 +1,238 @@
+{
+	"districts": [
+		{
+			"id": "arcade",
+			"after": "street",
+			"title": "Lucky Stars arcade",
+			"inside": true,
+			"music": "street",
+			"blocks": ["local:arcade", "local:arcade", "local:arcade"],
+			"variant": 140,
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "angry", "text": "The corner is blocked. There is a way through the arcade."},
+					{"speaker": "mabullet", "mood": "determined", "text": "Their machines, their money. I'll be quick, but I won't be tidy."}
+				]
+			},
+			"terrain": [
+				["counter", 980, 260, 108, true], ["scaffold", 2350, 460, 168], ["scaffold", 2480, 260, 330], ["counter", 3420, 260, 108, true]
+			],
+			"objects": [
+				["bottle", 760], ["chair", 1420], ["vending", 2050], ["bin", 2820], ["lamp", 3080]
+			],
+			"pickups": [["ammo", 620, 0.35], ["health", 3950, 0.35], ["ammo", 4080, 0.35]],
+			"stashes": [[2480, 330], [3700, 0, "hollow"]],
+			"challenge": {"x": 700, "rule": "time", "amount": 45, "waves": ["street_fighter*3 +street_fighter", "knifer*2 +street_fighter"], "reward": 30},
+			"steps": [
+				["talk", "in"],
+				["objective", "Get through the arcade"],
+				["reach", 1250],
+				["fight", ["street_fighter*3 +street_fighter", "street_fighter*2 gunman +knifer", "knifer*2 street_fighter +street_fighter"]],
+				["objective", "Wreck the Covenant's machines"],
+				["hint", "Marked things can be smashed. {attack_heavy} counts for two blows", 9],
+				["wreck", [["slots", 1750], ["arcade", 2150], ["cargo", 2950], ["slots", 3250]], {"label": "Machines", "waves": ["street_fighter*2 +knifer", "gunman street_fighter +street_fighter", "knifer*2 +street_fighter"]}],
+				["fight", ["street_fighter*3 +knifer", "bruiser street_fighter*2 +knifer"], {"events": [{"kind": "crash", "wave": "street_fighter*2 gunman +street_fighter", "left": 1, "line": "The back room heard that!"}]}],
+				["reach", 4100],
+				["leave", 4480, "Go out the back"]
+			]
+		},
+		{
+			"id": "station",
+			"after": "chase",
+			"title": "Flood Street station",
+			"inside": true,
+			"music": "street",
+			"ambience": ["hum", -24],
+			"blocks": ["local:tunnel", "local:tunnel", "local:tunnel", "local:tunnel"],
+			"variant": 150,
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "determined", "text": "The van took the bridge. The old line runs right under it."},
+					{"speaker": "mabullet", "mood": "neutral", "text": "No trains stop here any more. They still come through, though."}
+				]
+			},
+			"terrain": [
+				["platform", 1500, 420, 130, true], ["platform", 2500, 420, 130, true], ["platform", 3250, 360, 130, true], ["scaffold", 3950, 440, 168],
+				["scaffold", 4060, 240, 330], ["platform", 5000, 420, 130, true]
+			],
+			"objects": [
+				["bin", 900], ["vending", 1980], ["bottle", 2050], ["spark", 2860], ["drum", 4500], ["booth", 5420]
+			],
+			"hazards": [
+				{"kind": "current", "x": 3620, "half": 70, "rest": 1.7, "warning": 0.8, "clear": 60}
+			],
+			"pickups": [["health", 780, 0.4], ["ammo", 3000, 0.35], ["health", 4760, 0.35], ["ammo", 4680, 0.35]],
+			"stashes": [[4060, 330]],
+			"notes": [["level_01_note_4", 2500, 130]],
+			"props": [
+				["text", 1200, {"words": "LAST TRAIN: NEVER", "y": 420, "size": 44, "color": "#c8d0c0"}], ["blood_trail", 4200, {"y": 700, "width": 420}]
+			],
+			"rooms": [
+				{
+					"id": "shaft",
+					"x": 5650,
+					"verb": "Slip through the gap",
+					"cover": "hollow",
+					"place": {
+						"title": "Forgotten platform",
+						"inside": true,
+						"blocks": ["local:tunnel"],
+						"variant": 158,
+						"terrain": [
+							["platform", 760, 300, 130, true]
+						],
+						"stashes": [[1000, 0]],
+						"pickups": [["health", 1150, 0.5]],
+						"steps": [
+							["reach", 620],
+							["fight", ["knifer*2 +assassin"]]
+						]
+					}
+				}
+			],
+			"steps": [
+				["talk", "in"],
+				["objective", "Follow the old line under the bridge"],
+				["reach", 1250],
+				["hint", "A horn means a train. Get up on a platform before it comes", 10],
+				["fight", ["street_fighter*3 +knifer", "gunman street_fighter*2 +street_fighter", "knifer*2 street_fighter*2"], {"events": [{"kind": "train", "after": 5, "every": 11}]}],
+				["objective", "Bring the power back"],
+				["reach", 2500],
+				["switches", [[2900, 0, "terminal", "Switch the fuse on"], [4060, 330, "lever", "Pull the lever"]], {"label": "Power: %d of %d", "sound": "power_up", "waves": ["street_fighter*3 +gunman", "knifer*2 street_fighter"]}],
+				["fight", ["knifer*2 street_fighter +street_fighter", "shield_bearer street_fighter*2 +knifer", "assassin street_fighter*2 +assassin"], {"events": [{"kind": "blackout", "after": 5}]}],
+				["reach", 5800],
+				["leave", 6100, "Climb to the market"]
+			]
+		},
+		{
+			"id": "laundry",
+			"after": "market",
+			"title": "Nite Owl Laundry",
+			"inside": true,
+			"music": "street",
+			"ambience": ["steam_bed", -20],
+			"blocks": ["local:laundry", "local:laundry", "local:laundry"],
+			"variant": 160,
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "neutral", "text": "Night shift at a laundry, with six men on the door."},
+					{"speaker": "mabullet", "mood": "angry", "text": "Nobody guards bedsheets like that."}
+				],
+				"captain": [
+					{"speaker": "captain_iron", "mood": "angry", "text": "You're dripping on my floor."},
+					{"speaker": "mabullet", "mood": "determined", "text": "The van. Where does it sleep?"},
+					{"speaker": "captain_iron", "mood": "happy", "text": "Depot. Not that you'll see it."}
+				]
+			},
+			"terrain": [
+				["counter", 1000, 260, 108, true], ["pipes", 1900, 260, 126, true], ["scaffold", 2500, 440, 168], ["counter", 3300, 260, 108, true]
+			],
+			"objects": [
+				["dryer", 760], ["trolley", 1350], ["dryer", 2150], ["steam", 2350], ["dryer", 2860], ["bin", 3110], ["steam", 3600]
+			],
+			"hazards": [
+				{"kind": "steam", "x": 1580, "half": 75, "rest": 1.8}, {"kind": "steam", "x": 3000, "half": 75, "offset": 1.2, "event": true},
+				{"kind": "steam", "x": 3950, "half": 75, "offset": 0.4, "event": true}
+			],
+			"pickups": [["health", 640, 0.35], ["ammo", 2700, 0.35], ["health", 3480, 0.45], ["ammo", 3540, 0.4]],
+			"stashes": [[2300, 0, "hollow"]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Find out what they guard"],
+				["reach", 1100],
+				["fight", ["street_fighter*3 knifer +street_fighter", "bruiser gunman street_fighter +street_fighter"]],
+				["objective", "Hold the boiler until the lock gives"],
+				["hint", "The boiler blows the door open. Stay inside the marks to keep it burning", 10],
+				["hold", 2560, 22, {"half": 380, "thing": "generator", "label": "Pressure", "sound": "steam", "waves": ["street_fighter*2 +knifer", "knifer street_fighter +gunman", "shield_bearer +street_fighter"]}],
+				["reach", 3400],
+				["talk", "captain"],
+				["objective", "Beat Big Iron Bram"],
+				["captain", "captain_iron", {"arena": [2100, 4750]}],
+				["leave", 4480, "Go through the loading door"]
+			]
+		},
+		{
+			"id": "courtyards",
+			"after": "yard",
+			"title": "The back courts",
+			"music": "street",
+			"blocks": ["outdoor:old_town", "outdoor:old_town", "outdoor:old_town"],
+			"variant": 165,
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "neutral", "text": "Flood Street. Forty windows, and every light goes out when I look up."}
+				],
+				"out": [
+					{"speaker": "neighbour", "mood": "worried", "text": "You're Amara's boy. They drove a little girl past here. She was singing."},
+					{"speaker": "mabullet", "mood": "tender", "text": "She sings when she's scared."}
+				]
+			},
+			"terrain": [
+				["dumpster", 1000, 236, 118, true], ["scaffold", 1900, 460, 168], ["scaffold", 2030, 260, 330], ["crate", 2900, 180, 130, true],
+				["awning", 3500, 400, 168]
+			],
+			"objects": [
+				["bin", 800], ["bottle", 1350], ["sign", 2350], ["hydrant", 2600], ["box", 3150], ["window", 3850]
+			],
+			"barrels": [2250],
+			"pickups": [["health", 650, 0.35], ["ammo", 2480, 0.35], ["health", 3300, 0.35]],
+			"people": [["neighbour", 4250, "worried"]],
+			"stashes": [[2030, 330]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Cross the back courts"],
+				["reach", 1200],
+				["fight", ["street_fighter*3 knifer", "gunman*2 street_fighter +street_fighter"], {"events": [{"kind": "glass", "every": 3.4}]}],
+				["objective", "Stop them before they burn the doors"],
+				["wreck", [["cargo", 2150], ["cargo", 2750], ["generator", 3300]], {"label": "Fuel stores", "waves": ["street_fighter*3 +knifer", "knifer*2 gunman +street_fighter"]}],
+				["reach", 3500],
+				["fight", ["bruiser street_fighter*2 +gunman", "elite_fighter knifer +street_fighter"]],
+				["use", 4250, "Talk to the neighbour", ""],
+				["talk", "out"],
+				["leave", 4520, "Follow the alley"]
+			]
+		},
+		{
+			"id": "impound",
+			"after": "yard",
+			"title": "The impound lot",
+			"music": "street",
+			"blocks": ["street:yard", "street:yard", "street:yard", "street:yard"],
+			"variant": 170,
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "determined", "text": "Cars nobody came back for. One of these belonged to somebody they took."},
+					{"speaker": "mabullet", "mood": "angry", "text": "Let's see how they like losing theirs."}
+				]
+			},
+			"terrain": [
+				["car", 1250, 400, 132, true], ["scaffold", 2100, 460, 168], ["container", 3900, 420, 145, true], ["scaffold", 3960, 260, 310],
+				["crate", 5200, 180, 130, true]
+			],
+			"objects": [
+				["tyre", 820], ["tyre", 940], ["drum", 1650], ["engine", 2500], ["gas", 3300], ["stack", 4500], ["drum", 4900]
+			],
+			"barrels": [2850, 5450],
+			"rams": [["forklift", 620, 1]],
+			"pickups": [["ammo", 700, 0.4], ["health", 3080, 0.45], ["health", 5550, 0.5], ["ammo", 5700, 0.6]],
+			"stashes": [[3960, 310]],
+			"challenge": {"x": 3500, "rule": "throw", "amount": 3, "waves": ["street_fighter*3 +street_fighter", "street_fighter*3 knifer"], "reward": 35},
+			"props": [
+				["wreck", 1800, {}], ["covenant_van", 4300, {"number": 2, "open": true}], ["skid", 3000, {"y": 930, "width": 900}]
+			],
+			"steps": [
+				["talk", "in"],
+				["objective", "Cross the impound lot"],
+				["hint", "{interact} starts the forklift. Whoever stands in its way will wish he did not", 9],
+				["reach", 1050],
+				["fight", ["street_fighter*4 +knifer", "gunman bruiser +street_fighter", "shield_bearer street_fighter*2 +gunman"]],
+				["objective", "Wreck the crew's cars"],
+				["wreck", [["parked_car", 2550], ["parked_car", 3450]], {"label": "Cars", "waves": ["street_fighter*2 +street_fighter", "knifer gunman +street_fighter"]}],
+				["reach", 4300],
+				["fight", ["street_fighter*3 shield_bearer", "assassin gunman +street_fighter"], {"events": [{"kind": "van", "wave": "street_fighter*2 elite_fighter +gunman", "left": 2, "line": "Van 2 is back!"}, {"kind": "drum", "after": 6}]}],
+				["reach", 5900],
+				["leave", 6150, "Slip through the fence"]
+			]
+		}
+	]
+}

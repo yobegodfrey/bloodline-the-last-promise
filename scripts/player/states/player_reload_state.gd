@@ -18,8 +18,8 @@ func enter() -> void:
 
 func physics_update(delta: float) -> StringName:
 	_elapsed += delta
-	player.move_on_plane(player.input.get_move(), player.movement.walk_speed * MOVE_SCALE, delta)
-	player.face_towards(player.input.get_move().x)
+	player.move_on_plane(player.input.get_run(), player.movement.busy_speed * MOVE_SCALE, delta)
+	player.face_towards(player.input.get_run().x)
 	if _elapsed >= player.combat.loadout.ranged.reload_time:
 		player.combat.loadout.reload()
 		return &"Ground"

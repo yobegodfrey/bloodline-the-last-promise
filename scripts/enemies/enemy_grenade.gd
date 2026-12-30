@@ -30,7 +30,7 @@ func _physics_process(delta: float) -> void:
 		return
 	Blast.detonate(self, radius, damage)
 	get_tree().call_group(&"blast_effects", &"explode", global_position + Vector2(0, -40))
-	AudioManager.play(&"explosion", -5.0)
+	AudioManager.play_at(&"explosion", global_position, -2.0)
 	queue_free()
 
 

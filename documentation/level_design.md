@@ -19,6 +19,91 @@ with a checkpoint.
 | 11 | Old garage, fire, bridge in the rain | reunion, ambush, fire, yard, bridge, boss | A peaceful reunion; an ambush with emptied guns; outrunning a fire | Victor Cross: his own moves and Ghost Fury back at him | betrayal |
 | 12 | Marble lobby, lift, burning penthouse, home | lobby, lift, gallery, boss, rescue, escape, home | A fight in a rising lift; leading Nia out; a playable epilogue | Don Alessandro: guards, blade cane, then a burning hall | finale, final_boss, ending |
 
+## Districts
+
+Places between the sections, in `data/stages/level_XX.json`. Each has two to four fights and one kind of work.
+
+| # | After | Place | Work | The place takes part with | Also there |
+|---|---|---|---|---|---|
+| 1 | street | Lucky Stars arcade | wrecking | crash | dare |
+| 1 | chase | Flood Street station | levers | train, blackout | side room |
+| 1 | market | Nite Owl Laundry | holding, captain | none |  |
+| 1 | yard | The back courts | wrecking, talk or use | glass |  |
+| 1 | yard | The impound lot | wrecking | van, drum | dare, vehicle |
+| 2 | trail | The night market | wrecking | none | dare |
+| 2 | ambush | Harpoon's fish hall | captain | hook |  |
+| 2 | shop | Over the pawnshop | fights | sniper | gaps |
+| 2 | shop | The 23:10 to the yards | holding | blackout |  |
+| 2 | rail | Signal house 4 | levers | train, van |  |
+| 3 | yard | The night canteen | fights | crash | dare |
+| 3 | racks | Cold store 9 | wrecking | glass |  |
+| 3 | racks | Under the cranes | levers | hook, container |  |
+| 3 | cells | The foreman's floor | captain | glass |  |
+| 3 | line | The storm drain | escape | rubble |  |
+| 4 | stairs | The betting hall | wrecking | crash | dare |
+| 4 | lockers | The ring doctor | captain | spark, blackout |  |
+| 4 | round_one | Behind the curtain | levers | glass, blackout |  |
+| 4 | round_two | The holding pens | wrecking | spark |  |
+| 4 | round_three | The champion's walk | holding | none |  |
+| 5 | gate | The picket line | holding | drum | mounted gun |
+| 5 | gate | The scrap press | levers | van | dare, vehicle |
+| 5 | foundry | Furnace row | captain | spark |  |
+| 5 | foundry | The rolling mill | wrecking, race | drum, spark |  |
+| 5 | foundry | The loading yard | fights | container, sniper, van | vehicle |
+| 6 | annex | The evidence room | stealth | none |  |
+| 6 | halls | The firing range | holding | none | dare, mounted gun |
+| 6 | halls | The front desk | captain | blackout |  |
+| 6 | records | The server room | talk or use, holding | spark |  |
+| 6 | motor_pool | The press gate | wrecking | sniper, van | vehicle |
+| 7 | street | St. Brigid's | holding | glass, crash |  |
+| 7 | block | The flooded metro | fights | blackout, spark | gaps |
+| 7 | roofs | The Palace Theatre | captain | rubble |  |
+| 7 | roofs | The broken skyway | fights | sniper, rubble | gaps |
+| 7 | tower | The dead station | wrecking, talk or use | spark |  |
+| 8 | pier | The auction shed | wrecking | hook | dare |
+| 8 | barges | Dry dock 2 | levers | hook, container |  |
+| 8 | stacks | The reefer stack | wrecking | glass, spark |  |
+| 8 | ship | The engine room | captain | spark |  |
+| 8 | valves | Out of the sinking ship | escape | rubble, container |  |
+| 9 | entrance | The slot hall | wrecking | crash | dare |
+| 9 | floor | Room service | levers | glass | side room |
+| 9 | vault | The winter garden | holding | glass, sniper |  |
+| 9 | lounge | The Croupier's stage | captain | blackout |  |
+| 9 | lounge | Valet parking | wrecking | car | vehicle |
+| 10 | courtyard | The motor shed | wrecking | van | vehicle |
+| 10 | courtyard | The outer fence | stealth, levers | sniper |  |
+| 10 | sector | Ward 7 | wrecking | spark, blackout |  |
+| 10 | sector | The generator shaft | levers | spark |  |
+| 10 | cells | The armoury | holding, captain | none | dare, mounted gun |
+| 11 | fire | Under the garage | escape | rubble |  |
+| 11 | yard | The chop shop | wrecking | van | vehicle |
+| 11 | yard | The fuel depot | holding | none | mounted gun |
+| 11 | yard | The toll plaza | fights | car, van |  |
+| 11 | bridge | The unfinished span | captain | rubble | gaps |
+| 12 | lobby | The tradesmen's entrance | holding | van | dare, mounted gun, vehicle |
+| 12 | lobby | The banquet kitchen | talk or use, race | spark |  |
+| 12 | lift | The hanging garden | fights | glass, sniper | gaps |
+| 12 | gallery | The Don's chapel | levers | glass, blackout |  |
+| 12 | gallery | Mr. Harrow's library | captain | crash |  |
+
+### Writing a district
+
+Places are pixels from its left end. A block is 1600 wide. He starts at 420.
+
+| Key | Meaning |
+|---|---|
+| `id`, `after`, `title` | Its name, the section it follows, and what the checkpoint calls it |
+| `blocks` | One `painter:theme` for each 1600 pixels. `local` holds the nine themes made for districts |
+| `style`, `props` | Changes to the look of the level, and pieces that tell its story |
+| `terrain`, `objects`, `hazards`, `barrels`, `pickups` | As in the tables of the levels. A hazard with `event` works only during fights |
+| `gaps`, `platforms`, `lights`, `loads`, `guns`, `rams` | Holes, barges, searchlights, crane loads, mounted guns, vehicles to start |
+| `stashes` | `[x, height, cover]`. The cover has to be broken first |
+| `challenge`, `rooms`, `notes`, `people`, `talks` | A dare, side rooms, notes, bystanders, story scenes |
+| `steps` | What happens, one after the other |
+
+Steps: `objective`, `hint`, `say`, `talk`, `reach`, `use`, `fight`, `captain`, `wreck`, `hold`, `switches`, `sneak`, `escape`, `race`, `chase`, `dark`, `sound`, `shake`, `wait`, `music`, `leave`.
+A wave is a line: `*2` is how many, `+` from Medium on, `++` only on Hard, `-` only on Easy. `suite_stages` checks every file: that everything can be reached, nothing stands inside something else, nobody fights across a gap, and every word is known.
+
 ## Terrain
 
 Every level has things to climb: crates, cars, containers, counters, pipes, scaffolds, balconies and catwalks. They give cover from bullets, a way over
@@ -32,9 +117,8 @@ Hazards that used to be avoided by stepping aside are now jumped (cars, cargo, f
 Each level alternates walking, a rule to learn, a fight that uses it, and a story beat. Difficulty changes who
 appears in a wave, how fast they act and how much is picked up. Medium and Hard also raise enemy health; Easy does not.
 
-**Length.** The test bot, which reads no text, needs 4 to 6 minutes per level. The owner took 9:40 for Level 1 and 6:28 for
-Level 2, about 2.3 and 1.6 times as long as the bot. So a level lasts roughly 5 to 13 minutes and the campaign one and a half to two and a half hours. The GDD aims
-for 30 minutes per level but says to lengthen levels only after the shorter version has been reviewed.
+**Length.** Measured with the test bot, which reads no text, looks for no secrets and takes no dares, on Medium: 12 to 15 minutes for each level, against 4 to 6 before 0.16.0. The owner once took 2.3 and 1.6 times as long as the bot for
+Levels 1 and 2. If that still holds, a level lasts 20 to 35 minutes and the campaign four and a half to six hours. Nobody but the bot has timed it yet. The numbers for each level are in [testing.md](testing.md).
 
 ## Playtest notes
 

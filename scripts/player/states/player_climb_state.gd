@@ -13,8 +13,8 @@ var _to: Vector2
 
 ## True when he pushes against something he could climb.
 static func can_climb(player: Player) -> bool:
-	var push: float = player.input.get_move().x
-	if player.wall == null or absf(push) < 0.4 or signf(push) != signf(player.wall.position.x - player.position.x):
+	var push: float = player.input.get_run().x
+	if player.wall == null or push == 0.0 or signf(push) != signf(player.wall.position.x - player.position.x):
 		return false
 	return player.wall.height - player.height <= REACH and player.vertical_speed < 420.0
 
@@ -29,7 +29,7 @@ func enter() -> void:
 	player.vertical_speed = 0.0
 	player.is_climbing = true
 	player.visual.play(&"climb", DURATION, true)
-	AudioManager.play(&"step_wood", -4.0, 0.12)
+	AudioManager.play(&"step_wood", 2.0, 0.12)
 
 
 func exit() -> void:

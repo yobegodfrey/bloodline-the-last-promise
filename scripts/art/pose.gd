@@ -25,7 +25,7 @@ static func blend(from: PackedFloat32Array, to: PackedFloat32Array, weight: floa
 	return result
 
 
-## One step of walking or running. `phase` advances with distance; `stride` is how far the legs swing.
+## One step at any pace. `phase` advances with distance; `stride` is how far the legs swing.
 static func stride(phase: float, reach: float, lean: float) -> PackedFloat32Array:
 	var swing: float = sin(phase)
 	var lift: float = cos(phase)
@@ -33,5 +33,18 @@ static func stride(phase: float, reach: float, lean: float) -> PackedFloat32Arra
 		"lean": lean, "drop": 5.0 + absf(lift) * 5.0 * reach, "leg_f": swing * reach, "leg_b": -swing * reach,
 		"knee_f": 0.15 + maxf(lift, 0.0) * reach * 1.3, "knee_b": 0.15 + maxf(-lift, 0.0) * reach * 1.3,
 		"arm_f": -swing * reach * 0.9, "arm_b": swing * reach * 0.9, "elbow_f": 0.5 + reach * 0.7, "elbow_b": 0.5 + reach * 0.7,
+		"weapon": 0.5,
+	})
+
+
+## Running flat out: driven from the hips, the heel thrown up behind, elbows bent and pumping, off the ground between steps.
+static func sprint(phase: float) -> PackedFloat32Array:
+	var swing: float = sin(phase)
+	var lift: float = cos(phase)
+	return make({
+		"lean": 0.32 + absf(swing) * 0.05, "head": -0.16, "drop": 13.0 - absf(swing) * 11.0,
+		"leg_f": 0.12 + swing * 0.98, "leg_b": 0.12 - swing * 0.98,
+		"knee_f": 0.18 + maxf(lift, 0.0) * 1.75, "knee_b": 0.18 + maxf(-lift, 0.0) * 1.75,
+		"arm_f": 0.1 - swing * 0.95, "arm_b": 0.1 + swing * 0.95, "elbow_f": 1.35 - swing * 0.25, "elbow_b": 1.35 + swing * 0.25,
 		"weapon": 0.5,
 	})

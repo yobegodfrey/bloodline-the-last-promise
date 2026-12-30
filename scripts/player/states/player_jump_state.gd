@@ -19,10 +19,9 @@ func enter() -> void:
 func physics_update(delta: float) -> StringName:
 	if not player.is_airborne():
 		return &"Land"
-	var direction: Vector2 = player.input.get_move()
-	# Keep a running jump's speed when the player keeps steering the same way.
-	var speed: float = maxf(player.movement.walk_speed, absf(player.velocity.x))
-	player.move_on_plane(direction, speed, delta, player.movement.air_control)
+	# A roll or a launcher may have made him faster than he runs.
+	var speed: float = maxf(player.movement.run_speed, absf(player.velocity.x))
+	player.move_on_plane(player.input.get_run(), speed, delta, player.movement.air_control)
 	if player.vertical_speed < 0.0:
 		player.visual.play(&"fall")
 	if PlayerClimbState.can_climb(player):

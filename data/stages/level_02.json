@@ -1,0 +1,193 @@
+{
+	"districts": [
+		{
+			"id": "back_market",
+			"after": "trail",
+			"title": "The night market",
+			"music": "rails",
+			"blocks": ["street:market", "street:market", "street:market", "street:market"],
+			"variant": 200,
+			"talks": {
+				"in": [
+					{"speaker": "witness", "mood": "worried", "text": "They take a cut of every fish and every flower. Since Tuesday they take it all."},
+					{"speaker": "mabullet", "mood": "determined", "text": "Then today they give some back."}
+				]
+			},
+			"people": [["witness", 560, "worried"]],
+			"terrain": [
+				["crate", 1150, 180, 130, true], ["awning", 1750, 400, 168], ["counter", 2500, 260, 108, true], ["awning", 3500, 400, 168],
+				["crate", 4350, 180, 130, true], ["crate", 4550, 200, 250, true]
+			],
+			"objects": [
+				["box", 860], ["bottle", 1400], ["trolley", 2050], ["keg", 2900], ["bin", 3150], ["hydrant", 3850], ["box", 5000]
+			],
+			"pickups": [["health", 700, 0.35], ["ammo", 2700, 0.4], ["health", 4050, 0.4], ["ammo", 5250, 0.4]],
+			"stashes": [[4550, 250], [5600, 0, "hollow"]],
+			"challenge": {"x": 950, "rule": "clean", "amount": 3, "waves": ["street_fighter*3 +knifer", "knifer*2 street_fighter"], "reward": 30},
+			"steps": [
+				["talk", "in"],
+				["objective", "Break their hold on the market"],
+				["reach", 1300],
+				["fight", ["street_fighter*3 knifer +street_fighter", "gunman street_fighter*2 +gunman", "knifer*3 +street_fighter"]],
+				["objective", "Smash the stolen goods"],
+				["wreck", [["cargo", 2300], ["cargo", 3000], ["cargo", 3700], ["barricade", 5800]], {"label": "Stolen goods", "arena": [1500, 5700], "waves": ["street_fighter*3 +knifer", "gunman knifer*2", "bruiser street_fighter +street_fighter"]}],
+				["leave", 6100, "Follow the crates"]
+			]
+		},
+		{
+			"id": "fish_hall",
+			"after": "ambush",
+			"title": "Harpoon's fish hall",
+			"inside": true,
+			"music": "rails",
+			"ambience": ["water", -22],
+			"blocks": ["local:kitchen", "interior:warehouse", "local:kitchen"],
+			"variant": 210,
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "neutral", "text": "Ice, salt, and a smell that hides others."}
+				],
+				"captain": [
+					{"speaker": "captain_harpoon", "mood": "happy", "text": "I gut four hundred a night. What's one more?"},
+					{"speaker": "mabullet", "mood": "determined", "text": "You sold them a boat. To take a child across."},
+					{"speaker": "captain_harpoon", "mood": "angry", "text": "I sold them silence. Yours is included."}
+				]
+			},
+			"terrain": [
+				["counter", 950, 260, 108, true], ["scaffold", 1950, 460, 168], ["container", 2700, 420, 145, true], ["counter", 3700, 260, 108, true]
+			],
+			"objects": [
+				["keg", 700], ["shelf", 1350], ["engine", 1700], ["bin", 2250], ["spark", 3100], ["keg", 3400], ["bottle", 3950]
+			],
+			"hazards": [
+				{"kind": "current", "x": 2350, "half": 80, "rest": 2, "warning": 0.8, "clear": 60}, {"kind": "steam", "x": 3300, "half": 75, "event": true}
+			],
+			"pickups": [["health", 640, 0.35], ["health", 2950, 0.45], ["ammo", 3050, 0.4]],
+			"stashes": [[1500, 0, "hollow"]],
+			"notes": [["level_02_note_4", 1950, 168]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Find who sold them the boat"],
+				["reach", 1150],
+				["fight", ["knifer*3 +street_fighter", "street_fighter*3 gunman", "bruiser knifer*2", "elite_fighter street_fighter*2"], {"events": [{"kind": "hook", "every": 5}]}],
+				["reach", 2900],
+				["talk", "captain"],
+				["objective", "Beat Old Harpoon"],
+				["captain", "captain_harpoon", {"arena": [1500, 4750], "events": [{"kind": "hook", "every": 7, "after": 6}]}],
+				["leave", 4500, "Leave through the ice store"]
+			]
+		},
+		{
+			"id": "washing_roofs",
+			"after": "shop",
+			"title": "Over the pawnshop",
+			"music": "rails",
+			"blocks": ["outdoor:roof", "outdoor:roof", "outdoor:roof", "outdoor:roof"],
+			"variant": 220,
+			"talks": {
+				"in": [
+					{"speaker": "dez", "mood": "worried", "text": "They have a rifle on the water tower. Up is still quicker than through."},
+					{"speaker": "mabullet", "mood": "determined", "text": "Keep the door shut, Dez."}
+				]
+			},
+			"gaps": [{"x": 1900, "width": 260}, {"x": 3700, "width": 1000}],
+			"terrain": [
+				["vent", 1100, 200, 110, true], ["vent", 2500, 200, 110, true], ["beam", 3080, 300, 150], ["planks", 3420, 220, 150], ["planks", 3780, 220, 150],
+				["beam", 4240, 340, 150], ["vent", 5000, 200, 110, true], ["scaffold", 5500, 440, 168]
+			],
+			"objects": [
+				["drum", 820], ["bottle", 1350], ["gas", 2350], ["box", 2800], ["steam", 4700], ["tyre", 5250]
+			],
+			"pickups": [["ammo", 640, 0.4], ["health", 2950, 0.4], ["ammo", 4600, 0.35], ["health", 5900, 0.45]],
+			"stashes": [[5500, 168], [1500, 0, "hollow"]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Cross the roofs"],
+				["reach", 800],
+				["fight", ["street_fighter*3 +knifer", "acrobat knifer +street_fighter"], {"arena": [0, 1760], "events": [{"kind": "sniper", "every": 5.5, "after": 3}]}],
+				["hint", "{jump} at the edge. Planks do not hold for long, so keep moving", 9],
+				["reach", 2300],
+				["fight", ["gunman*2 street_fighter", "acrobat*2 +street_fighter"], {"arena": [2040, 3190], "events": [{"kind": "sniper", "every": 6}]}],
+				["objective", "Get to the shooter"],
+				["reach", 4500],
+				["fight", ["rifleman street_fighter*2 +street_fighter", "elite_fighter knifer*2", "rifleman acrobat +knifer"], {"arena": [4220, 6400]}],
+				["leave", 6150, "Climb down to the platform"]
+			]
+		},
+		{
+			"id": "night_train",
+			"after": "shop",
+			"title": "The 23:10 to the yards",
+			"inside": true,
+			"music": "chase",
+			"ambience": ["train_ride", -12],
+			"blocks": ["local:carriage", "local:carriage", "local:carriage"],
+			"variant": 230,
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "determined", "text": "Their crew rides the last train to the yards. So do I."}
+				],
+				"mid": [
+					{"speaker": "radio", "mood": "angry", "text": "Driver, do not stop. Do you hear me? Do not stop until he is off."}
+				]
+			},
+			"terrain": [
+				["counter", 1500, 220, 96, true], ["counter", 3000, 220, 96, true]
+			],
+			"objects": [
+				["bottle", 900], ["bin", 1250], ["bottle", 2100], ["bin", 2700], ["chair", 3500], ["bottle", 3900]
+			],
+			"pickups": [["health", 1700, 0.35], ["ammo", 2450, 0.4], ["health", 3250, 0.4]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Fight your way to the driver"],
+				["reach", 800],
+				["fight", ["street_fighter*3 +knifer", "knifer*2 street_fighter +street_fighter"], {"drops": true, "arena": [0, 1700], "events": [{"kind": "blackout", "after": 6, "every": 11}]}],
+				["shake", 0.6],
+				["talk", "mid"],
+				["reach", 2200],
+				["fight", ["elite_fighter street_fighter*2", "shield_bearer knifer*2 +street_fighter"], {"drops": true, "arena": [1500, 3300], "events": [{"kind": "blackout", "after": 4}]}],
+				["objective", "Hold the driver's cab"],
+				["hold", 4000, 16, {"half": 360, "arena": [2900, 4800], "label": "Brakes", "sound": "brakes", "waves": ["street_fighter*2 knifer", "assassin street_fighter +street_fighter"]}],
+				["leave", 4500, "Jump off at the yards"]
+			]
+		},
+		{
+			"id": "signal_house",
+			"after": "rail",
+			"title": "Signal house 4",
+			"music": "rails",
+			"blocks": ["outdoor:rail", "outdoor:rail", "outdoor:rail", "outdoor:rail"],
+			"variant": 240,
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "neutral", "text": "Three levers and the freight stops where I want it. On their side of the fence."}
+				]
+			},
+			"terrain": [
+				["platform", 1150, 420, 130, true], ["scaffold", 2000, 460, 168], ["scaffold", 2130, 260, 330], ["dumpster", 2900, 236, 118, true],
+				["platform", 3700, 420, 130, true], ["scaffold", 4600, 460, 168], ["scaffold", 4730, 260, 330]
+			],
+			"objects": [
+				["drum", 850], ["tyre", 1500], ["engine", 2500], ["gas", 3300], ["stack", 4150], ["spark", 5100], ["bin", 5500]
+			],
+			"hazards": [
+				{"kind": "current", "x": 1650, "half": 70, "rest": 1.9, "warning": 0.8, "clear": 60},
+				{"kind": "current", "x": 3250, "half": 70, "rest": 1.9, "warning": 0.8, "offset": 1, "clear": 60}
+			],
+			"barrels": [2700],
+			"pickups": [["health", 700, 0.35], ["ammo", 2400, 0.4], ["health", 4300, 0.4], ["ammo", 5700, 0.5]],
+			"stashes": [[4730, 330]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Set the signals"],
+				["reach", 900],
+				["fight", ["street_fighter*3 gunman", "knifer*2 street_fighter*2"], {"events": [{"kind": "train", "after": 6, "every": 12}]}],
+				["switches", [[1150, 130, "lever", "Pull the lever"], [2130, 330, "lever", "Pull the lever"], [4730, 330, "lever", "Pull the lever"]], {"label": "Signals: %d of %d", "sound": "power_up", "waves": ["street_fighter*2 gunman +knifer", "elite_fighter street_fighter +street_fighter", "bruiser knifer*2"], "events": [{"kind": "train", "after": 7, "every": 12}]}],
+				["reach", 5400],
+				["fight", ["street_fighter*4", "shield_bearer gunman*2 +knifer"], {"events": [{"kind": "van", "wave": "street_fighter*2 knifer +elite_fighter", "left": 2}]}],
+				["leave", 6100, "Follow the freight"]
+			]
+		}
+	]
+}

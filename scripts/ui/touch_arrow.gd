@@ -1,7 +1,7 @@
 class_name TouchArrow
 extends TouchControl
 ## One of the two buttons that move him left and right when the player prefers them to the stick. Holding it runs, as the
-## stick does at its edge, so both ways of moving are equally fast. Sliding the thumb up or down on it does what pushing
+## stick does, so both ways of moving are equally fast. Sliding the thumb up or down on it does what pushing
 ## the stick up or down does: directional attacks, dropping from a platform and climbing.
 
 ## Fingers are imprecise, so the touchable circle is larger than the drawn one.
@@ -59,7 +59,6 @@ func _drive(on: bool) -> void:
 	if not on:
 		_set_slide(0)
 	send(action, float(on))
-	send(&"sprint", float(on))
 
 
 func _set_slide(value: int) -> void:

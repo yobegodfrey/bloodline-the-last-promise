@@ -7,6 +7,7 @@ const AIR: Dictionary = {
 	"foundry": &"embers", "factory": &"smoke", "refinery": &"embers", "highway": &"embers", "ring": &"dust", "warehouse": &"dust", "club_hall": &"smoke",
 	"garage": &"dust", "pawnshop": &"dust", "cells": &"dust", "casino": &"glitter", "vault": &"dust", "old_town": &"ash", "roof": &"ash", "dock": &"mist",
 	"deck": &"mist", "compound": &"mist", "bridge": &"mist", "rail": &"mist", "bunker": &"dust", "shaft": &"dust",
+	"tunnel": &"dust", "laundry": &"mist", "chapel": &"dust", "arcade": &"glitter", "greenhouse": &"dust", "backstage": &"dust",
 }
 const COUNTS: Dictionary = {&"embers": 34, &"dust": 26, &"smoke": 9, &"glitter": 22, &"ash": 24, &"mist": 8}
 const CHECK_TIME: float = 0.4

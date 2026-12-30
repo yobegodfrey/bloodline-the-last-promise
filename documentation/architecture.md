@@ -39,7 +39,7 @@ Prompts come from `InputPrompts.for_action(action)`.
 
 - `Player` owns position, height, facing and movement. States decide what happens.
 - `PlayerInput` buffers presses and resolves chords. States take a press with `consume(action)`.
-- States are nodes under `StateMachine`: Ground (idle, walk, run), Jump, Land, Dodge. Each returns the
+- States are nodes under `StateMachine`: Ground (idle and run; there is no walking), Jump, Land, Dodge. Each returns the
   name of the next state. Combat adds Attack, Shoot, Reload, Parry, Fury, Hurt, Knockdown, Dead, Victory.
 - `PlayerCombat` connects weapons, health, combo and gauge, and decides whether a blow is dodged, parried
   or taken.
@@ -339,4 +339,26 @@ enemy is within 640 pixels. A press leaves a short-lived copy behind, because th
 
 ## Ambience
 
-`StageSound` picks a bed from the theme under Mabullet's feet and now and then plays a distant sound from the level's list. Recipes are in `tools/world_sounds.gd`.
+`StageSound` picks a bed from the theme under Mabullet's feet and now and then plays a distant sound from the level's list. Some rooms list their own distant sounds in `ROOM_SPOTS`. Recipes are in `tools/audio/effects.js`.
+
+## Districts
+
+A district is a place between two sections of a level, described in `data/stages/level_XX.json`: its scenery, terrain, things, people and a list of steps. `StageScript` puts it behind the section named in `after`, builds it behind
+the curtain when Mabullet arrives, plays its steps with the same building blocks the levels use (`reach`, `fight`, `talk`), and removes everything when he leaves. Only one exists at a time, so length costs no memory.
+A district is a section with a checkpoint like any other; old saves keep working because the old sections kept their names. After a district the next section of the level starts as if loaded, but he keeps his wounds.
+
+- `Waves` reads fights from lines such as `street_fighter*3 +gunman ++assassin`.
+- `StageEvent` is what a place does during a fight, `PointStrike` anything that comes down on a mark, `ArrivingVan` help from outside.
+- `HoldZone`, `HighItem`, `Stash`, `ChallengePost`, `MountedGun`, `RamVehicle` and `CrumblingLedge` are the things in it. `Breakable.KINDS` lists what can be smashed; `solid` ones block the way and `Level` never lets a fight reach behind them.
+- `Level.is_away` and `is_visiting` stop the main list of steps while he takes a dare or looks into a side room.
+- Captains are `BossData` in `resources/captains/`, put together by `tools/make_captains.gd`.
+
+## Audio
+
+- `AudioManager` owns four buses: Music, SFX and Ambience, each with its own setting, below Master. Music and SFX have limiters, and blows dip the music.
+- `play()` is for Mabullet and the page, `play_at()` for anything with a place: it is quieter with distance and comes from its side. `play_far()` belongs to the surroundings.
+- Voices are limited. The same sound within 35 ms is one sound; `FEW_ALIKE` says how many of a kind may ring; `RANKS` says who may push out whom.
+- Music has up to three layers of equal length. `intensity` brings in the second up to 0.55 and the third above 0.7.
+- `CombatSounds.PEAKS` holds how long each swing takes to its loudest moment; the sound starts that much before the blow lands.
+- `EnemySounds` picks sounds by build, weapon and kind of blow.
+- Loudness is part of each recipe, so calls normally need no volume.

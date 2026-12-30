@@ -139,6 +139,11 @@ func _change_level(target: Enemy, gap: float) -> bool:
 	var rise: float = target.floor_height - stage.player.floor_height
 	if absf(rise) < LEVEL or not target.is_grounded():
 		return false
+	if rise < 0.0 and absf(gap) < 200.0 and Engine.get_physics_frames() % 90 < 24:
+		# He stays right below: down through the platform. On something solid this does nothing.
+		_move(Vector2(0.0, 1.0))
+		_hold(KEY_SPACE, Engine.get_physics_frames() % 90 in range(8, 12))
+		return true
 	if rise < 0.0:
 		_move(Vector2(signf(gap) if absf(gap) > 30.0 else float(stage.player.facing), 0.0))
 		return true

@@ -1,0 +1,232 @@
+[gd_resource type="Resource" script_class="BossData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_move.gd" id="1_jkvmd"]
+[ext_resource type="Script" path="res://scripts/bosses/boss_phase.gd" id="2_egnsv"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="3_cq7ku"]
+[ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="4_v8us2"]
+[ext_resource type="Resource" path="res://resources/enemies/warden.tres" id="5_1us0d"]
+[ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="6_de5mp"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/boss.tscn" id="7_kfmt3"]
+[ext_resource type="Script" path="res://scripts/bosses/boss_data.gd" id="8_4mbqv"]
+
+[sub_resource type="Resource" id="Resource_561q8"]
+script = ExtResource("3_cq7ku")
+startup = 0.5
+active = 0.1
+recovery = 0.65
+knockback = 200.0
+depth_reach = 38.0
+lunge = 220.0
+
+[sub_resource type="Resource" id="Resource_v8kfd"]
+script = ExtResource("3_cq7ku")
+kind = 1
+startup = 0.65
+active = 0.12
+recovery = 0.9
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 340.0
+
+[sub_resource type="Resource" id="Resource_ukr60"]
+script = ExtResource("1_jkvmd")
+attack = SubResource("Resource_v8kfd")
+damage = 12.0
+reach = 160.0
+distance = Vector2(0, 140)
+
+[sub_resource type="Resource" id="Resource_xwsrv"]
+script = ExtResource("1_jkvmd")
+attack = SubResource("Resource_561q8")
+damage = 9.0
+reach = 175.0
+distance = Vector2(0, 150)
+weight = 2.0
+follow_up = SubResource("Resource_ukr60")
+follow_up_level = 1
+
+[sub_resource type="Resource" id="Resource_2gh7i"]
+script = ExtResource("3_cq7ku")
+startup = 0.6
+active = 0.1
+recovery = 0.65
+knockback = 200.0
+depth_reach = 38.0
+lunge = 140.0
+
+[sub_resource type="Resource" id="Resource_o6g0f"]
+script = ExtResource("3_cq7ku")
+startup = 0.55
+active = 0.1
+recovery = 0.75
+knockback = 200.0
+depth_reach = 38.0
+lunge = 160.0
+
+[sub_resource type="Resource" id="Resource_lnvhx"]
+script = ExtResource("3_cq7ku")
+kind = 1
+startup = 0.75
+active = 0.1
+recovery = 1.0
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 220.0
+
+[sub_resource type="Resource" id="Resource_ux1ce"]
+script = ExtResource("1_jkvmd")
+attack = SubResource("Resource_lnvhx")
+damage = 12.0
+stagger = 40.0
+reach = 170.0
+distance = Vector2(0, 150)
+can_parry = false
+style = &"overhead"
+
+[sub_resource type="Resource" id="Resource_jyhic"]
+script = ExtResource("1_jkvmd")
+attack = SubResource("Resource_o6g0f")
+reach = 165.0
+distance = Vector2(0, 150)
+style = &"backhand"
+follow_up = SubResource("Resource_ux1ce")
+follow_up_level = 2
+follow_on = 2
+
+[sub_resource type="Resource" id="Resource_55k3k"]
+script = ExtResource("1_jkvmd")
+attack = SubResource("Resource_2gh7i")
+reach = 165.0
+distance = Vector2(0, 140)
+weight = 2.0
+style = &"slash_down"
+follow_up = SubResource("Resource_jyhic")
+follow_up_level = 1
+follow_on = 2
+
+[sub_resource type="Resource" id="Resource_sld0e"]
+script = ExtResource("2_egnsv")
+moves = Array[ExtResource("1_jkvmd")]([SubResource("Resource_xwsrv"), SubResource("Resource_55k3k")])
+shield = 110.0
+
+[sub_resource type="Resource" id="Resource_i34ms"]
+script = ExtResource("3_cq7ku")
+startup = 0.5
+active = 0.1
+recovery = 0.65
+knockback = 200.0
+depth_reach = 38.0
+lunge = 220.0
+
+[sub_resource type="Resource" id="Resource_t108u"]
+script = ExtResource("3_cq7ku")
+kind = 1
+startup = 0.65
+active = 0.12
+recovery = 0.9
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 340.0
+
+[sub_resource type="Resource" id="Resource_2eqna"]
+script = ExtResource("1_jkvmd")
+attack = SubResource("Resource_t108u")
+damage = 12.0
+reach = 160.0
+distance = Vector2(0, 140)
+
+[sub_resource type="Resource" id="Resource_ttky2"]
+script = ExtResource("1_jkvmd")
+attack = SubResource("Resource_i34ms")
+damage = 9.0
+reach = 175.0
+distance = Vector2(0, 150)
+weight = 2.0
+follow_up = SubResource("Resource_2eqna")
+follow_up_level = 1
+
+[sub_resource type="Resource" id="Resource_cdbh6"]
+script = ExtResource("3_cq7ku")
+kind = 1
+startup = 0.85
+active = 0.46
+recovery = 1.1
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 1000.0
+
+[sub_resource type="Resource" id="Resource_dja15"]
+script = ExtResource("1_jkvmd")
+kind = 2
+attack = SubResource("Resource_cdbh6")
+damage = 15.0
+reach = 120.0
+distance = Vector2(240, 560)
+can_parry = false
+
+[sub_resource type="Resource" id="Resource_n8mp2"]
+script = ExtResource("3_cq7ku")
+startup = 0.9
+active = 0.0
+recovery = 0.8
+knockback = 200.0
+depth_reach = 38.0
+lunge = 120.0
+
+[sub_resource type="Resource" id="Resource_ya8uy"]
+script = ExtResource("1_jkvmd")
+kind = 1
+attack = SubResource("Resource_n8mp2")
+damage = 6.0
+reach = 0.0
+distance = Vector2(300, 760)
+shots = 2
+shot_interval = 0.28
+
+[sub_resource type="Resource" id="Resource_akmg8"]
+script = ExtResource("4_v8us2")
+enemy = ExtResource("5_1us0d")
+
+[sub_resource type="Resource" id="Resource_aenal"]
+script = ExtResource("6_de5mp")
+entries = Array[ExtResource("4_v8us2")]([SubResource("Resource_akmg8")])
+
+[sub_resource type="Resource" id="Resource_qem0k"]
+script = ExtResource("2_egnsv")
+starts_at = 0.45
+moves = Array[ExtResource("1_jkvmd")]([SubResource("Resource_ttky2"), SubResource("Resource_dja15"), SubResource("Resource_ya8uy")])
+speed_scale = 1.15
+cooldown_scale = 0.85
+line = "Backup! Where is my backup!"
+summon = SubResource("Resource_aenal")
+summon_interval = 20.0
+shield = 90.0
+
+[resource]
+script = ExtResource("8_4mbqv")
+phases = Array[ExtResource("2_egnsv")]([SubResource("Resource_sld0e"), SubResource("Resource_qem0k")])
+subtitle = "Twenty years on the door"
+defeat_line = "Tell the commander... I held..."
+id = &"captain_pike"
+display_name = "Sergeant Pike"
+scene = ExtResource("7_kfmt3")
+health = 1150.0
+poise = 95.0
+stagger_guard = 3.0
+fury_damage_scale = 0.55
+juggle_limit = 0
+fall_guard = 5.0
+is_boss = true
+shows_boss_bar = true
+walk_speed = 185.0
+run_speed = 350.0
+cooldown = 1.35
+block_chance = 0.12
+dodge_chance = 0.25
+wits = 0.7
+size = 1.16
+weapon = &"baton"

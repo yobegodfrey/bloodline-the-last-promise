@@ -92,7 +92,7 @@ func _process(delta: float) -> void:
 		_blip -= delta
 		if _blip <= 0.0 and _line().has("speaker"):
 			_blip = 0.07
-			AudioManager.play(&"blip", -10.0, 0.18)
+			AudioManager.play(&"blip", 0.0, 0.18)
 	_layout()
 	queue_redraw()
 
@@ -148,7 +148,7 @@ func _advance() -> void:
 	_text.visible_characters = 0
 	_shown = 0.0
 	_age = 0.0
-	AudioManager.play(StringName(line.get("sound", "page")), -4.0)
+	AudioManager.play(StringName(line.get("sound", "page")))
 	_layout()
 	queue_redraw()
 

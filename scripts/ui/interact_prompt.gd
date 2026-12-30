@@ -7,7 +7,7 @@ extends Node2D
 const KINDS: Dictionary = {
 	"Read": &"paper", "Look": &"eye", "Listen": &"speech", "Talk": &"speech", "Ask": &"speech", "Answer": &"speech", "Untie": &"hand", "Pick": &"hand",
 	"Go": &"door", "Leave": &"door", "Enter": &"door", "Open": &"hand", "Take": &"door", "Board": &"door", "Climb": &"door", "Jump": &"door", "Get": &"door", "Sit": &"heart", "Light": &"heart",
-	"Cut": &"bolt", "Shut": &"bolt", "Pull": &"bolt", "Search": &"eye", "Raise": &"bolt", "Sign": &"paper",
+	"Cut": &"bolt", "Shut": &"bolt", "Pull": &"bolt", "Search": &"eye", "Raise": &"bolt", "Sign": &"paper", "Start": &"bolt", "Turn": &"bolt", "Man": &"hand", "Ring": &"speech", "Break": &"hand", "Slip": &"door", "Crawl": &"door", "Follow": &"door", "Cross": &"door", "Send": &"bolt", "Set": &"bolt", "Free": &"hand", "Switch": &"bolt", "Ride": &"door", "Drop": &"door", "Call": &"bolt",
 }
 const COLORS: Dictionary = {
 	&"paper": Color(0.98, 0.93, 0.8), &"eye": Color(0.62, 0.86, 0.88), &"speech": Color(1.0, 1.0, 0.97), &"hand": Color(1.0, 0.82, 0.36), &"door": Color(1.0, 0.72, 0.34),
@@ -59,7 +59,7 @@ func set_wanted(on: bool) -> void:
 		show()
 		queue_redraw()
 		if not _is_echo:
-			AudioManager.play(&"prompt_in", -13.0, 0.1)
+			AudioManager.play(&"prompt_in", 0.0, 0.1)
 
 
 func is_wanted() -> bool:
@@ -89,7 +89,7 @@ func answer_press() -> void:
 	item.get_parent().add_child(echo)
 	echo.global_position = global_position
 	echo.show()
-	AudioManager.play(&"prompt_press", -7.0, 0.05)
+	AudioManager.play(&"prompt_press", 0.0, 0.05)
 	_open = 0.0
 	_age = -PRESS_TIME
 

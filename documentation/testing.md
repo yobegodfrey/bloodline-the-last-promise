@@ -487,6 +487,31 @@ drawn one by one.
 **Full run:** 83 suites, 22,083 checks. One failed: the enemy who raises a shutter had not walked through yet. It fails about once in six runs in 0.12.1 as well, because he
 sometimes sets off late; the test now waits for him and passed six times in a row. The last changes after the snapshot touched only the main menu and were checked with the menu suites.
 
+## Version 0.16.0: longer stages, no walking, new sound, 30 December 2026
+
+**Length on Medium, in minutes of play by the bot.** Average of four or five runs with keys, controller, touch stick and arrows. The bot reads nothing, looks for no secrets and takes no dares.
+
+| Level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Minutes | 13.6 | 12.3 | 13.2 | 13.4 | 13.8 | 13.5 | 13.7 | 13.5 | 13.9 | 14.5 | 13.0 | 14.1 |
+| Times 1.6 | 22 | 20 | 21 | 21 | 22 | 22 | 22 | 22 | 22 | 23 | 21 | 23 |
+| Times 2.3 | 31 | 28 | 30 | 31 | 32 | 31 | 32 | 31 | 32 | 33 | 30 | 32 |
+
+1.6 and 2.3 are how much longer than the bot the owner took in the two levels that were ever timed. **These are estimates. Nobody has played the new stages with a clock.** Easy takes the bot 10 to 12 minutes, Hard 15 to 23.
+
+| Test | Result |
+|---|---|
+| Every level by keys on Easy, Medium and Hard, and on Medium by controller, touch stick and arrows | Pass. Retries: Easy 0, Medium 5 in 58 runs |
+| The whole campaign in one save on each difficulty | Pass |
+| `suite_stages`: every district file, and every mechanic on its own | Pass, about 7,000 checks |
+| `suite_audio`: weapons differ, swings peak on the frame of the blow, layers in step, voices shared out, buses apart, music hands over without a hole | Pass, 528 checks |
+| `suite_player`: a direction alone runs at full speed on every device, no walk in any state, one step covers its ground | Pass |
+| Going twice through all districts of a level leaves no node behind | Pass |
+| On the emulator: installed over 0.15.0, an old save opens, a district plays by touch, no errors in the log | Pass |
+
+**Not tested:** how any of it sounds to a person, real thumbs, a physical controller, a phone. The emulator showed 8 to 9 pictures a second for this build and for 0.14.2 alike that evening, so it says nothing about speed. One run of Level 10 ended without a result
+while scripts were being edited; Windows recorded no crash, and 44 further runs through that level passed.
+
 ## Bug tracker
 
 
@@ -534,3 +559,7 @@ Severity: critical, high, medium or low.
 | 36 | High | Pressing Interact on the left of a touch screen moved Mabullet instead. Reported by the owner | Stand at a thing on the left, press the balloon | Fixed in the input handling, tested, also on the emulator |
 | 37 | Low | The first hint named "Move Left" and "Move Right" buttons on a touch screen | Start Level 1 by touch after using a key | Fixed, tested |
 | 38 | Medium | A swipe that started on a button did not scroll the menu | Settings on a touch screen, swipe over the buttons | Fixed, checked on the emulator |
+| 39 | High | In the new districts nobody could fall into a gap | Stand over a gap in Level 2 | Fixed before release, tested |
+| 40 | High | Two quick taps on the door of a side room opened it again from inside, and the level could not go on | Tap twice at the door in Level 1's station | Fixed before release, tested |
+| 41 | Medium | A defeat late in a district cost up to three fights | Hard, Level 11 | Fixed: every fight, captain or task there is remembered |
+| 42 | Low | The camera looked past the end of a train | Level 2, the night train | Fixed, tested |

@@ -1,5 +1,30 @@
 # Release notes
 
+## 0.16.0, 30 December 2026
+
+**Stages**
+- Every stage is more than twice as long. Five new districts lie between the old sections of each, 60 in all, every one a place of its own with its own checkpoint: an arcade, a dead underground station, a laundry, a fish hall, a moving train, a cold store, a scrap press, a chapel, a flooded metro, a sinking ship, a winter garden, a children's ward and many more.
+- New things to do: wreck what belongs to the Covenant, hold a place while it fills up, find and pull levers high and low, sneak past lights, outrun water, fire or a falling tunnel, race a clock, cross gaps on beams and on planks that give way.
+- Places take part in fights: masonry and glass come down, hooks swing, a sniper takes aim, trains and cars cross, the light goes out, and a van full of friends pulls up when you thought you had won.
+- New tools: a mounted gun with one belt, a forklift or car that drives off through everybody, windows, machines, generators and parked cars to smash, barricades to break down.
+- Twelve captains, one in each stage, with a look, an entrance and two phases of their own.
+- Away from the road: 71 strongboxes with parts, side rooms behind loose bricks, a dare with its own rule in ten stages, and twelve more notes.
+- Moving cars, cargo and trains run over enemies too, from Medium on.
+
+**Movement**
+- Walking is gone. Mabullet always runs, at full speed however far the stick is pushed, and there is no run button left on any device. His steps follow the ground he covers, and so do their sounds.
+
+**Sound**
+- Every sound effect was made again, 216 of them, most in three to six takes. Each blade has its own air, cut and way of being drawn; each gun its own shot, loading and case; enemies are told apart by weapon and voice. Parries ring, blocks knock.
+- The loudest moment of a swing falls on the frame of the blow.
+- Fists, boots, clubs and blades sound different when they hit Mabullet. Feet sound like what they stand on, crates and scaffolds included.
+- Nine new places have a sound of their own, and the city can be heard: traffic, talk, neon, dripping water.
+- Sounds come from where they happen. In a crowd the important ones are heard first, and nothing piles up.
+- "Surroundings volume" is new in Settings.
+
+**Music**
+- A new soundtrack, faster and heavier, 140 to 176 beats a minute. Each stage has three layers that run in step: looking around, fighting, and the last wave. New main theme, boss, final boss, chase, victory and results music. One riff returns in all of them, and so does Nia's lullaby.
+
 ## 0.15.0, 30 December 2026
 
 - The Back button stands beside the heading of every menu, outside the part that scrolls. It is always in view and leads back one page, never into the fight.

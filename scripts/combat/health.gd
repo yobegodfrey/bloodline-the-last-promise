@@ -17,6 +17,8 @@ const ARMOUR_LEAK: float = 0.35
 var lower_limit: float = 0.0
 var current: float
 var armour: float
+## The move of the last blow, for anyone who asks how it ended.
+var last_move: StringName = &""
 
 
 func _ready() -> void:
@@ -32,6 +34,7 @@ func apply(hit: HitData, damage_scale: float = 1.0) -> float:
 	if is_dead():
 		return 0.0
 	hit.health_before = current
+	last_move = hit.move
 	var amount: float = maxf(hit.damage * damage_scale, 0.0)
 	if armour > 0.0:
 		amount *= ARMOUR_LEAK

@@ -9,6 +9,8 @@ const NAMES: Dictionary = {
 	&"street_enforcer": "The Street Enforcer", &"gang_lieutenant": "The Gang Lieutenant", &"warehouse_boss": "The Warehouse Boss",
 	&"butcher": "The Butcher", &"rico": "Rico", &"commander_hayes": "Commander Hayes", &"razor": "Razor",
 	&"dockmaster": "The Dockmaster", &"collector": "The Collector", &"blackout": "Blackout", &"don_alessandro": "Don Alessandro",
+	&"captain_iron": "Big Iron Bram", &"captain_harpoon": "Old Harpoon", &"captain_foreman": "Foreman Kessler", &"captain_stitch": "Doctor Stitch", &"captain_crucible": "Crucible", &"captain_pike": "Sergeant Pike",
+	&"captain_crow": "Crow", &"captain_stoker": "The Stoker", &"captain_croupier": "The Croupier", &"captain_handler": "Handler Brandt", &"captain_silas": "Silas", &"captain_harrow": "Mr. Harrow",
 }
 ## Clothes that replace an enemy type's own, so each part of the city has its own crew.
 const OUTFITS: Dictionary = {
@@ -191,6 +193,54 @@ static func _build() -> void:
 		&"don_alessandro": {
 			"skin": Color(0.8, 0.61, 0.5), "hair": FigureLook.Hair.SLICK, "hair_color": Color(0.92, 0.92, 0.94), "top": Color(0.95, 0.92, 0.84), "trousers": Color(0.86, 0.83, 0.76), "boots": Color(0.26, 0.15, 0.12),
 			"suit": true, "beard": true, "tails": 1.0, "lining": Color(0.6, 0.06, 0.1), "fur": Color(0.42, 0.34, 0.33), "flower": true, "gloves": Color(0.18, 0.12, 0.13), "accent": Color(0.76, 0.08, 0.13), "bulk": 1.16,
+		},
+		# Captains, who hold the places beside the main road.
+		&"captain_iron": {
+			"skin": Color(0.78, 0.55, 0.46), "hair": FigureLook.Hair.NONE, "top": Color(0.86, 0.87, 0.84), "trousers": Color(0.3, 0.38, 0.46), "bare_arms": true, "apron": true, "beard": true, "beard_color": Color(0.55, 0.28, 0.14),
+			"gloves": Color(0.5, 0.2, 0.16), "accent": Color(0.4, 0.7, 0.8), "bulk": 1.45, "head_size": 0.86,
+		},
+		&"captain_harpoon": {
+			"skin": Color(0.66, 0.46, 0.34), "hair": FigureLook.Hair.BEANIE, "hair_color": Color(0.2, 0.3, 0.42), "top": Color(0.9, 0.74, 0.22), "trousers": Color(0.18, 0.24, 0.3), "coat": true, "tails": 0.7, "beard": true, "beard_color": Color(0.86, 0.86, 0.84),
+			"eyepatch": true, "gloves": Color(0.2, 0.22, 0.24), "accent": Color(0.3, 0.6, 0.65), "bulk": 1.22,
+		},
+		&"captain_foreman": {
+			"skin": Color(0.6, 0.42, 0.32), "hair": FigureLook.Hair.HARD_HAT, "hair_color": Color(0.95, 0.94, 0.9), "top": Color(0.24, 0.3, 0.42), "trousers": Color(0.2, 0.22, 0.28), "vest": true, "rolled": true, "cigar": true, "stripe": Color(1.0, 0.6, 0.15),
+			"gloves": Color(0.55, 0.38, 0.2), "accent": Color(1.0, 0.6, 0.15), "bulk": 1.26,
+		},
+		&"captain_stitch": {
+			"skin": Color(0.84, 0.72, 0.62), "hair": FigureLook.Hair.SLICK, "hair_color": Color(0.16, 0.14, 0.16), "top": Color(0.88, 0.92, 0.9), "trousers": Color(0.32, 0.36, 0.38), "coat": true, "tails": 0.9, "mask": true, "glasses": true,
+			"gloves": Color(0.62, 0.12, 0.16), "accent": Color(0.7, 0.12, 0.16), "bulk": 0.96,
+		},
+		&"captain_crucible": {
+			"skin": Color(0.5, 0.33, 0.24), "hair": FigureLook.Hair.NONE, "top": Color(0.4, 0.28, 0.22), "trousers": Color(0.2, 0.17, 0.17), "apron": true, "goggles": true, "grille": true, "pauldron": Color(0.7, 0.4, 0.2), "gloves": Color(0.62, 0.34, 0.16),
+			"accent": Color(1.0, 0.55, 0.12), "bulk": 1.44, "head_size": 0.88,
+		},
+		&"captain_pike": {
+			"skin": Color(0.72, 0.52, 0.42), "hair": FigureLook.Hair.PEAKED_CAP, "hair_color": Color(0.1, 0.14, 0.28), "top": Color(0.16, 0.22, 0.42), "trousers": Color(0.1, 0.12, 0.2), "vest": true, "medals": true, "knee_pads": true, "beard": true, "beard_color": Color(0.6, 0.58, 0.56),
+			"gloves": Color(0.1, 0.1, 0.12), "accent": Color(0.9, 0.78, 0.34), "bulk": 1.22,
+		},
+		&"captain_crow": {
+			"skin": Color(0.42, 0.28, 0.21), "hair": FigureLook.Hair.SPIKES, "hair_color": Color(0.12, 0.12, 0.2), "top": Color(0.14, 0.14, 0.2), "trousers": Color(0.18, 0.18, 0.24), "tails": 1.0, "lining": Color(0.35, 0.2, 0.5), "goggles": true, "wraps": Color(0.5, 0.5, 0.6),
+			"accent": Color(0.62, 0.4, 0.9), "bulk": 0.94,
+		},
+		&"captain_stoker": {
+			"skin": Color(0.36, 0.25, 0.2), "hair": FigureLook.Hair.NONE, "top": Color(0.3, 0.3, 0.33), "trousers": Color(0.42, 0.24, 0.16), "bare_arms": true, "straps": true, "goggles": true, "tattoos": true, "wraps": Color(0.6, 0.56, 0.5), "accent": Color(1.0, 0.45, 0.15), "bulk": 1.48, "head_size": 0.85,
+		},
+		&"captain_croupier": {
+			"skin": Color(0.88, 0.78, 0.7), "hair": FigureLook.Hair.TOP_HAT, "hair_color": Color(0.12, 0.08, 0.14), "top": Color(0.5, 0.08, 0.16), "trousers": Color(0.1, 0.08, 0.12), "suit": true, "tails": 1.0, "lining": Color(0.9, 0.75, 0.3), "mask": true,
+			"gloves": Color(0.95, 0.94, 0.9), "accent": Color(0.95, 0.78, 0.3), "bulk": 0.98,
+		},
+		&"captain_handler": {
+			"skin": Color(0.74, 0.58, 0.48), "hair": FigureLook.Hair.SHORT, "hair_color": Color(0.7, 0.62, 0.4), "top": Color(0.3, 0.34, 0.28), "trousers": Color(0.18, 0.2, 0.18), "vest": true, "collar": true, "knee_pads": true, "brow_scar": true, "chains": true,
+			"gloves": Color(0.12, 0.13, 0.12), "accent": Color(0.5, 0.95, 0.5), "bulk": 1.2,
+		},
+		&"captain_silas": {
+			"skin": Color(0.55, 0.38, 0.28), "hair": FigureLook.Hair.LOCS, "hair_color": Color(0.85, 0.85, 0.88), "top": Color(0.3, 0.1, 0.18), "trousers": Color(0.12, 0.1, 0.13), "suit": true, "tails": 0.7, "lining": Color(0.75, 0.75, 0.82), "gloves": Color(0.12, 0.1, 0.12),
+			"accent": Color(0.8, 0.8, 0.9), "bulk": 1.06,
+		},
+		&"captain_harrow": {
+			"skin": Color(0.8, 0.66, 0.56), "hair": FigureLook.Hair.SLICK, "hair_color": Color(0.75, 0.75, 0.78), "top": Color(0.13, 0.13, 0.16), "trousers": Color(0.16, 0.16, 0.19), "suit": true, "tails": 1.0, "lining": Color(0.6, 0.6, 0.66), "glasses": true,
+			"gloves": Color(0.96, 0.96, 0.94), "accent": Color(0.9, 0.9, 0.92), "bulk": 1.06,
 		},
 		&"dez": {
 			"skin": Color(0.44, 0.3, 0.22), "hair": FigureLook.Hair.SHORT, "hair_color": Color(0.62, 0.62, 0.66), "top": Color(0.5, 0.52, 0.56), "trousers": Color(0.3, 0.27, 0.25), "coat": true, "tails": 0.8,

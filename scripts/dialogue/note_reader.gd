@@ -133,19 +133,19 @@ func _press() -> void:
 		return
 	_shown = _panels.size()
 	_panel_age = 0.0
-	AudioManager.play(&"page", -6.0)
+	AudioManager.play(&"page")
 
 
 func _reveal() -> void:
 	_shown += 1
 	_panel_age = 0.0
-	AudioManager.play(&"page", -8.0, 0.12)
+	AudioManager.play(&"page", 0.0, 0.12)
 
 
 func _close() -> void:
 	if _closing < 0.0:
 		_closing = 0.0
-		AudioManager.play(&"page", -4.0)
+		AudioManager.play(&"page")
 
 
 func _end() -> void:

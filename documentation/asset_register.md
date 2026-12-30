@@ -33,8 +33,8 @@ design of the art on 29 December 2026, then asked for bolder characters and stro
 | Comic menus: cover, pages, lettering, cards, symbols, loading picture | `cover_art.gd`, `menu_backdrop.gd`, `ink_letters.gd`, `card_art.gd`, `menu_icons.gd`, `comic_page.gdshader` | in review | |
 | Combo counter, interaction balloon, combat words, things to throw and smash, hanging things, machines | `combo_display.gd`, `interact_prompt.gd`, `combat_callouts.gd`, `object_art.gd`, `breakable_art.gd` | in review | |
 | 36 pictures for the notes: papers and crayon drawings | `note_art.gd`, `data/missions/notes.json` | in review | |
-| 20 music themes | `assets/music/`, made by `tools/generate_audio.gd` | in review | Synthesised guitars, bass, drums, brass and whistle. Made without hearing them: only measured |
-| 160 sound effects and ambiences, 45 of them in three takes | `assets/sound_effects/`, made by `tools/generate_effects.gd` from its own list and `tools/world_sounds.gd` | in review | As above |
+| 21 pieces of music, 14 of them in three layers | `assets/music/`, made by `tools/audio/music.js` | in review | Synthesised guitars, bass, drums, brass and whistle. Made without hearing them: only measured |
+| 216 sound effects and 27 ambiences, most effects in three to six takes | `assets/sound_effects/`, made by `tools/audio/effects.js` | in review | As above |
 | Lettering | Godot's built-in Open Sans, slanted and thickened by code | approved | Licence notice is in Credits |
 | Movement test stage | `movement_test.tscn` | development only | Reachable from Practice in debug builds only |
 
@@ -61,4 +61,4 @@ Godot --path . res://tools/render_art.tscn
 The owner asked for the energy of the video game *Shank 2* as an inspiration. Only general qualities of its genre were taken: heavy, uneven ink,
 large shadows, angular bodies with broad shoulders, muted colour with one strong accent, a mix with deep bass, and drums that stand out. No character,
 picture, melody, recording or name was copied, and no file from it was used. Mabullet has no headband and wears no red apart from the bracelet,
-to stay clearly apart from its hero. All melodies are written in `tools/generate_audio.gd`.
+to stay clearly apart from its hero. All melodies are written in `tools/audio/music.js`.

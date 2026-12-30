@@ -38,7 +38,7 @@ func _physics_process(delta: float) -> void:
 
 
 func carries(point: Vector2) -> bool:
-	return absf(point.x - position.x) <= half_width + 20.0
+	return absf(point.x - global_position.x) <= half_width + 20.0
 
 
 func _draw() -> void:

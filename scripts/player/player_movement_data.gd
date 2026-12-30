@@ -3,12 +3,14 @@ extends Resource
 ## Movement tuning. Distances are pixels on the 1920x1080 canvas, times are seconds.
 
 @export_group("Ground")
-@export var walk_speed: float = 380.0
+## The only speed at which he moves about.
 @export var run_speed: float = 660.0
+## While his hands are busy with a load, a magazine or a drawn gun.
+@export var busy_speed: float = 380.0
 ## Depth movement is slower than sideways movement, which sells the perspective.
 @export_range(0.1, 1.0) var depth_ratio: float = 0.6
-@export var acceleration: float = 4200.0
-@export var deceleration: float = 5200.0
+@export var acceleration: float = 5600.0
+@export var deceleration: float = 6000.0
 ## Used while he is still sliding the other way, so turning round never feels like steering a boat.
 @export var turn_acceleration: float = 9000.0
 

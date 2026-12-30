@@ -74,12 +74,12 @@ func _intercept(hit: HitData) -> Hurtbox.Result:
 	_side = 1.0 if position.x >= hit.source.global_position.x else -1.0
 	_age = 0.0
 	_has_struck = false
-	AudioManager.play(&"unlock")
+	AudioManager.play_at(&"unlock", global_position)
 	return Hurtbox.Result.BLOCKED
 
 
 func _strike() -> void:
-	AudioManager.play({"steam": &"steam", "spark": &"zap", "hydrant": &"water_burst"}[kind])
+	AudioManager.play_at({"steam": &"steam", "spark": &"zap", "hydrant": &"water_burst"}[kind], global_position)
 	var swing: int = HitData.next_swing_id()
 	for target: Hurtbox in get_tree().get_nodes_in_group(Hurtbox.GROUP):
 		var along: float = (target.global_position.x - position.x) * _side

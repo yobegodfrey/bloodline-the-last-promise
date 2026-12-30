@@ -13,6 +13,7 @@ func run() -> void:
 	await _test_pool()
 	await _test_screens()
 	await _test_repeated_loading()
+	await _test_districts()
 
 
 func _test_profiles() -> void:
@@ -115,3 +116,29 @@ func _test_repeated_loading() -> void:
 			counts.append(int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)))
 	check(counts.max() - counts.min() <= 2, "no nodes are left behind, %s" % [counts])
 	check(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) <= 2, "and none are orphaned, %d" % Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+
+
+## Going through the districts of a level leaves nothing behind, however many there are, and none takes long to build.
+func _test_districts() -> void:
+	SaveManager.start_new(1)
+	SaveManager.begin_level("level_05", 1)
+	var level: Level = (load("res://scenes/levels/level_05.tscn") as PackedScene).instantiate()
+	level.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(level)
+	await frames(3)
+	var counts: Array[int] = []
+	var slowest: float = 0.0
+	for round_: int in 2:
+		for district: Dictionary in level.stage.districts:
+			var start: int = Time.get_ticks_usec()
+			level.stage._enter(district, StageScript.BASE)
+			slowest = maxf(slowest, (Time.get_ticks_usec() - start) / 1000.0)
+			await frames(2)
+			level.stage.leave()
+			await frames(2)
+		counts.append(level.find_children("*", "", true, false).size())
+	check(counts[0] == counts[1], "districts leave nothing behind, %s" % [counts])
+	check(slowest < 120.0, "the slowest one is built in %.0f ms, behind the curtain" % slowest)
+	level.queue_free()
+	get_tree().paused = false
+	await frames(3)

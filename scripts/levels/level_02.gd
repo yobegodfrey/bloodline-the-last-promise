@@ -22,7 +22,7 @@ func _process(delta: float) -> void:
 	_train_wait -= delta
 	if _train_wait <= 0.0:
 		_train_wait = TRAIN_TIME
-		AudioManager.play(&"train", -9.0)
+		AudioManager.play(&"train", -2.0)
 		camera.shake(0.3)
 		TrainArt.pass_by($Scenery, camera.global_position.x)
 

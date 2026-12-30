@@ -160,7 +160,7 @@ func _move(piece: Piece, delta: float) -> void:
 func _touch_ground(piece: Piece, delta: float) -> void:
 	if not piece.has_landed:
 		piece.has_landed = true
-		AudioManager.play(&"limb_land", -7.0 if piece.cut != &"waist" else -2.0, 0.12)
+		AudioManager.play(&"limb_land", -3.0 if piece.cut != &"waist" else 1.0, 0.12)
 		get_tree().call_group(&"blood", &"pool", piece.at + Vector2(0.0, piece.thickness), randf_range(20.0, 34.0) * (1.7 if piece.cut == &"waist" else 1.0))
 	if piece.speed.y > LEAST_BOUNCE and piece.cut != &"waist":
 		piece.speed = Vector2(piece.speed.x * 0.6, -piece.speed.y * BOUNCE)

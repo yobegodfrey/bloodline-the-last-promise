@@ -1,0 +1,214 @@
+{
+	"districts": [
+		{
+			"id": "picket_line",
+			"after": "gate",
+			"title": "The picket line",
+			"outfit": "factory",
+			"music": "industry",
+			"blocks": ["street:yard", "outdoor:factory", "outdoor:factory", "outdoor:factory"],
+			"variant": 500,
+			"talks": {
+				"in": [
+					{"speaker": "witness", "mood": "angry", "text": "Three weeks on strike, and now they send men with grenades."},
+					{"speaker": "mabullet", "mood": "determined", "text": "Get your people behind something. I'll take the gate."}
+				],
+				"out": [
+					{"speaker": "witness", "mood": "happy", "text": "That gun was meant for us. Good to see it point the other way."}
+				]
+			},
+			"people": [["witness", 560, "angry"]],
+			"terrain": [
+				["crate", 1300, 180, 130, true], ["container", 2200, 420, 145, true], ["scaffold", 2260, 260, 310], ["crate", 3900, 180, 130, true],
+				["container", 4900, 420, 145, true]
+			],
+			"objects": [
+				["drum", 900], ["tyre", 1650], ["stack", 2700], ["gas", 3500], ["drum", 4400], ["bin", 5400]
+			],
+			"barrels": [1850, 4300],
+			"guns": [3100],
+			"pickups": [["health", 700, 0.35], ["ammo", 2500, 0.4], ["health", 3300, 0.4], ["health", 5600, 0.4]],
+			"stashes": [[2260, 310]],
+			"props": [
+				["drum_fire", 800, {"y": 690}], ["text", 1500, {"words": "NO PAY NO STEEL", "y": 470, "size": 48, "color": "#e8d0a0"}]
+			],
+			"steps": [
+				["talk", "in"],
+				["objective", "Break through to the gate gun"],
+				["reach", 1000],
+				["fight", ["street_fighter*3 grenadier", "breaker street_fighter*2 +gunman"]],
+				["reach", 2850],
+				["objective", "Hold the gate"],
+				["hint", "{interact} takes the gun. Hold {shoot} to fire, {dodge} to let go", 10],
+				["hold", 3100, 30, {"half": 700, "label": "Gate", "sound": "cheer_far", "waves": ["street_fighter*5", "breaker street_fighter*3", "knifer*4 +street_fighter", "shield_bearer*2 street_fighter*2"]}],
+				["talk", "out"],
+				["reach", 5200],
+				["fight", ["heavy_gunner street_fighter*2", "grenadier*2 breaker"], {"events": [{"kind": "drum", "every": 5}]}],
+				["leave", 6100, "Go into the mill yard"]
+			]
+		},
+		{
+			"id": "scrap_press",
+			"after": "gate",
+			"title": "The scrap press",
+			"outfit": "factory",
+			"music": "industry",
+			"blocks": ["street:yard", "outdoor:refinery", "street:yard", "outdoor:refinery"],
+			"variant": 510,
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "neutral", "text": "Cars go in. Cubes come out. Rico's crew feeds it whatever talks too much."}
+				]
+			},
+			"terrain": [
+				["car", 1100, 400, 132, true], ["pipes", 2050, 260, 126, true], ["scaffold", 3100, 460, 168], ["scaffold", 3230, 260, 330],
+				["car", 4300, 400, 132, true], ["crate", 5200, 180, 130, true]
+			],
+			"objects": [
+				["tyre", 760], ["tyre", 850], ["engine", 1650], ["gas", 2400], ["drum", 3600], ["spark", 4800], ["stack", 5500]
+			],
+			"hazards": [
+				{"kind": "press", "x": 1600, "half": 100, "rest": 2, "warning": 0.9, "danger": 0.7, "damage": 14},
+				{"kind": "press", "x": 2650, "half": 100, "rest": 2, "warning": 0.9, "danger": 0.7, "offset": 1.3, "damage": 14},
+				{"kind": "press", "x": 3750, "half": 100, "rest": 1.8, "warning": 0.9, "danger": 0.7, "offset": 0.6, "damage": 14}
+			],
+			"rams": [["pickup", 4650, 1]],
+			"pickups": [["ammo", 640, 0.4], ["health", 2900, 0.4], ["ammo", 4000, 0.4], ["health", 5650, 0.4]],
+			"stashes": [[3230, 330], [5850, 0, "hollow"]],
+			"challenge": {"x": 560, "rule": "throw", "amount": 4, "waves": ["street_fighter*4", "breaker street_fighter*3"], "reward": 40},
+			"steps": [
+				["talk", "in"],
+				["objective", "Get past the presses"],
+				["hint", "A press trembles before it falls. It flattens anybody", 9],
+				["reach", 1300],
+				["fight", ["street_fighter*4", "breaker grenadier +street_fighter"]],
+				["reach", 3100],
+				["fight", ["knifer*3 gunman", "breaker*2 +street_fighter"]],
+				["objective", "Stop the presses"],
+				["switches", [[3230, 330, "lever", "Pull the lever"], [4560, 0, "terminal", "Switch it off"]], {"label": "Presses: %d of %d", "sound": "power_down", "waves": ["street_fighter*3 +heavy_gunner", "breaker grenadier*2"]}],
+				["fight", ["heavy_gunner street_fighter*3"], {"events": [{"kind": "van", "wave": "street_fighter*3 +breaker", "left": 2}]}],
+				["leave", 6100, "Go into the foundry"]
+			]
+		},
+		{
+			"id": "furnace_row",
+			"after": "foundry",
+			"title": "Furnace row",
+			"inside": true,
+			"outfit": "factory",
+			"music": "industry",
+			"ambience": ["fire", -12],
+			"blocks": ["interior:foundry", "interior:foundry", "interior:foundry"],
+			"variant": 520,
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "neutral", "text": "Steel at the bottom, a gangway on top, and heat that bends the light."}
+				],
+				"captain": [
+					{"speaker": "captain_crucible", "mood": "angry", "text": "Two thousand degrees. Bones float, did you know?"},
+					{"speaker": "mabullet", "mood": "angry", "text": "Somebody told you that. Or you looked."}
+				]
+			},
+			"terrain": [
+				["pipes", 1000, 240, 84, true], ["catwalk", 1900, 560, 172], ["catwalk", 1750, 320, 334], ["crate", 2800, 180, 130, true],
+				["catwalk", 3500, 560, 172]
+			],
+			"objects": [
+				["drum", 780], ["steam", 1400], ["gas", 2350], ["engine", 2600], ["drum", 3200], ["steam", 4000]
+			],
+			"hazards": [
+				{"kind": "fire", "x": 1500, "half": 110, "rest": 2, "clear": 150},
+				{"kind": "fire", "x": 2500, "half": 110, "rest": 2, "offset": 1.4, "clear": 150, "event": true}
+			],
+			"pickups": [["health", 640, 0.4], ["ammo", 2150, 0.4], ["health", 3000, 0.4], ["ammo", 4200, 0.5]],
+			"stashes": [[1750, 334]],
+			"notes": [["level_05_note_4", 3500, 172]],
+			"loads": [{"x": 3200, "lever": -500}],
+			"steps": [
+				["talk", "in"],
+				["objective", "Cross furnace row"],
+				["reach", 1100],
+				["fight", ["breaker street_fighter*2 +knifer", "grenadier*2 street_fighter*2", "heavy_gunner knifer*2"], {"events": [{"kind": "spark", "every": 3.8}]}],
+				["reach", 2650],
+				["talk", "captain"],
+				["objective", "Beat Crucible"],
+				["captain", "captain_crucible", {"arena": [1950, 4750]}],
+				["leave", 4500, "Take the slag tunnel"]
+			]
+		},
+		{
+			"id": "rolling_mill",
+			"after": "foundry",
+			"title": "The rolling mill",
+			"inside": true,
+			"outfit": "factory",
+			"music": "industry",
+			"blocks": ["interior:foundry", "outdoor:refinery", "interior:foundry", "outdoor:refinery"],
+			"variant": 530,
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "determined", "text": "Shut the mill and the convoy waits for its steel. Then it waits for me."}
+				]
+			},
+			"terrain": [
+				["scaffold", 1200, 460, 168], ["pipes", 2100, 260, 126, true], ["scaffold", 2900, 460, 168], ["scaffold", 3030, 260, 330],
+				["crate", 4000, 180, 130, true], ["scaffold", 5000, 460, 168]
+			],
+			"objects": [
+				["drum", 820], ["stack", 1700], ["gas", 2450], ["engine", 3500], ["drum", 4400], ["bin", 5400]
+			],
+			"barrels": [3300],
+			"pickups": [["ammo", 660, 0.4], ["health", 2300, 0.4], ["health", 4200, 0.4], ["ammo", 5550, 0.5]],
+			"stashes": [[3030, 330]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Wreck the rollers"],
+				["reach", 900],
+				["wreck", [["machine", 1600], ["generator", 2600], ["machine", 3500], ["generator", 4500]], {"label": "Rollers", "waves": ["street_fighter*3 grenadier", "breaker knifer*2", "heavy_gunner street_fighter*2", "street_fighter*4"], "events": [{"kind": "drum", "every": 6}]}],
+				["fight", ["breaker*2 street_fighter", "grenadier*2 knifer*2", "heavy_gunner street_fighter*3", "elite_fighter*2 breaker"], {"events": [{"kind": "spark", "every": 4}]}],
+				["objective", "Get out before the boiler goes"],
+				["race", 5900, 14, "BOILER"],
+				["sound", "explosion"],
+				["shake", 0.9],
+				["leave", 6100, "Get to the depot"]
+			]
+		},
+		{
+			"id": "loading_yard",
+			"after": "foundry",
+			"title": "The loading yard",
+			"outfit": "factory",
+			"music": "industry",
+			"blocks": ["street:yard", "street:yard", "outdoor:factory", "outdoor:factory"],
+			"variant": 540,
+			"talks": {
+				"in": [
+					{"speaker": "radio", "mood": "angry", "text": "Convoy leaves in ten. Anyone sees the old man, shoot low."},
+					{"speaker": "mabullet", "mood": "determined", "text": "Ten is plenty."}
+				]
+			},
+			"terrain": [
+				["container", 1100, 420, 145, true], ["container", 2300, 380, 260, true], ["crate", 2060, 150, 130, true], ["container", 3700, 420, 145, true],
+				["scaffold", 3760, 260, 310], ["crate", 4900, 180, 130, true]
+			],
+			"objects": [
+				["tyre", 780], ["drum", 1650], ["stack", 2800], ["trolley", 3200], ["gas", 4300], ["drum", 5300]
+			],
+			"rams": [["forklift", 620, 1]],
+			"barrels": [3050, 5100],
+			"pickups": [["health", 680, 0.35], ["ammo", 2600, 0.4], ["health", 4500, 0.4], ["ammo", 5600, 0.5]],
+			"stashes": [[3760, 310]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Reach the convoy"],
+				["reach", 1000],
+				["fight", ["street_fighter*4 rifleman", "breaker street_fighter*2 grenadier"], {"events": [{"kind": "container", "every": 9}]}],
+				["reach", 3000],
+				["fight", ["rifleman*2 street_fighter*2", "knifer*3 breaker"], {"events": [{"kind": "sniper", "every": 5}]}],
+				["reach", 4800],
+				["fight", ["heavy_gunner breaker", "street_fighter*3 grenadier"], {"events": [{"kind": "van", "wave": "street_fighter*2 elite_fighter", "left": 2, "line": "Rico sent his own!"}]}],
+				["leave", 6100, "Go to the convoy"]
+			]
+		}
+	]
+}

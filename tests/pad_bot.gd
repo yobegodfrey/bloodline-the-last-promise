@@ -37,10 +37,6 @@ func _update_stick(axis: JoyAxis) -> void:
 		return
 	_axes[axis] = value
 	_send_axis(axis, value)
-	# One click of the stick runs until the stick is released.
-	if value != 0.0 and _held.get(KEY_SHIFT, false):
-		_send_button(JOY_BUTTON_LEFT_STICK, true)
-		_send_button(JOY_BUTTON_LEFT_STICK, false)
 
 
 func _send_axis(axis: JoyAxis, value: float) -> void:

@@ -45,7 +45,18 @@ func _avoid() -> bool:
 			_release_actions()
 			_move(Vector2(1.0 if gap.x >= 0.0 else -1.0, 0.0))
 			return true
+	for strike: PointStrike in get_tree().get_nodes_in_group(PointStrike.GROUP):
+		var gap: Vector2 = me - strike.position
+		# A sniper goes on following, so moving away early gains nothing.
+		if strike.is_threatening() and absf(gap.x) < strike.radius + 36.0 and (strike.kind != &"sniper" or strike._age > PointStrike.KINDS.sniper.warning * PointStrike.LOCK):
+			_release_actions()
+			_move(Vector2(1.0 if gap.x >= 0.0 else -1.0, 0.0))
+			return true
 	for node: Node in level.get_node("Actors").get_children():
+		if node is RollingHazard and node.kind == "train" and level.player.floor_height < RollingHazard.KINDS.train[2]:
+			if _flee_up(me):
+				return true
+			continue
 		if node is RollingHazard and node.kind != "drum" and not node._has_hit:
 			var gap: Vector2 = node.position - me
 			var edge: float = absf(gap.x) - RollingHazard.KINDS[node.kind][0]
@@ -61,7 +72,6 @@ func _avoid() -> bool:
 				_hold(KEY_SPACE, true)
 			continue
 		if zone.is_threatening() and zone.holds(me, 24.0) and level.player.height < zone.clear_height:
-			_hold(KEY_SHIFT, true)
 			_release_actions()
 			var out: float = 1.0 if me.x >= zone.position.x else -1.0
 			if zone.half.x > 400.0:
@@ -70,6 +80,28 @@ func _avoid() -> bool:
 			_climb(out)
 			return true
 	return false
+
+
+## Up on the nearest thing that is high enough.
+func _flee_up(me: Vector2) -> bool:
+	var best: Ledge = null
+	for ledge: Ledge in get_tree().get_nodes_in_group(Ledge.GROUP):
+		if ledge.height >= 120.0 and ledge.height <= 260.0 and absf(ledge.position.x - me.x) < 1500.0 and (best == null or absf(ledge.position.x - me.x) < absf(best.position.x - me.x)):
+			best = ledge
+	if best == null:
+		return false
+	_release_actions()
+	_rise_to(best.position.x, best.height)
+	return true
+
+
+## Goes to a place that may lie on a ledge: under it, then up, one step after the other.
+func _rise_to(x: float, height: float) -> void:
+	var gap: float = x - level.player.position.x
+	_move(Vector2(signf(gap) if absf(gap) > 24.0 else 0.0, 0.0))
+	_climb(signf(gap))
+	if height > level.player.height + 40.0 and absf(gap) < 190.0 and _frame % 34 < 3:
+		_hold(KEY_SPACE, true)
 
 
 ## The side of a wide field on which it is quiet.
@@ -86,7 +118,8 @@ func _release_actions() -> void:
 
 
 func _fight() -> void:
-	_hold(KEY_SHIFT, false)
+	if _work():
+		return
 	if director.enemies.is_empty() or not level.is_fighting and not director.enemies.any(func(enemy: Enemy) -> bool: return enemy.is_aware):
 		_travel()
 		return
@@ -109,6 +142,52 @@ func _fight() -> void:
 	super()
 
 
+## What a district asks for besides beating people: breaking things, and staying in one place.
+func _work() -> bool:
+	var me: Vector2 = level.player.position
+	var wall: Breakable = _find_barricade(me)
+	if wall != null and director.enemies.is_empty():
+		_strike_thing(wall, me)
+		return true
+	var is_busy: bool = director.enemies.any(func(enemy: Enemy) -> bool: return enemy.can_fight() and absf(enemy.position.x - me.x) < 330.0)
+	var target: Breakable = level.stage.get_nearest_target()
+	if target != null and not is_busy and not level.player.is_airborne():
+		_strike_thing(target, me)
+		return true
+	var zone: HoldZone = level.stage.hold_zone
+	if zone != null and zone.share < 1.0 and not is_busy and absf(me.x - zone.position.x) > zone.half * 0.6 and level.is_fighting:
+		_move(Vector2(signf(zone.position.x - me.x), 0.0))
+		_climb(signf(zone.position.x - me.x))
+		return true
+	return false
+
+
+## The one that stands between him and where he is going.
+func _find_barricade(me: Vector2) -> Breakable:
+	for node: Node in get_tree().get_nodes_in_group(Breakable.GROUP):
+		var thing: Breakable = node as Breakable
+		if thing != null and thing.is_solid() and absf(thing.position.x - me.x) < 170.0 and signf(thing.position.x - me.x) == signf(level.goal.x - me.x):
+			return thing
+	return null
+
+
+func _strike_thing(thing: Breakable, me: Vector2) -> void:
+	var gap: float = thing.position.x - me.x
+	var reach: float = Breakable.KINDS[thing.kind].size.x * 0.5 + 62.0
+	if absf(gap) > reach:
+		_move(Vector2(signf(gap), 0.0))
+		_climb(signf(gap))
+		return
+	if level.player.height > 40.0:
+		# Down from whatever he stands on.
+		_move(Vector2(0.0, 1.0))
+		_hold(KEY_SPACE, _frame % 20 < 3)
+		return
+	_move(Vector2.ZERO)
+	_face(gap)
+	_hold(KEY_K, _frame % 16 < 3)
+
+
 func _travel() -> void:
 	if level.goal == Vector2.ZERO:
 		_move(Vector2.ZERO)
@@ -120,11 +199,15 @@ func _travel() -> void:
 			if gap.x > 0.0 and gap.x < 210.0:
 				_react(node, KEY_SPACE)
 	var offset: Vector2 = level.goal - me
-	_hold(KEY_SHIFT, true)
 	if level.player.input.can_interact and absf(offset.x) < 70.0:
 		_move(Vector2.ZERO)
 		_hold(KEY_E, _frame % 20 < 3)
 		return
+	if level.goal_rise > 0.0 and absf(offset.x) < 230.0:
+		var above: float = level.goal_rise
+		if absf(above - level.player.height) > 40.0 or absf(offset.x) > 60.0:
+			_rise_to(level.goal.x, above)
+			return
 	if _cross_gap(me, signf(offset.x)) or _wait_for_hazard(me, signf(offset.x)):
 		_stuck = 0
 		return
@@ -143,7 +226,7 @@ func _travel() -> void:
 ## Jumps alleys at a run. Over water it waits for the barge, rides it and walks off.
 func _cross_gap(me: Vector2, side: float) -> bool:
 	for gap: Gap in get_tree().get_nodes_in_group(&"gaps"):
-		var edge: float = (gap.position.x - me.x) * side - gap.width * 0.5
+		var edge: float = (gap.global_position.x - me.x) * side - gap.width * 0.5
 		if edge < -gap.width - 30.0 or edge > 190.0:
 			continue
 		if gap.width < 400.0:
@@ -151,20 +234,35 @@ func _cross_gap(me: Vector2, side: float) -> bool:
 				_hold(KEY_SPACE, true)
 			_move(Vector2(side, 0.0))
 			return true
+		if not get_tree().get_nodes_in_group(&"platforms").any(func(platform: MovingPlatform) -> bool: return absf(platform.global_position.x - gap.global_position.x) <= gap.width * 0.5):
+			_leap(me, side)
+			return true
 		for platform: MovingPlatform in get_tree().get_nodes_in_group(&"platforms"):
-			if absf(platform.position.x - gap.position.x) > gap.width * 0.5:
+			if absf(platform.global_position.x - gap.global_position.x) > gap.width * 0.5:
 				continue
 			if edge > 0.0:
-				# At a run he would slide over the edge.
-				_hold(KEY_SHIFT, edge > 150.0)
 				var touches: bool = platform.carries(Vector2(me.x + side * (edge + 60.0), 0.0)) and platform._wait > 0.5
-				_move(Vector2(side if edge > 45.0 or touches else 0.0, 0.0))
+				_move(Vector2(side if edge > 95.0 or touches else 0.0, 0.0))
 				return true
-			var is_over: bool = platform.carries(Vector2(gap.position.x + side * (gap.width * 0.5 - 40.0), 0.0))
-			var off: float = platform.position.x - me.x
+			var is_over: bool = platform.carries(Vector2(gap.global_position.x + side * (gap.width * 0.5 - 40.0), 0.0))
+			var off: float = platform.global_position.x - me.x
 			_move(Vector2(side if is_over else (signf(off) if absf(off) > 40.0 else 0.0), 0.0))
 			return true
 	return false
+
+
+## Over planks and beams: a jump at the end of each of them.
+func _leap(me: Vector2, side: float) -> void:
+	_move(Vector2(side, 0.0))
+	if level.player.is_airborne():
+		return
+	for ledge: Ledge in get_tree().get_nodes_in_group(Ledge.GROUP):
+		if level.player.floor_height > 0.0 and is_equal_approx(ledge.height, level.player.floor_height) and ledge.covers(me.x, Ledge.TOE):
+			if (ledge.position.x - me.x) * side + ledge.width * 0.5 < 40.0:
+				_hold(KEY_SPACE, true)
+			return
+	# From the ground onto the first of them.
+	_hold(KEY_SPACE, _frame % 12 < 3)
 
 
 ## Waits in front of a full-width hazard until there is time to pass, and walks round a narrow one.

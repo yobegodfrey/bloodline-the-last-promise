@@ -1,20 +1,20 @@
-# Known issues, version 0.15.0
+# Known issues, version 0.16.0
 
 No critical or high-severity bug is known. These are limits and open questions.
 
 ## Must be settled before publishing
 - Never run on a physical phone. Speed, heat, battery and real touch are unknown.
 - Never used with a physical controller. Vibration is unconfirmed.
-- The new characters, hands, firearms, menus, music and sound have not been approved. The audio was measured, but its maker cannot hear it.
+- The new characters, hands, firearms, menus, places, captains, music and sound have not been approved. All audio was made again for 0.16.0. It was measured in many ways, but its maker cannot hear it.
 - Touch was tested on the emulator with several fingers, not with real thumbs. Android's back swipe can still take a touch that starts at the very edge; the controls then let go.
 - No AAB with the owner's key exists yet, and none has been uploaded to a store.
 
 - Dismemberment may raise the age rating (IARC, PEGI, ESRB). Answer the questionnaire with it in mind. Players can turn it off with "Severed limbs" or "Blood" in Settings.
 
 ## Differences from the design document
-- Levels are longer since enemies withstand more, but still far from about 30 minutes. The bot needs 4 to 6 minutes.
+- Length: the bot needs 12 to 15 minutes for each level on Medium. The owner took 1.6 and 2.3 times as long as the bot in the two levels that were measured, which makes 20 to 35 minutes, without story scenes. **No person has timed the new stages.** On Easy the bot needs 10 to 12 minutes, so a quick player may stay a little under 20.
 - English only. There is no language setting.
-- Not built: optional rescue objectives, separate combat and weapon challenges, cosmetic unlocks, a high-contrast option, manual saving.
+- Not built: optional rescue objectives, cosmetic unlocks, a high-contrast option, manual saving.
 - Characters are drawn from one side only.
 - No voices. The design makes them optional.
 
@@ -23,10 +23,13 @@ No critical or high-severity bug is known. These are limits and open questions.
 - Parts are generous: a bot could buy all 18 upgrades during one campaign.
 - The owner had 250 unspent parts and no upgrades in Level 3, so the Weapons menu may be too easy to miss.
 - Three stars are common: the bot earned them on most levels, even on Hard.
-- Boss difficulty was tuned with a bot, not with people.
+- Boss difficulty was tuned with a bot, not with people. So were the twelve captains.
+- Strongboxes and dares pay parts on top of what enemies leave, so upgrades come even faster than before.
 - The first section of Level 10 on Hard is a gamble: the bot gave up there in 2 of 8 runs, and needed up to 14 retries in others.
 
 ## Small things
+- The app is about 30 MB larger, almost all of it music.
+- Goals for time and damage were raised for the longer stages. Stars earned before stay.
 - One save slot. New game erases it after a warning.
 - Uninstalling the app deletes the save, and Android does not back it up.
 - Hard is demanding: see the numbers in the test report. The bot uses none of the objects on purpose.

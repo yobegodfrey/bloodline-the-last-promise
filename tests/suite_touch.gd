@@ -68,7 +68,7 @@ func _tap(finger: int, point: Vector2) -> void:
 
 
 func _is_moving() -> bool:
-	for action: StringName in [&"move_left", &"move_right", &"move_up", &"move_down", &"sprint"]:
+	for action: StringName in [&"move_left", &"move_right", &"move_up", &"move_down"]:
 		if Input.is_action_pressed(action):
 			return true
 	return touch.joystick.is_held()
@@ -175,7 +175,7 @@ func _test_field() -> void:
 	check(stick.is_held() and Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down").is_zero_approx(), "inside, it centres itself under the thumb")
 	send_drag(0, touch.get_control(&"jump").home)
 	await frames(2)
-	check(not touch.get_control(&"jump").is_held() and Input.is_action_pressed(&"sprint"), "a thumb that slides across a button still steers")
+	check(not touch.get_control(&"jump").is_held() and _is_moving(), "a thumb that slides across a button still steers")
 	send_touch(0, Vector2.ZERO, false)
 	await frames(2)
 	check(not _is_moving() and stick.position.is_equal_approx(stick.home), "and the stick goes home")
@@ -364,7 +364,7 @@ func _test_arrows() -> void:
 	check(player.velocity.x > 0.0, "he turns round quickly")
 	send_touch(1, right.home, false)
 	await frames(2)
-	check(player.input.get_move().x == -1.0 and Input.is_action_pressed(&"sprint"), "and back, when only the first is left")
+	check(player.input.get_move().x == -1.0, "and back, when only the first is left")
 	send_drag(0, right.home)
 	await frames(2)
 	check(player.input.get_move().x == 1.0 and right.is_held() and not left.is_held(), "a thumb slides from one to the other")

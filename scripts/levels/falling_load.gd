@@ -60,7 +60,7 @@ func pull() -> void:
 		return
 	_lever.open = true
 	_left = WARNING
-	AudioManager.play(&"unlock")
+	AudioManager.play_at(&"unlock", global_position)
 
 
 func _physics_process(delta: float) -> void:
@@ -84,7 +84,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _land() -> void:
-	AudioManager.play(&"crash")
+	AudioManager.play_at(&"crash", global_position)
 	get_tree().call_group(&"blast_effects", &"explode", global_position + Vector2(0, -50))
 	var swing: int = HitData.next_swing_id()
 	var enemies: int = 0

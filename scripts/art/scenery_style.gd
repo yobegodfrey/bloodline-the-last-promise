@@ -4,6 +4,8 @@ extends RefCounted
 
 const PATH: String = "res://data/levels/scenery.json"
 
+const KEYS: Array[StringName] = [&"walls", &"lights", &"neons", &"signs", &"graffiti", &"posters", &"billboards", &"buildings", &"vehicles", &"lit", &"decay", &"shut", &"is_wet", &"props", &"traffic", &"crowd", &"haze", &"board", &"doors"]
+
 static var _loaded: Dictionary = {}
 
 var walls: Array[Color] = [Color(0.3, 0.2, 0.28), Color(0.2, 0.23, 0.36), Color(0.34, 0.24, 0.24), Color(0.22, 0.27, 0.32)]
@@ -23,6 +25,9 @@ var posters: PackedStringArray = ["MISSING", "FIGHT NITE", "VOTE"]
 ## Words on hoardings; | begins a new line.
 var billboards: PackedStringArray = ["LUXURY LIVING|COMING SOON", "NEW CITY|NEW YOU", "VOTE HAYES|SAFE STREETS", "MERIDIAN|SLEEP WELL", "LOANS TODAY|PAY LATER"]
 ## Laid thinly over everything behind the fighters, so they stand out.
+## What is written over a garage, and on the doors of a corridor.
+var board: String = "CROSS & M. AUTO REPAIR"
+var doors: Array = ["HOMICIDE", "EVIDENCE", "BRIEFING", "ARMOURY", "CELLS", "COMMANDER HAYES"]
 var haze: Color = Color(0.12, 0.11, 0.25, 0.16)
 var is_wet: bool = true
 ## Vehicles that may stand at the kerb, and the chance for each place.
@@ -44,6 +49,15 @@ static func get_for(level_id: String) -> SceneryStyle:
 		style._read(get_data(level_id))
 		_loaded[level_id] = style
 	return _loaded[level_id]
+
+
+## The same style with some of its values changed, for one district.
+func copy(changes: Dictionary) -> SceneryStyle:
+	var other: SceneryStyle = SceneryStyle.new()
+	for key: StringName in KEYS:
+		other.set(key, get(key))
+	other._read(changes)
+	return other
 
 
 ## The style of the level that `node` belongs to.
@@ -68,7 +82,7 @@ func _read(data: Dictionary) -> void:
 	for key: String in ["signs", "graffiti", "posters", "billboards", "buildings", "vehicles"]:
 		if data.has(key):
 			set(key, PackedStringArray(data[key]))
-	for key: String in ["lit", "decay", "shut", "is_wet", "props", "traffic", "crowd"]:
+	for key: String in ["lit", "decay", "shut", "is_wet", "props", "traffic", "crowd", "board", "doors"]:
 		if data.has(key):
 			set(key, data[key])
 	if data.has("haze"):

@@ -32,7 +32,7 @@ func _test_data() -> void:
 	for level_data: Dictionary in Campaign.get_levels():
 		var id: String = level_data.id
 		check(Campaign.is_built(level_data) and ResourceLoader.exists(level_data.scene), "%s: has a scene" % id)
-		check(level_data.collectibles.size() == 3, "%s: three things to find" % id)
+		check(level_data.collectibles.size() == 4, "%s: four things to find" % id)
 		for key: String in level_data.get("tallies", {}).keys() + level_data.get("limits", {}).keys():
 			check(level_data.objectives.has(key), "%s: objective %s is described" % [id, key])
 		var source: String = FileAccess.get_file_as_string("res://scripts/levels/%s.gd" % id)
@@ -212,14 +212,13 @@ func _test_gaps() -> void:
 	level.set_area(10400, 26400)
 	await frames(2)
 	send_key(KEY_D, true)
-	send_key(KEY_SHIFT, true)
 	for i: int in 120:
 		await get_tree().physics_frame
 		if player.position.x > gap.position.x - gap.width * 0.5 - 45.0:
 			break
 	send_key(KEY_SPACE, true)
 	await frames(50)
-	for key: Key in [KEY_SPACE, KEY_D, KEY_SHIFT]:
+	for key: Key in [KEY_SPACE, KEY_D]:
 		send_key(key, false)
 	check(player.position.x > gap.position.x + gap.width * 0.5 and int(SaveManager.data.run.tally.falls) == 1, "a running jump clears it")
 	await close_level()
@@ -434,7 +433,7 @@ func _test_survival() -> void:
 		enemy.change_state(Enemy.State.ENGAGE)
 		enemy.hurtbox.receive(hit)
 	await frames(3)
-	check(level.section == &"round_two", "and then the round is won")
+	check(level.section == &"undercard", "and then the round is won")
 	await close_level()
 
 

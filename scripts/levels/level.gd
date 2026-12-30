@@ -26,11 +26,26 @@ const IDLE_BEFORE_ARROW: float = 2.5
 var sections: Array[StringName] = []
 var section: StringName = &""
 ## Where the player should go next. The HUD arrow and the test bot follow it.
-var goal: Vector2 = Vector2.ZERO
+var goal: Vector2 = Vector2.ZERO:
+	set(value):
+		goal = value
+		goal_rise = 0.0
+## How high up it is, for things that stand on a ledge.
+var goal_rise: float = 0.0
 var is_fighting: bool = false
 var is_finished: bool = false
 var darkness: Darkness
 var notes: NoteReader
+## The places between the sections. See data/stages.
+var stage: StageScript
+## Busy beside the way: a dare, or a door that is just closing. The way waits.
+var is_away: bool = false
+## In a side room.
+var is_visiting: bool = false
+## Clothes of whoever arrives in the district he is in.
+var district_outfit: StringName = &""
+## Seconds left to get somewhere. The HUD shows them.
+var countdown: float = 0.0
 
 var _area: Vector2 = Vector2.ZERO
 var _idle: float = 0.0
@@ -43,6 +58,7 @@ var _tracker: ProgressTracker
 @onready var results: ResultsMenu = $Menus/ResultsMenu
 @onready var hud: LevelHud = $Hud/LevelHud
 @onready var titles: EncounterHud = $Hud/EncounterHud
+@onready var actors: Node2D = $Actors
 
 
 func _ready() -> void:
@@ -54,6 +70,7 @@ func _ready() -> void:
 	$Menus.add_child(notes)
 	Backdrop.build(self, level_id)
 	SceneryLife.is_alarmed = false
+	AudioManager.is_fighting = false
 	var sound: StageSound = StageSound.new()
 	sound.start(level_id, player)
 	add_child(sound)
@@ -61,13 +78,19 @@ func _ready() -> void:
 	place_objects($Actors, (load(OBJECTS) as JSON).data.get(level_id, []))
 	dialogue.load_scenes(story_path)
 	dialogue.seen_prefix = "" if level_id == "level_01" else level_id + "/"
+	stage = StageScript.new()
+	stage.name = "Stage"
+	add_child(stage)
+	stage.start(self)
+	stage.add_sections(sections)
 	results.hide()
 	results.closed.connect(_quit)
 	results.next_requested.connect(_go_on)
 	results.replay_requested.connect(func() -> void:
 		SaveManager.begin_level(level_id, GameSession.difficulty.level)
 		_restart())
-	director.sounded.connect(AudioManager.play)
+	director.sounded.connect(AudioManager.play_at)
+	AudioManager.prepare_music(&"boss")
 	director.enemy_spawned.connect(_on_enemy_spawned)
 	director.wave_started.connect(_on_wave_started)
 	var health: Health = player.combat.health
@@ -80,9 +103,7 @@ func _ready() -> void:
 		_restart())
 	pause_menu.content.move_child(restart, 2)
 	for barrel: Node in _get_own(&"barrels"):
-		barrel.exploded.connect(func(at: Vector2) -> void:
-			feedback.explode(at)
-			AudioManager.play(&"explosion"))
+		barrel.exploded.connect(on_barrel)
 	_prepare_hazards()
 	player.combat.gun.fired.connect(func(_w: RangedWeaponData, _m: Vector2, _e: PackedVector2Array) -> void: count("shots"))
 	player.combat.evaded.connect(func(result: Hurtbox.Result, _hit: HitData) -> void: count("parries" if result == Hurtbox.Result.PARRIED else "dodges"))
@@ -101,7 +122,8 @@ func _physics_process(delta: float) -> void:
 		SaveManager.data.run.time += delta
 	if _area != Vector2.ZERO:
 		player.position.x = clampf(player.position.x, _area.x + 50.0, _area.y - 50.0)
-	hud.timer = director.time_left
+	countdown = maxf(countdown - delta, 0.0)
+	hud.timer = maxf(director.time_left, countdown)
 	_idle = 0.0 if absf(player.velocity.x) > 60.0 or is_fighting else _idle + delta
 	var ahead: float = goal.x - player.position.x
 	hud.direction = int(signf(ahead)) if _idle > IDLE_BEFORE_ARROW and goal != Vector2.ZERO and absf(ahead) > 260.0 else 0
@@ -148,7 +170,14 @@ func wait(seconds: float) -> void:
 
 func reach(x: float) -> void:
 	goal = Vector2(x, Ledge.PLANE_Y)
-	while player.position.x < x - ARRIVAL_SLACK:
+	# Side rooms lie far beyond everything else, and being there is not getting there.
+	while is_away or player.position.x < x - ARRIVAL_SLACK or player.position.x > x + StageScript.SPACING:
+		await ticked
+
+
+## For an attempt that is over. Loading the checkpoint replaces the scene.
+func never() -> void:
+	while true:
 		await ticked
 
 
@@ -156,6 +185,9 @@ func use(item: Interactable) -> void:
 	enable(item)
 	goal = item.global_position
 	await item.interacted
+	# Not in the middle of a dare.
+	while is_away:
+		await item.interacted
 	disable(item)
 
 
@@ -173,19 +205,47 @@ func fight(encounter: EncounterData, music_intensity: float = 1.0, arena: Vector
 	var middle: float = clampf(player.position.x, _area.x + LOCK_HALF_WIDTH, maxf(_area.y - LOCK_HALF_WIDTH, _area.x + LOCK_HALF_WIDTH))
 	if arena == Vector2.ZERO:
 		arena = Vector2(middle - LOCK_HALF_WIDTH, minf(middle + LOCK_HALF_WIDTH, _area.y))
+	arena = _keep_in_front_of_walls(arena)
+	begin_brawl(arena, music_intensity)
+	director.start(encounter)
+	await director.finished
+	end_brawl(before)
+
+
+## Locks the view and calls everybody to arms. Whoever comes is up to the caller.
+func begin_brawl(arena: Vector2, music_intensity: float = 1.0) -> void:
+	var before: Vector2 = _area
 	set_area(arena.x, arena.y)
 	_set_battlefield(before)
 	is_fighting = true
+	director.is_pressing = true
 	SceneryLife.is_alarmed = true
+	AudioManager.is_fighting = true
 	AudioManager.intensity = music_intensity
-	AudioManager.play(&"stinger", -3.0)
-	director.start(encounter)
-	await director.finished
+	AudioManager.play(&"stinger")
+
+
+func end_brawl(area: Vector2) -> void:
 	is_fighting = false
+	director.is_pressing = false
 	SceneryLife.is_alarmed = false
+	AudioManager.is_fighting = false
 	AudioManager.intensity = 0.0
-	set_area(before.x, before.y)
+	set_area(area.x, area.y)
 	_idle = IDLE_BEFORE_ARROW
+
+
+## A fight never reaches behind something that has to be broken down first.
+func _keep_in_front_of_walls(arena: Vector2) -> Vector2:
+	for node: Node in get_tree().get_nodes_in_group(Breakable.GROUP):
+		var wall: Breakable = node as Breakable
+		if wall == null or not wall.is_solid() or wall.position.x <= arena.x or wall.position.x >= arena.y:
+			continue
+		if wall.position.x > player.position.x:
+			arena.y = wall.position.x
+		else:
+			arena.x = wall.position.x
+	return arena
 
 
 ## Plays one of this level's own fights by name.
@@ -256,7 +316,7 @@ func count(what: String, amount: int = 1) -> void:
 ## Limits where the player and the camera can go.
 func set_area(from: float, to: float) -> void:
 	_area = Vector2(from, to)
-	camera.bounds = _area
+	camera.bounds = stage.widen(_area) if stage != null else _area
 
 
 ## Opens a section. After loading, the player is placed at its start; otherwise he simply walks on.
@@ -290,6 +350,15 @@ func sneak_to(x: float) -> void:
 		await ticked
 
 
+func get_area() -> Vector2:
+	return _area
+
+
+## Where the scenery of this level hangs.
+func get_scenery() -> Node2D:
+	return get_node("Scenery") if has_node("Scenery") else get_node("Street")
+
+
 func was_seen() -> bool:
 	return int(SaveManager.data.run.tally.get("alarms", 0)) > 0
 
@@ -303,12 +372,45 @@ func _run() -> void:
 	var first: int = maxi(sections.find(StringName(SaveManager.data.checkpoint)), 0)
 	for i: int in range(first, sections.size()):
 		section = sections[i]
-		_save_checkpoint()
 		if i > first:
-			hud.show_notice("Checkpoint")
-			AudioManager.play(&"checkpoint", -4.0)
-		await call("_play_%s" % section, i == first)
+			SaveManager.data.run.step = 0
+		_save_checkpoint()
+		var district: Dictionary = stage.find(section)
+		if i > first:
+			hud.show_notice("Checkpoint" if district.is_empty() else "Checkpoint: %s" % district.title)
+			AudioManager.play(&"checkpoint")
+		if not district.is_empty():
+			await stage.play(section, i == first)
+		elif stage.is_in_district():
+			await _return_to(section)
+		else:
+			await call("_play_%s" % section, i == first)
 	_complete()
+
+
+## From a district back into the level's own scene. The section starts as it does after loading, behind the curtain, but he
+## keeps the wounds he came with, apart from a short rest.
+func _return_to(next: StringName) -> void:
+	await SceneRouter.cover()
+	var health: float = player.combat.health.current
+	stage.leave()
+	_open_curtain.call_deferred(minf(health + player.combat.health.maximum * StageScript.REST, player.combat.health.maximum))
+	await call("_play_%s" % next, true)
+
+
+func _open_curtain(health: float) -> void:
+	player.combat.health.current = health
+	player.combat.health.changed.emit(health, player.combat.health.maximum)
+	SceneRouter.uncover()
+
+
+## Remembers how far he has come in a district.
+func save_step(index: int, x: float) -> void:
+	SaveManager.data.run.step = index
+	SaveManager.data.run.step_x = x
+	_save_checkpoint()
+	hud.show_notice("Checkpoint")
+	AudioManager.play(&"checkpoint")
 
 
 func _save_checkpoint() -> void:
@@ -332,6 +434,7 @@ func _complete() -> void:
 	var stars: int = Campaign.rate(info, run)
 	var parts: int = SaveManager.complete_level(level_id, stars, run.time)
 	$Hud.hide()
+	AudioManager.play_music(&"results")
 	results.show_results(info, run, stars, parts)
 	completed.emit(stars)
 
@@ -342,7 +445,7 @@ func complete_objective(id: String) -> void:
 		return
 	SaveManager.data.run.objectives.append(id)
 	hud.show_notice("Optional objective complete")
-	AudioManager.play(&"fury_ready", -6.0)
+	AudioManager.play(&"fury_ready", -2.0)
 
 
 func _set_battlefield(limits: Vector2) -> void:
@@ -362,9 +465,9 @@ func _prepare_hazards() -> void:
 		for node: Node in _get_own(group):
 			node.player = player
 	for light: WatchLight in _get_own(&"watch_lights"):
-		light.spotted.connect(_on_spotted)
+		light.spotted.connect(on_spotted)
 	for gap: Gap in _get_own(&"gaps"):
-		gap.fell.connect(_on_fell)
+		gap.fell.connect(on_fell)
 	for load_node: FallingLoad in _get_own(&"loads"):
 		load_node.dropped.connect(func(enemies: int) -> void: count("loads", enemies))
 
@@ -374,10 +477,11 @@ func _get_own(group: StringName) -> Array[Node]:
 	return get_tree().get_nodes_in_group(group).filter(func(node: Node) -> bool: return is_ancestor_of(node))
 
 
-func _on_spotted() -> void:
+func on_spotted() -> void:
 	if is_fighting or is_finished:
 		return
-	count("alarms")
+	# The objectives speak of the first part of a level only.
+	count("late_alarms" if stage.is_in_district() else "alarms")
 	hud.show_notice("Alarm! You were seen")
 	AudioManager.play(&"alarm")
 	_set_battlefield(_area)
@@ -386,9 +490,36 @@ func _on_spotted() -> void:
 	director.summon(alarm_wave, alarm_outfit)
 
 
+func on_barrel(at: Vector2) -> void:
+	feedback.explode(at)
+	AudioManager.play_at(&"explosion", at)
+
+
+## A strongbox was found.
+func on_stash(_stash: Stash) -> void:
+	count("boxes")
+	hud.show_notice("Strongbox: %d parts, strength and ammunition" % Stash.PARTS)
+
+
+## A note that belongs to a district.
+func place_note(id: String, x: float, elevation: float) -> void:
+	if id in SaveManager.data.collectibles:
+		return
+	var item: Interactable = Throwable.INTERACTABLE.instantiate()
+	item.name = id
+	item.verb = "Read the note"
+	item.position = Vector2(x, 690.0 - elevation)
+	var look: PropArt = PropArt.new()
+	look.name = "Look"
+	look.kind = "note"
+	item.add_child(look)
+	actors.add_child(item)
+	item.interacted.connect(_read_note.bind(item))
+
+
 ## Falling costs some health but never the last of it.
-func _on_fell(gap: Gap) -> void:
-	count("falls")
+func on_fell(gap: Gap) -> void:
+	count("slips" if stage.is_in_district() else "falls")
 	AudioManager.play(&"splash" if gap.kind == "water" else &"slam", -4.0)
 	var health: Health = player.combat.health
 	var cost: float = minf(12.0 * GameSession.difficulty.enemy_damage, health.current - 1.0)
@@ -449,7 +580,7 @@ func _describe_objectives() -> String:
 
 func _on_stage_reached(weapon: Resource, stage: int) -> void:
 	hud.show_notice("%s mastery %d: %s" % [weapon.display_name, stage, WeaponProgress.get_rewards(weapon)[stage - 1]])
-	AudioManager.play(&"fury_ready", -4.0)
+	AudioManager.play(&"fury_ready")
 
 
 func _on_defeated(_hit: HitData) -> void:
@@ -488,7 +619,7 @@ func _go_on() -> void:
 ## The music grows with the waves, and the last one gets everything.
 func _on_wave_started(number: int, total: int) -> void:
 	if is_fighting and AudioManager.intensity > 0.0:
-		AudioManager.intensity = lerpf(0.55, 1.0, minf(number / float(total), 1.0))
+		AudioManager.intensity = 1.0 if number >= total else lerpf(0.5, 0.75, number / float(total))
 
 
 func _on_enemy_spawned(enemy: Enemy) -> void:

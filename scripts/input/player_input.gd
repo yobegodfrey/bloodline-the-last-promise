@@ -10,6 +10,9 @@ const BUFFERED_ACTIONS: Array[StringName] = [
 	&"ghost_fury", &"reload", &"parry", &"interact", &"lock_on",
 ]
 
+## How far a stick has to be pushed before he runs.
+const RUN_PUSH: float = 0.28
+
 ## Seconds a press stays valid while the player is busy with something else.
 var buffer_time: float = 0.15
 var dodge_buffer: float = 0.24
@@ -22,7 +25,6 @@ var can_interact: bool = false:
 
 var _buffer: Dictionary = {}
 var _axis_held: Dictionary = {}
-var _run_latched: bool = false
 
 
 func _physics_process(delta: float) -> void:
@@ -30,14 +32,9 @@ func _physics_process(delta: float) -> void:
 		_buffer[action] -= delta
 		if _buffer[action] <= 0.0:
 			_buffer.erase(action)
-	if get_move().is_zero_approx():
-		_run_latched = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	# Holding L3 while steering is awkward, so on a pad one click runs until the stick is released.
-	if event is InputEventJoypadButton and event.is_action_pressed(&"sprint"):
-		_run_latched = true
 	for action: StringName in BUFFERED_ACTIONS:
 		if _is_new_press(event, action):
 			var resolved: StringName = _resolve(event, action)
@@ -57,8 +54,13 @@ func get_aim() -> Vector2:
 	return aim
 
 
-func is_running() -> bool:
-	return _run_latched or Input.is_action_pressed(&"sprint")
+## The way he runs: fully left, fully right, or not at all. There is no walking, so a stick that is only half pushed runs
+## as fast as a key. A stick held mostly up or down is meant for an attack and leaves him where he is.
+func get_run() -> Vector2:
+	var move: Vector2 = get_move()
+	if absf(move.x) < RUN_PUSH or absf(move.x) < absf(move.y) * 0.5:
+		return Vector2.ZERO
+	return Vector2(signf(move.x), 0.0)
 
 
 ## True while a recent press is waiting to be used.
@@ -79,7 +81,6 @@ func press(action: StringName) -> void:
 func clear() -> void:
 	_buffer.clear()
 	_axis_held.clear()
-	_run_latched = false
 
 
 func _scale_stick(value: Vector2) -> Vector2:

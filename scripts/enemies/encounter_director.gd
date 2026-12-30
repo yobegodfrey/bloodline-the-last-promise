@@ -8,7 +8,7 @@ signal enemy_defeated(enemy: Enemy)
 ## Somebody drives the others on.
 signal rallied(caller: Enemy)
 signal finished
-signal sounded(sound: StringName)
+signal sounded(sound: StringName, at: Vector2)
 
 const ENEMY_SCENE: PackedScene = preload("res://scenes/enemies/enemy.tscn")
 ## Guards further away than this do not hear a fight.
@@ -49,6 +49,10 @@ var speed_scale: float = 1.0
 ## Seconds left in a fight that must be survived.
 var time_left: float = 0.0
 var enemies: Array[Enemy] = []
+## People on their way in a van. The fight is not over before they are.
+var expected: int = 0
+## Set while somebody else than an encounter sends them in, as when a place has to be held.
+var is_pressing: bool = false
 ## Fighters currently allowed to attack.
 var attackers: Array[Enemy] = []
 
@@ -88,6 +92,19 @@ func start(encounter: EncounterData) -> void:
 	_start_wave()
 
 
+## Everybody left gives up, and the fight is over.
+func end() -> void:
+	for enemy: Enemy in enemies:
+		enemy.give_up()
+	enemies.clear()
+	attackers.clear()
+	_waiting.clear()
+	_pause_left = 0.0
+	if _encounter != null:
+		_encounter = null
+		finished.emit()
+
+
 ## Removes every enemy and bullet at once.
 func clear() -> void:
 	_encounter = null
@@ -122,7 +139,7 @@ func spawn(data: EnemyData, at: Vector2, outfit: StringName = &"") -> Enemy:
 	_spawned += 1
 	enemies.append(enemy)
 	enemy.defeated.connect(_on_defeated)
-	enemy.sounded.connect(sounded.emit)
+	enemy.sounded.connect(func(sound: StringName) -> void: sounded.emit(sound, enemy.global_position))
 	actors.add_child(enemy)
 	enemy_spawned.emit(enemy)
 	return enemy
@@ -265,7 +282,7 @@ func _send_next(delta: float) -> void:
 
 ## The arena can end right behind something solid. Nobody may stay out there, or the fight would never end.
 func _find_lost(delta: float) -> void:
-	if _encounter == null:
+	if _encounter == null and not is_pressing:
 		return
 	for enemy: Enemy in enemies:
 		var x: float = clampf(enemy.position.x, bounds.position.x, bounds.end.x)
@@ -277,7 +294,11 @@ func _find_lost(delta: float) -> void:
 
 ## Everyone in this fight who has not fallen yet, also those outside.
 func count_left() -> int:
-	return enemies.size() + _waiting.size()
+	return enemies.size() + _waiting.size() + expected
+
+
+func is_on_last_wave() -> bool:
+	return _encounter != null and _encounter.survive_seconds <= 0.0 and _wave + 1 >= _encounter.waves.size() and _pause_left <= 0.0
 
 
 ## Alternates sides. If the street ends on one side, everyone comes from the other.
@@ -313,7 +334,7 @@ func _on_defeated(enemy: Enemy) -> void:
 		enemies.clear()
 		attackers.clear()
 		_waiting.clear()
-	if _encounter == null or not enemies.is_empty() or not _waiting.is_empty():
+	if _encounter == null or count_left() > 0:
 		return
 	_wave += 1
 	var goes_on: bool = time_left > 0.0 if _encounter.survive_seconds > 0.0 else _wave < _encounter.waves.size()

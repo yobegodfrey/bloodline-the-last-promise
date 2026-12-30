@@ -7,12 +7,14 @@ signal finished(caught_up: bool)
 const START_GAP: float = 900.0
 const LOST_GAP: float = 2700.0
 const THROW_TIME: float = 1.55
-## How the van adapts, so runners keep it in sight while walkers lose it: gap -> speed.
+## How the van adapts, so whoever keeps running keeps it in sight, and whoever stops loses it: gap -> speed.
 const SPEEDS: Array = [[700.0, 790.0], [1000.0, 655.0], [INF, 610.0]]
 
 var player: Player
 var actors: Node2D
 var is_running: bool = false
+## What he runs after, from PropArt.
+var vehicle: String = "van"
 var drum_hits: int = 0
 
 var _van: Node2D
@@ -23,7 +25,7 @@ var _throw_wait: float = 1.2
 func start(finish_x: float) -> void:
 	_finish_x = finish_x
 	_van = PropArt.new()
-	_van.kind = "van"
+	_van.kind = vehicle
 	_van.open = true
 	_van.position = Vector2(player.position.x + START_GAP, 800.0)
 	actors.add_child(_van)
@@ -63,7 +65,7 @@ func _throw() -> void:
 	drum.position = Vector2(_van.position.x - 240.0, Ledge.PLANE_Y)
 	drum.struck.connect(func() -> void: drum_hits += 1)
 	actors.add_child(drum)
-	AudioManager.play(&"block", -4.0)
+	AudioManager.play_at(&"drum_hit", drum.position, -3.0)
 
 
 func _stop(caught_up: bool) -> void:

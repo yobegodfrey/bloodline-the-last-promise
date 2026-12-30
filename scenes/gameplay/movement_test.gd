@@ -34,9 +34,9 @@ func _on_action(action: StringName) -> void:
 
 func _refresh_hint() -> void:
 	if InputManager.device_kind == InputManager.DeviceKind.TOUCH:
-		_hint.text = "Hold an arrow to run." if SettingsManager.get_value(&"touch_arrows") else "Push the stick to its edge to run."
+		_hint.text = "Hold an arrow to run." if SettingsManager.get_value(&"touch_arrows") else "Push the stick to run."
 		return
 	var parts: PackedStringArray = []
-	for action: StringName in [&"jump", &"dodge", &"sprint", &"interact", &"ghost_fury", &"pause"]:
+	for action: StringName in [&"jump", &"dodge", &"interact", &"ghost_fury", &"pause"]:
 		parts.append("%s: %s" % [String(action).capitalize(), InputPrompts.for_action(action)])
 	_hint.text = "   ".join(parts)

@@ -3,6 +3,8 @@ extends Node2D
 ## Something that stands on the street and can be smashed: by Mabullet's blows, by a blast, or by somebody who is thrown
 ## into it. Splinters hurt whoever stands behind it, and some of them give something back.
 
+signal broken(thing: Breakable)
+
 const GROUP: StringName = &"breakables"
 ## size, blows it takes (a heavy one counts for two), what it drops, its sound and the colour of its pieces.
 const KINDS: Dictionary = {
@@ -12,8 +14,30 @@ const KINDS: Dictionary = {
 	&"shelf": {"size": Vector2(150, 190), "blows": 2, "drop": "ammo", "sound": &"wood_break", "color": Color(0.56, 0.38, 0.24)},
 	&"statue": {"size": Vector2(96, 236), "blows": 4, "drop": "health", "sound": &"stone_break", "color": Color(0.76, 0.73, 0.68)},
 	&"tank": {"size": Vector2(130, 210), "blows": 2, "drop": "", "sound": &"glass_break", "color": Color(0.45, 0.8, 0.85)},
+	&"window": {"size": Vector2(190, 260), "blows": 1, "drop": "", "sound": &"glass_break", "color": Color(0.66, 0.86, 0.94)},
+	&"slots": {"size": Vector2(108, 200), "blows": 3, "drop": "ammo", "sound": &"metal_break", "color": Color(0.86, 0.66, 0.26)},
+	&"arcade": {"size": Vector2(104, 210), "blows": 3, "drop": "", "sound": &"glass_break", "color": Color(0.5, 0.36, 0.8)},
+	&"machine": {"size": Vector2(170, 190), "blows": 5, "drop": "", "sound": &"metal_break", "color": Color(0.5, 0.54, 0.58)},
+	&"dryer": {"size": Vector2(130, 160), "blows": 3, "drop": "", "sound": &"metal_break", "color": Color(0.84, 0.86, 0.88)},
+	&"servers": {"size": Vector2(120, 230), "blows": 3, "drop": "", "sound": &"metal_break", "color": Color(0.3, 0.4, 0.5)},
+	&"medicine": {"size": Vector2(120, 200), "blows": 2, "drop": "health", "sound": &"glass_break", "color": Color(0.8, 0.92, 0.9)},
+	&"keg": {"size": Vector2(120, 130), "blows": 2, "drop": "health", "sound": &"wood_break", "color": Color(0.6, 0.38, 0.2)},
+	&"pew": {"size": Vector2(200, 100), "blows": 2, "drop": "", "sound": &"wood_break", "color": Color(0.46, 0.3, 0.2)},
+	# The Covenant's own goods.
+	&"cargo": {"size": Vector2(170, 170), "blows": 3, "drop": "ammo", "sound": &"wood_break", "color": Color(0.42, 0.2, 0.24)},
+	# These go up in flames once they give way.
+	&"generator": {"size": Vector2(170, 140), "blows": 4, "drop": "", "sound": &"metal_break", "color": Color(0.86, 0.68, 0.24), "blast": 270.0},
+	&"parked_car": {"size": Vector2(430, 160), "blows": 9, "drop": "", "sound": &"metal_break", "color": Color(0.5, 0.56, 0.62), "blast": 340.0},
+	# Hollow brickwork with something behind it.
+	&"hollow": {"size": Vector2(180, 300), "blows": 3, "drop": "", "sound": &"stone_break", "color": Color(0.6, 0.42, 0.36)},
+	# Across the way. Nobody passes until they are down.
+	&"barricade": {"size": Vector2(120, 300), "blows": 4, "drop": "", "sound": &"wood_break", "color": Color(0.58, 0.42, 0.28), "solid": true},
+	&"grille": {"size": Vector2(90, 320), "blows": 5, "drop": "", "sound": &"metal_break", "color": Color(0.56, 0.58, 0.64), "solid": true},
 }
 const SPLINTER_RANGE: float = 190.0
+## Whoever wants to pass a solid one has to break it: nobody jumps this high.
+const WALL_HEIGHT: float = 560.0
+const BLAST_DAMAGE: float = 70.0
 const SPLINTER_DAMAGE: float = 16.0
 ## Somebody thrown into it breaks it, and himself.
 const CRASH_SPEED: float = 230.0
@@ -26,6 +50,8 @@ const PICKUP_SHARE: float = 0.18
 
 var ink: InkBatch = InkBatch.new()
 var is_broken: bool = false
+## Set by a stage for the things that have to be wrecked: a mark hangs over them.
+var is_target: bool = false
 
 var _left: float = 1.0
 var _age: float = 0.0
@@ -35,6 +61,7 @@ var _last_swing: int = -1
 var _box: Hurtbox = Hurtbox.new()
 var _health: Health = Health.new()
 var _combat: PlayerCombat
+var _wall: Ledge
 
 
 func _ready() -> void:
@@ -49,6 +76,29 @@ func _ready() -> void:
 	_box.body_height = KINDS[kind].size.y
 	_box.interceptor = _intercept
 	add_child(_box)
+	if KINDS[kind].get("solid", false):
+		_wall = Ledge.new()
+		_wall.kind = &"barricade"
+		_wall.width = KINDS[kind].size.x - 30.0
+		_wall.height = WALL_HEIGHT
+		_wall.position.x = position.x
+		_wall.hide()
+		get_parent().add_child.call_deferred(_wall)
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_wall):
+		_wall.queue_free()
+
+
+func is_solid() -> bool:
+	return _wall != null and not is_broken
+
+
+## Gives way at once, whatever it would still have taken.
+func smash(side: float) -> void:
+	_side = side
+	_break.call_deferred()
 
 
 func _physics_process(delta: float) -> void:
@@ -61,6 +111,9 @@ func _physics_process(delta: float) -> void:
 		if _age >= FALLEN_TIME:
 			queue_free()
 		return
+	if is_target:
+		_age += delta
+		queue_redraw()
 	if _shake > 0.0:
 		_shake = maxf(_shake - delta * 4.0, 0.0)
 		queue_redraw()
@@ -77,7 +130,7 @@ func _intercept(hit: HitData) -> Hurtbox.Result:
 	_left -= 9.0 if hit.kind == HitData.Kind.EXPLOSIVE or hit.move == &"environment" else (2.0 if hit.kind == HitData.Kind.HEAVY else 1.0)
 	_shake = 1.0
 	if _left > 0.0:
-		AudioManager.play(KINDS[kind].sound, -9.0)
+		AudioManager.play_at(KINDS[kind].sound, global_position, -9.0)
 	else:
 		_break.call_deferred()
 	return Hurtbox.Result.BLOCKED
@@ -103,12 +156,19 @@ func _break(first: Hurtbox = null) -> void:
 	is_broken = true
 	_age = 0.0
 	_box.remove_from_group(Hurtbox.GROUP)
-	AudioManager.play(KINDS[kind].sound)
+	if is_instance_valid(_wall):
+		_wall.queue_free()
+	broken.emit(self)
+	AudioManager.play_at(KINDS[kind].sound, global_position)
 	ImpactEffect.spawn(get_parent(), global_position + Vector2(0, -90.0), ImpactEffect.Style.CHOP, KINDS[kind].color, 96.0)
 	for target: Hurtbox in get_tree().get_nodes_in_group(Hurtbox.GROUP):
 		var along: float = (target.global_position.x - position.x) * _side
-		if target != first and target.team == Hurtbox.Team.ENEMY and not target.health.is_dead() and along > -50.0 and along < SPLINTER_RANGE and target.elevation < KINDS[kind].size.y:
+		if target != first and target.team == Hurtbox.Team.ENEMY and not target.health.is_dead() and along > -50.0 and along < maxf(SPLINTER_RANGE, KINDS[kind].size.x * 0.5 + 120.0) and target.elevation < KINDS[kind].size.y:
 			_hurt(target, SPLINTER_DAMAGE, "SMASH")
+	if KINDS[kind].has("blast"):
+		get_tree().call_group(&"blast_effects", &"explode", global_position + Vector2(0, -70))
+		AudioManager.play_at(&"explosion", global_position)
+		Blast.detonate(self, KINDS[kind].blast, BLAST_DAMAGE, 0.15, "BLAST")
 	_give()
 
 
@@ -145,6 +205,8 @@ func _draw() -> void:
 	else:
 		var jolt: float = sin(_shake * 40.0) * 7.0 * _shake
 		BreakableArt.paint(ink, Vector2(jolt, 0.0), kind, 1.0 - _left / float(KINDS[kind].blows))
+		if is_target:
+			ObjectArt.paint_mark(ink, Vector2(0, -KINDS[kind].size.y - 40.0), _age)
 	ink.flush()
 
 

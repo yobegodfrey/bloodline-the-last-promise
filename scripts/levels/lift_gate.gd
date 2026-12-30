@@ -37,7 +37,7 @@ func raise() -> void:
 	_age = 0.0
 	for handle: Interactable in _handles:
 		handle.monitorable = false
-	AudioManager.play(&"shutter")
+	AudioManager.play_at(&"shutter", global_position)
 
 
 func _physics_process(delta: float) -> void:

@@ -4,7 +4,7 @@ extends TestSuite
 const ON_BOTH: Array[StringName] = [
 	&"move_left", &"move_right", &"move_up", &"move_down", &"jump",
 	&"attack_light", &"attack_heavy", &"dodge", &"shoot", &"aim",
-	&"switch_melee", &"switch_ranged", &"sprint", &"lock_on", &"pause", &"objectives",
+	&"switch_melee", &"switch_ranged", &"lock_on", &"pause", &"objectives",
 ]
 const KEYBOARD_ONLY: Array[StringName] = [&"ghost_fury", &"reload", &"parry", &"interact"]
 const PAD_ONLY: Array[StringName] = [&"aim_left", &"aim_right", &"aim_up", &"aim_down"]

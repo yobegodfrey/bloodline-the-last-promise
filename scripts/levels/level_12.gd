@@ -100,7 +100,7 @@ func _play_escape(is_loading: bool) -> void:
 	AudioManager.play_ambience(&"fire", -4.0)
 	_walk_with_nia(Vector2(38000, 850))
 	hud.set_objective("Get Nia to the roof")
-	hud.show_hint("She stays right behind you. Run with {sprint}, {jump} over the flames", 9.0)
+	hud.show_hint("She stays right behind you. Keep running, {jump} over the flames", 9.0)
 	_fire.start(37300.0)
 	await reach(49000.0)
 	_fire.stop()

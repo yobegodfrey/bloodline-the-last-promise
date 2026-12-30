@@ -5,7 +5,7 @@
 		"signs": ["LUCKY'S NOODLES", "PAWN & LOAN", "NITE OWL LAUNDRY", "SAL'S BARBER", "RECORD CELLAR", "CORNER GROCER", "HOTEL MERIDIAN", "KEYS CUT 24H", "ROSA'S BAKERY", "BLUE LINE BAR", "ALDER PHARMACY"],
 		"graffiti": ["RIVER KINGS", "NO SAINTS", "WAKE UP", "K-9", "4 AMARA"], "posters": ["FIGHT NITE", "VOTE HAYES", "JAZZ", "LOST CAT"], "haze": "#1f1d4033", "is_wet": true,
 		"backdrop": {"sky": ["#0b0a1f", "#3a2a58"], "clouds": "#6a5a9038", "stars": 50, "body": "moon", "far": ["city", "#241f3f", 60], "middle": ["city", "#2b2549", 170], "near": ["old", "#1d1933", 210], "traffic": "road", "traffic_line": 420, "front": "street"},
-		"sounds": {"bed": "city_night", "spots": ["siren_far", "dog_far", "horn_far", "train_far"]},
+		"sounds": {"bed": "city_night", "spots": ["siren_far", "dog_far", "horn_far", "train_far", "traffic_far", "talk_far", "neon_far"]},
 		"props": [
 			["skid", 5200, {"y": 900, "width": 900}], ["bin", 5700, {"fallen": true, "y": 706}], ["papers", 5850, {"y": 716}], ["text", 9400, {"words": "THEY TOOK A KID", "y": 330, "size": 46, "color": "#d8d0c0"}],
 			["car", 10350, {"crashed": true, "hazard": true, "color": "#7d8894"}], ["glass", 10620, {"y": 742}], ["cone", 10760, {"fallen": true, "y": 744}],
@@ -20,7 +20,7 @@
 		"signs": ["MARKET FISH", "OLD TOWN TAILOR", "GREEN GROCER", "MIMI'S BAKERY", "TIN & TOOLS", "BARBER & SON", "SUNRISE DINER", "SECOND HAND BOOKS", "CORNER CLOTHES"],
 		"graffiti": ["PAY OR MOVE", "THE EYE SEES", "RENT KILLS", "FLOOD ST 9"], "posters": ["MISSING", "MISSING", "SALE", "VOTE HAYES", "MARKET"], "haze": "#5c343040", "is_wet": false,
 		"backdrop": {"sky": ["#54304e", "#e08a5c"], "clouds": "#ffb08a40", "body": "sun", "clouds_count": 7, "far": ["city", "#a5626a", 110], "middle": ["old", "#7c4a5a", 170], "near": ["old", "#553347", 230], "traffic": "train", "traffic_line": 430, "front": "market", "light": "#ffe0a0"},
-		"sounds": {"bed": "city_day", "spots": ["horn_far", "bird_call", "train_far", "dog_far"]},
+		"sounds": {"bed": "city_day", "spots": ["horn_far", "bird_call", "train_far", "dog_far", "talk_far", "traffic_far"]},
 		"props": [
 			["skid", 700, {"y": 920, "width": 800}], ["tape", 1500, {"y": 716, "width": 420}], ["police", 2150, {}], ["chalk", 1320, {"y": 800}], ["text", 3900, {"words": "ASK DEZ", "y": 330, "size": 52, "color": "#e8b070"}],
 			["bus_stop", 4500, {"words": "MARKET ST", "y": 690}], ["bus", 3780, {"words": "9  MARKET"}], ["stall", 6700, {"y": 690}], ["stall", 7300, {"y": 690}], ["table_set", 7650, {"y": 712}], ["stall", 8250, {"wrecked": true, "y": 700}],
@@ -55,7 +55,7 @@
 	"level_06": {
 		"walls": ["#39434c", "#30404c", "#434a50"], "neons": ["#7ac0ff", "#ff6a6a"], "lights": ["#e0f0ff", "#a0d0ff"], "lit": 0.5, "decay": 0.15, "graffiti": ["LIARS", "WHO GUARDS US"], "posters": ["WANTED", "MISSING", "SERVE"], "haze": "#0a16304d", "is_wet": true,
 		"backdrop": {"sky": ["#060c1a", "#24385a"], "clouds": "#50688838", "stars": 30, "beams": 2, "far": ["city", "#1c2c48", 80], "middle": ["city", "#15233c", 180], "near": ["city", "#101b30", 280], "traffic": "road", "traffic_line": 400, "front": "bunker"},
-		"sounds": {"bed": "office_hum", "spots": ["phone_far", "radio_far", "siren_far"]},
+		"sounds": {"bed": "office_hum", "spots": ["phone_far", "radio_far", "siren_far", "talk_far", "traffic_far"]},
 		"props": [
 			["police", 1450, {}], ["police", 3000, {"flip": true, "dead": true}], ["ambulance", 3700, {}], ["text", 1230, {"words": "WHO GUARDS US", "y": 480, "size": 56, "color": "#c8d8e0"}], ["case_board", 11950, {"y": 330}], ["papers", 13200, {"y": 712, "count": 18}],
 			["police", 22500, {}], ["police", 24000, {"flip": true}], ["car_lift", 24700, {"y": 676, "car": "police"}], ["safe", 28900, {"y": 654, "open": true}], ["trophies", 27300, {"y": 652}]

@@ -11,7 +11,7 @@ const TEMPLATE: Dictionary = {
 	"difficulty": "medium",
 	"current_level": "level_01",
 	"checkpoint": "",
-	"run": {"time": 0.0, "damage": 0.0, "defeats": 0, "best_combo": 0, "objectives": [], "tally": {}},
+	"run": {"time": 0.0, "damage": 0.0, "defeats": 0, "best_combo": 0, "objectives": [], "tally": {}, "step": 0, "step_x": 0.0},
 	"loadout": {"melee": "katana", "ranged": "pistol", "gauge": 0.0, "ammo": {}},
 	"levels": {},
 	"parts": 0,
@@ -170,7 +170,7 @@ func _clean(raw: Dictionary) -> Dictionary:
 	result.version = VERSION
 	if not result.difficulty in DIFFICULTY_IDS:
 		result.difficulty = TEMPLATE.difficulty
-	for key: String in ["time", "damage", "defeats", "best_combo"]:
+	for key: String in ["time", "damage", "defeats", "best_combo", "step", "step_x"]:
 		result.run[key] = maxf(result.run[key], 0.0)
 	result.loadout.gauge = clampf(result.loadout.gauge, 0.0, 100.0)
 	for list: Array in [result.seen_scenes, result.collectibles, result.run.objectives]:

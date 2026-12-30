@@ -231,7 +231,7 @@ func vault(to_x: float) -> void:
 	_vertical_speed = sqrt(2.0 * GRAVITY * VAULT_HEIGHT)
 	velocity = Vector2((to_x - position.x) / (2.0 * _vertical_speed / GRAVITY), 0.0)
 	is_vaulting = true
-	sounded.emit(&"swing_enemy")
+	sounded.emit(&"evade")
 
 
 ## Seconds the body stays.
@@ -335,9 +335,7 @@ func get_temper() -> StringName:
 
 
 func get_swing_sound() -> StringName:
-	if data.size > 1.2:
-		return &"swing_axe"
-	return &"swing_knives" if data.weapon == &"knife" or data.id == &"assassin" else &"swing_enemy"
+	return EnemySounds.get_swing(self)
 
 
 ## Notices when Mabullet passes through to the other side during an attack.
@@ -437,8 +435,9 @@ func _touch_down() -> void:
 		hit.weapon = last_hit.weapon if last_hit != null else &""
 		health.apply(hit)
 		return
+	# He comes down hard, thrown through the air or only off his feet.
+	sounded.emit(&"body")
 	if state == State.LAUNCHED:
-		sounded.emit(&"body")
 		change_state(State.KNOCKDOWN)
 
 
@@ -471,14 +470,14 @@ func _intercept(hit: HitData) -> Hurtbox.Result:
 	if hit.is_fury or hit.kind == HitData.Kind.EXPLOSIVE or not _guards_against(hit):
 		return Hurtbox.Result.HIT
 	if hit.kind != HitData.Kind.HEAVY:
-		sounded.emit(&"block")
+		sounded.emit(EnemySounds.get_block(self))
 		if hit.kind == HitData.Kind.LIGHT:
 			brain.on_blocked()
 		return Hurtbox.Result.BLOCKED
 	# Heavy attacks smash through a raised guard at once, and wear a shield down.
 	if state != State.BLOCK:
+		sounded.emit(EnemySounds.get_block(self))
 		shield_left -= hit.stagger
-		sounded.emit(&"block")
 		if shield_left > 0.0:
 			velocity = hit.knockback * 0.5
 			return Hurtbox.Result.BLOCKED
@@ -513,7 +512,7 @@ func _guards_against(hit: HitData) -> bool:
 func _on_damaged(hit: HitData, _amount: float) -> void:
 	last_hit = hit
 	if randf() < 0.45:
-		sounded.emit(&"grunt_heavy" if data.size > 1.2 else &"grunt")
+		sounded.emit(EnemySounds.get_voice(self, &"grunt"))
 	if state == State.PATROL:
 		wake_up()
 	director.alert_all()
@@ -555,7 +554,7 @@ func _check_temper() -> void:
 		return
 	_has_temper = true
 	called_out.emit("RAGE!" if data.temper == &"rage" else ("DESPERATE" if data.temper == &"desperate" else "FALLS BACK"), true)
-	sounded.emit(&"grunt_heavy" if data.size > 1.2 else &"shout")
+	sounded.emit(EnemySounds.get_shout(self))
 	if data.temper == &"rage":
 		# He stops feeling the small ones.
 		_poise *= 1.6
@@ -637,7 +636,7 @@ func _fall(hit: HitData) -> void:
 
 func _on_died(hit: HitData) -> void:
 	last_hit = hit
-	sounded.emit(&"boss_fall" if data.is_boss else &"fall")
+	sounded.emit(&"boss_fall" if self is Boss else EnemySounds.get_voice(self, &"fall"))
 	attack.cancel()
 	executioner = null
 	var was_down: bool = is_down()

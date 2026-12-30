@@ -27,7 +27,7 @@ func _ready() -> void:
 		barrel.exploded.connect(func(at: Vector2) -> void:
 			feedback.explode(at)
 			$Sounds.play(&"explosion"))
-	director.sounded.connect($Sounds.play)
+	director.sounded.connect(AudioManager.play_at)
 	var callouts: CombatCallouts = CombatCallouts.new()
 	$Actors.add_child(callouts)
 	callouts.watch(player, director)

@@ -1,0 +1,199 @@
+{
+	"districts": [
+		{
+			"id": "chapel",
+			"after": "street",
+			"title": "St. Brigid's",
+			"inside": true,
+			"outfit": "razors",
+			"music": "rooftops",
+			"ambience": ["wind", -24],
+			"blocks": ["local:chapel", "local:chapel", "local:chapel"],
+			"variant": 700,
+			"talks": {
+				"in": [
+					{"speaker": "neighbour", "mood": "worried", "text": "We hid the children in the vestry. The razors are at the door."},
+					{"speaker": "mabullet", "mood": "determined", "text": "Then they'll stay at the door."}
+				],
+				"out": [
+					{"speaker": "neighbour", "mood": "tender", "text": "Amara was married in here. You cried the whole way through."},
+					{"speaker": "mabullet", "mood": "tender", "text": "Dust. There was a lot of dust."}
+				]
+			},
+			"people": [["neighbour", 3000, "worried"]],
+			"terrain": [
+				["crate", 1100, 180, 130, true], ["balcony", 1900, 460, 168], ["crate", 3700, 180, 130, true]
+			],
+			"objects": [
+				["pew", 800], ["pew", 1400], ["bottle", 1650], ["pew", 2250], ["pew", 3350], ["statue", 3950], ["pew", 4200]
+			],
+			"pickups": [["health", 640, 0.4], ["ammo", 2100, 0.4], ["health", 3500, 0.4]],
+			"stashes": [[1900, 168]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Keep them out of the vestry"],
+				["reach", 1000],
+				["fight", ["knifer*3", "assassin*2 street_fighter", "acrobat knifer*2 street_fighter", "elite_fighter assassin*2"], {"events": [{"kind": "glass", "every": 3.6}]}],
+				["hold", 3000, 24, {"half": 420, "label": "The vestry door", "sound": "bell_far", "waves": ["knifer*2 street_fighter*2", "assassin knifer +acrobat", "elite_fighter street_fighter*2", "acrobat*2 knifer"]}],
+				["talk", "out"],
+				["fight", ["duelist knifer", "elite_fighter*2 acrobat"], {"events": [{"kind": "crash", "wave": "assassin*2 knifer", "left": 1, "line": "Through the big window!"}]}],
+				["leave", 4500, "Go out by the side door"]
+			]
+		},
+		{
+			"id": "flooded_metro",
+			"after": "block",
+			"title": "The flooded metro",
+			"inside": true,
+			"outfit": "razors",
+			"music": "rooftops",
+			"ambience": ["water", -14],
+			"blocks": ["local:tunnel", "local:tunnel", "local:tunnel", "local:tunnel"],
+			"variant": 710,
+			"style": {"decay": 0.8, "posters": ["EVACUATE", "MISSING"]},
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "neutral", "text": "The river came up these stairs nine years ago. It never quite went back."}
+				]
+			},
+			"gaps": [{"x": 1900, "width": 260, "kind": "water"}, {"x": 4000, "width": 1000, "kind": "water"}],
+			"terrain": [
+				["platform", 1100, 420, 130, true], ["platform", 2600, 420, 130, true], ["beam", 3420, 260, 150], ["planks", 3740, 220, 150],
+				["planks", 4110, 220, 150], ["beam", 4560, 320, 150], ["platform", 5400, 420, 130, true]
+			],
+			"objects": [
+				["booth", 800], ["bin", 1450], ["spark", 2950], ["vending", 3150], ["bottle", 4900], ["stack", 5900]
+			],
+			"pickups": [["health", 660, 0.4], ["ammo", 2300, 0.4], ["health", 4800, 0.4]],
+			"stashes": [[2600, 130], [6000, 0, "hollow"]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Cross the flooded line"],
+				["reach", 900],
+				["fight", ["knifer*3 street_fighter", "assassin*2 knifer*2", "elite_fighter street_fighter*2"], {"arena": [0, 1750]}],
+				["reach", 2400],
+				["fight", ["acrobat*2 street_fighter", "duelist knifer", "breaker knifer*2"], {"arena": [2040, 3480], "events": [{"kind": "blackout", "after": 4, "every": 10}]}],
+				["reach", 4800],
+				["fight", ["assassin*2 knifer*2", "elite_fighter acrobat*2", "duelist street_fighter*2"], {"arena": [4520, 6400], "events": [{"kind": "spark", "every": 3.6}]}],
+				["leave", 6150, "Climb to the fire escape"]
+			]
+		},
+		{
+			"id": "palace_theatre",
+			"after": "roofs",
+			"title": "The Palace Theatre",
+			"inside": true,
+			"outfit": "razors",
+			"music": "rooftops",
+			"blocks": ["local:backstage", "local:backstage", "local:backstage"],
+			"variant": 720,
+			"style": {"decay": 0.7},
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "neutral", "text": "Amara danced here. Third from the left, always out of step."}
+				],
+				"captain": [
+					{"speaker": "captain_crow", "mood": "happy", "text": "Up here, slow man!"},
+					{"speaker": "mabullet", "mood": "determined", "text": "Come down and say that."},
+					{"speaker": "captain_crow", "mood": "laughing", "text": "That is not how you play this game."}
+				]
+			},
+			"terrain": [
+				["crate", 1000, 180, 130, true], ["catwalk", 1800, 560, 172], ["catwalk", 1650, 320, 334], ["stage", 2900, 520, 96, true],
+				["catwalk", 3500, 460, 172]
+			],
+			"objects": [
+				["lamp", 800], ["box", 1350], ["chair", 2250], ["lamp", 2500], ["shelf", 3850], ["lamp", 4000]
+			],
+			"pickups": [["health", 640, 0.4], ["ammo", 2350, 0.4], ["health", 3250, 0.4]],
+			"stashes": [[1650, 334]],
+			"notes": [["level_07_note_4", 3500, 172]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Go through the theatre"],
+				["reach", 1100],
+				["fight", ["acrobat*2 knifer", "assassin*2 street_fighter*2", "elite_fighter knifer*2", "acrobat*3", "duelist knifer"], {"events": [{"kind": "rubble", "every": 3.4}]}],
+				["reach", 2400],
+				["talk", "captain"],
+				["objective", "Bring Crow down"],
+				["captain", "captain_crow", {"arena": [1500, 4750]}],
+				["leave", 4500, "Go up to the roof"]
+			]
+		},
+		{
+			"id": "skyway",
+			"after": "roofs",
+			"title": "The broken skyway",
+			"outfit": "razors",
+			"music": "rooftops",
+			"ambience": ["wind", -12],
+			"blocks": ["outdoor:roof", "outdoor:roof", "outdoor:roof", "outdoor:roof", "outdoor:roof"],
+			"variant": 730,
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "neutral", "text": "They were going to join the towers with glass. They got as far as the beams."}
+				]
+			},
+			"gaps": [{"x": 1800, "width": 280}, {"x": 3300, "width": 1060}, {"x": 5500, "width": 1060}],
+			"terrain": [
+				["vent", 1050, 200, 110, true], ["beam", 2700, 280, 150], ["planks", 3010, 220, 150], ["planks", 3370, 220, 150], ["beam", 3850, 320, 150],
+				["beam", 4900, 280, 150], ["planks", 5200, 220, 150], ["planks", 5570, 220, 150], ["beam", 6040, 320, 150]
+			],
+			"objects": [
+				["steam", 800], ["box", 1400], ["gas", 2250], ["stack", 2450], ["tyre", 4250], ["drum", 4500], ["box", 6500]
+			],
+			"pickups": [["ammo", 640, 0.4], ["health", 2350, 0.4], ["health", 4350, 0.4], ["ammo", 6350, 0.4]],
+			"stashes": [[7100, 0, "hollow"]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Cross the skyway"],
+				["reach", 800],
+				["fight", ["acrobat*2 knifer", "rifleman knifer*2 +street_fighter", "elite_fighter assassin*2"], {"arena": [0, 1650]}],
+				["reach", 2150],
+				["reach", 4150],
+				["fight", ["duelist", "assassin*2 acrobat", "elite_fighter*2 knifer"], {"arena": [3840, 4960], "events": [{"kind": "sniper", "every": 5}]}],
+				["reach", 6400],
+				["fight", ["elite_fighter*2 knifer", "acrobat*3", "assassin*2 rifleman"], {"arena": [6040, 8000], "events": [{"kind": "rubble", "every": 3.4}]}],
+				["leave", 7700, "Climb to the tower"]
+			]
+		},
+		{
+			"id": "broadcast",
+			"after": "tower",
+			"title": "The dead station",
+			"inside": true,
+			"outfit": "razors",
+			"music": "rooftops",
+			"blocks": ["interior:corridor", "interior:bunker", "interior:corridor"],
+			"variant": 740,
+			"style": {"decay": 0.7, "posters": ["ON AIR", "MISSING"], "doors": ["STUDIO 1", "NEWSROOM", "TAPES", "STUDIO 2", "WEATHER", "ON AIR"]},
+			"talks": {
+				"in": [
+					{"speaker": "radio", "mood": "neutral", "text": "...this is Razor's city. Bring me the man with the red bracelet..."},
+					{"speaker": "mabullet", "mood": "angry", "text": "Somebody turn that off."}
+				],
+				"out": [
+					{"speaker": "mabullet", "mood": "determined", "text": "Flood Street, this is Mabullet. Open your doors. They're finished here."}
+				]
+			},
+			"terrain": [
+				["counter", 1050, 260, 108, true], ["crate", 2100, 180, 130, true], ["counter", 3100, 260, 108, true]
+			],
+			"objects": [
+				["chair", 780], ["servers", 1500], ["spark", 1800], ["servers", 2500], ["bottle", 2750], ["servers", 3600], ["vending", 3900]
+			],
+			"pickups": [["health", 640, 0.4], ["ammo", 2300, 0.4], ["health", 3350, 0.4]],
+			"stashes": [[4200, 0, "hollow"]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Silence Razor's voice"],
+				["reach", 1000],
+				["wreck", [["servers", 1700], ["generator", 2650], ["servers", 3400], ["generator", 3900]], {"label": "Transmitters", "waves": ["knifer*3 +street_fighter", "assassin*2 knifer", "elite_fighter acrobat", "duelist"], "events": [{"kind": "spark", "every": 4}]}],
+				["use", 2300, "Switch the microphone on", "terminal"],
+				["talk", "out"],
+				["fight", ["assassin*2 knifer*2", "elite_fighter*2 acrobat", "duelist rifleman", "breaker knifer*3"], {"ambush": true}],
+				["leave", 4500, "Go out on the ledge"]
+			]
+		}
+	]
+}

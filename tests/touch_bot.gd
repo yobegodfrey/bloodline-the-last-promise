@@ -16,7 +16,7 @@ func _hold(key: Key, pressed: bool) -> void:
 	if _held.get(key, false) == pressed:
 		return
 	_held[key] = pressed
-	if DIRECTIONS.has(key) or key == KEY_SHIFT:
+	if DIRECTIONS.has(key):
 		_update_stick()
 	elif key == KEY_ENTER:
 		_touch(STORY_FINGER, level.get_viewport_rect().size * Vector2(0.5, 0.45), pressed)
@@ -31,7 +31,7 @@ func _update_stick() -> void:
 	for key: Key in DIRECTIONS:
 		if _held.get(key, false):
 			way += DIRECTIONS[key]
-	way = way.limit_length(1.0) * (1.0 if _held.get(KEY_SHIFT, false) else 0.85)
+	way = way.limit_length(1.0)
 	if way.is_equal_approx(_stick):
 		return
 	if level.touch.uses_arrows:

@@ -9,7 +9,7 @@ const AXIS_CAPTURE: float = 0.6
 ## names of their own lists them: off, then on.
 const SECTIONS: Array = [
 	["Sound and words", [
-		[&"music_volume", "Music volume"], [&"sfx_volume", "Sound effects volume"], [&"dialogue_speed", "Dialogue speed"], [&"subtitle_scale", "Dialogue text size"],
+		[&"music_volume", "Music volume"], [&"sfx_volume", "Sound effects volume"], [&"ambience_volume", "Surroundings volume"], [&"dialogue_speed", "Dialogue speed"], [&"subtitle_scale", "Dialogue text size"],
 		[&"hud_scale", "HUD size"],
 	]],
 	["Touch controls", [

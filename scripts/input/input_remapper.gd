@@ -5,12 +5,12 @@ extends RefCounted
 const KEYBOARD_ACTIONS: Array[StringName] = [
 	&"move_left", &"move_right", &"move_up", &"move_down", &"jump", &"dodge",
 	&"attack_light", &"attack_heavy", &"shoot", &"aim", &"switch_melee", &"switch_ranged",
-	&"ghost_fury", &"reload", &"parry", &"interact", &"sprint", &"lock_on", &"pause", &"objectives",
+	&"ghost_fury", &"reload", &"parry", &"interact", &"lock_on", &"pause", &"objectives",
 ]
 ## Sticks keep movement and aiming. Chords follow the buttons they are made from.
 const PAD_ACTIONS: Array[StringName] = [
 	&"jump", &"dodge", &"attack_light", &"attack_heavy", &"shoot", &"aim",
-	&"switch_melee", &"switch_ranged", &"sprint", &"lock_on", &"pause", &"objectives",
+	&"switch_melee", &"switch_ranged", &"lock_on", &"pause", &"objectives",
 ]
 
 

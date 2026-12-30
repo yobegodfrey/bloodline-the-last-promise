@@ -41,7 +41,7 @@ func _play_entrance(is_loading: bool) -> void:
 	AudioManager.play_ambience(&"crowd", -24.0)
 	await talk("opening")
 	titles.show_title("Level 9", "No Surrender", 3.0)
-	hud.set_objective("Walk in through the front")
+	hud.set_objective("Go in through the front")
 	await reach(2100.0)
 	await talk("wheel")
 	hud.show_hint("The wheel spins with every wave. Read the rule before you swing", 11.0)

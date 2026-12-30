@@ -206,7 +206,7 @@ func add_button(text: String, callback: Callable, into: Control = null) -> Butto
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# A swipe that starts on a button scrolls the page, and the button lets go.
 	button.mouse_filter = Control.MOUSE_FILTER_PASS
-	button.pressed.connect(func() -> void: AudioManager.play(&"menu_back" if text in ["Back", "Cancel"] else &"menu_select", -3.0, 0.04))
+	button.pressed.connect(func() -> void: AudioManager.play(&"menu_back" if text in ["Back", "Cancel"] else &"menu_select", 0.0, 0.04))
 	if callback.is_valid():
 		button.pressed.connect(callback)
 	(into if into != null else content).add_child(button)
@@ -250,7 +250,7 @@ func _build() -> void:
 
 ## Override to change what Back does.
 func _cancel() -> void:
-	AudioManager.play(&"menu_back", -5.0, 0.04)
+	AudioManager.play(&"menu_back", 0.0, 0.04)
 	close()
 
 
@@ -286,7 +286,7 @@ func _find_focusable(from: Node) -> Control:
 func _on_focus_changed(control: Control) -> void:
 	if _column.is_ancestor_of(control):
 		if control != _last_focus and is_visible_in_tree():
-			AudioManager.play(&"ui_move", -6.0)
+			AudioManager.play(&"ui_move")
 		_last_focus = control
 
 

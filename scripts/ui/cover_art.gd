@@ -70,7 +70,7 @@ func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
 	if was < SLAM_AGE and _age >= SLAM_AGE:
-		AudioManager.play(&"title_slam", -7.0, 0.0)
+		AudioManager.play(&"title_slam", -2.0, 0.0)
 	if was < 1.6:
 		_name.queue_redraw()
 		_thread.queue_redraw()

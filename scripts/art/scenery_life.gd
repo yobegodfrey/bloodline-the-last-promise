@@ -130,6 +130,8 @@ static func paint(ink: InkBatch, entry: Array, time: float) -> void:
 			ink.draw_colored_polygon(PackedVector2Array([entry[1] + Vector2(-4, 5), entry[1] + Vector2(sway, -11), entry[1] + Vector2(4, 5)]), Color(1.0, 0.9, 0.55))
 		"fire":
 			_fire(ink, entry, time)
+		"rushing":
+			_rushing(ink, entry, time)
 		"sheet":
 			_sheet(ink, entry, time)
 		"advert":
@@ -199,6 +201,16 @@ static func _smoke(ink: InkBatch, entry: Array, time: float) -> void:
 		var age: float = fmod(time * 0.24 + i / 6.0, 1.0)
 		var at: Vector2 = entry[1] + Vector2(sin(time * 0.8 + i * 2.0) * 13.0 + age * 74.0, -age * 230.0) * size
 		ink.draw_circle(at, (13.0 + age * 48.0) * size, Color(tone, 0.24 * (1.0 - age)))
+
+
+## Lights of a tunnel, seen through the window of a train.
+static func _rushing(ink: InkBatch, entry: Array, time: float) -> void:
+	var pane: Rect2 = entry[1]
+	for i: int in 3:
+		var x: float = pane.end.x - fmod(time * 900.0 * float(entry[2]) + i * 260.0 + pane.position.x, 780.0)
+		if x > pane.position.x and x + 40.0 < pane.end.x:
+			ink.draw_rect(Rect2(x, pane.position.y + 34.0 + i * 22.0, 40.0, 10.0), Color(1.0, 0.86, 0.5, 0.85))
+			ink.draw_rect(Rect2(x - 4.0, pane.position.y + 28.0 + i * 22.0, 48.0, 22.0), Color(1.0, 0.8, 0.4, 0.16))
 
 
 static func _fire(ink: InkBatch, entry: Array, time: float) -> void:

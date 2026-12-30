@@ -20,8 +20,8 @@ var _next: Button
 func show_results(level: Dictionary, run: Dictionary, stars: int, parts: int) -> void:
 	_stars = stars
 	_star_row.queue_redraw()
-	_summary.text = "%s\nTime %d:%02d   |   Damage %d   |   Defeats %d   |   Best combo %d\nParts earned for stars: %d" % [
-		level.title, int(run.time) / 60, int(run.time) % 60, roundi(run.damage), int(run.defeats), int(run.best_combo), parts,
+	_summary.text = "%s\nTime %d:%02d   |   Damage %d   |   Defeats %d   |   Best combo %d\nParts earned for stars: %d   |   Strongboxes: %d of %d" % [
+		level.title, int(run.time) / 60, int(run.time) % 60, roundi(run.damage), int(run.defeats), int(run.best_combo), parts, int(run.tally.get("boxes", 0)), Campaign.get_boxes(level.id).size(),
 	]
 	_goals.show_items(Campaign.get_goals(level, run), 1.35)
 	var following: Dictionary = Campaign.get_following(level.id)
@@ -61,7 +61,7 @@ func _process(delta: float) -> void:
 	_star_row.queue_redraw()
 	while _heard < _stars and _age > STAR_DELAY + _heard * STAR_STEP:
 		_heard += 1
-		AudioManager.play(&"star_hit", -4.0 + _heard, 0.0)
+		AudioManager.play(&"star_hit", -2.0 + _heard, 0.0)
 	if _age > 3.0:
 		set_process(false)
 

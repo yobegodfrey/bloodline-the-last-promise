@@ -2,7 +2,7 @@ extends LevelSuite
 ## Presses everything at random in every section of every level. Nothing may break, whatever the player does.
 ## The runner fails a suite that causes a script error.
 
-const KEYS: Array[Key] = [KEY_J, KEY_K, KEY_L, KEY_F, KEY_Q, KEY_SPACE, KEY_E, KEY_I, KEY_U, KEY_R, KEY_1, KEY_2, KEY_C, KEY_A, KEY_D, KEY_W, KEY_S, KEY_SHIFT, KEY_ENTER, KEY_ESCAPE, KEY_TAB]
+const KEYS: Array[Key] = [KEY_J, KEY_K, KEY_L, KEY_F, KEY_Q, KEY_SPACE, KEY_E, KEY_I, KEY_U, KEY_R, KEY_1, KEY_2, KEY_C, KEY_A, KEY_D, KEY_W, KEY_S, KEY_ENTER, KEY_ESCAPE, KEY_TAB]
 const PRESSES: int = 90
 
 ## Changed by hand to try other random presses.

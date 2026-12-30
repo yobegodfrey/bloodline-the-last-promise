@@ -80,7 +80,7 @@ func release() -> void:
 		return
 	_wait = WARNING
 	_speed = 0.0
-	AudioManager.play(&"rope_snap")
+	AudioManager.play_at(&"rope_snap", global_position)
 
 
 func _intercept(hit: HitData) -> Hurtbox.Result:
@@ -97,7 +97,7 @@ func _land() -> void:
 	_wait = -1.0
 	_down = 0.0
 	_box.remove_from_group(Hurtbox.GROUP)
-	AudioManager.play(&"crash", -2.0)
+	AudioManager.play_at(&"crash", global_position, -2.0)
 	get_tree().call_group(&"blast_effects", &"slam", global_position)
 	var swing: int = HitData.next_swing_id()
 	for target: Hurtbox in get_tree().get_nodes_in_group(Hurtbox.GROUP):

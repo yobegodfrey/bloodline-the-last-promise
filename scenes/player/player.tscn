@@ -30,6 +30,7 @@
 [ext_resource type="Script" path="res://scripts/player/states/player_climb_state.gd" id="28"]
 [ext_resource type="Script" path="res://scripts/player/states/player_execute_state.gd" id="29"]
 [ext_resource type="Script" path="res://scripts/player/states/player_carry_state.gd" id="37"]
+[ext_resource type="Script" path="res://scripts/player/states/player_mount_state.gd" id="42"]
 [ext_resource type="Script" path="res://scripts/weapons/melee_weapon_data.gd" id="40"]
 [ext_resource type="Script" path="res://scripts/weapons/ranged_weapon_data.gd" id="41"]
 [ext_resource type="Resource" path="res://resources/weapons/katana.tres" id="30"]
@@ -109,6 +110,9 @@ script = ExtResource("29")
 
 [node name="Carry" type="Node" parent="StateMachine"]
 script = ExtResource("37")
+
+[node name="Mount" type="Node" parent="StateMachine"]
+script = ExtResource("42")
 
 [node name="Shadow" type="Polygon2D" parent="."]
 color = Color(0, 0, 0, 0.4)

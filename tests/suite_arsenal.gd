@@ -646,7 +646,7 @@ func _test_note_captions() -> void:
 			var parts: PackedStringArray = NoteReader.split(note.text)
 			check(" ".join(parts) == note.text and parts.size() <= 3 and parts.size() >= 1, "%s: every word is there, in %d captions" % [note.id, parts.size()])
 			check(not NoteArt.get_spec(note.id).is_empty(), "%s: has a picture" % note.id)
-	check(seen == 36, "36 notes")
+	check(seen == 48, "48 notes")
 
 
 func _test_note_reader() -> void:

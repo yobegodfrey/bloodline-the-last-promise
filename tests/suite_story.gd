@@ -168,9 +168,9 @@ func _test_audio() -> void:
 		AudioManager.play_music(id, 1.0)
 		var stream: AudioStreamSynchronized = AudioManager._decks[AudioManager._deck].stream
 		check(AudioManager.music == id and stream.get_sync_stream(0).get_length() > 5.0, "music %s plays" % id)
-		check(stream.stream_count == (2 if id in [&"street", &"boss"] else 1), "music %s has its layers" % id)
-		if stream.stream_count == 2:
-			check(is_equal_approx(stream.get_sync_stream(0).get_length(), stream.get_sync_stream(1).get_length()), "%s layers stay in step" % id)
+		check(stream.stream_count == (3 if id in [&"street", &"boss"] else 1), "music %s has its layers" % id)
+		if stream.stream_count == 3:
+			check(is_equal_approx(stream.get_sync_stream(0).get_length(), stream.get_sync_stream(1).get_length()) and is_equal_approx(stream.get_sync_stream(0).get_length(), stream.get_sync_stream(2).get_length()), "%s layers stay in step" % id)
 	await frames(100)
 	check(not AudioManager._decks[1 - AudioManager._deck].playing, "the previous theme fades out completely")
 	SettingsManager.set_value(&"music_volume", 0.0)
@@ -179,7 +179,7 @@ func _test_audio() -> void:
 	SettingsManager.set_value(&"music_volume", 0.7)
 	for script_path: String in ["res://scripts/combat/combat_debug_draw.gd"]:
 		check(ResourceLoader.exists(script_path), "scripts load")
-	for sound: StringName in [&"alert", &"warning", &"block", &"guard_break", &"enemy_shot", &"slam", &"roar", &"step", &"pickup", &"checkpoint", &"ui_move", &"ui_accept", &"blip", &"page", &"crash", &"rain", &"tyres"]:
+	for sound: StringName in [&"alert", &"warning", &"block", &"guard_break", &"enemy_pistol", &"slam", &"roar", &"step", &"pickup", &"checkpoint", &"ui_move", &"ui_accept", &"blip", &"page", &"crash", &"rain", &"tyres"]:
 		check(AudioManager.get_sound(sound) != null, "sound %s exists" % sound)
 
 

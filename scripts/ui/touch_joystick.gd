@@ -2,8 +2,6 @@ class_name TouchJoystick
 extends TouchControl
 ## A floating movement stick. It centres itself where the thumb lands, but only inside its own round field.
 
-## Pushing this far makes Mabullet run, because touch has no sprint button.
-const RUN_THRESHOLD: float = 0.98
 ## Size of the field in which a touch starts the stick, compared with the stick itself.
 const FIELD: float = 1.9
 
@@ -54,7 +52,6 @@ func _steer(value: Vector2) -> void:
 	send(&"move_right", maxf(value.x, 0.0))
 	send(&"move_up", maxf(-value.y, 0.0))
 	send(&"move_down", maxf(value.y, 0.0))
-	send(&"sprint", 1.0 if value.length() >= RUN_THRESHOLD else 0.0)
 	queue_redraw()
 
 
@@ -69,7 +66,7 @@ func _paint() -> void:
 		var side: Vector2 = way.orthogonal() * radius * 0.1
 		ink.draw_colored_polygon(PackedVector2Array([way * radius * 0.88, way * radius * 0.72 + side, way * radius * 0.72 - side]), Color(1, 1, 1, 0.55))
 	# The rim lights up when he runs.
-	if _knob.length() >= radius * RUN_THRESHOLD:
+	if absf(_knob.x) >= radius * PlayerInput.RUN_PUSH:
 		ink.draw_arc(Vector2.ZERO, radius * 1.07, 0.0, TAU, 48, Color(1.0, 0.75, 0.25), 8.0)
 	ink.draw_circle(_knob + Vector2(0, 5), radius * 0.47, InkArt.INK)
 	ink.draw_circle(_knob, radius * 0.44, Color(0.93, 0.91, 0.86))

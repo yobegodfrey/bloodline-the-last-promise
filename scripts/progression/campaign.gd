@@ -50,6 +50,21 @@ static func rate(level: Dictionary, run: Dictionary) -> int:
 	return 3 if met >= THREE_STARS else (2 if met >= TWO_STARS else 1)
 
 
+## Strongboxes hidden in the districts of a level, side rooms included. They are named after their place.
+static func get_boxes(id: String) -> PackedStringArray:
+	var path: String = StageScript.FOLDER % id
+	var names: PackedStringArray = []
+	if not ResourceLoader.exists(path):
+		return names
+	for district: Dictionary in (load(path) as JSON).data.districts:
+		for i: int in district.get("stashes", []).size():
+			names.append("%s_%s_box_%d" % [id, district.id, i + 1])
+		for room: Dictionary in district.get("rooms", []):
+			for i: int in room.place.get("stashes", []).size():
+				names.append("%s_%s_%s_box_%d" % [id, district.id, room.id, i + 1])
+	return names
+
+
 ## The built level after this one, or nothing at the end of the campaign.
 static func get_following(id: String) -> Dictionary:
 	for i: int in get_levels().size() - 1:

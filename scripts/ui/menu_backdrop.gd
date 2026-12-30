@@ -111,7 +111,7 @@ func _process(delta: float) -> void:
 			_bubble.queue_redraw()
 			if not _has_spoken:
 				_has_spoken = true
-				AudioManager.play(scene.get("voice", &"bubble"), -9.0, 0.05)
+				AudioManager.play(scene.get("voice", &"bubble"), 0.0, 0.05)
 	if not scene.has("actor"):
 		return
 	_blinker.update(delta)

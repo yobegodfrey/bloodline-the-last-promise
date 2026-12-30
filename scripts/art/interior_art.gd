@@ -442,7 +442,7 @@ func _paint_corridor() -> void:
 	WallMarks.panels(ink, Rect2(0, 100, width, 250), Color(0.2, 0.25, 0.38), Vector2(260, 9999))
 	ink.draw_rect(Rect2(0, 360, width, 256), Color(0.13, 0.17, 0.29))
 	ink.draw_line(Vector2(0, 360), Vector2(width, 360), Color(0.85, 0.75, 0.35), 8.0)
-	var names: Array = ["HOMICIDE", "EVIDENCE", "BRIEFING", "ARMOURY", "CELLS", "COMMANDER HAYES"]
+	var names: Array = style.doors
 	for i: int in 3:
 		var x: float = 130.0 + i * width / 3.0
 		if (variant + i) % 5 == 4:
@@ -469,7 +469,7 @@ func _paint_corridor() -> void:
 	_finish_wall()
 	for i: int in 3:
 		if (variant + i) % 5 != 4:
-			_sign(Vector2(130.0 + i * width / 3.0 + 100, 222), names[(variant + i) % 6], 24, Color(0.92, 0.92, 0.9), Color(0.1, 0.13, 0.25))
+			_sign(Vector2(130.0 + i * width / 3.0 + 100, 222), names[(variant + i) % names.size()], 24, Color(0.92, 0.92, 0.9), Color(0.1, 0.13, 0.25))
 	_floor(Color(0.38, 0.4, 0.45), 0.0)
 	for row: int in 4:
 		for i: int in int(width / 120.0) + 1:
@@ -688,7 +688,7 @@ func _paint_garage() -> void:
 			_put("workbench", width * 0.86, BACK_EDGE)
 	WallMarks.drainpipe(ink, width * 0.985, -20, 590, Color(0.44, 0.4, 0.38))
 	_finish_wall()
-	_sign(Vector2(width * 0.5, 150), "CROSS & M.  AUTO REPAIR" if variant % 2 == 0 else "WE FIX WHAT OTHERS BREAK", 40, Color(0.95, 0.85, 0.6), Color(0.35, 0.12, 0.12))
+	_sign(Vector2(width * 0.5, 150), style.board if variant % 2 == 0 else "WE FIX WHAT OTHERS BREAK", 40, Color(0.95, 0.85, 0.6), Color(0.35, 0.12, 0.12))
 	_floor(Color(0.31, 0.29, 0.29), 220.0)
 	for i: int in 5:
 		ink.draw_colored_polygon(FigureArt._oval(Vector2(_rng.randf_range(100, width - 100), _rng.randf_range(700, 1030)), Vector2(_rng.randf_range(50, 110), 16)), Color(0.08, 0.07, 0.1, 0.55))

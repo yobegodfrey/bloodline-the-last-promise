@@ -101,4 +101,6 @@ func _get_speed() -> float:
 	if _elapsed < data.dodge_tuck_time:
 		return lerpf(data.run_speed, data.dodge_speed, _elapsed / data.dodge_tuck_time)
 	var left: float = data.dodge_time - data.dodge_tuck_time - data.dodge_turn_time
-	return lerpf(data.dodge_speed, data.walk_speed, clampf((_elapsed - data.dodge_tuck_time - data.dodge_turn_time) / left, 0.0, 1.0))
+	# Out of the roll he is already running, if that is what he is asked for.
+	var after: float = data.run_speed if player.input.get_run().x == _direction else data.busy_speed
+	return lerpf(data.dodge_speed, after, clampf((_elapsed - data.dodge_tuck_time - data.dodge_turn_time) / left, 0.0, 1.0))

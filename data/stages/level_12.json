@@ -1,0 +1,196 @@
+{
+	"districts": [
+		{
+			"id": "loading_bay",
+			"after": "lobby",
+			"title": "The tradesmen's entrance",
+			"inside": true,
+			"outfit": "palace",
+			"music": "finale",
+			"blocks": ["interior:warehouse", "interior:garage", "interior:warehouse", "interior:garage"],
+			"variant": 1200,
+			"style": {"board": "DELIVERIES ONLY"},
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "neutral", "text": "The lifts are locked from below. So I go below."},
+					{"speaker": "dez", "mood": "worried", "text": "Every man he has left is in that building, Mabullet."},
+					{"speaker": "mabullet", "mood": "determined", "text": "Good. I won't have to look for them."}
+				]
+			},
+			"terrain": [
+				["container", 1100, 420, 145, true], ["crate", 2100, 180, 130, true], ["scaffold", 3000, 460, 168], ["scaffold", 3130, 260, 330],
+				["container", 4300, 420, 145, true], ["crate", 5300, 180, 130, true]
+			],
+			"objects": [
+				["trolley", 1500], ["stack", 1700], ["drum", 2500], ["gas", 3500], ["engine", 3900], ["cargo", 4850], ["stack", 5600]
+			],
+			"rams": [["forklift", 620, 1]],
+			"barrels": [2350, 5000],
+			"guns": [3700],
+			"pickups": [["health", 680, 0.35], ["ammo", 2250, 0.4], ["health", 3450, 0.4], ["ammo", 5750, 0.5]],
+			"stashes": [[3130, 330]],
+			"challenge": {"x": 780, "rule": "finisher", "amount": 4, "waves": ["elite_fighter*2 street_fighter*2", "assassin*2 street_fighter*3"], "reward": 45},
+			"steps": [
+				["talk", "in"],
+				["objective", "Find another way up"],
+				["reach", 1000],
+				["fight", ["street_fighter*4 elite_fighter", "rifleman*2 breaker"]],
+				["reach", 3400],
+				["hold", 3700, 26, {"half": 700, "label": "Goods lift", "sound": "elevator_far", "waves": ["street_fighter*4 +elite_fighter", "shield_bearer*2 assassin*2", "breaker*2 street_fighter", "elite_fighter*2 rifleman"]}],
+				["fight", ["heavy_gunner elite_fighter", "duelist assassin"], {"events": [{"kind": "van", "wave": "elite_fighter*2 street_fighter*2", "left": 1}]}],
+				["leave", 6100, "Ride the goods lift"]
+			]
+		},
+		{
+			"id": "palace_kitchen",
+			"after": "lobby",
+			"title": "The banquet kitchen",
+			"inside": true,
+			"outfit": "palace",
+			"music": "finale",
+			"blocks": ["local:kitchen", "local:kitchen", "local:kitchen"],
+			"variant": 1210,
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "neutral", "text": "A table laid for forty. Nobody told them who's coming."}
+				]
+			},
+			"terrain": [
+				["counter", 1000, 260, 108, true], ["counter", 2000, 300, 108, true], ["scaffold", 2900, 440, 168], ["counter", 3800, 260, 108, true]
+			],
+			"objects": [
+				["trolley", 780], ["bottle", 1300], ["keg", 1550], ["steam", 2350], ["bottle", 2600], ["keg", 3250], ["shelf", 3450], ["statue", 4150]
+			],
+			"hazards": [
+				{"kind": "fire", "x": 1550, "half": 85, "rest": 2, "clear": 90}, {"kind": "fire", "x": 3350, "half": 85, "rest": 2, "offset": 1.4, "clear": 90}
+			],
+			"pickups": [["health", 640, 0.35], ["ammo", 2200, 0.4], ["health", 4000, 0.4]],
+			"stashes": [[2900, 168]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Cross the kitchen"],
+				["reach", 1100],
+				["fight", ["knifer*4", "elite_fighter knifer*2 street_fighter", "breaker*2 knifer"]],
+				["reach", 2700],
+				["fight", ["assassin*3 +knifer", "elite_fighter*2 street_fighter*2", "duelist knifer*2"], {"events": [{"kind": "spark", "every": 4}]}],
+				["use", 3590, "Turn the gas on", "valve"],
+				["race", 4300, 6, "GAS"],
+				["sound", "explosion"],
+				["shake", 1],
+				["leave", 4480, "Go to the lift"]
+			]
+		},
+		{
+			"id": "roof_garden",
+			"after": "lift",
+			"title": "The hanging garden",
+			"outfit": "palace",
+			"music": "finale",
+			"ambience": ["wind", -14],
+			"blocks": ["local:greenhouse", "outdoor:roof", "outdoor:roof", "local:greenhouse", "local:greenhouse"],
+			"variant": 1220,
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "tender", "text": "She'd draw this. Every leaf."},
+					{"speaker": "mabullet", "mood": "determined", "text": "She will."}
+				]
+			},
+			"gaps": [{"x": 3250, "width": 1060}],
+			"terrain": [
+				["crate", 1100, 180, 130, true], ["balcony", 2000, 460, 168], ["beam", 2650, 280, 150], ["planks", 2950, 220, 150], ["planks", 3320, 220, 150],
+				["beam", 3800, 320, 150], ["crate", 4800, 180, 130, true], ["balcony", 5800, 460, 168], ["balcony", 5930, 260, 330]
+			],
+			"objects": [
+				["statue", 780], ["window", 1450], ["steam", 2300], ["box", 4300], ["statue", 5200], ["tank", 6400], ["window", 6800]
+			],
+			"pickups": [["health", 640, 0.35], ["ammo", 2450, 0.4], ["health", 4450, 0.4], ["ammo", 6550, 0.4]],
+			"stashes": [[5930, 330], [7100, 0, "hollow"]],
+			"notes": [["level_12_note_4", 2000, 168]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Cross the hanging garden"],
+				["reach", 900],
+				["fight", ["elite_fighter street_fighter*3", "acrobat*3", "rifleman*2 assassin"], {"arena": [0, 2700], "events": [{"kind": "glass", "every": 3.4}]}],
+				["reach", 4300],
+				["fight", ["duelist acrobat", "assassin*3 elite_fighter"], {"arena": [3790, 6400], "events": [{"kind": "sniper", "every": 4.6}]}],
+				["reach", 6300],
+				["fight", ["heavy_gunner street_fighter*2", "elite_fighter*3"], {"arena": [4800, 8000], "events": [{"kind": "glass", "every": 3.4}]}],
+				["leave", 7700, "Go to the gallery"]
+			]
+		},
+		{
+			"id": "dons_chapel",
+			"after": "gallery",
+			"title": "The Don's chapel",
+			"inside": true,
+			"outfit": "palace",
+			"music": "finale",
+			"blocks": ["local:chapel", "local:chapel", "local:chapel"],
+			"variant": 1230,
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "neutral", "text": "A chapel on the fortieth floor. So he can look down on it."},
+					{"speaker": "mabullet", "mood": "angry", "text": "These are names. Every candle is somebody he had killed."}
+				]
+			},
+			"terrain": [
+				["crate", 1100, 180, 130, true], ["balcony", 2100, 460, 168], ["crate", 3500, 180, 130, true]
+			],
+			"objects": [
+				["pew", 800], ["pew", 1400], ["statue", 1700], ["pew", 2500], ["window", 2850], ["pew", 3080], ["statue", 3900], ["pew", 4150]
+			],
+			"pickups": [["health", 640, 0.4], ["ammo", 2350, 0.4], ["health", 3700, 0.4]],
+			"stashes": [[2100, 168], [4300, 0, "hollow"]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Pass through the chapel"],
+				["reach", 1050],
+				["fight", ["duelist", "elite_fighter*2 assassin*2", "warden*2 breaker"], {"events": [{"kind": "glass", "every": 3.4}]}],
+				["objective", "Open the doors of the crypt"],
+				["switches", [[2100, 168, "lever", "Pull the lever"], [3250, 0, "lever", "Pull the lever"]], {"label": "Doors: %d of %d", "waves": ["warden*2 elite_fighter", "acrobat*2 assassin"]}],
+				["fight", ["duelist assassin", "breaker*2 elite_fighter", "acrobat*2 rifleman*2"], {"events": [{"kind": "blackout", "after": 4, "every": 9}]}],
+				["leave", 4480, "Go to the library"]
+			]
+		},
+		{
+			"id": "library",
+			"after": "gallery",
+			"title": "Mr. Harrow's library",
+			"inside": true,
+			"outfit": "palace",
+			"music": "finale",
+			"blocks": ["interior:lounge", "interior:penthouse", "interior:lounge"],
+			"variant": 1240,
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "neutral", "text": "Forty years of ledgers, bound in leather. One gap on the shelf."}
+				],
+				"captain": [
+					{"speaker": "captain_harrow", "mood": "neutral", "text": "The Don regrets he cannot see you, sir. Ever."},
+					{"speaker": "mabullet", "mood": "determined", "text": "Which way to my daughter?"},
+					{"speaker": "captain_harrow", "mood": "neutral", "text": "Upstairs. She did not touch her dinner."},
+					{"speaker": "mabullet", "mood": "angry", "text": "Then I'm late. Move."}
+				]
+			},
+			"terrain": [
+				["counter", 1000, 260, 108, true], ["balcony", 1900, 460, 168], ["counter", 3100, 260, 108, true]
+			],
+			"objects": [
+				["statue", 760], ["chair", 1300], ["shelf", 1550], ["bottle", 2300], ["chair", 2600], ["lamp", 2850], ["shelf", 3600], ["tank", 3950]
+			],
+			"pickups": [["health", 620, 0.4], ["ammo", 2450, 0.5], ["health", 3350, 0.45]],
+			"stashes": [[1900, 168]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Get past the butler"],
+				["reach", 1000],
+				["fight", ["elite_fighter*2 rifleman", "assassin*2 breaker", "duelist street_fighter*2"]],
+				["reach", 2400],
+				["talk", "captain"],
+				["objective", "Beat Mr. Harrow"],
+				["captain", "captain_harrow", {"arena": [1500, 4750], "events": [{"kind": "crash", "wave": "elite_fighter +assassin", "left": 9}]}],
+				["leave", 4500, "Go up to the Don"]
+			]
+		}
+	]
+}

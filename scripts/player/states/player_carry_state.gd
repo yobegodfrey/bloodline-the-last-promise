@@ -1,6 +1,6 @@
 class_name PlayerCarryState
 extends PlayerState
-## Lifts something over his head, walks with it and throws it. Any attack throws. A blow, a roll or Ghost Fury makes
+## Lifts something over his head, carries it and throws it. Any attack throws. A blow, a roll or Ghost Fury makes
 ## him let go.
 
 const LIFT_TIME: float = 0.2
@@ -46,8 +46,8 @@ func physics_update(delta: float) -> StringName:
 	if lifted < 1.0:
 		player.move_on_plane(Vector2.ZERO, 0.0, delta)
 		return &""
-	var move: Vector2 = player.input.get_move()
-	player.move_on_plane(move, player.movement.walk_speed * MOVE_SCALE, delta, 1.0 if not player.is_airborne() else player.movement.air_control)
+	var move: Vector2 = player.input.get_run()
+	player.move_on_plane(move, player.movement.busy_speed * MOVE_SCALE, delta, 1.0 if not player.is_airborne() else player.movement.air_control)
 	player.face_towards(move.x)
 	player.visual.play(&"carry")
 	if player.wall is LiftGate:

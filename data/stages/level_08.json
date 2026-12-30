@@ -1,0 +1,189 @@
+{
+	"districts": [
+		{
+			"id": "fish_auction",
+			"after": "pier",
+			"title": "The auction shed",
+			"inside": true,
+			"outfit": "docks",
+			"music": "docks",
+			"ambience": ["water", -16],
+			"blocks": ["interior:warehouse", "local:kitchen", "interior:warehouse"],
+			"variant": 800,
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "neutral", "text": "Lot forty: one crate, tools, handle with care. Tools don't need a rifle on the lid."}
+				]
+			},
+			"terrain": [
+				["container", 1100, 420, 145, true], ["counter", 2100, 300, 108, true], ["catwalk", 3200, 560, 172], ["catwalk", 3050, 320, 334]
+			],
+			"objects": [
+				["keg", 780], ["box", 1600], ["trolley", 1700], ["bin", 2500], ["engine", 2800], ["keg", 3700], ["stack", 4000]
+			],
+			"pickups": [["health", 640, 0.35], ["ammo", 2350, 0.4], ["health", 3500, 0.4]],
+			"stashes": [[3050, 334]],
+			"challenge": {"x": 700, "rule": "finisher", "amount": 3, "waves": ["street_fighter*4", "bruiser street_fighter*3"], "reward": 35},
+			"steps": [
+				["talk", "in"],
+				["objective", "Spoil the auction"],
+				["reach", 1150],
+				["fight", ["bruiser street_fighter*2", "grenadier street_fighter*3", "breaker knifer*2"]],
+				["wreck", [["cargo", 1920], ["cargo", 2700], ["cargo", 3400], ["cargo", 3950]], {"label": "Rifle crates", "waves": ["street_fighter*3 +grenadier", "bruiser knifer +street_fighter", "heavy_gunner street_fighter"]}],
+				["fight", ["elite_fighter*2 street_fighter*2", "bruiser*2 grenadier", "breaker rifleman street_fighter"], {"events": [{"kind": "hook", "every": 5}]}],
+				["leave", 4480, "Go down to the barges"]
+			]
+		},
+		{
+			"id": "dry_dock",
+			"after": "barges",
+			"title": "Dry dock 2",
+			"outfit": "docks",
+			"music": "docks",
+			"blocks": ["outdoor:deck", "outdoor:dock", "outdoor:deck", "outdoor:dock"],
+			"variant": 810,
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "neutral", "text": "A ship with its ribs open, and somebody still working the crane."}
+				]
+			},
+			"terrain": [
+				["scaffold", 1200, 460, 168], ["scaffold", 1330, 260, 330], ["container", 2300, 420, 145, true], ["scaffold", 3400, 460, 168],
+				["scaffold", 3530, 260, 330], ["container", 4600, 380, 260, true], ["crate", 4360, 150, 130, true]
+			],
+			"objects": [
+				["drum", 800], ["gas", 1800], ["tyre", 2800], ["stack", 3000], ["drum", 4000], ["steam", 5200], ["engine", 5450]
+			],
+			"loads": [{"x": 2850, "lever": -430}],
+			"barrels": [1950, 5000],
+			"pickups": [["ammo", 660, 0.4], ["health", 2550, 0.4], ["health", 4900, 0.4], ["ammo", 5700, 0.4]],
+			"stashes": [[3530, 330], [4600, 260]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Cross the dry dock"],
+				["reach", 1000],
+				["fight", ["bruiser*2 street_fighter", "rifleman street_fighter*3"], {"events": [{"kind": "hook", "every": 4.6}]}],
+				["switches", [[1330, 330, "valve", "Turn the valve"], [3530, 330, "valve", "Turn the valve"]], {"label": "Flood gates: %d of %d", "sound": "water_burst", "waves": ["grenadier street_fighter*2 +bruiser", "breaker knifer*2"], "events": [{"kind": "hook", "every": 5}]}],
+				["reach", 5000],
+				["fight", ["heavy_gunner bruiser", "street_fighter*4 +grenadier"], {"events": [{"kind": "container", "every": 8, "after": 4}]}],
+				["leave", 6100, "Follow the quay"]
+			]
+		},
+		{
+			"id": "reefer_stack",
+			"after": "stacks",
+			"title": "The reefer stack",
+			"inside": true,
+			"outfit": "docks",
+			"music": "docks",
+			"ambience": ["hum", -14],
+			"blocks": ["interior:warehouse", "interior:warehouse", "interior:warehouse"],
+			"variant": 820,
+			"style": {"lights": ["#c8f0ff", "#a0e0ff"], "haze": "#4a90a84d"},
+			"talks": {
+				"in": [
+					{"speaker": "dez", "mood": "worried", "text": "Those containers are cold on the inside and warm in the paperwork."},
+					{"speaker": "mabullet", "mood": "angry", "text": "People. They shipped people in these."}
+				]
+			},
+			"terrain": [
+				["container", 1100, 420, 145, true], ["container", 2200, 380, 260, true], ["crate", 1960, 150, 130, true], ["catwalk", 3200, 560, 172],
+				["container", 3900, 420, 145, true]
+			],
+			"objects": [
+				["steam", 800], ["drum", 1600], ["stack", 2600], ["steam", 2850], ["trolley", 3500], ["box", 4250]
+			],
+			"pickups": [["health", 640, 0.4], ["ammo", 2500, 0.4], ["health", 3600, 0.4]],
+			"stashes": [[2200, 260]],
+			"notes": [["level_08_note_4", 3200, 172]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Open the containers"],
+				["reach", 900],
+				["wreck", [["machine", 2700], ["machine", 3600]], {"label": "Cooling units", "waves": ["bruiser street_fighter*2", "grenadier*2 street_fighter", "breaker street_fighter*2 +knifer"], "events": [{"kind": "glass", "every": 4}]}],
+				["fight", ["elite_fighter*2 street_fighter", "heavy_gunner knifer*2", "bruiser*2 grenadier", "breaker elite_fighter street_fighter*2"], {"events": [{"kind": "spark", "every": 4.4}]}],
+				["leave", 4500, "Go to the gangway"]
+			]
+		},
+		{
+			"id": "engine_room",
+			"after": "ship",
+			"title": "The engine room",
+			"inside": true,
+			"outfit": "docks",
+			"music": "docks",
+			"ambience": ["engine", -12],
+			"blocks": ["interior:foundry", "outdoor:shaft", "interior:foundry"],
+			"variant": 830,
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "neutral", "text": "Below the water line, where nobody hears a thing."}
+				],
+				"captain": [
+					{"speaker": "captain_stoker", "mood": "angry", "text": "Eleven years I feed her. You will not put her out."},
+					{"speaker": "mabullet", "mood": "sad", "text": "Eleven years. Did they ever let you up?"},
+					{"speaker": "captain_stoker", "mood": "sad", "text": "...What is up?"}
+				]
+			},
+			"terrain": [
+				["pipes", 1000, 240, 84, true], ["catwalk", 1800, 560, 172], ["pipes", 2700, 260, 126, true], ["catwalk", 3500, 460, 172]
+			],
+			"objects": [
+				["drum", 780], ["steam", 1400], ["steam", 2300], ["drum", 2500], ["engine", 3100], ["gas", 3950]
+			],
+			"hazards": [
+				{"kind": "steam", "x": 1500, "half": 75}, {"kind": "fire", "x": 3200, "half": 100, "rest": 2.2, "clear": 150, "event": true}
+			],
+			"pickups": [["health", 640, 0.4], ["ammo", 2150, 0.4], ["health", 2950, 0.4]],
+			"stashes": [[1800, 172]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Stop the engines"],
+				["reach", 1150],
+				["fight", ["bruiser street_fighter*2 +grenadier", "breaker knifer*2", "elite_fighter street_fighter*3"], {"events": [{"kind": "spark", "every": 4}]}],
+				["reach", 2500],
+				["talk", "captain"],
+				["objective", "Beat the Stoker"],
+				["captain", "captain_stoker", {"arena": [1500, 4750]}],
+				["leave", 4500, "Go to the sea valves"]
+			]
+		},
+		{
+			"id": "sinking",
+			"after": "valves",
+			"title": "Out of the sinking ship",
+			"inside": true,
+			"outfit": "docks",
+			"music": "chase",
+			"ambience": ["water", -4],
+			"blocks": ["outdoor:shaft", "outdoor:shaft", "outdoor:deck", "outdoor:deck", "outdoor:deck"],
+			"variant": 840,
+			"talks": {
+				"in": [
+					{"speaker": "dez", "mood": "worried", "text": "She's going down by the stern! Up! Go up!"},
+					{"speaker": "mabullet", "mood": "determined", "text": "I noticed."}
+				]
+			},
+			"terrain": [
+				["pipes", 1500, 240, 84, true], ["crate", 2500, 180, 130, true], ["container", 3600, 420, 145, true], ["pipes", 4700, 240, 84, true],
+				["container", 6100, 420, 145, true]
+			],
+			"objects": [
+				["drum", 2000], ["stack", 3000], ["box", 4200], ["bin", 5300], ["stack", 5700]
+			],
+			"hazards": [
+				{"kind": "steam", "x": 2050, "half": 70, "event": true}, {"kind": "steam", "x": 4350, "half": 70, "offset": 1, "event": true}
+			],
+			"pickups": [["health", 5000, 0.4], ["health", 6500, 0.45], ["ammo", 6620, 0.5]],
+			"stashes": [[6100, 145]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Get off the ship"],
+				["escape", 5800, {"kind": "water", "speed": 470, "events": [{"kind": "rubble", "every": 2.2, "after": 2}]}],
+				["objective", "Clear the deck"],
+				["fight", ["street_fighter*4 bruiser", "grenadier*2 breaker", "elite_fighter*2 street_fighter*2", "bruiser rifleman street_fighter*2", "heavy_gunner knifer*2"], {"arena": [5200, 8000], "events": [{"kind": "container", "every": 8}]}],
+				["leave", 7600, "Jump to the quay"]
+			]
+		}
+	]
+}

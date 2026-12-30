@@ -1,0 +1,196 @@
+{
+	"districts": [
+		{
+			"id": "river_tunnel",
+			"after": "fire",
+			"title": "Under the garage",
+			"inside": true,
+			"outfit": "cross",
+			"music": "chase",
+			"ambience": ["water", -10],
+			"blocks": ["local:tunnel", "local:tunnel", "local:tunnel", "local:tunnel", "local:tunnel"],
+			"variant": 1100,
+			"style": {"posters": ["JAZZ"], "graffiti": ["C + M"]},
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "neutral", "text": "We dug this out in '09. Two shovels and a radio."},
+					{"speaker": "mabullet", "mood": "sad", "text": "He kept the map. Of course he did."}
+				]
+			},
+			"terrain": [
+				["platform", 1400, 420, 130, true], ["pipes", 2500, 240, 84, true], ["platform", 3300, 420, 130, true], ["crate", 4500, 180, 130, true],
+				["platform", 6200, 420, 130, true]
+			],
+			"objects": [
+				["drum", 1950], ["box", 2900], ["stack", 3900], ["bin", 4900], ["stack", 5400]
+			],
+			"hazards": [
+				{"kind": "current", "x": 3750, "half": 70, "clear": 60}, {"kind": "steam", "x": 5100, "half": 70, "event": true}
+			],
+			"pickups": [["health", 5300, 0.4], ["health", 6500, 0.45], ["ammo", 6620, 0.6]],
+			"stashes": [[6200, 130]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Get out before the tunnel falls"],
+				["escape", 5600, {"kind": "dust", "speed": 480, "events": [{"kind": "rubble", "every": 1.9, "after": 1.5}]}],
+				["objective", "Fight your way up"],
+				["fight", ["street_fighter*4 +assassin", "elite_fighter rifleman*2", "duelist knifer*2"], {"arena": [5000, 8000], "events": [{"kind": "rubble", "every": 4}]}],
+				["leave", 7600, "Climb to the yard"]
+			]
+		},
+		{
+			"id": "chop_shop",
+			"after": "yard",
+			"title": "The chop shop",
+			"inside": true,
+			"outfit": "cross",
+			"music": "betrayal",
+			"blocks": ["interior:garage", "interior:garage", "interior:garage"],
+			"variant": 1110,
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "neutral", "text": "Victor's cars. Victor's men. He used to split everything with me."}
+				]
+			},
+			"terrain": [
+				["car", 1200, 400, 132, true], ["scaffold", 2200, 460, 168], ["scaffold", 2330, 260, 330], ["crate", 3300, 180, 130, true]
+			],
+			"objects": [
+				["tyre", 780], ["tyre", 880], ["engine", 1700], ["gas", 2700], ["spark", 3000], ["trolley", 3700], ["drum", 4000]
+			],
+			"rams": [["car", 3950, -1]],
+			"pickups": [["health", 640, 0.35], ["ammo", 2550, 0.4], ["health", 3500, 0.4]],
+			"stashes": [[2330, 330]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Wreck Victor's cars"],
+				["reach", 1000],
+				["fight", ["elite_fighter street_fighter*3", "assassin*2 rifleman"]],
+				["wreck", [["parked_car", 1750], ["generator", 2650], ["parked_car", 3150]], {"label": "Victor's cars", "waves": ["street_fighter*3 +knifer", "elite_fighter assassin", "breaker street_fighter*2"]}],
+				["fight", ["duelist", "elite_fighter*2 knifer*2"], {"events": [{"kind": "van", "wave": "assassin*2 elite_fighter", "left": 1, "line": "He sent his best!"}]}],
+				["leave", 4480, "Take the back road"]
+			]
+		},
+		{
+			"id": "fuel_depot",
+			"after": "yard",
+			"title": "The fuel depot",
+			"outfit": "cross",
+			"music": "betrayal",
+			"blocks": ["outdoor:refinery", "outdoor:refinery", "outdoor:refinery", "outdoor:refinery"],
+			"variant": 1120,
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "neutral", "text": "One spark and this whole corner of town reads the news at night."}
+				]
+			},
+			"terrain": [
+				["pipes", 1100, 260, 126, true], ["scaffold", 2000, 460, 168], ["scaffold", 2130, 260, 330], ["container", 3200, 420, 145, true],
+				["pipes", 4200, 260, 126, true], ["scaffold", 5100, 460, 168]
+			],
+			"objects": [
+				["gas", 850], ["drum", 1500], ["gas", 2600], ["engine", 2850], ["gas", 3700], ["steam", 4600], ["gas", 5500]
+			],
+			"barrels": [1700, 2950, 4000, 4900],
+			"hazards": [
+				{"kind": "fire", "x": 2650, "half": 100, "rest": 2.2, "clear": 150, "event": true},
+				{"kind": "fire", "x": 4650, "half": 100, "rest": 2.2, "offset": 1.5, "clear": 150, "event": true}
+			],
+			"guns": [3650],
+			"pickups": [["health", 660, 0.35], ["ammo", 2400, 0.4], ["health", 3500, 0.4], ["ammo", 5700, 0.5]],
+			"stashes": [[2130, 330]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Cross the fuel depot"],
+				["reach", 1000],
+				["fight", ["street_fighter*3 grenadier", "elite_fighter rifleman +knifer", "assassin*2 street_fighter*2"]],
+				["reach", 3300],
+				["hold", 3650, 24, {"half": 700, "label": "Fuel pumps", "sound": "power_down", "waves": ["street_fighter*4", "breaker elite_fighter", "rifleman*2 street_fighter*2", "assassin*3"]}],
+				["fight", ["heavy_gunner elite_fighter", "duelist street_fighter*2"]],
+				["leave", 6100, "Go to the toll road"]
+			]
+		},
+		{
+			"id": "toll_plaza",
+			"after": "yard",
+			"title": "The toll plaza",
+			"outfit": "cross",
+			"music": "betrayal",
+			"blocks": ["outdoor:highway", "outdoor:highway", "outdoor:highway", "outdoor:highway"],
+			"variant": 1130,
+			"talks": {
+				"in": [
+					{"speaker": "radio", "mood": "angry", "text": "Close the bridge road. Mr. Cross wants him tired when he gets there."}
+				]
+			},
+			"terrain": [
+				["car", 1300, 400, 132, true], ["scaffold", 2300, 460, 168], ["car", 3500, 400, 132, true], ["scaffold", 4500, 460, 168],
+				["crate", 5400, 180, 130, true]
+			],
+			"objects": [
+				["bin", 850], ["trolley", 1800], ["tyre", 2750], ["drum", 3950], ["stack", 5000], ["booth", 5700]
+			],
+			"barrels": [3050],
+			"pickups": [["health", 660, 0.4], ["ammo", 2600, 0.4], ["health", 4200, 0.4], ["ammo", 5850, 0.5]],
+			"stashes": [[4500, 168]],
+			"notes": [["level_11_note_4", 2300, 168]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Cross the toll plaza"],
+				["hint", "Tyres screech before a car comes through. {jump}, or get up on something", 9],
+				["reach", 1000],
+				["fight", ["street_fighter*4 +elite_fighter", "rifleman assassin*2"], {"events": [{"kind": "car", "after": 4, "every": 6.5}]}],
+				["reach", 3100],
+				["fight", ["shield_bearer*2 elite_fighter", "breaker knifer*3"], {"events": [{"kind": "car", "after": 4, "every": 6}]}],
+				["reach", 5000],
+				["fight", ["elite_fighter*2 assassin", "duelist rifleman"], {"events": [{"kind": "car", "every": 7}, {"kind": "van", "wave": "street_fighter*3 elite_fighter", "left": 1}]}],
+				["leave", 6100, "Go to the bridge"]
+			]
+		},
+		{
+			"id": "bridge_works",
+			"after": "bridge",
+			"title": "The unfinished span",
+			"outfit": "cross",
+			"music": "betrayal",
+			"ambience": ["wind", -10],
+			"blocks": ["outdoor:bridge", "outdoor:bridge", "outdoor:bridge", "outdoor:bridge", "outdoor:bridge"],
+			"variant": 1140,
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "neutral", "text": "The old span. They stopped building when the money went. I know where it went."}
+				],
+				"captain": [
+					{"speaker": "captain_silas", "mood": "neutral", "text": "He talks about you. When he drinks."},
+					{"speaker": "mabullet", "mood": "sad", "text": "What does he say?"},
+					{"speaker": "captain_silas", "mood": "sad", "text": "That you'd have done the same."}
+				]
+			},
+			"gaps": [{"x": 2000, "width": 280}, {"x": 3600, "width": 1060}],
+			"terrain": [
+				["crate", 1100, 180, 130, true], ["scaffold", 2650, 440, 168], ["beam", 3000, 280, 150], ["planks", 3300, 220, 150], ["planks", 3670, 220, 150],
+				["beam", 4150, 320, 150], ["crate", 5000, 180, 130, true], ["scaffold", 6900, 460, 168]
+			],
+			"objects": [
+				["drum", 800], ["stack", 1500], ["gas", 2400], ["box", 4600], ["engine", 5400], ["drum", 5700]
+			],
+			"pickups": [["health", 640, 0.4], ["ammo", 2850, 0.4], ["health", 4700, 0.4], ["health", 5600, 0.4], ["ammo", 5750, 0.5]],
+			"stashes": [[2650, 168]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Cross the old span"],
+				["reach", 850],
+				["fight", ["assassin*2 street_fighter*2", "rifleman elite_fighter*2"], {"arena": [0, 1850]}],
+				["reach", 2400],
+				["fight", ["acrobat*2 elite_fighter", "breaker rifleman"], {"arena": [2150, 3060], "events": [{"kind": "rubble", "every": 4}]}],
+				["reach", 4600],
+				["fight", ["elite_fighter street_fighter*3"], {"arena": [4140, 7000]}],
+				["reach", 5500],
+				["talk", "captain"],
+				["objective", "Beat Silas"],
+				["captain", "captain_silas", {"arena": [4600, 8000]}],
+				["leave", 7600, "Go and face Victor"]
+			]
+		}
+	]
+}

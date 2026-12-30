@@ -45,7 +45,13 @@ func _refresh() -> void:
 		entry[1].text = entry[0].title if has_it else "Not found yet"
 		entry[1].is_closed = not has_it
 		entry[1].queue_redraw()
-	_text.text = "%d of %d notes found." % [found, _entries.size()]
+	var boxes: int = 0
+	var opened: int = 0
+	for level: Dictionary in Campaign.get_levels():
+		for id: String in Campaign.get_boxes(level.id):
+			boxes += 1
+			opened += int(id in SaveManager.data.collectibles)
+	_text.text = "%d of %d notes found. %d of %d strongboxes opened." % [found, _entries.size(), opened, boxes]
 
 
 func _read(item: Dictionary, level: Dictionary) -> void:

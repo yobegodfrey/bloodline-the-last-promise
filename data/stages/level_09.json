@@ -1,0 +1,213 @@
+{
+	"districts": [
+		{
+			"id": "slot_hall",
+			"after": "entrance",
+			"title": "The slot hall",
+			"inside": true,
+			"outfit": "casino",
+			"music": "casino",
+			"ambience": ["crowd", -22],
+			"blocks": ["interior:casino", "interior:casino", "interior:casino"],
+			"variant": 900,
+			"talks": {
+				"in": [
+					{"speaker": "dealer", "mood": "happy", "text": "Three hundred machines, sir, and not one of them has ever lost."},
+					{"speaker": "mabullet", "mood": "determined", "text": "Let's find out what's inside them."}
+				]
+			},
+			"terrain": [
+				["counter", 1100, 260, 108, true], ["stage", 2300, 520, 96, true], ["counter", 3500, 260, 108, true]
+			],
+			"objects": [
+				["statue", 800], ["chair", 1450], ["bottle", 1650], ["tank", 2850], ["lamp", 3150], ["chair", 3900], ["bottle", 4050]
+			],
+			"pickups": [["health", 640, 0.35], ["ammo", 2600, 0.4], ["health", 3750, 0.4]],
+			"stashes": [[4250, 0, "hollow"]],
+			"challenge": {"x": 700, "rule": "time", "amount": 50, "waves": ["elite_fighter street_fighter*3", "assassin*2 street_fighter*2"], "reward": 40},
+			"steps": [
+				["talk", "in"],
+				["objective", "Empty the machines"],
+				["reach", 1200],
+				["fight", ["street_fighter*3 gunman", "elite_fighter street_fighter*2 +knifer", "assassin*2 street_fighter"]],
+				["wreck", [["slots", 1700], ["slots", 2010], ["slots", 2600], ["slots", 3100], ["slots", 3900]], {"label": "Jackpots", "waves": ["street_fighter*3 +gunman", "elite_fighter acrobat", "assassin knifer*2", "bruiser street_fighter*2"]}],
+				["fight", ["gunman*2 elite_fighter", "acrobat*2 street_fighter*2"], {"events": [{"kind": "crash", "wave": "bruiser street_fighter*2", "left": 1, "line": "Security, to the slot hall!"}]}],
+				["leave", 4480, "Go to the main floor"]
+			]
+		},
+		{
+			"id": "casino_kitchen",
+			"after": "floor",
+			"title": "Room service",
+			"inside": true,
+			"outfit": "casino",
+			"music": "casino",
+			"blocks": ["local:kitchen", "local:kitchen", "local:kitchen"],
+			"variant": 910,
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "neutral", "text": "Every rich house has a door where the food comes in."}
+				]
+			},
+			"terrain": [
+				["counter", 1000, 260, 108, true], ["counter", 1900, 260, 108, true], ["scaffold", 2700, 440, 168], ["counter", 3600, 260, 108, true]
+			],
+			"objects": [
+				["trolley", 800], ["bottle", 1300], ["keg", 1500], ["trolley", 2130], ["keg", 3100], ["bottle", 3300], ["shelf", 3860]
+			],
+			"hazards": [
+				{"kind": "fire", "x": 1450, "half": 85, "rest": 2, "clear": 90}, {"kind": "fire", "x": 3250, "half": 85, "rest": 2, "offset": 1.4, "clear": 90},
+				{"kind": "steam", "x": 3000, "half": 75, "event": true}
+			],
+			"pickups": [["health", 640, 0.35], ["ammo", 2450, 0.4], ["health", 3100, 0.4]],
+			"stashes": [[2600, 168]],
+			"rooms": [
+				{
+					"id": "cellar",
+					"x": 4150,
+					"verb": "Slip into the wine cellar",
+					"cover": "hollow",
+					"place": {
+						"title": "The wine cellar",
+						"inside": true,
+						"blocks": ["interior:vault"],
+						"variant": 918,
+						"terrain": [
+							["crate", 760, 180, 130, true]
+						],
+						"stashes": [[1000, 0]],
+						"pickups": [["health", 1150, 0.5]],
+						"steps": [
+							["reach", 620],
+							["fight", ["assassin*2 +elite_fighter"]]
+						]
+					}
+				}
+			],
+			"steps": [
+				["talk", "in"],
+				["objective", "Go through the kitchen"],
+				["reach", 1100],
+				["fight", ["knifer*3 street_fighter", "bruiser knifer*2", "elite_fighter street_fighter*3"]],
+				["objective", "Turn the steam on them"],
+				["switches", [[2300, 0, "valve", "Turn the valve"], [2700, 168, "valve", "Turn the valve"], [4000, 0, "valve", "Turn the valve"]], {"label": "Steam: %d of %d", "sound": "steam", "waves": ["assassin*2 street_fighter*2", "breaker knifer*2", "elite_fighter*2 +acrobat"], "events": [{"kind": "glass", "every": 4}]}],
+				["fight", ["bruiser elite_fighter +knifer", "gunman*2 street_fighter*2"]],
+				["leave", 4480, "Take the lift to the vault"]
+			]
+		},
+		{
+			"id": "winter_garden",
+			"after": "vault",
+			"title": "The winter garden",
+			"inside": true,
+			"outfit": "casino",
+			"music": "casino",
+			"blocks": ["local:greenhouse", "local:greenhouse", "local:greenhouse", "local:greenhouse"],
+			"variant": 920,
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "neutral", "text": "Orchids. Heated all winter. The whole of Flood Street doesn't have that much coal."}
+				]
+			},
+			"terrain": [
+				["crate", 1100, 180, 130, true], ["balcony", 2100, 460, 168], ["balcony", 2230, 260, 330], ["crate", 3300, 180, 130, true],
+				["balcony", 4300, 460, 168], ["crate", 5300, 180, 130, true]
+			],
+			"objects": [
+				["statue", 800], ["bottle", 1500], ["window", 1750], ["hydrant", 2750], ["window", 3000], ["statue", 3560], ["window", 4050], ["tank", 4850],
+				["window", 5600]
+			],
+			"pickups": [["health", 660, 0.35], ["ammo", 2500, 0.4], ["health", 3450, 0.4], ["ammo", 5000, 0.4]],
+			"stashes": [[2230, 330], [5850, 0, "hollow"]],
+			"notes": [["level_09_note_4", 4300, 168]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Cross the garden"],
+				["reach", 1000],
+				["fight", ["street_fighter*3 rifleman", "acrobat*2 elite_fighter"], {"events": [{"kind": "glass", "every": 2.8}]}],
+				["reach", 3000],
+				["hold", 3700, 18, {"half": 420, "label": "The rose bed", "arena": [2400, 5000], "sound": "glass_break", "waves": ["street_fighter*3 +rifleman", "assassin*2 street_fighter", "acrobat elite_fighter"], "events": [{"kind": "glass", "every": 4}]}],
+				["fight", ["duelist street_fighter*2", "assassin*3", "elite_fighter*2 gunman"], {"events": [{"kind": "sniper", "every": 5}, {"kind": "glass", "every": 5}]}],
+				["reach", 5100],
+				["fight", ["heavy_gunner street_fighter*2", "acrobat*2 assassin*2"], {"events": [{"kind": "glass", "every": 3.2}]}],
+				["leave", 6100, "Go up to the lounge"]
+			]
+		},
+		{
+			"id": "magic_show",
+			"after": "lounge",
+			"title": "The Croupier's stage",
+			"inside": true,
+			"outfit": "casino",
+			"music": "casino",
+			"ambience": ["crowd", -20],
+			"blocks": ["local:backstage", "interior:casino", "local:backstage"],
+			"variant": 930,
+			"talks": {
+				"in": [
+					{"speaker": "announcer", "mood": "happy", "text": "And now, ladies and gentlemen, a man will disappear!"},
+					{"speaker": "mabullet", "mood": "determined", "text": "One of us will."}
+				],
+				"captain": [
+					{"speaker": "captain_croupier", "mood": "happy", "text": "Is this your card? The nine of clubs. That was your daughter's room number."},
+					{"speaker": "mabullet", "mood": "angry", "text": "Was."},
+					{"speaker": "captain_croupier", "mood": "neutral", "text": "We move the good ones often."}
+				]
+			},
+			"terrain": [
+				["crate", 1000, 180, 130, true], ["stage", 2300, 620, 96, true], ["catwalk", 3400, 460, 172]
+			],
+			"objects": [
+				["box", 780], ["lamp", 1300], ["chair", 1700], ["bottle", 2700], ["lamp", 2950], ["chair", 3750], ["statue", 4050]
+			],
+			"pickups": [["health", 640, 0.4], ["ammo", 1900, 0.4], ["health", 3000, 0.4]],
+			"stashes": [[3400, 172]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Find the Croupier"],
+				["reach", 1050],
+				["fight", ["assassin*2 street_fighter*2", "acrobat*2 elite_fighter", "gunman*2 knifer*2"], {"events": [{"kind": "blackout", "after": 4, "every": 10}]}],
+				["reach", 2000],
+				["talk", "captain"],
+				["objective", "Beat the Croupier"],
+				["captain", "captain_croupier", {"arena": [1200, 4400], "events": [{"kind": "blackout", "after": 9, "every": 13}]}],
+				["leave", 4500, "Leave by the trapdoor"]
+			]
+		},
+		{
+			"id": "valet_garage",
+			"after": "lounge",
+			"title": "Valet parking",
+			"inside": true,
+			"outfit": "casino",
+			"music": "casino",
+			"blocks": ["interior:garage", "interior:garage", "interior:garage", "interior:garage"],
+			"variant": 940,
+			"style": {"board": "VALET PARKING"},
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "neutral", "text": "Somebody polishes these twice a day. Somebody is about to be very upset."}
+				]
+			},
+			"terrain": [
+				["car", 1200, 400, 132, true], ["crate", 2300, 180, 130, true], ["car", 3900, 400, 132, true], ["scaffold", 4900, 460, 168]
+			],
+			"objects": [
+				["tyre", 800], ["spark", 1700], ["engine", 2000], ["trolley", 3500], ["gas", 4400], ["tyre", 5300]
+			],
+			"rams": [["car", 640, 1]],
+			"barrels": [2600, 5500],
+			"pickups": [["health", 700, 0.4], ["ammo", 2500, 0.4], ["health", 4500, 0.4], ["ammo", 5700, 0.5]],
+			"stashes": [[4900, 168]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Ruin the collection"],
+				["reach", 1000],
+				["fight", ["street_fighter*4 +gunman", "elite_fighter bruiser"]],
+				["wreck", [["parked_car", 2900], ["parked_car", 5250]], {"label": "The Collector's cars", "arena": [1400, 6400], "waves": ["street_fighter*3 +knifer", "elite_fighter assassin", "bruiser street_fighter*2", "gunman*2 knifer"]}],
+				["fight", ["heavy_gunner knifer*2", "elite_fighter*2 assassin"], {"events": [{"kind": "car", "every": 7}]}],
+				["leave", 6100, "Go up to the stage"]
+			]
+		}
+	]
+}

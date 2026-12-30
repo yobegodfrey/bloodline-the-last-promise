@@ -149,7 +149,7 @@ func _strike() -> void:
 	hitbox.can_parry = move.can_parry
 	enemy.sounded.emit(&"slam" if move.kind == EnemyMove.Kind.SLAM else enemy.get_swing_sound())
 	if randf() < 0.45:
-		enemy.sounded.emit(&"grunt_heavy" if enemy.data.size > 1.2 else &"shout")
+		enemy.sounded.emit(EnemySounds.get_shout(enemy))
 
 
 func _update_strike(delta: float) -> void:
@@ -184,14 +184,14 @@ func _update_shots(delta: float) -> void:
 	_next_shot = move.shot_interval
 	if move.kind == EnemyMove.Kind.LOB:
 		EnemyGrenade.throw(enemy, enemy.player.global_position, move)
-		enemy.sounded.emit(&"swing_enemy")
+		enemy.sounded.emit(&"throw")
 		return
 	EnemyProjectile.spawn(enemy, direction, move)
 	var gun: EnemyVisual = enemy.get_node(^"Visual")
 	var muzzle: Vector2 = enemy.global_position + gun.get_muzzle()
 	gun.note_shot()
 	ShotEffect.spawn(enemy.get_parent(), muzzle, PackedVector2Array([muzzle + direction * 30.0]), gun.get_gun(), 0.0, enemy.data.size)
-	enemy.sounded.emit(&"enemy_shot")
+	enemy.sounded.emit(EnemySounds.get_shot(enemy))
 
 
 func _finish_strike() -> void:

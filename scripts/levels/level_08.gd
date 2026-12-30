@@ -51,7 +51,7 @@ func _play_barges(is_loading: bool) -> void:
 	enter(Vector2(4600, 860), 11300.0, is_loading, 0.0)
 	AudioManager.play_music(&"docks")
 	hud.set_objective("Cross the water on the barges")
-	hud.show_hint("Wait for the barge to touch the quay, then walk on", 11.0)
+	hud.show_hint("Wait for the barge to touch the quay, then step on", 11.0)
 	await reach(8600.0)
 	await fight_wave("yard", Vector2(8000, 11100))
 	await reach(11100.0)

@@ -6,6 +6,7 @@ signal changed(key: StringName)
 const DEFAULTS: Dictionary = {
 	&"music_volume": 0.7,
 	&"sfx_volume": 0.9,
+	&"ambience_volume": 0.8,
 	&"dialogue_speed": 1.0,
 	&"subtitle_scale": 1.0,
 	&"reduced_effects": false,
@@ -33,6 +34,7 @@ const DEFAULTS: Dictionary = {
 const RANGES: Dictionary = {
 	&"music_volume": Vector2(0.0, 1.0),
 	&"sfx_volume": Vector2(0.0, 1.0),
+	&"ambience_volume": Vector2(0.0, 1.0),
 	&"dialogue_speed": Vector2(0.5, 3.0),
 	&"subtitle_scale": Vector2(0.8, 1.5),
 	&"hud_scale": Vector2(0.8, 1.2),

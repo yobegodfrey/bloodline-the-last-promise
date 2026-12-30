@@ -1,0 +1,193 @@
+[gd_resource type="Resource" script_class="BossData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_move.gd" id="1_4rh3n"]
+[ext_resource type="Script" path="res://scripts/bosses/boss_phase.gd" id="2_ndgn0"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="3_ewapc"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/boss.tscn" id="4_627q6"]
+[ext_resource type="Script" path="res://scripts/bosses/boss_data.gd" id="5_28wox"]
+
+[sub_resource type="Resource" id="Resource_ap6aw"]
+script = ExtResource("3_ewapc")
+startup = 1.0
+active = 0.0
+recovery = 1.0
+knockback = 200.0
+depth_reach = 38.0
+lunge = 120.0
+
+[sub_resource type="Resource" id="Resource_fd6jw"]
+script = ExtResource("1_4rh3n")
+kind = 1
+attack = SubResource("Resource_ap6aw")
+damage = 5.0
+reach = 0.0
+distance = Vector2(300, 800)
+weight = 2.0
+shots = 6
+shot_interval = 0.13
+shot_speed = 900.0
+
+[sub_resource type="Resource" id="Resource_2o6oe"]
+script = ExtResource("3_ewapc")
+kind = 1
+startup = 0.85
+active = 0.13
+recovery = 0.9
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 260.0
+
+[sub_resource type="Resource" id="Resource_mje0u"]
+script = ExtResource("3_ewapc")
+kind = 1
+startup = 0.85
+active = 0.1
+recovery = 1.05
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 160.0
+
+[sub_resource type="Resource" id="Resource_76bq5"]
+script = ExtResource("1_4rh3n")
+attack = SubResource("Resource_mje0u")
+damage = 12.0
+reach = 185.0
+distance = Vector2(0, 150)
+can_parry = false
+style = &"overhead"
+
+[sub_resource type="Resource" id="Resource_h4lni"]
+script = ExtResource("1_4rh3n")
+attack = SubResource("Resource_2o6oe")
+damage = 15.0
+reach = 190.0
+distance = Vector2(0, 165)
+can_parry = false
+style = &"shield_bash"
+follow_up = SubResource("Resource_76bq5")
+follow_up_level = 2
+follow_on = 2
+
+[sub_resource type="Resource" id="Resource_82je5"]
+script = ExtResource("2_ndgn0")
+moves = Array[ExtResource("1_4rh3n")]([SubResource("Resource_fd6jw"), SubResource("Resource_h4lni")])
+armour = 110.0
+
+[sub_resource type="Resource" id="Resource_bco3l"]
+script = ExtResource("3_ewapc")
+startup = 1.0
+active = 0.0
+recovery = 1.0
+knockback = 200.0
+depth_reach = 38.0
+lunge = 120.0
+
+[sub_resource type="Resource" id="Resource_fw2pd"]
+script = ExtResource("1_4rh3n")
+kind = 1
+attack = SubResource("Resource_bco3l")
+damage = 5.0
+reach = 0.0
+distance = Vector2(300, 800)
+weight = 2.0
+shots = 6
+shot_interval = 0.13
+shot_speed = 900.0
+
+[sub_resource type="Resource" id="Resource_3836d"]
+script = ExtResource("3_ewapc")
+startup = 0.8
+active = 0.0
+recovery = 0.7
+knockback = 200.0
+depth_reach = 38.0
+lunge = 120.0
+
+[sub_resource type="Resource" id="Resource_i8mmo"]
+script = ExtResource("1_4rh3n")
+kind = 4
+attack = SubResource("Resource_3836d")
+damage = 14.0
+reach = 0.0
+distance = Vector2(250, 800)
+can_parry = false
+needs_line = false
+blast_radius = 210.0
+
+[sub_resource type="Resource" id="Resource_85die"]
+script = ExtResource("3_ewapc")
+kind = 1
+startup = 0.85
+active = 0.13
+recovery = 0.9
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 260.0
+
+[sub_resource type="Resource" id="Resource_vuvi2"]
+script = ExtResource("3_ewapc")
+kind = 1
+startup = 0.85
+active = 0.1
+recovery = 1.05
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 160.0
+
+[sub_resource type="Resource" id="Resource_komkt"]
+script = ExtResource("1_4rh3n")
+attack = SubResource("Resource_vuvi2")
+damage = 12.0
+reach = 185.0
+distance = Vector2(0, 150)
+can_parry = false
+style = &"overhead"
+
+[sub_resource type="Resource" id="Resource_edm84"]
+script = ExtResource("1_4rh3n")
+attack = SubResource("Resource_85die")
+damage = 15.0
+reach = 190.0
+distance = Vector2(0, 165)
+can_parry = false
+style = &"shield_bash"
+follow_up = SubResource("Resource_komkt")
+follow_up_level = 2
+follow_on = 2
+
+[sub_resource type="Resource" id="Resource_n68xw"]
+script = ExtResource("2_ndgn0")
+starts_at = 0.45
+moves = Array[ExtResource("1_4rh3n")]([SubResource("Resource_fw2pd"), SubResource("Resource_i8mmo"), SubResource("Resource_edm84")])
+speed_scale = 1.15
+cooldown_scale = 0.8
+line = "Melt!"
+
+[resource]
+script = ExtResource("5_28wox")
+phases = Array[ExtResource("2_ndgn0")]([SubResource("Resource_82je5"), SubResource("Resource_n68xw")])
+subtitle = "He pours what others cast"
+defeat_line = "Cooling... down..."
+id = &"captain_crucible"
+display_name = "Crucible"
+scene = ExtResource("4_627q6")
+health = 1320.0
+armour = 110.0
+poise = 125.0
+stagger_guard = 3.0
+fury_damage_scale = 0.55
+juggle_limit = 0
+fall_guard = 5.0
+is_boss = true
+shows_boss_bar = true
+walk_speed = 140.0
+run_speed = 260.0
+cooldown = 1.35
+block_chance = 0.12
+wits = 0.7
+size = 1.32
+weapon = &"machine_gun"

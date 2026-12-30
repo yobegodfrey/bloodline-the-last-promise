@@ -57,7 +57,7 @@ func turn_page(forward: bool, at_cover: Callable) -> void:
 	_turn = 0.0
 	_is_forward = forward
 	_at_cover = at_cover
-	AudioManager.play(&"page_turn", -9.0, 0.08)
+	AudioManager.play(&"page_turn", 0.0, 0.08)
 
 
 func _process(delta: float) -> void:
@@ -87,7 +87,7 @@ func uncover() -> void:
 func _fade(to: float) -> void:
 	_is_leaving = to < 0.5
 	if to > 0.5:
-		AudioManager.play(&"whoosh", -8.0)
+		AudioManager.play(&"whoosh")
 	var tween: Tween = create_tween()
 	tween.tween_method(func(value: float) -> void:
 		amount = value

@@ -1,6 +1,6 @@
 class_name PlayerShootState
 extends PlayerState
-## Aiming and firing. Mabullet can still walk slowly. In the air he hangs for a few shots, and out of a string of
+## Aiming and firing. Mabullet can still move, slowly. In the air he hangs for a few shots, and out of a string of
 ## blows he keeps the blade in his other hand.
 
 const MOVE_SCALE: float = 0.45
@@ -35,9 +35,9 @@ func physics_update(delta: float) -> StringName:
 	var direction: Vector2 = combat.targeting.get_shot_direction(weapon.get_range())
 	if airborne:
 		player.gravity_scale = AIR_GRAVITY if player.vertical_speed < 200.0 else 1.0
-		player.move_on_plane(player.input.get_move(), player.movement.walk_speed, delta, player.movement.air_control)
+		player.move_on_plane(player.input.get_run(), player.movement.run_speed, delta, player.movement.air_control)
 	else:
-		player.move_on_plane(player.input.get_move(), player.movement.walk_speed * MOVE_SCALE, delta)
+		player.move_on_plane(player.input.get_run(), player.movement.busy_speed * MOVE_SCALE, delta)
 	player.visual.aim_angle = atan2(direction.y, absf(direction.x))
 	var held: bool = Input.is_action_pressed(&"shoot")
 	if combat.gun.is_ready() and (player.input.has(&"shoot") or (weapon.automatic and held)):
@@ -54,7 +54,7 @@ func physics_update(delta: float) -> StringName:
 	else:
 		_idle += delta
 		# Without aim held, steering turns him as usual.
-		player.face_towards(player.input.get_move().x)
+		player.face_towards(player.input.get_run().x)
 	if airborne and not combat.can_shoot_in_air():
 		return &"Jump" if _idle > 0.08 else &""
 	if _idle < LINGER:

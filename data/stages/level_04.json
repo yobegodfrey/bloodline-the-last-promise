@@ -1,0 +1,190 @@
+{
+	"districts": [
+		{
+			"id": "betting_hall",
+			"after": "stairs",
+			"title": "The betting hall",
+			"inside": true,
+			"outfit": "club",
+			"music": "club",
+			"ambience": ["crowd", -18],
+			"blocks": ["interior:club_hall", "interior:casino", "interior:club_hall"],
+			"variant": 400,
+			"talks": {
+				"in": [
+					{"speaker": "announcer", "mood": "happy", "text": "Nine to one against the old man, ladies and gentlemen!"},
+					{"speaker": "mabullet", "mood": "determined", "text": "Put something on me. Somebody should be rich tonight."}
+				]
+			},
+			"terrain": [
+				["counter", 1050, 260, 108, true], ["stage", 2100, 520, 96, true], ["counter", 3100, 260, 108, true], ["balcony", 3700, 460, 168]
+			],
+			"objects": [
+				["bottle", 800], ["chair", 1400], ["keg", 1650], ["bottle", 2550], ["chair", 2650], ["vending", 3400], ["lamp", 3900]
+			],
+			"pickups": [["health", 640, 0.35], ["ammo", 2650, 0.35], ["health", 4100, 0.4]],
+			"stashes": [[3700, 168]],
+			"challenge": {"x": 700, "rule": "combo", "amount": 25, "waves": ["street_fighter*4", "street_fighter*3 bruiser"], "reward": 35},
+			"steps": [
+				["talk", "in"],
+				["objective", "Get through the crowd"],
+				["reach", 1200],
+				["fight", ["street_fighter*4", "elite_fighter street_fighter*2 +street_fighter", "bruiser knifer*2"]],
+				["objective", "Break the bank"],
+				["wreck", [["slots", 1780], ["slots", 2450], ["cargo", 2880], ["keg", 3500]], {"label": "The house's money", "waves": ["street_fighter*3 +knifer", "acrobat street_fighter*2", "bruiser elite_fighter"]}],
+				["reach", 3700],
+				["fight", ["bruiser elite_fighter +street_fighter", "acrobat*2 street_fighter*2"], {"events": [{"kind": "crash", "wave": "breaker street_fighter*2", "left": 1, "line": "The house sends its collector!"}]}],
+				["leave", 4480, "Go down to the lockers"]
+			]
+		},
+		{
+			"id": "ring_doctor",
+			"after": "lockers",
+			"title": "The ring doctor",
+			"inside": true,
+			"outfit": "club",
+			"music": "club",
+			"blocks": ["local:clinic", "local:clinic", "local:clinic"],
+			"variant": 410,
+			"style": {"decay": 0.6},
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "angry", "text": "Fighters go in through one door. Nobody signs them out."}
+				],
+				"captain": [
+					{"speaker": "captain_stitch", "mood": "neutral", "text": "You have an old fracture, left side. I can hear it when you breathe."},
+					{"speaker": "mabullet", "mood": "determined", "text": "You patched up the men who took her."},
+					{"speaker": "captain_stitch", "mood": "happy", "text": "I patch up everyone. Then I send the bill."}
+				]
+			},
+			"terrain": [
+				["counter", 1000, 220, 96, true], ["scaffold", 2000, 440, 168], ["counter", 2900, 220, 96, true], ["counter", 3800, 220, 96, true]
+			],
+			"objects": [
+				["medicine", 750], ["chair", 1300], ["bottle", 1500], ["trolley", 1700], ["spark", 2400], ["medicine", 2650], ["bottle", 3200], ["medicine", 4150]
+			],
+			"pickups": [["health", 620, 0.4], ["ammo", 2250, 0.4], ["health", 3450, 0.4]],
+			"stashes": [[1850, 0, "hollow"]],
+			"notes": [["level_04_note_4", 2000, 168]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Search the clinic"],
+				["reach", 1150],
+				["fight", ["street_fighter*3 knifer", "warden street_fighter*2 +knifer", "acrobat*2 street_fighter*2", "elite_fighter knifer*2", "bruiser street_fighter*3"], {"events": [{"kind": "spark", "every": 3.6}]}],
+				["reach", 2600],
+				["talk", "captain"],
+				["objective", "Beat Doctor Stitch"],
+				["captain", "captain_stitch", {"arena": [1500, 4750], "events": [{"kind": "blackout", "after": 10, "every": 14}]}],
+				["leave", 4500, "Go to the ring"]
+			]
+		},
+		{
+			"id": "undercard",
+			"after": "round_one",
+			"title": "Behind the curtain",
+			"inside": true,
+			"outfit": "club",
+			"music": "club",
+			"ambience": ["crowd", -16],
+			"blocks": ["local:backstage", "local:backstage", "local:backstage"],
+			"variant": 420,
+			"talks": {
+				"in": [
+					{"speaker": "announcer", "mood": "worried", "text": "A short break while we... mop. Do not go behind the curtain, please."},
+					{"speaker": "mabullet", "mood": "neutral", "text": "That's where the way out is."}
+				]
+			},
+			"terrain": [
+				["crate", 1000, 180, 130, true], ["catwalk", 1750, 560, 172], ["catwalk", 1600, 320, 334], ["crate", 2700, 180, 130, true],
+				["crate", 2900, 200, 250, true], ["catwalk", 3500, 480, 168]
+			],
+			"objects": [
+				["box", 780], ["lamp", 1300], ["chair", 2200], ["stack", 2450], ["lamp", 3150], ["chair", 3900], ["shelf", 4100]
+			],
+			"pickups": [["health", 640, 0.35], ["ammo", 2050, 0.35], ["health", 3650, 0.4]],
+			"stashes": [[1600, 334], [4250, 0, "hollow"]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Cut the lights to the cage"],
+				["reach", 1100],
+				["fight", ["acrobat*2 street_fighter", "street_fighter*3 bruiser"], {"events": [{"kind": "glass", "every": 3.2}]}],
+				["switches", [[1600, 334, "lever", "Pull the lever"], [3500, 168, "lever", "Pull the lever"]], {"label": "Stage lights: %d of %d", "sound": "power_down", "waves": ["acrobat street_fighter*2 +knifer", "elite_fighter*2"]}],
+				["fight", ["warden*2 street_fighter", "bruiser acrobat*2"], {"events": [{"kind": "blackout", "after": 3, "every": 9}]}],
+				["leave", 4480, "Go back to the cage"]
+			]
+		},
+		{
+			"id": "kennels",
+			"after": "round_two",
+			"title": "The holding pens",
+			"inside": true,
+			"outfit": "club",
+			"music": "club",
+			"blocks": ["interior:cells", "interior:cells", "interior:cells"],
+			"variant": 430,
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "angry", "text": "They keep them here between fights. Some of them for years."},
+					{"speaker": "officer", "mood": "worried", "text": "The gates run on one motor, mister. Break it and we all walk."}
+				]
+			},
+			"people": [["officer", 560, "worried"]],
+			"terrain": [
+				["crate", 1200, 180, 130, true], ["pipes", 2100, 260, 126, true], ["scaffold", 2900, 440, 168], ["crate", 3700, 180, 130, true]
+			],
+			"objects": [
+				["chair", 900], ["spark", 1600], ["bin", 1850], ["steam", 2500], ["bottle", 3200], ["shelf", 3950]
+			],
+			"hazards": [
+				{"kind": "current", "x": 2500, "half": 80, "rest": 1.8, "clear": 60, "event": true},
+				{"kind": "current", "x": 3350, "half": 80, "rest": 1.8, "offset": 1.2, "clear": 60, "event": true}
+			],
+			"pickups": [["health", 660, 0.35], ["ammo", 2350, 0.4], ["health", 3500, 0.4]],
+			"stashes": [[2900, 168]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Break the gates open"],
+				["reach", 900],
+				["wreck", [["generator", 1500], ["machine", 2300], ["machine", 3050], ["generator", 3900]], {"label": "Gate motors", "waves": ["street_fighter*3 +warden", "elite_fighter street_fighter*2", "bruiser knifer*2", "breaker street_fighter*2"]}],
+				["say", "\"Go! All of you, go!\""],
+				["fight", ["breaker street_fighter*2 +street_fighter", "duelist", "elite_fighter*2 knifer*2"], {"events": [{"kind": "spark", "every": 3.4}]}],
+				["leave", 4480, "Go back to the cage"]
+			]
+		},
+		{
+			"id": "champions_walk",
+			"after": "round_three",
+			"title": "The champion's walk",
+			"inside": true,
+			"outfit": "club",
+			"music": "club",
+			"ambience": ["crowd", -10],
+			"blocks": ["interior:ring", "interior:club_hall", "interior:ring"],
+			"variant": 440,
+			"talks": {
+				"in": [
+					{"speaker": "announcer", "mood": "happy", "text": "Every champion walks this hall alone. Tonight we have made it crowded."},
+					{"speaker": "mabullet", "mood": "determined", "text": "Six of you or sixty. I'm not late for you."}
+				]
+			},
+			"terrain": [
+				["stage", 1300, 420, 96, true], ["balcony", 2300, 460, 168], ["stage", 3300, 420, 96, true]
+			],
+			"objects": [
+				["chair", 900], ["bottle", 1000], ["keg", 1750], ["chair", 2650], ["bottle", 2850], ["keg", 3750]
+			],
+			"pickups": [["health", 640, 0.4], ["health", 2550, 0.4], ["ammo", 3900, 0.5], ["health", 4000, 0.5]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Walk the champion's hall"],
+				["reach", 1000],
+				["fight", ["street_fighter*4 +street_fighter", "elite_fighter*2 +knifer"], {"ambush": true}],
+				["reach", 2300],
+				["fight", ["acrobat*2 knifer*2", "breaker bruiser +street_fighter", "duelist street_fighter*2"], {"ambush": true}],
+				["objective", "Stay on your feet"],
+				["hold", 3300, 20, {"half": 420, "label": "The crowd wants more", "sound": "cheer_far", "waves": ["street_fighter*3 +warden", "elite_fighter knifer +street_fighter", "acrobat*2 street_fighter"]}],
+				["leave", 4500, "Go to the final fight"]
+			]
+		}
+	]
+}

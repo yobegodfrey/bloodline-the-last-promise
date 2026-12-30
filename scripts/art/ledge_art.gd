@@ -47,6 +47,21 @@ static func paint(ink: InkBatch, kind: StringName, width: float, height: float) 
 			StreetKit.paint(ink, Vector2(0, 0), "bus_stop", 3, SceneryStyle.new(), {"scale": height / 238.0})
 		&"awning":
 			_awning(ink, half, height)
+		&"planks":
+			for i: int in maxi(int(width / 60.0), 1):
+				InkArt.box(ink, Rect2(-half + i * 60.0 + 2.0, -height + (i % 2) * 3.0, 56, 17), Color(0.52, 0.37, 0.24).darkened((i % 3) * 0.1), 4.0)
+			ink.draw_line(Vector2(-half, -height + 24), Vector2(half, -height + 24), InkArt.INK, 7.0)
+			for x: float in [-half + 14.0, half - 14.0]:
+				ink.draw_line(Vector2(x, -height + 20), Vector2(x, -height - 260), Color(0.7, 0.58, 0.4), 5.0)
+		&"beam":
+			InkArt.box(ink, Rect2(-half, -height, width, 34), Color(0.7, 0.32, 0.2), 6.0)
+			for i: int in int(width / 44.0):
+				ink.draw_line(Vector2(-half + 12 + i * 44, -height + 8), Vector2(-half + 32 + i * 44, -height + 26), InkArt.INK, 5.0)
+		&"platform":
+			_solid(ink, body, Color(0.5, 0.48, 0.5))
+			ink.draw_rect(Rect2(-half + 3, -height + 3, width - 6, 15), Color(0.95, 0.78, 0.25))
+			for i: int in int(width / 90.0):
+				ink.draw_line(Vector2(-half + 40 + i * 90, -height + 24), Vector2(-half + 40 + i * 90, 6), Color(InkArt.INK, 0.35), 4.0)
 		&"stage":
 			_solid(ink, body, Color(0.36, 0.2, 0.26))
 			for i: int in int(width / 60.0):

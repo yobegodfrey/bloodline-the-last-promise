@@ -1,0 +1,197 @@
+{
+	"districts": [
+		{
+			"id": "dog_run",
+			"after": "courtyard",
+			"title": "The outer fence",
+			"outfit": "fortress",
+			"music": "fortress",
+			"blocks": ["outdoor:compound", "outdoor:compound", "outdoor:compound", "outdoor:compound"],
+			"variant": 1010,
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "determined", "text": "Lights, wire, and a tower with one man in it. He'll be first."}
+				]
+			},
+			"terrain": [
+				["crate", 1200, 180, 130, true], ["scaffold", 2200, 460, 168], ["crate", 3200, 180, 130, true], ["scaffold", 4200, 460, 168],
+				["scaffold", 4330, 260, 330], ["crate", 5300, 180, 130, true]
+			],
+			"objects": [
+				["drum", 850], ["stack", 1700], ["spark", 2700], ["engine", 3600], ["gas", 3900], ["box", 4900]
+			],
+			"lights": [{"x": 1700, "sweep": 420, "time": 6}, {"x": 3300, "sweep": 460, "time": 7, "offset": 2}],
+			"hazards": [
+				{"kind": "bullets", "x": 4800, "half": 220, "rest": 2.4, "warning": 1, "danger": 0.8, "event": true}
+			],
+			"pickups": [["ammo", 640, 0.4], ["health", 2500, 0.4], ["health", 4600, 0.4], ["ammo", 5700, 0.4]],
+			"stashes": [[4330, 330]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Follow the fence unseen"],
+				["sneak", [["rifleman", 1500], ["warden", 2400], ["shield_bearer", 3500]], 3900, ["warden*2 street_fighter", "rifleman shield_bearer street_fighter*2"]],
+				["objective", "Take the watchtower"],
+				["fight", ["rifleman*2 warden", "shield_bearer*2 street_fighter*2", "elite_fighter*2 warden"], {"events": [{"kind": "sniper", "every": 4.6}]}],
+				["switches", [[4330, 330, "terminal", "Switch the alarm off"]], {"label": "Tower", "sound": "power_down", "waves": ["heavy_gunner street_fighter*2"]}],
+				["fight", ["breaker rifleman*2", "warden*3"]],
+				["leave", 6100, "Crawl under the wire"]
+			]
+		},
+		{
+			"id": "motor_shed",
+			"after": "courtyard",
+			"title": "The motor shed",
+			"inside": true,
+			"outfit": "fortress",
+			"music": "fortress",
+			"blocks": ["interior:garage", "interior:garage", "interior:garage", "interior:garage"],
+			"variant": 1000,
+			"style": {"board": "MOTOR POOL C"},
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "neutral", "text": "Trucks with no plates. Pine needles in the tyres. They drive them somewhere further up."}
+				]
+			},
+			"terrain": [
+				["car", 1200, 400, 132, true], ["crate", 2200, 180, 130, true], ["scaffold", 3000, 460, 168], ["scaffold", 3130, 260, 330],
+				["container", 4300, 420, 145, true], ["crate", 5300, 180, 130, true]
+			],
+			"objects": [
+				["tyre", 800], ["engine", 1700], ["gas", 2550], ["drum", 3550], ["spark", 3800], ["tyre", 4850], ["stack", 5600]
+			],
+			"rams": [["forklift", 620, 1]],
+			"barrels": [1850, 4700],
+			"pickups": [["health", 680, 0.35], ["ammo", 2400, 0.4], ["health", 3700, 0.4], ["ammo", 5750, 0.4]],
+			"stashes": [[3130, 330]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Disable the trucks"],
+				["reach", 1000],
+				["fight", ["rifleman warden street_fighter*2", "breaker street_fighter*3"]],
+				["wreck", [["generator", 2700], ["parked_car", 3750], ["generator", 5050]], {"label": "Engines", "waves": ["warden*2 street_fighter", "shield_bearer rifleman +street_fighter", "heavy_gunner street_fighter*2"]}],
+				["fight", ["breaker warden*2", "rifleman*2 elite_fighter"], {"events": [{"kind": "van", "wave": "street_fighter*2 warden +elite_fighter", "left": 2}]}],
+				["leave", 6100, "Go down to the bunker"]
+			]
+		},
+		{
+			"id": "ward_seven",
+			"after": "sector",
+			"title": "Ward 7",
+			"inside": true,
+			"outfit": "fortress",
+			"music": "fortress",
+			"blocks": ["local:clinic", "local:clinic", "interior:bunker"],
+			"variant": 1020,
+			"style": {"decay": 0.5},
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "sad", "text": "Small beds. Numbers where the names should be."},
+					{"speaker": "mabullet", "mood": "angry", "text": "Every machine in here. All of it."}
+				]
+			},
+			"terrain": [
+				["counter", 1000, 220, 96, true], ["scaffold", 2200, 440, 168], ["counter", 3300, 260, 108, true]
+			],
+			"objects": [
+				["medicine", 780], ["chair", 1300], ["spark", 1700], ["medicine", 2500], ["trolley", 2800], ["servers", 3700], ["bottle", 4000]
+			],
+			"props": [
+				["drawings", 1500, {"y": 470, "count": 3}], ["toys", 2900, {"y": 690}]
+			],
+			"pickups": [["health", 620, 0.4], ["ammo", 2050, 0.4], ["health", 3500, 0.4]],
+			"stashes": [[2200, 168]],
+			"notes": [["level_10_note_4", 1500, 0]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Destroy the ward"],
+				["reach", 850],
+				["wreck", [["machine", 1500], ["servers", 1950], ["machine", 2700], ["servers", 3090], ["machine", 3800]], {"label": "Machines", "waves": ["warden*2 street_fighter", "shield_bearer rifleman street_fighter", "elite_fighter warden", "heavy_gunner"], "events": [{"kind": "spark", "every": 4}]}],
+				["fight", ["warden*2 elite_fighter", "breaker shield_bearer*2", "duelist street_fighter*2"], {"events": [{"kind": "blackout", "after": 4, "every": 10}]}],
+				["leave", 4480, "Go deeper"]
+			]
+		},
+		{
+			"id": "reactor",
+			"after": "sector",
+			"title": "The generator shaft",
+			"inside": true,
+			"outfit": "fortress",
+			"music": "fortress",
+			"ambience": ["hum", -10],
+			"blocks": ["outdoor:shaft", "interior:bunker", "outdoor:shaft", "interior:bunker"],
+			"variant": 1030,
+			"talks": {
+				"in": [
+					{"speaker": "dez", "mood": "determined", "text": "Three breakers, and the whole hill goes dark. Then you're all just people in a hole."},
+					{"speaker": "mabullet", "mood": "determined", "text": "I grew up in the dark."}
+				]
+			},
+			"terrain": [
+				["scaffold", 1300, 460, 168], ["scaffold", 1430, 260, 330], ["pipes", 2300, 260, 126, true], ["scaffold", 3300, 460, 168],
+				["crate", 4300, 180, 130, true], ["scaffold", 5000, 460, 168], ["scaffold", 5130, 260, 330]
+			],
+			"objects": [
+				["steam", 900], ["drum", 1800], ["spark", 2700], ["engine", 3700], ["gas", 4600], ["steam", 5500]
+			],
+			"hazards": [
+				{"kind": "laser", "x": 2000, "half": 45, "rest": 1.8, "warning": 0.8, "danger": 1},
+				{"kind": "current", "x": 3900, "half": 80, "rest": 1.8, "clear": 60},
+				{"kind": "laser", "x": 4600, "half": 45, "rest": 1.8, "warning": 0.8, "danger": 1, "offset": 1}
+			],
+			"pickups": [["health", 660, 0.4], ["ammo", 2500, 0.4], ["health", 3500, 0.4], ["ammo", 5600, 0.5]],
+			"stashes": [[1430, 330]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Throw the breakers"],
+				["reach", 1000],
+				["fight", ["warden*2 rifleman", "breaker street_fighter*2 +shield_bearer"]],
+				["switches", [[1300, 168, "lever", "Pull the lever"], [3300, 168, "lever", "Pull the lever"], [5130, 330, "lever", "Pull the lever"]], {"label": "Breakers: %d of %d", "sound": "power_down", "waves": ["elite_fighter warden", "heavy_gunner street_fighter", "breaker*2 warden"], "events": [{"kind": "spark", "every": 4}]}],
+				["dark", true],
+				["fight", ["assassin*2 warden", "elite_fighter*2 street_fighter"]],
+				["dark", false],
+				["leave", 6100, "Go down to the cells"]
+			]
+		},
+		{
+			"id": "armoury",
+			"after": "cells",
+			"title": "The armoury",
+			"inside": true,
+			"outfit": "fortress",
+			"music": "fortress",
+			"blocks": ["interior:bunker", "interior:vault", "interior:bunker", "interior:bunker"],
+			"variant": 1040,
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "determined", "text": "An armoury. They built me a present."}
+				],
+				"captain": [
+					{"speaker": "captain_handler", "mood": "neutral", "text": "She was seven. Zero-seven. Drew on everything."},
+					{"speaker": "mabullet", "mood": "angry", "text": "She has a name."},
+					{"speaker": "captain_handler", "mood": "happy", "text": "They all say that. At first."}
+				]
+			},
+			"terrain": [
+				["counter", 1100, 260, 108, true], ["crate", 3300, 180, 130, true], ["counter", 4300, 260, 108, true], ["crate", 5400, 180, 130, true]
+			],
+			"objects": [
+				["stack", 800], ["cargo", 1600], ["drum", 2700], ["stack", 3650], ["shelf", 4700], ["gas", 5000]
+			],
+			"guns": [2100],
+			"pickups": [["ammo", 640, 0.6], ["health", 2400, 0.4], ["health", 3900, 0.45], ["ammo", 4100, 0.5]],
+			"stashes": [[5800, 0, "hollow"]],
+			"challenge": {"x": 850, "rule": "clean", "amount": 4, "waves": ["warden*3", "elite_fighter*2 rifleman"], "reward": 45},
+			"steps": [
+				["talk", "in"],
+				["objective", "Hold the armoury"],
+				["reach", 1850],
+				["hold", 2100, 28, {"half": 720, "arena": [600, 3800], "label": "Armoury", "sound": "alarm_far", "waves": ["street_fighter*4 warden", "shield_bearer*2 warden*2", "breaker*2 street_fighter*2", "elite_fighter*2 warden"]}],
+				["reach", 3800],
+				["talk", "captain"],
+				["objective", "Beat Handler Brandt"],
+				["captain", "captain_handler", {"arena": [3000, 6200]}],
+				["leave", 6150, "Go up to the core"]
+			]
+		}
+	]
+}

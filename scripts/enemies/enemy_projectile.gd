@@ -95,7 +95,7 @@ func _touches(target: Hurtbox, from: float, to: float) -> bool:
 	if not is_level and not _was_heard and target.team == Hurtbox.Team.PLAYER and team == Hurtbox.Team.ENEMY \
 			and altitude > target.elevation - NEAR_MISS and altitude < target.elevation + target.body_height + NEAR_MISS:
 		_was_heard = true
-		AudioManager.play(&"bullet_by", -4.0)
+		AudioManager.play_at(&"bullet_by", global_position)
 	return is_level
 
 

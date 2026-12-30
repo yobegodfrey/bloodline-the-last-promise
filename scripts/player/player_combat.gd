@@ -65,6 +65,8 @@ var air_shots: int = 0
 var is_combo_shot: bool = false
 ## What he holds over his head, or null.
 var carried: Throwable
+## The gun he stands behind, or null.
+var mounted: MountedGun
 ## What he has done lately. Enemies read it.
 var memory: MoveMemory = MoveMemory.new()
 ## The most recent blow taken. Hurt states read it.

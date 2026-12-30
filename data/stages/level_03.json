@@ -1,0 +1,200 @@
+{
+	"districts": [
+		{
+			"id": "canteen",
+			"after": "yard",
+			"title": "The night canteen",
+			"inside": true,
+			"outfit": "warehouse",
+			"music": "warehouse",
+			"blocks": ["local:kitchen", "local:kitchen", "local:kitchen"],
+			"variant": 300,
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "neutral", "text": "Soup for forty. They feed a night shift that isn't on any rota."}
+				]
+			},
+			"terrain": [
+				["counter", 1000, 260, 108, true], ["counter", 2000, 300, 108, true], ["scaffold", 2900, 440, 168], ["counter", 3700, 260, 108, true]
+			],
+			"objects": [
+				["bottle", 780], ["chair", 1300], ["chair", 1500], ["keg", 1750], ["steam", 2350], ["shelf", 2600], ["chair", 3200], ["keg", 3450], ["lamp", 3950]
+			],
+			"hazards": [
+				{"kind": "fire", "x": 1650, "half": 85, "rest": 2.2, "clear": 90}, {"kind": "fire", "x": 3350, "half": 85, "rest": 2.2, "offset": 1.4, "clear": 90}
+			],
+			"pickups": [["health", 620, 0.35], ["ammo", 2200, 0.4], ["health", 4050, 0.35]],
+			"stashes": [[4250, 0, "hollow"]],
+			"challenge": {"x": 660, "rule": "throw", "amount": 3, "waves": ["street_fighter*4", "street_fighter*3 +knifer"], "reward": 30},
+			"steps": [
+				["talk", "in"],
+				["objective", "Go through the canteen"],
+				["reach", 1200],
+				["fight", ["street_fighter*4", "knifer*2 street_fighter*2", "breaker street_fighter*2 +street_fighter", "elite_fighter knifer*2"]],
+				["hint", "Stoves flare up in a rhythm. Knock somebody into one", 8],
+				["reach", 2700],
+				["fight", ["shield_bearer street_fighter*2 +gunman", "knifer*3 +street_fighter"], {"events": [{"kind": "crash", "wave": "bruiser street_fighter +street_fighter", "left": 1, "line": "The cook has a cleaver, and friends!"}]}],
+				["leave", 4480, "Take the service stairs"]
+			]
+		},
+		{
+			"id": "cold_store",
+			"after": "racks",
+			"title": "Cold store 9",
+			"inside": true,
+			"outfit": "warehouse",
+			"music": "warehouse",
+			"ambience": ["hum", -16],
+			"blocks": ["interior:warehouse", "interior:warehouse", "interior:warehouse", "interior:warehouse"],
+			"variant": 310,
+			"style": {"lights": ["#c8f0ff", "#a0e0ff"], "haze": "#5a90b04d"},
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "angry", "text": "A cold store with a child's blanket in it."},
+					{"speaker": "mabullet", "mood": "determined", "text": "Shut the compressors down. Every one."}
+				]
+			},
+			"terrain": [
+				["container", 1200, 420, 145, true], ["crate", 2100, 180, 130, true], ["crate", 2300, 200, 250, true], ["catwalk", 2620, 420, 250],
+				["container", 3700, 380, 260, true], ["crate", 3970, 150, 130, true], ["catwalk", 4250, 300, 250], ["pipes", 5100, 260, 126, true]
+			],
+			"objects": [
+				["trolley", 800], ["box", 1650], ["steam", 1800], ["drum", 3100], ["stack", 3350], ["engine", 4700], ["box", 5400]
+			],
+			"loads": [{"x": 3150, "lever": -420}],
+			"pickups": [["ammo", 660, 0.4], ["health", 2950, 0.4], ["health", 4900, 0.4], ["ammo", 5600, 0.4]],
+			"stashes": [[3700, 260]],
+			"props": [
+				["suitcases", 2750, {"y": 706}], ["toys", 4400, {"y": 690}]
+			],
+			"steps": [
+				["talk", "in"],
+				["objective", "Shut down the compressors"],
+				["reach", 900],
+				["fight", ["street_fighter*3 gunman", "knifer*2 shield_bearer +street_fighter"]],
+				["wreck", [["machine", 1750], ["machine", 3450], ["machine", 4600]], {"label": "Compressors", "waves": ["street_fighter*3 +knifer", "gunman bruiser +street_fighter", "breaker street_fighter*2"], "events": [{"kind": "glass", "every": 3.6}]}],
+				["reach", 5300],
+				["fight", ["breaker knifer*2", "elite_fighter street_fighter*2 +gunman"]],
+				["leave", 6100, "Open the frozen door"]
+			]
+		},
+		{
+			"id": "crane_deck",
+			"after": "racks",
+			"title": "Under the cranes",
+			"outfit": "warehouse",
+			"music": "warehouse",
+			"blocks": ["outdoor:dock", "outdoor:dock", "outdoor:dock", "outdoor:dock"],
+			"variant": 320,
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "neutral", "text": "The crane driver has seen me. He is not aiming at the ships."}
+				]
+			},
+			"terrain": [
+				["container", 1100, 420, 145, true], ["scaffold", 1160, 260, 310], ["container", 2300, 380, 260, true], ["crate", 2060, 150, 130, true],
+				["scaffold", 3200, 460, 168], ["container", 4100, 420, 145, true], ["container", 5200, 420, 145, true], ["scaffold", 5260, 260, 310]
+			],
+			"objects": [
+				["drum", 780], ["tyre", 1600], ["gas", 2700], ["drum", 3600], ["stack", 4600], ["engine", 4900]
+			],
+			"loads": [{"x": 2850, "lever": 420}, {"x": 4700, "lever": -420}],
+			"barrels": [1750],
+			"pickups": [["health", 680, 0.35], ["ammo", 3000, 0.4], ["health", 4400, 0.4]],
+			"stashes": [[5260, 310]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Get past the cranes"],
+				["reach", 1000],
+				["fight", ["street_fighter*3 rifleman", "breaker street_fighter*2 +street_fighter", "knifer*3"], {"events": [{"kind": "hook", "every": 4.6}]}],
+				["reach", 3100],
+				["fight", ["gunman*2 street_fighter*2", "shield_bearer*2 knifer"], {"events": [{"kind": "container", "after": 4, "every": 9}]}],
+				["objective", "Send the hooks back up"],
+				["switches", [[4100, 145, "lever", "Pull the lever"], [5260, 310, "lever", "Pull the lever"]], {"label": "Crane brakes: %d of %d", "sound": "power_down", "waves": ["street_fighter*3 +knifer", "elite_fighter street_fighter*2"], "events": [{"kind": "hook", "every": 5}]}],
+				["leave", 6100, "Slip into the cell block"]
+			]
+		},
+		{
+			"id": "foremans_office",
+			"after": "cells",
+			"title": "The foreman's floor",
+			"inside": true,
+			"outfit": "warehouse",
+			"music": "warehouse",
+			"blocks": ["interior:records", "interior:warehouse", "interior:warehouse"],
+			"variant": 330,
+			"talks": {
+				"in": [
+					{"speaker": "dez", "mood": "worried", "text": "Kessler runs the nights. He signs for whoever comes in, and never asks."},
+					{"speaker": "mabullet", "mood": "determined", "text": "I'll ask."}
+				],
+				"captain": [
+					{"speaker": "captain_foreman", "mood": "angry", "text": "You're not on my list."},
+					{"speaker": "mabullet", "mood": "angry", "text": "A girl was. Yellow coat."},
+					{"speaker": "captain_foreman", "mood": "happy", "text": "Bay seven. Out again by midnight. I am very punctual."}
+				]
+			},
+			"terrain": [
+				["counter", 950, 260, 108, true], ["crate", 1950, 180, 130, true], ["catwalk", 2500, 620, 172], ["catwalk", 2680, 420, 334],
+				["crate", 3600, 180, 130, true]
+			],
+			"objects": [
+				["chair", 700], ["shelf", 1250], ["vending", 1650], ["spark", 2200], ["trolley", 3100], ["box", 3900]
+			],
+			"loads": [{"x": 3300, "lever": -460}],
+			"pickups": [["ammo", 600, 0.4], ["health", 2300, 0.45], ["ammo", 4100, 0.4]],
+			"stashes": [[2680, 334]],
+			"notes": [["level_03_note_4", 1150, 0]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Find the foreman"],
+				["reach", 1150],
+				["fight", ["street_fighter*3 +knifer", "gunman street_fighter*2 +shield_bearer", "breaker knifer*2", "elite_fighter street_fighter*2"], {"events": [{"kind": "glass", "every": 4}]}],
+				["reach", 2350],
+				["talk", "captain"],
+				["objective", "Beat Foreman Kessler"],
+				["captain", "captain_foreman", {"arena": [1500, 4750]}],
+				["leave", 4500, "Take his keys to the line"]
+			]
+		},
+		{
+			"id": "drain",
+			"after": "line",
+			"title": "The storm drain",
+			"inside": true,
+			"outfit": "warehouse",
+			"music": "chase",
+			"ambience": ["water", -8],
+			"blocks": ["local:tunnel", "local:tunnel", "local:tunnel", "local:tunnel", "local:tunnel"],
+			"variant": 340,
+			"style": {"posters": ["NOTICE"], "graffiti": ["OUT", "BAY 7"]},
+			"talks": {
+				"in": [
+					{"speaker": "dez", "mood": "worried", "text": "They've opened the sluice. Mabullet, that whole tunnel fills!"},
+					{"speaker": "mabullet", "mood": "determined", "text": "Then we don't stand in it."}
+				]
+			},
+			"terrain": [
+				["platform", 1300, 420, 130, true], ["pipes", 2400, 240, 84, true], ["platform", 3100, 420, 130, true], ["pipes", 4300, 240, 84, true],
+				["platform", 5100, 420, 130, true], ["scaffold", 6400, 460, 168]
+			],
+			"objects": [
+				["drum", 2000], ["box", 2800], ["stack", 3700], ["bin", 4700], ["stack", 5700]
+			],
+			"hazards": [
+				{"kind": "current", "x": 3560, "half": 70, "clear": 60}, {"kind": "steam", "x": 5950, "half": 70, "event": true}
+			],
+			"pickups": [["health", 3400, 0.4], ["health", 6500, 0.45], ["ammo", 6620, 0.5]],
+			"stashes": [[3100, 130]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Outrun the water"],
+				["hint", "Do not stop. {jump} over whatever lies in the way", 7],
+				["escape", 6300, {"kind": "water", "speed": 470, "events": [{"kind": "rubble", "every": 2.4, "after": 2}]}],
+				["objective", "Fight your way up"],
+				["fight", ["street_fighter*4 +knifer", "breaker gunman*2", "elite_fighter knifer*2 +street_fighter", "breaker*2 street_fighter", "shield_bearer gunman street_fighter*2"], {"arena": [5400, 8000]}],
+				["leave", 7600, "Climb out of the drain"]
+			]
+		}
+	]
+}

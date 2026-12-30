@@ -45,7 +45,7 @@ func _play_home(is_loading: bool) -> void:
 	enable(_photo)
 	await use(_drawer)
 	$Actors/Drawer.open = true
-	AudioManager.play(&"unlock", -6.0)
+	AudioManager.play(&"unlock")
 	await talk("drawer")
 	hud.set_objective("Take the candles to Nia")
 	hud.clear_hint()
@@ -116,7 +116,7 @@ func _play_chase(is_loading: bool) -> void:
 	AudioManager.play_music(&"chase")
 	await talk("chase")
 	hud.set_objective("Run! Keep the van in sight")
-	hud.show_hint(_run_hint(), 7.0)
+	hud.show_hint("Do not stop. {jump} over the drums", 7.0)
 	goal = Vector2(MARKET_START, 830.0)
 	_chase.start(MARKET_START)
 	AudioManager.play(&"tyres")
@@ -234,17 +234,6 @@ func _move_hint() -> String:
 		InputManager.DeviceKind.GAMEPAD:
 			return "Move with the left stick. {interact} uses things"
 	return "Move with {move_left} {move_right}. {interact} uses things"
-
-
-func _run_hint() -> String:
-	match InputManager.device_kind:
-		InputManager.DeviceKind.TOUCH:
-			if SettingsManager.get_value(&"touch_arrows"):
-				return "Hold an arrow to run. Jump over the drums"
-			return "Push the stick to its edge to run. Jump over the drums"
-		InputManager.DeviceKind.GAMEPAD:
-			return "Click {sprint} to run. {jump} over the drums"
-	return "Hold {sprint} to run. {jump} over the drums"
 
 
 func _shoot_hint() -> String:

@@ -1,0 +1,192 @@
+{
+	"districts": [
+		{
+			"id": "evidence",
+			"after": "annex",
+			"title": "The evidence room",
+			"inside": true,
+			"outfit": "police",
+			"music": "hideout",
+			"blocks": ["interior:records", "interior:records", "interior:corridor"],
+			"variant": 600,
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "neutral", "text": "Everything they took from people, with a number on it."},
+					{"speaker": "mabullet", "mood": "sad", "text": "Amara's scarf is in here somewhere. Not tonight."}
+				]
+			},
+			"terrain": [
+				["counter", 1000, 260, 108, true], ["crate", 1950, 180, 130, true], ["scaffold", 2700, 440, 168], ["counter", 3600, 260, 108, true]
+			],
+			"objects": [
+				["shelf", 760], ["shelf", 1350], ["bottle", 1650], ["servers", 2250], ["trolley", 3150], ["shelf", 3900]
+			],
+			"lights": [{"x": 1500, "sweep": 380, "time": 6}, {"x": 3000, "sweep": 420, "time": 7, "offset": 2}],
+			"pickups": [["ammo", 640, 0.4], ["health", 2450, 0.4], ["ammo", 4000, 0.4]],
+			"stashes": [[2700, 168], [4200, 0, "hollow"]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Cross the evidence room unseen"],
+				["sneak", [["street_fighter", 1300], ["warden", 2200], ["rifleman", 3200]], 3700, ["street_fighter*3 warden", "rifleman street_fighter*2", "warden*2 +shield_bearer"]],
+				["fight", ["warden*2 street_fighter", "shield_bearer rifleman +street_fighter", "elite_fighter street_fighter*2"]],
+				["leave", 4480, "Go down to the archive"]
+			]
+		},
+		{
+			"id": "firing_range",
+			"after": "halls",
+			"title": "The firing range",
+			"inside": true,
+			"outfit": "police",
+			"music": "hideout",
+			"blocks": ["interior:bunker", "interior:bunker", "interior:bunker", "interior:bunker"],
+			"variant": 610,
+			"talks": {
+				"in": [
+					{"speaker": "radio", "mood": "angry", "text": "He's in the range. Live rounds, all lanes."},
+					{"speaker": "mabullet", "mood": "determined", "text": "Then I'll bring a target with me."}
+				]
+			},
+			"terrain": [
+				["counter", 1050, 260, 108, true], ["crate", 1900, 180, 130, true], ["counter", 3000, 260, 108, true], ["crate", 3900, 180, 130, true],
+				["counter", 5000, 260, 108, true]
+			],
+			"objects": [
+				["box", 780], ["stack", 1500], ["drum", 2300], ["trolley", 2650], ["gas", 3500], ["stack", 4500], ["box", 5400]
+			],
+			"guns": [3400],
+			"hazards": [
+				{"kind": "bullets", "x": 1500, "half": 210, "rest": 2.4, "warning": 1, "danger": 0.8, "event": true, "damage": 8},
+				{"kind": "bullets", "x": 2500, "half": 210, "rest": 2.4, "warning": 1, "danger": 0.8, "offset": 1.6, "event": true, "damage": 8}
+			],
+			"pickups": [["ammo", 640, 0.5], ["health", 2050, 0.4], ["health", 4200, 0.4], ["ammo", 5600, 0.5]],
+			"stashes": [[5800, 0, "hollow"]],
+			"challenge": {"x": 800, "rule": "clean", "amount": 4, "waves": ["warden street_fighter*2", "rifleman street_fighter*3"], "reward": 35},
+			"steps": [
+				["talk", "in"],
+				["objective", "Cross the lanes"],
+				["hint", "A lane lights up before they fire down it", 8],
+				["reach", 1200],
+				["fight", ["street_fighter*3 rifleman", "shield_bearer*2 warden", "rifleman*2 street_fighter*2", "elite_fighter warden*2"]],
+				["reach", 3100],
+				["hold", 3400, 24, {"half": 650, "label": "Hold the range", "sound": "alarm_far", "waves": ["street_fighter*4 +warden", "shield_bearer*2 street_fighter*2", "elite_fighter warden*2", "rifleman street_fighter*3"]}],
+				["leave", 6100, "Go through the armoury"]
+			]
+		},
+		{
+			"id": "sergeants_desk",
+			"after": "halls",
+			"title": "The front desk",
+			"inside": true,
+			"outfit": "police",
+			"music": "hideout",
+			"blocks": ["interior:corridor", "interior:corridor", "interior:corridor"],
+			"variant": 620,
+			"style": {"lit": 0.2},
+			"talks": {
+				"in": [
+					{"speaker": "mabullet", "mood": "neutral", "text": "Pike. Twenty years ago he held a door open for me."}
+				],
+				"captain": [
+					{"speaker": "captain_pike", "mood": "sad", "text": "You should have stayed gone, son."},
+					{"speaker": "mabullet", "mood": "sad", "text": "You should have asked where the girl went."},
+					{"speaker": "captain_pike", "mood": "angry", "text": "I don't get paid to ask."}
+				]
+			},
+			"terrain": [
+				["counter", 1100, 260, 108, true], ["counter", 2200, 300, 108, true], ["crate", 3300, 180, 130, true]
+			],
+			"objects": [
+				["chair", 760], ["vending", 1500], ["bottle", 1800], ["chair", 2500], ["spark", 2850], ["vending", 3700], ["bin", 4000]
+			],
+			"pickups": [["health", 640, 0.4], ["ammo", 2650, 0.4], ["health", 3500, 0.4]],
+			"stashes": [[1650, 0, "hollow"]],
+			"notes": [["level_06_note_4", 900, 0]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Get past the desk"],
+				["reach", 1200],
+				["fight", ["warden*2 street_fighter", "rifleman street_fighter*3", "shield_bearer warden +elite_fighter", "elite_fighter*2 street_fighter", "rifleman*2 warden*2"], {"events": [{"kind": "blackout", "after": 5, "every": 11}]}],
+				["reach", 2400],
+				["talk", "captain"],
+				["objective", "Beat Sergeant Pike"],
+				["captain", "captain_pike", {"arena": [1500, 4750]}],
+				["leave", 4500, "Take his keys"]
+			]
+		},
+		{
+			"id": "server_room",
+			"after": "records",
+			"title": "The server room",
+			"inside": true,
+			"outfit": "police",
+			"music": "hideout",
+			"ambience": ["hum", -14],
+			"blocks": ["interior:bunker", "interior:records", "interior:bunker"],
+			"variant": 630,
+			"talks": {
+				"in": [
+					{"speaker": "dez", "mood": "determined", "text": "Plug me in and give me half a minute. I'll send that file to every paper in town."},
+					{"speaker": "mabullet", "mood": "determined", "text": "Half a minute. Fine. I'll keep them busy."}
+				],
+				"out": [
+					{"speaker": "dez", "mood": "happy", "text": "Sent. Now nobody can lose it again."}
+				]
+			},
+			"terrain": [
+				["counter", 1100, 260, 108, true], ["crate", 3300, 180, 130, true]
+			],
+			"objects": [
+				["servers", 800], ["spark", 1500], ["servers", 1750], ["servers", 2900], ["steam", 3050], ["trolley", 3700], ["shelf", 4000]
+			],
+			"pickups": [["health", 640, 0.35], ["ammo", 2000, 0.4], ["health", 3500, 0.4]],
+			"stashes": [[4200, 0, "hollow"]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Keep them off the terminal"],
+				["reach", 1150],
+				["fight", ["street_fighter*2 warden +rifleman", "shield_bearer street_fighter*2"]],
+				["use", 2300, "Start the upload", "terminal"],
+				["hold", 2300, 28, {"half": 420, "label": "Upload", "sound": "power_up", "waves": ["street_fighter*3 +warden", "rifleman warden*2", "elite_fighter street_fighter*2", "shield_bearer*2 +knifer"], "events": [{"kind": "spark", "every": 4}]}],
+				["talk", "out"],
+				["leave", 4500, "Go out by the halls"]
+			]
+		},
+		{
+			"id": "press_gate",
+			"after": "motor_pool",
+			"title": "The press gate",
+			"outfit": "police",
+			"music": "hideout",
+			"blocks": ["outdoor:compound", "street:street", "street:street", "street:street"],
+			"variant": 640,
+			"talks": {
+				"in": [
+					{"speaker": "radio", "mood": "neutral", "text": "Cameras are outside, Commander. They all have the same file."},
+					{"speaker": "mabullet", "mood": "determined", "text": "Then let's give them a picture."}
+				]
+			},
+			"terrain": [
+				["car", 1200, 400, 132, true], ["crate", 2300, 180, 130, true], ["car", 3400, 400, 132, true], ["scaffold", 4400, 460, 168],
+				["crate", 5300, 180, 130, true]
+			],
+			"objects": [
+				["booth", 800], ["bin", 1700], ["hydrant", 2050], ["window", 2700], ["sign", 3000], ["trolley", 3900], ["window", 4800]
+			],
+			"barrels": [3800],
+			"rams": [["van", 620, 1]],
+			"pickups": [["health", 700, 0.35], ["ammo", 2500, 0.4], ["health", 4100, 0.4], ["ammo", 5600, 0.5]],
+			"stashes": [[4400, 168]],
+			"steps": [
+				["talk", "in"],
+				["objective", "Break through the cordon"],
+				["reach", 1100],
+				["fight", ["shield_bearer*2 street_fighter*2", "rifleman*2 warden"]],
+				["wreck", [["parked_car", 2800]], {"label": "Patrol cars", "waves": ["street_fighter*3 +warden", "shield_bearer rifleman"]}],
+				["reach", 3700],
+				["fight", ["warden*2 street_fighter*2", "elite_fighter*2 rifleman", "shield_bearer*2 breaker"], {"events": [{"kind": "sniper", "every": 5}, {"kind": "van", "wave": "warden street_fighter*2 +shield_bearer", "left": 2, "line": "All units! All of them!"}]}],
+				["leave", 6100, "Go in by the lobby"]
+			]
+		}
+	]
+}

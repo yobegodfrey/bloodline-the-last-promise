@@ -3,6 +3,8 @@ extends Node2D
 ## Draws Mabullet. States call play(); poses blend, so every move flows into the next.
 
 signal landed
+## A foot touches the ground while he runs.
+signal stepped
 
 const FURY_GLOW: Color = Color(0.45, 0.85, 1.0)
 ## How quickly the body reaches a new pose. Attacks snap; everything else eases.
@@ -11,14 +13,17 @@ const SNAP: float = 34.0
 const TRAIL_LENGTHS: Dictionary = {&"katana": 130.0, &"axe": 105.0, &"knives": 62.0}
 const GUN_ANIMATIONS: Array[StringName] = [&"aim", &"shoot", &"reload"]
 ## Both hands are busy with something else.
-const CARRYING: Array[StringName] = [&"lift", &"carry", &"throw"]
+const CARRYING: Array[StringName] = [&"lift", &"carry", &"throw", &"mount"]
 ## Pictures of the blade's way kept for the trail.
 const TRAIL_STEPS: int = 12
 const LANDINGS: Array[StringName] = [&"land", &"dodge"]
+## Ground covered by one step, so that his feet keep pace with the street: running, and with his hands full.
+const RUN_STEP: float = 158.0
+const BUSY_STEP: float = 92.0
 const IDLE_PAUSE: Vector2 = Vector2(3.0, 7.0)
-const GROUND_MOVES: Array[StringName] = [&"idle", &"walk", &"run"]
+const GROUND_MOVES: Array[StringName] = [&"idle", &"run"]
 ## What he does with a free moment for changing weapons where it can be seen.
-const CALM: Array[StringName] = [&"idle", &"walk", &"run", &"aim"]
+const CALM: Array[StringName] = [&"idle", &"run", &"aim"]
 const SWAP_TIME: float = 0.24
 ## Share of the change at which one weapon is away and the other comes out.
 const SWAP_POINT: float = 0.4
@@ -69,6 +74,8 @@ var _support: float = 0.0
 var _detail: Dictionary = {}
 ## An empty magazine on its way to the ground.
 var _litter: Dictionary = {}
+## The kick of a mounted gun in his arms.
+var _jolt: float = 0.0
 
 
 ## Starts an animation. Asking for the one already playing does nothing unless `restart` is set.
@@ -93,8 +100,9 @@ func play(anim: StringName, duration: float = 1.0, restart: bool = false) -> voi
 func _process(delta: float) -> void:
 	_time += delta
 	_shot_age += delta
+	_jolt = maxf(_jolt - delta * 10.0, 0.0)
 	_blinker.update(delta)
-	_phase += delta * (17.0 if animation == &"run" else 10.5)
+	_step_on(delta)
 	_flash = maxf(_flash - delta * 6.0, 0.0)
 	_update_weapon(delta)
 	_detail = {}
@@ -119,6 +127,21 @@ func _process(delta: float) -> void:
 	_update_support(delta)
 	_update_litter(delta)
 	queue_redraw()
+
+
+func shake_arms() -> void:
+	_jolt = 1.0
+
+
+## His steps follow the ground he covers, not the clock.
+func _step_on(delta: float) -> void:
+	var owner_: Player = get_parent() as Player
+	var speed: float = absf(owner_.velocity.x) if owner_ != null else 0.0
+	var before: float = _phase
+	_phase += speed * delta / (RUN_STEP if animation == &"run" else BUSY_STEP) * PI
+	# Each foot is set down half a turn after the other, at the front of its swing.
+	if speed > 0.0 and floorf(before / PI - 0.5) != floorf(_phase / PI - 0.5):
+		stepped.emit()
 
 
 ## The weapon that belongs in his hand now, or empty.
@@ -171,7 +194,7 @@ func _wants_both_hands() -> bool:
 	var is_swing: bool = SwingArt.has_move(animation)
 	match _get_shown():
 		&"katana":
-			return is_swing and not animation in SwingArt.TURNING or animation in [&"idle", &"walk"]
+			return is_swing and not animation in SwingArt.TURNING or animation == &"idle"
 		&"axe":
 			return is_swing and not animation in SwingArt.FREE_ARMS
 		&"rifle", &"shotgun":
@@ -282,7 +305,7 @@ func _get_pose(progress: float) -> PackedFloat32Array:
 ## Each blade is carried in its own way: the axe on the shoulder, knives low and wide. Where both hands
 ## are on the weapon, _update_support() puts the second one there.
 func _apply_grip(pose: PackedFloat32Array) -> void:
-	var is_resting: bool = animation in [&"idle", &"walk"]
+	var is_resting: bool = animation == &"idle"
 	match melee.id:
 		&"axe":
 			if is_resting:
@@ -322,14 +345,14 @@ func _get_body_pose(progress: float) -> PackedFloat32Array:
 			return Pose.blend(Pose.make({"drop": 46.0, "lean": 0.8, "leg_f": 1.1, "knee_f": 1.7, "leg_b": -0.1, "knee_b": 1.2, "arm_f": 0.6, "elbow_f": 0.2, "arm_b": 0.7, "elbow_b": 0.2}), _get_carry_pose(), smoothstep(0.35, 1.0, progress))
 		&"carry":
 			return _get_carry_pose()
+		&"mount":
+			return Pose.make({"lean": 0.34 - _jolt * 0.12, "drop": 26.0, "leg_f": 0.62, "knee_f": 0.8, "leg_b": -0.62, "knee_b": 0.3, "arm_f": 1.12 - _jolt * 0.1, "elbow_f": 0.5 + _jolt * 0.2, "arm_b": 1.2, "elbow_b": 0.42, "head": -0.1})
 		&"throw":
 			if progress < 0.33:
 				return Pose.make({"lean": -0.4, "drop": 4.0, "head": 0.2, "leg_f": 0.6, "knee_f": 0.8, "leg_b": -0.4, "arm_f": 3.5, "elbow_f": 0.4, "arm_b": 3.3, "elbow_b": 0.4})
 			return Pose.make({"lean": 0.62, "drop": 22.0, "leg_f": 1.0, "knee_f": 1.0, "leg_b": -0.85, "arm_f": 1.35, "elbow_f": 0.0, "arm_b": 1.2, "elbow_b": 0.0})
-		&"walk":
-			return Pose.stride(_phase, 0.5, 0.05)
 		&"run":
-			return Pose.stride(_phase, 0.95, 0.3)
+			return Pose.sprint(_phase)
 		&"jump":
 			return Pose.make({"leg_f": 1.1, "knee_f": 1.5, "leg_b": -0.2, "knee_b": 1.0, "arm_f": 1.9, "elbow_f": 0.5, "arm_b": -0.7, "lean": 0.12, "weapon": -0.6})
 		&"fall":
@@ -362,7 +385,7 @@ func _get_body_pose(progress: float) -> PackedFloat32Array:
 	return Pose.make({"drop": 6.0 + breath * 1.6 + tired * 12.0, "arm_f": 0.55 + breath * 0.05, "elbow_b": 1.3 + breath * 0.06, "lean": 0.06 + breath * 0.012 + tired * 0.2, "head": -look + breath * 0.02 + tired * 0.12})
 
 
-## Arms up under the weight, legs walking below.
+## Arms up under the weight, short steps below.
 func _get_carry_pose() -> PackedFloat32Array:
 	var speed: float = absf(get_parent().velocity.x)
 	var pose: PackedFloat32Array = Pose.stride(_phase, 0.45, 0.0) if speed > 40.0 else Pose.make({"drop": 14.0, "leg_f": 0.45, "knee_f": 0.4, "leg_b": -0.4, "knee_b": 0.2})
@@ -405,7 +428,7 @@ func _get_gun_pose(progress: float) -> PackedFloat32Array:
 	return pose
 
 
-## With a gun in his hands he still walks, and in the air he draws his legs up.
+## With a gun in his hands he still moves, and in the air he draws his legs up.
 func _set_legs(pose: PackedFloat32Array) -> void:
 	var owner_: Player = get_parent() as Player
 	if owner_ == null:
@@ -417,7 +440,7 @@ func _set_legs(pose: PackedFloat32Array) -> void:
 		pose[Pose.KNEE_B] = 1.4
 	elif absf(owner_.velocity.x) > 40.0:
 		var way: float = signf(owner_.velocity.x * owner_.facing)
-		var step: PackedFloat32Array = Pose.stride(_phase * 0.8 * way, 0.45, 0.0)
+		var step: PackedFloat32Array = Pose.stride(_phase * way, 0.45, 0.0)
 		for joint: int in [Pose.LEG_F, Pose.KNEE_F, Pose.LEG_B, Pose.KNEE_B]:
 			pose[joint] = step[joint]
 

@@ -12,7 +12,7 @@ func enter() -> void:
 
 func physics_update(delta: float) -> StringName:
 	_elapsed += delta
-	player.move_on_plane(player.input.get_move(), player.movement.walk_speed, delta)
+	player.move_on_plane(player.input.get_run(), player.movement.run_speed, delta)
 	var next: StringName = check_ground_moves()
 	if next != &"":
 		return next

@@ -35,7 +35,7 @@ func _test_controls_menu_by_pad() -> void:
 			break
 		reached.append(_focus())
 		await tap_button(JOY_BUTTON_DPAD_DOWN)
-	# 11 sliders, 11 toggles, the way to move, the layout editor, the device switch, 12 pad bindings and defaults.
+	# 12 sliders, 11 toggles, the way to move, the layout editor, the device switch, 11 pad bindings and defaults.
 	check(reached.size() == 38, "every control is reachable by pad, reached %d" % reached.size())
 
 	controls._back.grab_focus()
@@ -111,10 +111,10 @@ func _test_stage_pause_and_touch() -> void:
 	send_touch(0, thumb, true)
 	send_drag(0, thumb + Vector2(70, 0))
 	await frames(20)
-	check(player.velocity.x > 0.0 and player.visual.animation == &"walk", "the joystick walks")
+	check(player.velocity.x > 0.0 and player.visual.animation == &"run", "the joystick runs, half pushed as well")
 	send_drag(0, thumb + Vector2(200, 0))
 	await frames(20)
-	check(player.visual.animation == &"run", "the joystick's edge runs")
+	check(player.visual.animation == &"run", "and at its edge")
 	send_touch(1, jump.position, true)
 	await frames(3)
 	check(player.state_machine.current.name == &"Jump", "a second finger jumps while steering")
