@@ -525,7 +525,10 @@ New suite `suite_figures`, about 200 checks:
 | Doctor Stitch in 14 states facing both ways: the eyes keep one distance from the middle of the head | Pass |
 | 50 seconds of fighting him while the light goes on and off, at 60 and at 30 pictures a second | Pass |
 
-Both were also looked at in pictures from the running game, before and after. The sections of Levels 4, 7, 9, 10 and 12 with acrobats, Doctor Stitch or darkness were played by the bot. Not tested: a phone.
+Both were also looked at in pictures from the running game, before and after. The sections of Levels 4, 7, 9, 10 and 12 with acrobats, Doctor Stitch or darkness were played by the bot.
+
+**On a physical phone, 31 December 2026:** the owner tested the latest build and reported success. This is the first test on a real phone. Not noted: the version shown on the phone, its model and Android version, frame rate, heat, battery and the time for a stage. The
+newest phone build in `builds/` at that time was 0.16.0; 0.16.1 had not been exported there.
 
 ## Bug tracker
 

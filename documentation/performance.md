@@ -1,6 +1,6 @@
 # Performance
 
-**Target:** 60 frames per second on an agreed reference phone. **No phone has been agreed or tested yet, so the target is not confirmed.**
+**Target:** 60 frames per second on an agreed reference phone. **The game runs on the owner's phone (31 December 2026), but no frame rate was noted and no reference phone is agreed, so the target is not confirmed.**
 
 ## Profiles (Settings, "Graphics")
 
@@ -44,7 +44,7 @@ Levels load on another thread behind the ink wipe.
 The same build and scene gave 30 or 58 fps on different launches, and exactly 30 even when paused with nothing on screen. After hours of
 use the emulator fell from 55 to 24 fps in one scene, for this build and step 10's alike. Compare processor time instead, and judge frame rate on phones only.
 
-## Phone test, still to do
+## Phone measurements, still to do
 
 1. Agree a reference phone and note model, Android version and memory.
 2. Turn on "Show frame rate" and play Levels 2, 9 and 12 in both profiles.

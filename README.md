@@ -5,7 +5,7 @@ former gangster, fights through the criminal underworld to bring his daughter ho
 
 **Status:** step 13, 0.16.1, stages twice as long with 60 new districts, twelve captains, all new sound effects and music, and no more walking. Read the [test report](documentation/test_report.md) and [known issues](documentation/known_issues.md). No placeholder art or sound is left. All twelve levels are playable from the first scene to the epilogue, each with its
 own place, rules, boss, story and music. Only a bot has played Levels 4 to 12. It has run on
-an Android emulator, but not yet on a phone, and the new characters and audio await the owner's approval.
+an Android emulator and, tested by the owner, on a physical phone. The new characters and audio await the owner's approval.
 
 ## Requirements
 

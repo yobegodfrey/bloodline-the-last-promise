@@ -3,10 +3,10 @@
 No critical or high-severity bug is known. These are limits and open questions.
 
 ## Must be settled before publishing
-- Never run on a physical phone. Speed, heat, battery and real touch are unknown.
+- The owner tested the latest build on a physical phone on 31 December 2026, successfully. Phone model, frame rate, heat and battery were not noted, so speed is still unmeasured.
 - Never used with a physical controller. Vibration is unconfirmed.
 - The new characters, hands, firearms, menus, places, captains, music and sound have not been approved. All audio was made again for 0.16.0. It was measured in many ways, but its maker cannot hear it.
-- Touch was tested on the emulator with several fingers, not with real thumbs. Android's back swipe can still take a touch that starts at the very edge; the controls then let go.
+- Touch was tested in detail only on the emulator, with several fingers. The owner's phone test named no problems. Android's back swipe can still take a touch that starts at the very edge; the controls then let go.
 - No AAB with the owner's key exists yet, and none has been uploaded to a store.
 
 - Dismemberment may raise the age rating (IARC, PEGI, ESRB). Answer the questionnaire with it in mind. Players can turn it off with "Severed limbs" or "Blood" in Settings.
