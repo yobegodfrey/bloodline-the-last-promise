@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="4_kr2i4"]
 [ext_resource type="Resource" path="res://resources/enemies/gunman.tres" id="5_0mirg"]
 [ext_resource type="Resource" path="res://resources/enemies/assassin.tres" id="6_oh00r"]
+[ext_resource type="Resource" path="res://resources/enemies/knifer.tres" id="6_ynu4g"]
 [ext_resource type="Resource" path="res://resources/enemies/bruiser.tres" id="7_skjp3"]
 
 [sub_resource type="Resource" id="Resource_s2y62"]
@@ -38,7 +39,7 @@ enemy = ExtResource("5_0mirg")
 
 [sub_resource type="Resource" id="Resource_ddxd8"]
 script = ExtResource("3_ddxd8")
-enemy = ExtResource("4_kr2i4")
+enemy = ExtResource("6_ynu4g")
 lowest_level = 1
 
 [sub_resource type="Resource" id="Resource_c8gjh"]
@@ -55,7 +56,7 @@ enemy = ExtResource("4_kr2i4")
 
 [sub_resource type="Resource" id="Resource_kr2i4"]
 script = ExtResource("3_ddxd8")
-enemy = ExtResource("4_kr2i4")
+enemy = ExtResource("6_ynu4g")
 lowest_level = 1
 
 [sub_resource type="Resource" id="Resource_0mirg"]

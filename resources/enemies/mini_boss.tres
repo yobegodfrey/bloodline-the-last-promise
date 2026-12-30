@@ -4,6 +4,22 @@
 [ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="2_k4e7c"]
 [ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="3_3pexi"]
 
+[sub_resource type="Resource" id="Resource_bef52"]
+script = ExtResource("2_k4e7c")
+startup = 0.6
+active = 0.1
+recovery = 0.85
+knockback = 200.0
+depth_reach = 38.0
+lunge = 300.0
+
+[sub_resource type="Resource" id="Resource_k4e7c"]
+script = ExtResource("1_bef52")
+attack = SubResource("Resource_bef52")
+damage = 9.0
+distance = Vector2(0, 150)
+style = &"headbutt"
+
 [sub_resource type="Resource" id="Resource_ly6hm"]
 script = ExtResource("2_k4e7c")
 startup = 0.6
@@ -24,6 +40,26 @@ knocks_down = true
 depth_reach = 38.0
 lunge = 320.0
 
+[sub_resource type="Resource" id="Resource_3pexi"]
+script = ExtResource("2_k4e7c")
+kind = 1
+startup = 0.7
+active = 0.1
+recovery = 1.1
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+both_sides = true
+lunge = 180.0
+
+[sub_resource type="Resource" id="Resource_rxnkh"]
+script = ExtResource("1_bef52")
+attack = SubResource("Resource_3pexi")
+damage = 11.0
+reach = 195.0
+distance = Vector2(0, 150)
+style = &"spin"
+
 [sub_resource type="Resource" id="Resource_1kksw"]
 script = ExtResource("1_bef52")
 attack = SubResource("Resource_mmefd")
@@ -31,6 +67,10 @@ damage = 14.0
 reach = 180.0
 distance = Vector2(0, 160)
 can_parry = false
+style = &"overhead"
+follow_up = SubResource("Resource_rxnkh")
+follow_up_level = 2
+follow_on = 2
 
 [sub_resource type="Resource" id="Resource_kj7ou"]
 script = ExtResource("1_bef52")
@@ -39,8 +79,11 @@ damage = 10.0
 reach = 190.0
 distance = Vector2(0, 155)
 weight = 2.0
+style = &"side_swing"
 follow_up = SubResource("Resource_1kksw")
 follow_up_level = 1
+alternate = SubResource("Resource_k4e7c")
+alternate_level = 1
 
 [sub_resource type="Resource" id="Resource_p7nh2"]
 script = ExtResource("2_k4e7c")
@@ -81,6 +124,47 @@ distance = Vector2(350, 740)
 shots = 3
 shot_interval = 0.22
 
+[sub_resource type="Resource" id="Resource_8382s"]
+script = ExtResource("2_k4e7c")
+kind = 1
+startup = 0.55
+active = 0.1
+recovery = 0.85
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+low = 40.0
+high = 420.0
+lunge = 160.0
+
+[sub_resource type="Resource" id="Resource_rm7iy"]
+script = ExtResource("1_bef52")
+attack = SubResource("Resource_8382s")
+damage = 11.0
+reach = 175.0
+distance = Vector2(0, 270)
+style = &"uppercut"
+answers = 1
+
+[sub_resource type="Resource" id="Resource_pv8f3"]
+script = ExtResource("2_k4e7c")
+startup = 0.55
+active = 0.1
+recovery = 0.8
+knockback = 200.0
+depth_reach = 38.0
+lunge = 80.0
+
+[sub_resource type="Resource" id="Resource_qe87k"]
+script = ExtResource("1_bef52")
+attack = SubResource("Resource_pv8f3")
+damage = 9.0
+reach = 185.0
+distance = Vector2(0, 230)
+style = &"backhand"
+answers = 4
+answer_level = 2
+
 [resource]
 script = ExtResource("3_3pexi")
 id = &"mini_boss"
@@ -89,14 +173,17 @@ moves = Array[ExtResource("1_bef52")]([SubResource("Resource_kj7ou"), SubResourc
 health = 580.0
 armour = 60.0
 poise = 80.0
-juggle_limit = 3
-fall_guard = 4.5
 stagger_guard = 3.0
 fury_damage_scale = 0.6
+juggle_limit = 3
+fall_guard = 4.5
 is_boss = true
 shows_boss_bar = true
 walk_speed = 180.0
 block_chance = 0.2
+specials = Array[ExtResource("1_bef52")]([SubResource("Resource_rm7iy"), SubResource("Resource_qe87k")])
+wits = 0.6
+temper = &"rage"
 color = Color(0.6, 0.48, 0.18, 1)
 size = 1.18
 weapon_length = 95.0

@@ -5,6 +5,8 @@ extends Node
 signal wave_started(number: int, total: int)
 signal enemy_spawned(enemy: Enemy)
 signal enemy_defeated(enemy: Enemy)
+## Somebody drives the others on.
+signal rallied(caller: Enemy)
 signal finished
 signal sounded(sound: StringName)
 
@@ -26,6 +28,12 @@ const FIRST_GROUP: int = 5
 const FOLLOW_PAUSE: float = 0.7
 ## Nobody ever appears closer to him than this.
 const CLEAR_SPACE: float = 420.0
+## Seconds nobody new begins an attack after a long run of blows.
+const BREATH: float = 1.3
+## Blows are forgotten at this rate per second.
+const CALMING: float = 0.55
+## Somebody who cannot get into the arena for this long is let in at its edge.
+const LOST_TIME: float = 5.0
 
 @export var player: Player
 @export var actors: Node2D
@@ -52,12 +60,20 @@ var _spawned: int = 0
 ## Those who still wait outside: [enemy data, outfit].
 var _waiting: Array[Array] = []
 var _follow_wait: float = 0.0
+## Blows of the last seconds. Too many in a row, and everybody draws breath.
+var _pressure: float = 0.0
+var _breath_left: float = 0.0
+var _rally_left: float = 0.0
 
 
 func _physics_process(delta: float) -> void:
 	time_left = maxf(time_left - delta, 0.0)
 	_gap_left = maxf(_gap_left - delta, 0.0)
+	_pressure = maxf(_pressure - delta * CALMING, 0.0)
+	_breath_left = maxf(_breath_left - delta, 0.0)
+	_rally_left = maxf(_rally_left - delta, 0.0)
 	_send_next(delta)
+	_find_lost(delta)
 	if _pause_left > 0.0:
 		_pause_left -= delta
 		if _pause_left <= 0.0:
@@ -78,6 +94,9 @@ func clear() -> void:
 	_pause_left = 0.0
 	_gap_left = 0.0
 	_spawned = 0
+	_pressure = 0.0
+	_breath_left = 0.0
+	_rally_left = 0.0
 	_waiting.clear()
 	time_left = 0.0
 	for child: Node in actors.get_children():
@@ -113,10 +132,10 @@ func spawn(data: EnemyData, at: Vector2, outfit: StringName = &"") -> Enemy:
 func request_slot(enemy: Enemy) -> bool:
 	if enemy in attackers:
 		return true
-	if _gap_left > 0.0:
+	if _gap_left > 0.0 or _breath_left > 0.0 and not enemy is Boss:
 		return false
 	var ranged: bool = enemy.data.slot == EnemyData.Slot.RANGED
-	var limit: int = GameSession.difficulty.ranged_slots if ranged else GameSession.difficulty.melee_slots
+	var limit: int = GameSession.difficulty.ranged_slots if ranged else GameSession.difficulty.melee_slots + int(_rally_left > 0.0)
 	var used: int = attackers.filter(func(other: Enemy) -> bool: return other.data.slot == enemy.data.slot).size()
 	if used >= limit:
 		return false
@@ -135,6 +154,50 @@ func _is_same_side(enemy: Enemy) -> bool:
 		return false
 	return enemies.any(func(other: Enemy) -> bool:
 		return other.data.slot == enemy.data.slot and other.state == Enemy.State.ENGAGE and signf(other.global_position.x - x) == -side and not other in attackers)
+
+
+
+## A turn without asking, for answers that cannot wait.
+func take_slot(enemy: Enemy) -> void:
+	if not enemy in attackers:
+		attackers.append(enemy)
+
+
+## Every blow counts toward the moment in which all of them have to draw breath. That moment belongs to the player.
+func note_strike(_enemy: Enemy) -> void:
+	var limit: int = GameSession.difficulty.breath_after
+	if limit <= 0:
+		return
+	_pressure += 1.0
+	if _pressure >= limit:
+		_pressure = 0.0
+		_breath_left = BREATH
+
+
+## Somebody has finished his string. On higher difficulties the next one is already on his way.
+func pass_turn(enemy: Enemy) -> void:
+	if _breath_left > 0.0 or randf() >= GameSession.difficulty.relay_chance:
+		return
+	var x: float = player.global_position.x
+	var best: Enemy = null
+	for other: Enemy in enemies:
+		if other == enemy or other.state != Enemy.State.ENGAGE or other.data.slot != EnemyData.Slot.MELEE or other in attackers or other is Boss:
+			continue
+		# Preferably from the other side.
+		var rank: float = absf(other.global_position.x - x) + (400.0 if signf(other.global_position.x - x) == signf(enemy.global_position.x - x) else 0.0)
+		if best == null or rank < absf(best.global_position.x - x) + (400.0 if signf(best.global_position.x - x) == signf(enemy.global_position.x - x) else 0.0):
+			best = other
+	if best != null:
+		best.brain.hurry()
+
+
+## One of them has called the others on.
+func rally(caller: Enemy, seconds: float) -> void:
+	_rally_left = seconds
+	for other: Enemy in enemies:
+		if other != caller:
+			other.brain.hurry()
+	rallied.emit(caller)
 
 
 func release_slot(enemy: Enemy) -> void:
@@ -198,6 +261,18 @@ func _send_next(delta: float) -> void:
 	_follow_wait = FOLLOW_PAUSE
 	var next: Array = _waiting.pop_front()
 	_bring_in(next[0], next[1], _spawned % 2)
+
+
+## The arena can end right behind something solid. Nobody may stay out there, or the fight would never end.
+func _find_lost(delta: float) -> void:
+	if _encounter == null:
+		return
+	for enemy: Enemy in enemies:
+		var x: float = clampf(enemy.position.x, bounds.position.x, bounds.end.x)
+		enemy.lost_time = enemy.lost_time + delta if absf(x - enemy.position.x) > 90.0 and enemy.state == Enemy.State.ENGAGE else 0.0
+		if enemy.lost_time > LOST_TIME:
+			enemy.lost_time = 0.0
+			enemy.position.x = x
 
 
 ## Everyone in this fight who has not fallen yet, also those outside.

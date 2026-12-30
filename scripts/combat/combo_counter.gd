@@ -12,6 +12,8 @@ signal milestone_reached(count: int)
 signal ended(count: int, reason: StringName)
 ## Something special joined the string, such as a weapon switch.
 signal tagged(label: String)
+## The same move again and again. It hurts less now.
+signal stale
 
 const OUT_OF_TIME: StringName = &"time"
 const HURT: StringName = &"hurt"

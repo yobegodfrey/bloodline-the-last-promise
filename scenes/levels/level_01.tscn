@@ -462,61 +462,6 @@ kind = 0
 share = 0.6
 player = NodePath("../Player")
 
-[node name="Prop1" type="Node2D" parent="Actors"]
-position = Vector2(4500, 668)
-script = ExtResource("17")
-kind = "car"
-
-[node name="Prop2" type="Node2D" parent="Actors"]
-position = Vector2(5150, 662)
-script = ExtResource("17")
-kind = "hydrant"
-
-[node name="Prop3" type="Node2D" parent="Actors"]
-position = Vector2(6350, 660)
-script = ExtResource("17")
-kind = "bin"
-
-[node name="Prop4" type="Node2D" parent="Actors"]
-position = Vector2(8600, 664)
-script = ExtResource("17")
-kind = "bin"
-
-[node name="Prop5" type="Node2D" parent="Actors"]
-position = Vector2(11000, 662)
-script = ExtResource("17")
-kind = "hydrant"
-
-[node name="Prop6" type="Node2D" parent="Actors"]
-position = Vector2(13400, 664)
-script = ExtResource("17")
-kind = "bin"
-
-[node name="Prop7" type="Node2D" parent="Actors"]
-position = Vector2(17000, 662)
-script = ExtResource("17")
-kind = "hydrant"
-
-[node name="Prop8" type="Node2D" parent="Actors"]
-position = Vector2(20800, 664)
-script = ExtResource("17")
-kind = "bin"
-
-[node name="Prop9" type="Node2D" parent="Actors"]
-position = Vector2(25400, 662)
-script = ExtResource("17")
-kind = "bin"
-
-[node name="Prop10" type="Node2D" parent="Actors"]
-position = Vector2(27800, 664)
-script = ExtResource("17")
-kind = "hydrant"
-
-[node name="Prop11" type="Node2D" parent="Actors"]
-position = Vector2(30000, 662)
-script = ExtResource("17")
-kind = "bin"
-
 [node name="level_01_note_1" parent="Actors" groups=["notes"] instance=ExtResource("7")]
 position = Vector2(6620, 690)
 verb = "Read the note"

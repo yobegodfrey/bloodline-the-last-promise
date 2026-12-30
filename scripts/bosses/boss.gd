@@ -94,7 +94,8 @@ func is_in_cover() -> bool:
 
 func _announce() -> void:
 	introduced.emit(self)
-	sounded.emit(&"roar")
+	# Everyone has an entrance of their own.
+	sounded.emit(StringName("sign_%s" % data.id))
 
 
 func _update_helpers(delta: float) -> void:

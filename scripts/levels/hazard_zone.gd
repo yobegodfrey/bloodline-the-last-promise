@@ -1,6 +1,7 @@
 class_name HazardZone
 extends Node2D
-## A marked area that turns dangerous in a fixed rhythm: rest, warning, danger. Only Mabullet is hurt by it.
+## A marked area that turns dangerous in a fixed rhythm: rest, warning, danger. On Easy only Mabullet is hurt by it. From
+## Medium on it hurts everyone in a fight, so it can be used against them.
 
 signal struck
 
@@ -8,6 +9,9 @@ enum Phase { REST, WARNING, DANGER }
 
 ## Damage repeats this often while someone stays inside.
 const REPEAT: float = 0.8
+## What it does to the others, before their toughness is added.
+const CROWD_DAMAGE: float = 15.0
+const CROWD_STAGGER: float = 70.0
 const EDGE: Color = Color(1.0, 0.75, 0.2)
 
 var ink: InkBatch = InkBatch.new()
@@ -35,6 +39,7 @@ var _age: float = 0.0
 var _wait: float = 0.0
 var _share: float = 0.0
 var _drawn_phase: Phase = Phase.REST
+var _crowd_wait: float = 0.0
 
 
 func _ready() -> void:
@@ -64,6 +69,9 @@ func _physics_process(delta: float) -> void:
 	if phase == Phase.DANGER and _wait <= 0.0 and holds(player.global_position) and player.height < clear_height:
 		_wait = REPEAT
 		_strike()
+	_crowd_wait = maxf(_crowd_wait - delta, 0.0)
+	if phase == Phase.DANGER and _crowd_wait <= 0.0 and GameSession.difficulty.level > 0:
+		_strike_others()
 	# At rest it looks the same in every frame, once it has been drawn at rest.
 	if (phase != Phase.REST or _drawn_phase != Phase.REST) and InkBatch.is_near_view(self, half.x + 200.0):
 		_drawn_phase = phase
@@ -100,6 +108,27 @@ func _strike() -> void:
 	hit.source = self
 	if player.combat.hurtbox.receive(hit) == Hurtbox.Result.HIT:
 		struck.emit()
+
+
+
+## Guards who have not noticed him know their way round. In a fight nobody looks where he steps.
+func _strike_others() -> void:
+	_crowd_wait = REPEAT
+	for box: Hurtbox in get_tree().get_nodes_in_group(Hurtbox.GROUP):
+		var enemy: Enemy = box.get_parent() as Enemy
+		if enemy == null or not enemy.is_aware or enemy.data.is_boss or enemy.health.is_dead() or enemy.height >= clear_height or not holds(enemy.global_position):
+			continue
+		var is_his_work: bool = enemy.state in [Enemy.State.KNOCKDOWN, Enemy.State.LAUNCHED, Enemy.State.STAGGER]
+		var hit: HitData = HitData.new()
+		hit.damage = CROWD_DAMAGE
+		hit.stagger = CROWD_STAGGER
+		hit.kind = HitData.Kind.HEAVY
+		hit.hits_downed = true
+		hit.move = &"environment"
+		hit.swing_id = HitData.next_swing_id()
+		hit.source = self
+		if box.receive(hit) == Hurtbox.Result.HIT and is_his_work:
+			player.combat.credit_environment(box, hit, "TRAP")
 
 
 func _draw() -> void:

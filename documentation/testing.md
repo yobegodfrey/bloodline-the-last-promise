@@ -324,6 +324,41 @@ with the keyboard, one each with controller and touch, and 24 over all twelve le
 With eight enemies fighting, one frame took 18.5 ms of processor time on the PC (19.2 ms in 0.10.0), with 26 draw calls.
 **No person has played it yet, no phone has run it, and nobody has judged the new sounds by ear.**
 
+## Rebuilt stages and smarter enemies (0.12.0), 30 December 2026
+
+Two new suites: `suite_places` (scenery, balloon, things to smash, shutters, hazards, sound) and `suite_tactics` (strings, answers, teamwork, tempers, limits).
+
+| Rule | Result |
+|---|---|
+| All 29 themes painted in six versions: every version has a sensible number of shapes, and no two are alike (the motorway repeats on purpose) | Pass |
+| Every level has its own sky, sound, colours and at least five pieces of story; shapes near the viewer stay below the feet | Pass |
+| The balloon pops in, sits above his head, answers a press, folds away, and knows every verb in the game | Pass |
+| Strings: Easy as before, 2 to 3 blows on Medium, 3 to 5 on Hard; every blow announced for at least 0.35 s and in a pose of its own | Pass |
+| A string stops when he is out of reach or parries; long ones leave the enemy open longer | Pass |
+| Jumps, hammered guards and openings are answered sometimes, never always, and never on Easy | Pass |
+| After a long run of blows everybody pauses; after three blows in a row Mabullet is left alone for 1.1 s | Pass |
+| One swing through five people, the same move four times, repeated falls: weaker on Medium and Hard, unchanged on Easy | Pass |
+| Six things to smash, thrown enemies breaking them, shutters raised by him and by enemies, hazards hurting enemies but not on Easy | Pass |
+
+**How long people last.** Fights of one kind were timed with a bot that only taps Light, and with one that plays properly:
+
+| | 0.11 Medium | 0.12 Medium | 0.11 Hard | 0.12 Hard |
+|---|---|---|---|---|
+| One street fighter, tapping | 1.7 s | 2.8 s | 2.3 s | 4.2 s |
+| Five street fighters, tapping | 6.5 s, 8 damage | 10.8 s, 26 damage | 7.4 s, 40 damage | 13.7 s, 125 damage |
+| Five mixed enemies, playing properly | 9.5 s | 10.9 s | 10.4 s | 14.3 s |
+
+Measured with health at 1.7 and 2.15; Hard was then lowered to 2.0, with softer settings around it.
+
+**Found and fixed on the way:** a fight could not end when an enemy stood outside the arena behind something solid (Levels 3 and 8 on Hard). The courtyard of
+Level 10 was far too hard on Hard: people with guns now gain half the extra health, and hazards hurt enemies. Rico's car and Rico himself now have a checkpoint between them.
+
+Full run on the final code: 81 suites, 21,285 checks, no failure, with 60 playthroughs and three whole campaigns. Retries of the bot: Easy 0, Medium 4 in 36 runs, Hard 50 over twelve
+levels (24 in 0.11.0), ten of them in Level 9 and seven in Level 5. Hard is therefore about twice as demanding as before.
+
+With eight enemies fighting in the new street, one frame took 18.6 ms of processor time on the PC (19.2 ms measured the same day for 0.11.0), with 73 draw calls instead of 24. Levels need up to 82.
+Every stretch of every level was looked at in pictures. **No person has played it yet, no phone has run it, and nobody has judged the new sounds by ear.**
+
 ## Bug tracker
 
 

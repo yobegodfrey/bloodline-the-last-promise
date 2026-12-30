@@ -12,6 +12,7 @@ extends SceneTree
 ## tone   a clean glide from pitch a to b        grit  the same, overdriven
 
 const Synth: GDScript = preload("res://tools/audio_synth.gd")
+const World: GDScript = preload("res://tools/world_sounds.gd")
 ## Resonances of the mouth for "uh", "ah", "oh", "eh".
 const VOWELS: Array = [[600.0, 1050.0, 2400.0], [760.0, 1250.0, 2600.0], [480.0, 850.0, 2400.0], [560.0, 1750.0, 2500.0]]
 ## Sounds heard again and again come in three takes.
@@ -157,9 +158,10 @@ var s: RefCounted = Synth.new()
 func _initialize() -> void:
 	s.rate = 44100
 	var wanted: PackedStringArray = OS.get_cmdline_user_args()
-	for id: String in SOUNDS:
+	var recipes: Dictionary = SOUNDS.merged(World.SOUNDS)
+	for id: String in recipes:
 		if wanted.is_empty() or id in wanted:
-			for take: int in 3 if id in TAKES else 1:
+			for take: int in 3 if id in TAKES or id in World.TAKES else 1:
 				s.rng.seed = hash(id) + take * 977
 				_make(id, take)
 	s.rate = 32000
@@ -167,27 +169,35 @@ func _initialize() -> void:
 		if wanted.is_empty() or id in wanted:
 			s.rng.seed = hash(id)
 			_make_loop(id)
+	for id: String in World.BEDS:
+		if wanted.is_empty() or id in wanted:
+			s.rng.seed = hash(id)
+			_make_loop(id)
 	quit()
 
 
 func _make(id: String, take: int) -> void:
+	var layers: Array = SOUNDS.get(id, World.SOUNDS.get(id, []))
+	var rooms: Dictionary = ROOMS.merged(World.ROOMS)
+	if id.ends_with("_far") or id in ["foghorn", "gull", "crow", "bird_call", "rubble"] or id.begins_with("sign_"):
+		rooms[id] = World.FAR_ROOM if not id.begins_with("sign_") else [0.9, 0.7]
 	var seconds: float = 0.0
-	for layer: Array in SOUNDS[id]:
+	for layer: Array in layers:
 		seconds = maxf(seconds, layer[1] + layer[2])
-	var room: Array = ROOMS.get(id, [0.25, 0.14])
-	s.begin_seconds(seconds + (0.7 * room[0] if ROOMS.has(id) else 0.06))
+	var room: Array = rooms.get(id, [0.25, 0.14])
+	s.begin_seconds(seconds + (0.7 * room[0] if rooms.has(id) else 0.06))
 	s.beat = 1.0
 	# Other takes are a little higher or lower and not quite as long.
 	var shift: float = [1.0, 0.93, 1.07][take]
-	for layer: Array in SOUNDS[id]:
+	for layer: Array in layers:
 		s.mix(_get_layer(layer, shift), layer[1] * lerpf(1.0, shift, 0.4), layer[5] * (1.0 if take == 0 else s.rng.randf_range(0.8, 1.15)), 0.0)
-	if ROOMS.has(id):
+	if rooms.has(id):
 		s.add_room(room[1], room[0], false)
 	var loudest: float = 0.0001
 	for value: float in s.left:
 		loudest = maxf(loudest, absf(value))
 	# Pushed into a soft ceiling: short sounds need body, not just a tall first peak.
-	var peak: float = 0.94 * float(QUIET.get(id, 1.0))
+	var peak: float = 0.94 * float(QUIET.get(id, World.QUIET.get(id, 1.0)))
 	for i: int in s.frames:
 		s.left[i] = tanh(s.left[i] / loudest * 1.9) / tanh(1.9) * peak * minf((s.frames - i) / 400.0, 1.0)
 	s.save("res://assets/sound_effects/%s%s.res" % [id, "" if take == 0 else "_%d" % (take + 1)], false, false)
@@ -281,7 +291,7 @@ func _voice(seconds: float, from: float, to: float, vowel: Array, shift: float) 
 # --- Ambience. The end is blended into the start.
 
 func _make_loop(id: String) -> void:
-	var seconds: float = {"rain": 6.0, "crowd": 8.0, "fire": 6.0, "water": 6.0, "hum": 4.0, "engine": 4.0}[id]
+	var seconds: float = World.BEDS[id][0] if World.BEDS.has(id) else {"rain": 6.0, "crowd": 8.0, "fire": 6.0, "water": 6.0, "hum": 4.0, "engine": 4.0}[id]
 	var total: int = int(seconds * s.rate)
 	var seam: int = int(total * 0.12)
 	var sides: Array[PackedFloat32Array] = []
@@ -301,6 +311,8 @@ func _make_loop(id: String) -> void:
 
 
 func _get_ambience(id: String, seconds: float, side: int) -> PackedFloat32Array:
+	if World.BEDS.has(id):
+		return _get_bed(World.BEDS[id], seconds, side)
 	var bed: PackedFloat32Array = {
 		"rain": func() -> PackedFloat32Array: return s._noise(seconds, 1200.0, 9000.0, 0.0), "crowd": func() -> PackedFloat32Array: return s._noise(seconds, 250.0, 1300.0, 0.0),
 		"fire": func() -> PackedFloat32Array: return s._noise(seconds, 50.0, 600.0, 0.0), "water": func() -> PackedFloat32Array: return s._noise(seconds, 120.0, 1600.0, 0.0),
@@ -328,4 +340,25 @@ func _get_ambience(id: String, seconds: float, side: int) -> PackedFloat32Array:
 		var volume: float = s.rng.randf_range(0.05, 0.3 if id != "crowd" else 0.16)
 		for i: int in sound.size():
 			bed[at + i] += sound[i] * volume
+	return bed
+
+
+## A place from its recipe in world_sounds.gd. Swells and tones fit the loop, so the seam cannot be heard.
+func _get_bed(recipe: Array, seconds: float, side: int) -> PackedFloat32Array:
+	var bed: PackedFloat32Array = []
+	bed.resize(int(seconds * s.rate))
+	for layer: Array in recipe[1]:
+		var hiss: PackedFloat32Array = s._noise(seconds, layer[0], layer[1], 0.0)
+		for i: int in mini(hiss.size(), bed.size()):
+			bed[i] += hiss[i] * layer[2] * (0.72 + 0.28 * sin(TAU * i / s.rate / layer[3] + side * 1.3))
+	for tone: Array in recipe[2]:
+		for i: int in bed.size():
+			bed[i] += tone[1] * sin(TAU * tone[0] * i / s.rate)
+	for event: Array in recipe[3]:
+		for n: int in event[0]:
+			var sound: PackedFloat32Array = _get_layer(event[1], s.rng.randf_range(0.8, 1.25))
+			var at: int = s.rng.randi() % maxi(bed.size() - sound.size(), 1)
+			var volume: float = s.rng.randf_range(event[2], event[3])
+			for i: int in mini(sound.size(), bed.size() - at):
+				bed[at + i] += sound[i] * volume
 	return bed

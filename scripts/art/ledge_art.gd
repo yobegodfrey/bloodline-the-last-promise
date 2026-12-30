@@ -22,6 +22,9 @@ static func paint(ink: InkBatch, kind: StringName, width: float, height: float) 
 			_solid(ink, body, Color(0.2, 0.42, 0.5))
 			for i: int in int(width / 30.0):
 				ink.draw_line(Vector2(-half + 16 + i * 30, -height + 16), Vector2(-half + 16 + i * 30, 0), Color(InkArt.INK, 0.35), 6.0)
+			for corner: Vector2 in [Vector2(-half, -height), Vector2(half - 18, -height), Vector2(-half, -4), Vector2(half - 18, -4)]:
+				InkArt.box(ink, Rect2(corner, Vector2(18, 14)), Color(0.34, 0.56, 0.64), 3.0)
+			InkArt.text(ink, Vector2(0, -height * 0.42), ["NORDSUND", "ALBA LINE", "HALE"][int(width) % 3], int(clampf(width / 8.0, 20, 46)), Color(0.92, 0.95, 0.92, 0.6), 0, width)
 		&"counter":
 			_solid(ink, body, Color(0.44, 0.27, 0.2))
 			for i: int in maxi(int(width / 90.0), 1):
@@ -38,6 +41,16 @@ static func paint(ink: InkBatch, kind: StringName, width: float, height: float) 
 			_solid(ink, body, Color(0.46, 0.5, 0.55))
 			for i: int in maxi(int((height - 30.0) / 18.0), 1):
 				ink.draw_line(Vector2(-half + 18, -height + 28 + i * 18), Vector2(half - 18, -height + 28 + i * 18), InkArt.INK, 6.0)
+		&"dumpster":
+			StreetKit.paint(ink, Vector2(0, 0), "dumpster", int(width), SceneryStyle.new(), {"scale": height / 124.0, "color": "3b6a58"})
+		&"bus_stop":
+			StreetKit.paint(ink, Vector2(0, 0), "bus_stop", 3, SceneryStyle.new(), {"scale": height / 238.0})
+		&"awning":
+			_awning(ink, half, height)
+		&"stage":
+			_solid(ink, body, Color(0.36, 0.2, 0.26))
+			for i: int in int(width / 60.0):
+				ink.draw_circle(Vector2(-half + 34 + i * 60, -height + 26), 7.0, Color(1.0, 0.85, 0.5))
 		&"scaffold", &"balcony", &"catwalk":
 			_deck(ink, kind, half, height)
 	# Where feet go.
@@ -60,17 +73,26 @@ static func _crate(ink: InkBatch, rect: Rect2, shade: int) -> void:
 	InkArt.box(ink, Rect2(rect.position + Vector2(0, rect.size.y - 18), Vector2(rect.size.x, 18)), wood.lightened(0.06), 4.5)
 
 
+## A parked car, stretched a little to the size people can stand on.
 static func _car(ink: InkBatch, half: float, height: float) -> void:
-	var paint_color: Color = Color(0.44, 0.17, 0.16)
-	InkArt.shape(ink, PackedVector2Array([
-		Vector2(-half, -14), Vector2(-half + 6, -height * 0.56), Vector2(-half * 0.62, -height * 0.62), Vector2(-half * 0.5, -height), Vector2(half * 0.5, -height),
-		Vector2(half * 0.66, -height * 0.62), Vector2(half - 6, -height * 0.52), Vector2(half, -14),
-	]), paint_color, 6.0)
-	InkArt.shape(ink, PackedVector2Array([Vector2(-half * 0.52, -height * 0.62), Vector2(-half * 0.42, -height + 14), Vector2(half * 0.42, -height + 14), Vector2(half * 0.54, -height * 0.62)]), Color(0.16, 0.18, 0.24), 4.0)
-	ink.draw_line(Vector2(0, -height + 12), Vector2(0, -16), InkArt.INK, 4.0)
-	for x: float in [-half * 0.62, half * 0.62]:
-		ink.draw_circle(Vector2(x, -14), 27.0, InkArt.INK)
-		ink.draw_circle(Vector2(x, -14), 13.0, Color(0.45, 0.45, 0.5))
+	var real: Vector2 = VehicleArt.get_size("car")
+	var place: Transform2D = ink._place * Transform2D(0.0, Vector2(half / real.x, height / real.y), 0.0, Vector2(0, 2))
+	var before: Transform2D = ink._place
+	VehicleArt.paint(ink, place, "car", int(half), {"color": "83302c", "dirt": 0.5})
+	ink.draw_set_transform_matrix(before)
+
+
+## Striped cloth on a frame, strong enough to stand on.
+static func _awning(ink: InkBatch, half: float, height: float) -> void:
+	for x: float in [-half + 12.0, half - 12.0]:
+		InkArt.box(ink, Rect2(x - 5, -height, 10, height + 4), Color(0.36, 0.38, 0.44), 3.5)
+	var count: int = maxi(int(half * 2.0 / 42.0), 1)
+	var wide: float = half * 2.0 / count
+	for i: int in count:
+		var tone: Color = Color(0.72, 0.24, 0.22) if i % 2 == 0 else Color(0.9, 0.86, 0.76)
+		ink.draw_rect(Rect2(-half + i * wide, -height, wide, 34), tone)
+		ink.draw_circle(Vector2(-half + (i + 0.5) * wide, -height + 34), wide * 0.5, tone.darkened(0.08))
+	ink.draw_rect(Rect2(-half, -height, half * 2.0, 34), InkArt.INK, false, 4.5)
 
 
 ## A platform on thin legs. People fight in front of the legs as well as on top.

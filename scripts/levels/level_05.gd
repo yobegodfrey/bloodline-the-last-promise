@@ -15,7 +15,7 @@ var _drum_wait: float = 0.0
 
 
 func _ready() -> void:
-	sections = [&"gate", &"foundry", &"convoy", &"lorry", &"boss"]
+	sections = [&"gate", &"foundry", &"convoy", &"lorry", &"wreck", &"boss"]
 	super()
 	disable($Actors/Lorry)
 	_road.hide()
@@ -91,7 +91,7 @@ func _play_lorry(is_loading: bool) -> void:
 	camera.shake(1.0)
 
 
-func _play_boss(is_loading: bool) -> void:
+func _play_wreck(is_loading: bool) -> void:
 	await arrive(Vector2(24500, 860), WRECK, is_loading)
 	_road.hide()
 	AudioManager.play_music(&"industry")
@@ -107,6 +107,17 @@ func _play_boss(is_loading: bool) -> void:
 		await wait(4.0)
 	AudioManager.play(&"crash")
 	camera.shake(0.9)
+
+
+func _play_boss(is_loading: bool) -> void:
+	if is_loading:
+		player.respawn(Vector2(25800, 860))
+		_road.hide()
+		AudioManager.play_music(&"industry")
+		AudioManager.play_ambience(&"fire", -16.0)
+	set_area(ARENA.x, ARENA.y)
+	if is_loading:
+		camera.snap()
 	await talk("boss_before")
 	hud.set_objective("Beat Rico")
 	await fight_boss("boss", ARENA)

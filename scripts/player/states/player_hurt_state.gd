@@ -15,7 +15,7 @@ func enter() -> void:
 
 
 func exit() -> void:
-	player.combat.make_safe(SAFE_AFTER)
+	player.combat.make_safe(player.combat.get_mercy(SAFE_AFTER))
 
 
 func physics_update(delta: float) -> StringName:

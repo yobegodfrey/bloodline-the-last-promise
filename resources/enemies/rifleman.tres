@@ -34,22 +34,47 @@ knockback = 200.0
 depth_reach = 38.0
 lunge = 180.0
 
+[sub_resource type="Resource" id="Resource_a3021"]
+script = ExtResource("2_04eua")
+kind = 1
+startup = 0.6
+active = 0.1
+recovery = 0.75
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 120.0
+
+[sub_resource type="Resource" id="Resource_04eua"]
+script = ExtResource("1_a3021")
+attack = SubResource("Resource_a3021")
+damage = 7.0
+reach = 160.0
+distance = Vector2(0, 150)
+style = &"kick"
+
 [sub_resource type="Resource" id="Resource_78psv"]
 script = ExtResource("1_a3021")
 attack = SubResource("Resource_i4tjv")
 damage = 7.0
 reach = 145.0
+style = &"elbow"
+follow_up = SubResource("Resource_04eua")
+follow_up_level = 1
+follow_on = 2
 
 [resource]
 script = ExtResource("3_o0snj")
 id = &"rifleman"
 display_name = "Rifleman"
-health = 104.0
 slot = 1
 moves = Array[ExtResource("1_a3021")]([SubResource("Resource_mm1l7"), SubResource("Resource_78psv")])
+health = 104.0
 poise = 22.0
 walk_speed = 185.0
 waiting_distance = 600.0
 cooldown = 2.3
 aim_scale = 0.9
+wits = 0.3
+temper = &"cautious"
 weapon = &"rifle"

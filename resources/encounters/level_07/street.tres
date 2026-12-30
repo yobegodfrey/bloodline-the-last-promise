@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://resources/enemies/assassin.tres" id="4_pwjek"]
 [ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="5_by1is"]
 [ext_resource type="Resource" path="res://resources/enemies/gunman.tres" id="6_7gmuh"]
+[ext_resource type="Resource" path="res://resources/enemies/acrobat.tres" id="6_aagm6"]
 [ext_resource type="Resource" path="res://resources/enemies/elite_fighter.tres" id="6_fb8tl"]
 
 [sub_resource type="Resource" id="Resource_esf6b"]
@@ -23,7 +24,7 @@ lowest_level = 1
 
 [sub_resource type="Resource" id="Resource_pwjek"]
 script = ExtResource("3_aagm6")
-enemy = ExtResource("5_by1is")
+enemy = ExtResource("6_aagm6")
 lowest_level = 2
 
 [sub_resource type="Resource" id="Resource_ydp7a"]
@@ -37,7 +38,7 @@ count = 2
 
 [sub_resource type="Resource" id="Resource_by1is"]
 script = ExtResource("3_aagm6")
-enemy = ExtResource("5_by1is")
+enemy = ExtResource("6_aagm6")
 lowest_level = 1
 
 [sub_resource type="Resource" id="Resource_fb8tl"]
@@ -64,7 +65,7 @@ lowest_level = 1
 
 [sub_resource type="Resource" id="Resource_cf36g"]
 script = ExtResource("3_aagm6")
-enemy = ExtResource("5_by1is")
+enemy = ExtResource("6_aagm6")
 lowest_level = 1
 
 [sub_resource type="Resource" id="Resource_gt8tg"]

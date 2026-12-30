@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_skjkd"]
 [ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_137w8"]
 [ext_resource type="Resource" path="res://resources/enemies/assassin.tres" id="4_fmhei"]
-[ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="5_137w8"]
+[ext_resource type="Resource" path="res://resources/enemies/acrobat.tres" id="5_137w8"]
 [ext_resource type="Resource" path="res://resources/enemies/duelist.tres" id="5_jj7js"]
 [ext_resource type="Resource" path="res://resources/enemies/gunman.tres" id="6_fmhei"]
 

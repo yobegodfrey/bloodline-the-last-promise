@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="5_3tsre"]
 [ext_resource type="Resource" path="res://resources/enemies/elite_fighter.tres" id="5_gt2c4"]
 [ext_resource type="Resource" path="res://resources/enemies/bruiser.tres" id="6_yf4sr"]
+[ext_resource type="Resource" path="res://resources/enemies/warden.tres" id="7_gq2ou"]
 [ext_resource type="Resource" path="res://resources/enemies/grenadier.tres" id="7_j85sd"]
 
 [sub_resource type="Resource" id="Resource_cio12"]
@@ -30,12 +31,12 @@ count = 2
 
 [sub_resource type="Resource" id="Resource_2punw"]
 script = ExtResource("3_gq2ou")
-enemy = ExtResource("5_3tsre")
+enemy = ExtResource("7_gq2ou")
 lowest_level = 1
 
 [sub_resource type="Resource" id="Resource_gt2c4"]
 script = ExtResource("3_gq2ou")
-enemy = ExtResource("5_3tsre")
+enemy = ExtResource("7_gq2ou")
 lowest_level = 2
 
 [sub_resource type="Resource" id="Resource_disj8"]

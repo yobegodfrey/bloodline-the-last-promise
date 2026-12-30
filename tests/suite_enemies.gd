@@ -3,6 +3,7 @@ extends EncounterSuite
 
 const TYPES: Array[String] = [
 	"street_fighter", "gunman", "bruiser", "assassin", "elite_fighter", "shield_bearer", "mini_boss", "street_enforcer",
+	"duelist", "knifer", "acrobat", "warden", "breaker", "ringleader",
 ]
 
 
@@ -26,6 +27,7 @@ func run() -> void:
 
 func _all_moves(data: EnemyData) -> Array[EnemyMove]:
 	var pending: Array[EnemyMove] = data.moves.duplicate()
+	pending.append_array(data.specials)
 	if data is BossData:
 		for phase: BossPhase in data.phases:
 			pending.append_array(phase.moves)
@@ -35,6 +37,7 @@ func _all_moves(data: EnemyData) -> Array[EnemyMove]:
 		if move != null and not move in found:
 			found.append(move)
 			pending.append(move.follow_up)
+			pending.append(move.alternate)
 	return found
 
 
@@ -350,7 +353,7 @@ func _test_difficulty() -> void:
 		var move: EnemyMove = enemy.data.moves[1]
 		enemy.attack.start(move)
 		warnings.append(enemy.attack.warning_time)
-		while enemy.state != Enemy.State.RECOVER:
+		while enemy.state != Enemy.State.RECOVER and enemy.attack.strikes == 1:
 			await get_tree().physics_frame
 		var expected: float = move.damage * levels[level].enemy_damage
 		check(is_equal_approx(player.combat.health.maximum - player.combat.health.current, expected), "level %d: damage is %.1f" % [level, expected])

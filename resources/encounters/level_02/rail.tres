@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_emhsm"]
 [ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_7ci6p"]
 [ext_resource type="Resource" path="res://resources/enemies/gunman.tres" id="4_hd4o0"]
+[ext_resource type="Resource" path="res://resources/enemies/knifer.tres" id="5_emhsm"]
 [ext_resource type="Resource" path="res://resources/enemies/shield_bearer.tres" id="5_nnqcl"]
 [ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="6_qo4hj"]
 [ext_resource type="Resource" path="res://resources/enemies/assassin.tres" id="7_y2rbr"]
@@ -15,7 +16,7 @@ count = 2
 
 [sub_resource type="Resource" id="Resource_0icmk"]
 script = ExtResource("3_7ci6p")
-enemy = ExtResource("6_qo4hj")
+enemy = ExtResource("5_emhsm")
 lowest_level = 1
 
 [sub_resource type="Resource" id="Resource_2dbcj"]
@@ -54,12 +55,12 @@ enemy = ExtResource("7_y2rbr")
 
 [sub_resource type="Resource" id="Resource_2pndx"]
 script = ExtResource("3_7ci6p")
-enemy = ExtResource("6_qo4hj")
+enemy = ExtResource("5_emhsm")
 lowest_level = 2
 
 [sub_resource type="Resource" id="Resource_hd4o0"]
 script = ExtResource("3_7ci6p")
-enemy = ExtResource("6_qo4hj")
+enemy = ExtResource("5_emhsm")
 lowest_level = 1
 
 [sub_resource type="Resource" id="Resource_vlpre"]

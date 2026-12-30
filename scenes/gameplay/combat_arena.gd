@@ -14,6 +14,7 @@ var _attacks_button: Button
 
 func _ready() -> void:
 	super()
+	dress("market", 51)
 	$Hud/Hint.position = SafeArea.get_rect(get_viewport()).position + Vector2(48, 250)
 	for barrel: Node in [$Actors/BarrelA, $Actors/BarrelB]:
 		barrel.exploded.connect(func(at: Vector2) -> void:

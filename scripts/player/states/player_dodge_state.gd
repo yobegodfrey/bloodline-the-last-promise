@@ -23,6 +23,7 @@ var _full_height: float = 0.0
 
 
 func enter() -> void:
+	player.combat.memory.note_action(&"roll")
 	_elapsed = 0.0
 	turn = 0.0
 	_is_blocked = false

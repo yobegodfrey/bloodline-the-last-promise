@@ -1,5 +1,22 @@
 # Release notes
 
+## 0.12.0, 30 December 2026
+
+- Every stage has been redrawn: houses with lit rooms, shops of many trades, alleys, fire escapes and rooftops; cars, vans, lorries, buses and wrecks; street furniture, rooms full of furniture and machines.
+- Each level has its own sky, colours, buildings, words on the walls and pieces of story. Three rows of city move behind the street at their own speeds, with traffic, boats, trains or a helicopter, and dark shapes pass in front.
+- Neon, smoke, candles, screens, machines, rain on puddles and people on the pavement move. People run when a fight begins.
+- A new comic balloon shows what can be used. It pops in, answers the press and shrinks to the key during a fight.
+- Enemies fight in strings of blows on Medium and Hard, with a mark for every blow that may follow. Some answer a jump, a hammered guard, an opening or a roll behind them.
+- They follow one another without a pause, attack faster or stand more when badly hurt, and learn what you always do.
+- Five new fighters from Level 2 on, on Medium and Hard: Knife Fighter, Acrobat, Warden, Breaker and Ringleader.
+- Ordinary enemies withstand more on Medium and Hard. One swing hurts a crowd less, and the same move again and again loses its strength.
+- Bottles, bins, tyres and shopping trolleys to use as weapons; phone booths, vending machines, crates, shelves, statues and fish tanks to smash; hydrants to open; shutters to raise.
+- From Medium on, fire, steam, current, lasers and wall guns hurt enemies too.
+- Places have a sound of their own, with distant sirens, foghorns, dogs or bells. Footsteps fit more kinds of ground, and every boss has an entrance.
+- Mabullet and his enemies shift, stretch, taunt, tire and change their faces.
+- Fixed: a fight could never end when an enemy was shut out of the arena by something solid.
+- Easy keeps its enemies, their health, damage and numbers.
+
 ## 0.11.0, 30 December 2026
 
 - A combo counter with four tiers, a time bar, sounds, and an ending for good and broken combos.

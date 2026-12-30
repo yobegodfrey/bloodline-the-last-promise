@@ -8,6 +8,7 @@ extends PlayableStage
 
 func _ready() -> void:
 	super()
+	dress("yard", 62)
 	$Hud/Info.position = SafeArea.get_rect(get_viewport()).position + Vector2(48, 36)
 	player.input.action_pressed.connect(_on_action)
 	$Actors/Sign.interacted.connect(func() -> void: _action.text = "The sign says: bring her home.")

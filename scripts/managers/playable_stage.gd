@@ -69,7 +69,12 @@ func place_objects(where: Node2D, entries: Array) -> void:
 			thing = Throwable.new()
 			thing.kind = StringName(entry[0])
 			thing.respawn_time = entry[2]
-		elif entry[0] in ["steam", "spark"]:
+		elif Breakable.KINDS.has(StringName(entry[0])):
+			thing = Breakable.new()
+			thing.kind = StringName(entry[0])
+		elif entry[0] == "gate":
+			thing = LiftGate.new()
+		elif entry[0] in ["steam", "spark", "hydrant"]:
 			thing = MachineTrap.new()
 			thing.kind = entry[0]
 		else:
@@ -78,3 +83,21 @@ func place_objects(where: Node2D, entries: Array) -> void:
 			thing.respawn_time = entry[2]
 		thing.position.x = entry[1]
 		where.add_child(thing)
+
+
+## Practice places get a street of their own: the same scenery as the story, in the style called "arena".
+func dress(theme: String, variant: int) -> void:
+	for name_: String in ["Buildings", "Street", "Kerb"]:
+		get_node(name_).hide()
+	Backdrop.build(self, "arena")
+	var scenery: Node2D = Node2D.new()
+	scenery.name = "Scenery"
+	add_child(scenery)
+	move_child(scenery, 1)
+	for i: int in ceili(stage_width / 1600.0) + 1:
+		var block: StreetArt = StreetArt.new()
+		block.theme = theme
+		block.variant = variant + i
+		block.position.x = i * 1600.0 - 200.0
+		scenery.add_child(block)
+		block.style = SceneryStyle.get_for("arena")

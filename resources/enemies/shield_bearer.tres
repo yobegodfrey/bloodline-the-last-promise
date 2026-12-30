@@ -14,11 +14,54 @@ knockback = 200.0
 depth_reach = 38.0
 lunge = 220.0
 
+[sub_resource type="Resource" id="Resource_ylgs2"]
+script = ExtResource("2_bn4ct")
+startup = 0.65
+active = 0.1
+recovery = 0.85
+knockback = 200.0
+depth_reach = 38.0
+
+[sub_resource type="Resource" id="Resource_bn4ct"]
+script = ExtResource("2_bn4ct")
+kind = 1
+startup = 0.7
+active = 0.1
+recovery = 1.05
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 320.0
+
+[sub_resource type="Resource" id="Resource_siqc6"]
+script = ExtResource("1_ylgs2")
+attack = SubResource("Resource_bn4ct")
+damage = 11.0
+reach = 155.0
+distance = Vector2(0, 150)
+can_parry = false
+style = &"shield_bash"
+
+[sub_resource type="Resource" id="Resource_funm8"]
+script = ExtResource("1_ylgs2")
+attack = SubResource("Resource_ylgs2")
+damage = 9.0
+reach = 160.0
+distance = Vector2(0, 150)
+style = &"slash_down"
+follow_up = SubResource("Resource_siqc6")
+follow_up_level = 2
+follow_on = 2
+
 [sub_resource type="Resource" id="Resource_kpmpc"]
 script = ExtResource("1_ylgs2")
 attack = SubResource("Resource_8vrcj")
 damage = 10.0
 reach = 145.0
+style = &"shield_bash"
+follow_up = SubResource("Resource_funm8")
+follow_up_level = 1
+follow_on = 2
 
 [sub_resource type="Resource" id="Resource_14irr"]
 script = ExtResource("2_bn4ct")
@@ -39,6 +82,24 @@ damage = 12.0
 reach = 100.0
 distance = Vector2(200, 400)
 
+[sub_resource type="Resource" id="Resource_1225l"]
+script = ExtResource("2_bn4ct")
+startup = 0.55
+active = 0.1
+recovery = 0.85
+knockback = 200.0
+depth_reach = 38.0
+lunge = 180.0
+
+[sub_resource type="Resource" id="Resource_qu5pj"]
+script = ExtResource("1_ylgs2")
+attack = SubResource("Resource_1225l")
+damage = 9.0
+reach = 160.0
+distance = Vector2(0, 150)
+style = &"side_swing"
+answers = 3
+
 [resource]
 script = ExtResource("3_siqc6")
 id = &"shield_bearer"
@@ -46,11 +107,13 @@ display_name = "Shield Bearer"
 moves = Array[ExtResource("1_ylgs2")]([SubResource("Resource_kpmpc"), SubResource("Resource_hc6v1")])
 health = 140.0
 poise = 30.0
+shield = 95.0
 juggle_limit = 5
 fall_guard = 3.0
-shield = 95.0
 walk_speed = 140.0
 run_speed = 250.0
 cooldown = 1.9
+specials = Array[ExtResource("1_ylgs2")]([SubResource("Resource_qu5pj")])
+wits = 0.45
 color = Color(0.38, 0.42, 0.36, 1)
 size = 1.05

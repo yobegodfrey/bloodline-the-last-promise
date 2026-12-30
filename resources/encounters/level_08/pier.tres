@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_ba2yu"]
 [ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="4_8hq6t"]
 [ext_resource type="Resource" path="res://resources/enemies/bruiser.tres" id="5_b2tfk"]
+[ext_resource type="Resource" path="res://resources/enemies/knifer.tres" id="6_asqbq"]
 [ext_resource type="Resource" path="res://resources/enemies/rifleman.tres" id="6_glw5b"]
 [ext_resource type="Resource" path="res://resources/enemies/elite_fighter.tres" id="7_lepvj"]
 [ext_resource type="Resource" path="res://resources/enemies/grenadier.tres" id="8_re2pp"]
@@ -21,7 +22,7 @@ lowest_level = 1
 
 [sub_resource type="Resource" id="Resource_asqbq"]
 script = ExtResource("3_ba2yu")
-enemy = ExtResource("4_8hq6t")
+enemy = ExtResource("6_asqbq")
 lowest_level = 2
 
 [sub_resource type="Resource" id="Resource_8xqye"]
@@ -39,12 +40,16 @@ enemy = ExtResource("6_glw5b")
 [sub_resource type="Resource" id="Resource_ba2yu"]
 script = ExtResource("3_ba2yu")
 enemy = ExtResource("4_8hq6t")
-count = 2
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_b2tfk"]
+script = ExtResource("3_ba2yu")
+enemy = ExtResource("6_asqbq")
 lowest_level = 1
 
 [sub_resource type="Resource" id="Resource_mje6g"]
 script = ExtResource("2_asqbq")
-entries = Array[ExtResource("3_ba2yu")]([SubResource("Resource_iuu8m"), SubResource("Resource_55yl4"), SubResource("Resource_ba2yu")])
+entries = Array[ExtResource("3_ba2yu")]([SubResource("Resource_iuu8m"), SubResource("Resource_55yl4"), SubResource("Resource_ba2yu"), SubResource("Resource_b2tfk")])
 
 [sub_resource type="Resource" id="Resource_2m0r6"]
 script = ExtResource("3_ba2yu")
@@ -61,7 +66,7 @@ lowest_level = 1
 
 [sub_resource type="Resource" id="Resource_8hq6t"]
 script = ExtResource("3_ba2yu")
-enemy = ExtResource("4_8hq6t")
+enemy = ExtResource("6_asqbq")
 lowest_level = 1
 
 [sub_resource type="Resource" id="Resource_83bqm"]

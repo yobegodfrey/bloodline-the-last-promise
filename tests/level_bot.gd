@@ -128,6 +128,9 @@ func _travel() -> void:
 	if _cross_gap(me, signf(offset.x)) or _wait_for_hazard(me, signf(offset.x)):
 		_stuck = 0
 		return
+	if level.player.state_machine.is_in(&"Carry") and _stuck > STUCK_FRAMES:
+		# Something in his hands, and no way on: throw it.
+		_hold(KEY_J, _stuck % 20 < 3)
 	_stuck = _stuck + 1 if absf(me.x - _last_x) < 1.0 else 0
 	_last_x = me.x
 	var side: float = signf(offset.x) if absf(offset.x) > 8.0 else 0.0
@@ -152,6 +155,8 @@ func _cross_gap(me: Vector2, side: float) -> bool:
 			if absf(platform.position.x - gap.position.x) > gap.width * 0.5:
 				continue
 			if edge > 0.0:
+				# At a run he would slide over the edge.
+				_hold(KEY_SHIFT, edge > 150.0)
 				var touches: bool = platform.carries(Vector2(me.x + side * (edge + 60.0), 0.0)) and platform._wait > 0.5
 				_move(Vector2(side if edge > 45.0 or touches else 0.0, 0.0))
 				return true

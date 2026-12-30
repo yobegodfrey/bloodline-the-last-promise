@@ -32,6 +32,12 @@ var _shown_intensity: float = 0.0
 var _duck: float = 0.0
 var _is_ducked: bool = false
 var _ambience: AudioStreamPlayer = AudioStreamPlayer.new()
+## The quiet sound of a place, under everything else. It fades out before another one fades in.
+var _bed: AudioStreamPlayer = AudioStreamPlayer.new()
+var _bed_id: StringName = &""
+var _next_bed: StringName = &""
+var _bed_volume: float = 0.0
+var _bed_level: float = 0.0
 
 
 func _ready() -> void:
@@ -46,12 +52,14 @@ func _ready() -> void:
 		_voices.append(_add_player(&"SFX"))
 	_ambience.bus = &"SFX"
 	add_child(_ambience)
+	_bed.bus = &"SFX"
+	add_child(_bed)
 	SettingsManager.changed.connect(func(_key: StringName) -> void: _apply_volumes())
 	_apply_volumes()
 
 
 func _exit_tree() -> void:
-	for player: AudioStreamPlayer in _decks + _voices + [_ambience]:
+	for player: AudioStreamPlayer in _decks + _voices + [_ambience, _bed]:
 		player.stop()
 		player.stream = null
 
@@ -62,6 +70,7 @@ func _process(delta: float) -> void:
 		_levels[i] = move_toward(_levels[i], target, delta * FADE_SPEED)
 		if _levels[i] <= 0.0 and _decks[i].playing:
 			_decks[i].stop()
+	_update_bed(delta)
 	_shown_intensity = move_toward(_shown_intensity, intensity, delta * INTENSITY_SPEED)
 	_duck = move_toward(_duck, 1.0 if _is_ducked else 0.0, delta * 4.0)
 	for i: int in 2:
@@ -124,6 +133,25 @@ func play_ambience(sound: StringName, volume_db: float = -8.0) -> void:
 
 func stop_ambience() -> void:
 	_ambience.stop()
+
+
+## The bed under a place. An empty name lets it fade away.
+func play_bed(sound: StringName, volume_db: float = -19.0) -> void:
+	_next_bed = sound
+	_bed_volume = volume_db
+
+
+func _update_bed(delta: float) -> void:
+	var is_right: bool = _bed_id == _next_bed and _bed_id != &""
+	_bed_level = move_toward(_bed_level, 1.0 if is_right else 0.0, delta * 0.8)
+	if _bed_level <= 0.0 and not is_right:
+		if _bed_id != &"":
+			_bed.stop()
+		_bed_id = _next_bed
+		if _bed_id != &"":
+			_bed.stream = get_sound(_bed_id)
+			_bed.play()
+	_bed.volume_db = maxf(linear_to_db(_bed_level) + _bed_volume + _duck * DUCKED_DB, SILENT_DB)
 
 
 func get_sound(sound: StringName) -> AudioStream:

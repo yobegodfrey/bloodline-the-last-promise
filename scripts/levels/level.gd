@@ -52,6 +52,11 @@ func _ready() -> void:
 	_tracker = ProgressTracker.new()
 	super()
 	$Menus.add_child(notes)
+	Backdrop.build(self, level_id)
+	SceneryLife.is_alarmed = false
+	var sound: StageSound = StageSound.new()
+	sound.start(level_id, player)
+	add_child(sound)
 	_build_terrain()
 	place_objects($Actors, (load(OBJECTS) as JSON).data.get(level_id, []))
 	dialogue.load_scenes(story_path)
@@ -83,6 +88,9 @@ func _ready() -> void:
 	player.combat.evaded.connect(func(result: Hurtbox.Result, _hit: HitData) -> void: count("parries" if result == Hurtbox.Result.PARRIED else "dodges"))
 	add_child(_tracker)
 	_tracker.start(player, director)
+	var callouts: CombatCallouts = CombatCallouts.new()
+	$Actors.add_child(callouts)
+	callouts.watch(player, director)
 	_tracker.stage_reached.connect(_on_stage_reached)
 	_prepare_notes()
 	_run.call_deferred()
@@ -168,11 +176,13 @@ func fight(encounter: EncounterData, music_intensity: float = 1.0, arena: Vector
 	set_area(arena.x, arena.y)
 	_set_battlefield(before)
 	is_fighting = true
+	SceneryLife.is_alarmed = true
 	AudioManager.intensity = music_intensity
 	AudioManager.play(&"stinger", -3.0)
 	director.start(encounter)
 	await director.finished
 	is_fighting = false
+	SceneryLife.is_alarmed = false
 	AudioManager.intensity = 0.0
 	set_area(before.x, before.y)
 	_idle = IDLE_BEFORE_ARROW

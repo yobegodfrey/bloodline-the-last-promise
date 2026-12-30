@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_g0wu8"]
 [ext_resource type="Resource" path="res://resources/enemies/bruiser.tres" id="4_i68c0"]
 [ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="5_4dhpm"]
+[ext_resource type="Resource" path="res://resources/enemies/breaker.tres" id="6_jrjs5"]
 
 [sub_resource type="Resource" id="Resource_sqe7s"]
 script = ExtResource("3_g0wu8")
@@ -21,7 +22,7 @@ count = 2
 
 [sub_resource type="Resource" id="Resource_v1dai"]
 script = ExtResource("3_g0wu8")
-enemy = ExtResource("4_i68c0")
+enemy = ExtResource("6_jrjs5")
 lowest_level = 1
 
 [sub_resource type="Resource" id="Resource_fr0di"]

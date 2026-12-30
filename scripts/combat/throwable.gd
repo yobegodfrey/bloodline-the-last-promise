@@ -10,8 +10,13 @@ const GROUP: StringName = &"throwables"
 const KINDS: Dictionary = {
 	&"box": {"size": Vector2(66, 62), "damage": 34.0, "stagger": 90.0, "hits": 1, "throws": 1},
 	&"chair": {"size": Vector2(64, 96), "damage": 30.0, "stagger": 90.0, "hits": 1, "throws": 1},
-	&"drum": {"size": Vector2(66, 90), "damage": 40.0, "stagger": 120.0, "hits": 4, "throws": 3},
+	&"drum": {"size": Vector2(66, 90), "damage": 40.0, "stagger": 120.0, "hits": 4, "throws": 3, "rolls": true},
 	&"gas": {"size": Vector2(46, 118), "damage": 18.0, "stagger": 70.0, "hits": 1, "throws": 1},
+	&"bottle": {"size": Vector2(30, 52), "damage": 20.0, "stagger": 110.0, "hits": 1, "throws": 1, "stun": 1.1},
+	&"bin": {"size": Vector2(62, 84), "damage": 24.0, "stagger": 120.0, "hits": 2, "throws": 2, "stun": 1.5, "rolls": true},
+	&"tyre": {"size": Vector2(72, 72), "damage": 20.0, "stagger": 90.0, "hits": 6, "throws": 4, "rolls": true},
+	## Too heavy to lift. A heavy blow sends it down the street.
+	&"trolley": {"size": Vector2(116, 104), "damage": 30.0, "stagger": 120.0, "hits": 6, "throws": 3, "rolls": true, "fixed": true},
 }
 const SPEED: float = 1250.0
 const GRAVITY: float = 1700.0
@@ -71,6 +76,7 @@ func _ready() -> void:
 	add_child(_box)
 	_handle = INTERACTABLE.instantiate()
 	_handle.verb = "Pick up"
+	_handle.is_small = true
 	_handle.monitorable = false
 	add_child(_handle)
 	_handle.interacted.connect(_on_lifted)
@@ -128,9 +134,23 @@ func is_free() -> bool:
 	return state == State.REST
 
 
+## Metal and rubber roll on. Everything else breaks.
+func _can_roll() -> bool:
+	return KINDS[kind].get("rolls", false)
+
+
+func _get_sound() -> StringName:
+	match kind:
+		&"bottle":
+			return &"glass_break"
+		&"tyre":
+			return &"tyre_bounce"
+	return &"drum_hit" if _can_roll() else &"wood_break"
+
+
 func _rest() -> void:
 	var player: Player = _combat.player
-	var is_wanted: bool = _combat.is_armed and absf(player.height - altitude) < 60.0 and not _is_fight_near(player)
+	var is_wanted: bool = _combat.is_armed and not KINDS[kind].get("fixed", false) and absf(player.height - altitude) < 60.0 and not _is_fight_near(player)
 	if _handle.monitorable != is_wanted:
 		_handle.monitorable = is_wanted
 
@@ -191,10 +211,10 @@ func _move(delta: float) -> void:
 			return
 	if Ledge.find_wall(position.x, altitude) != null:
 		position.x = before
-		if kind != &"drum":
+		if not _can_roll():
 			_break()
 			return
-		AudioManager.play(&"drum_hit")
+		AudioManager.play(_get_sound())
 		velocity.x *= -0.35
 	var ground: float = Ledge.find_floor(position.x, altitude + 30.0)
 	if state == State.FLYING and altitude <= ground and velocity.y <= 0.0:
@@ -215,8 +235,8 @@ func _touch_down() -> void:
 	# Set down gently, it stays whole.
 	if absf(velocity.x) < 60.0:
 		_settle()
-	elif kind == &"drum":
-		AudioManager.play(&"drum_hit", -5.0)
+	elif _can_roll():
+		AudioManager.play(_get_sound(), -5.0)
 		state = State.ROLLING
 		velocity = Vector2(velocity.x * 0.8, 0.0)
 	else:
@@ -247,7 +267,7 @@ func _strike(from: float, to: float) -> void:
 		hit.stagger = KINDS[kind].stagger
 		hit.armour_damage = 30.0
 		hit.kind = HitData.Kind.HEAVY
-		hit.knocks_down = true
+		hit.knocks_down = not KINDS[kind].has("stun")
 		hit.knockback = Vector2(signf(velocity.x) * KNOCKBACK, 0.0)
 		hit.move = &"environment"
 		hit.swing_id = _swing_id
@@ -257,14 +277,24 @@ func _strike(from: float, to: float) -> void:
 			continue
 		if result == Hurtbox.Result.HIT and target.team == Hurtbox.Team.ENEMY:
 			_combat.credit_environment(target, hit, "THROW")
-		if kind != &"drum":
+			_stun(target)
+		if not _can_roll():
 			_break(target)
 			return
-		AudioManager.play(&"drum_hit")
+		AudioManager.play(_get_sound())
 		velocity.x *= 0.82
 		if _struck.size() >= KINDS[kind].hits:
 			_break()
 			return
+
+
+
+## Over the head with it: he needs a moment to find out where he is.
+func _stun(target: Hurtbox) -> void:
+	var enemy: Enemy = target.get_parent() as Enemy
+	var seconds: float = KINDS[kind].get("stun", 0.0)
+	if seconds > 0.0 and enemy != null and enemy.can_fight() and not enemy.data.is_boss and enemy.is_grounded() and not enemy.is_down():
+		enemy.stagger(seconds)
 
 
 ## `first` has already been hit by the thing itself.
@@ -282,7 +312,7 @@ func _break(first: Hurtbox = null) -> void:
 		AudioManager.play(&"explosion", -3.0)
 		Blast.detonate(self, BLAST_RADIUS, BLAST_DAMAGE, PLAYER_SHARE, label)
 		return
-	AudioManager.play(&"drum_hit" if kind == &"drum" else &"wood_break")
+	AudioManager.play(_get_sound())
 	ImpactEffect.spawn(get_parent(), global_position + Vector2(0, -altitude - 30.0), ImpactEffect.Style.CHOP, Color(0.85, 0.6, 0.35), 58.0)
 	if kind in [&"box", &"chair"] and credits_player:
 		_splinter(first)

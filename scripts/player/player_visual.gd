@@ -15,6 +15,8 @@ const GUN_ANIMATIONS: Array[StringName] = [&"aim", &"shoot", &"reload"]
 const CARRYING: Array[StringName] = [&"lift", &"carry", &"throw"]
 const TRAIL_STEPS: int = 12
 const LANDINGS: Array[StringName] = [&"land", &"dodge"]
+const IDLE_PAUSE: Vector2 = Vector2(3.0, 7.0)
+const GROUND_MOVES: Array[StringName] = [&"idle", &"walk", &"run"]
 
 var ink: InkBatch = InkBatch.new()
 
@@ -38,6 +40,13 @@ var _phase: float = 0.0
 var _flash: float = 0.0
 var _pose: PackedFloat32Array = Pose.make()
 var _look: FigureLook = Cast.get_look(&"mabullet")
+## Something small he does when he stands still for a while.
+var _act: StringName = &""
+var _act_time: float = 0.0
+var _act_wait: float = 3.5
+## Weight thrown forward or back when he starts, stops or turns.
+var _sway: float = 0.0
+var _last_speed: float = 0.0
 
 
 ## Starts an animation. Asking for the one already playing does nothing unless `restart` is set.
@@ -61,6 +70,12 @@ func _process(delta: float) -> void:
 	_phase += delta * (17.0 if animation == &"run" else 10.5)
 	_flash = maxf(_flash - delta * 6.0, 0.0)
 	var target: PackedFloat32Array = _get_pose(clampf(_time / _duration, 0.0, 1.0))
+	_update_rest(delta)
+	if _act != &"":
+		target = IdleArt.apply(target, _act, _act_time / IdleArt.TIMES[_act])
+	if animation in GROUND_MOVES:
+		target[Pose.LEAN] += _sway
+		target[Pose.HIP_DROP] += absf(_sway) * 34.0
 	var speed: float = SNAP if SwingArt.has_move(animation) or animation in [&"shoot", &"parry", &"hurt", &"execute", &"climb", &"dodge", &"throw"] else EASE
 	# Spins turn all the way round, so they are not eased.
 	var root: float = target[Pose.ROOT]
@@ -68,6 +83,46 @@ func _process(delta: float) -> void:
 	if animation in SwingArt.TURNING or absf(_pose[Pose.ROOT]) > PI:
 		_pose[Pose.ROOT] = root
 	queue_redraw()
+
+
+## Weight and small habits. Nothing here changes how he moves, only how it looks.
+func _update_rest(delta: float) -> void:
+	var owner_: Player = get_parent() as Player
+	if owner_ == null:
+		return
+	var speed: float = owner_.velocity.x * owner_.facing
+	var push: float = clampf((speed - _last_speed) * 0.0016 / maxf(delta * 60.0, 0.2), -0.34, 0.24)
+	_last_speed = speed
+	_sway = lerpf(_sway, push, 1.0 - exp(-(20.0 if absf(push) > absf(_sway) else 6.0) * delta))
+	if animation != &"idle":
+		_act = &""
+		_act_wait = randf_range(IDLE_PAUSE.x, IDLE_PAUSE.y)
+		return
+	if _act != &"":
+		_act_time += delta
+		if _act_time >= IdleArt.TIMES[_act]:
+			_act = &""
+		return
+	_act_wait -= delta
+	if _act_wait <= 0.0:
+		_act_wait = randf_range(IDLE_PAUSE.x, IDLE_PAUSE.y)
+		_act_time = 0.0
+		_act = _choose_act()
+
+
+func _choose_act() -> StringName:
+	if not shows_weapon:
+		return [&"look_round", &"shift", &"touch_wrist"].pick_random()
+	var own: Dictionary = {&"katana": &"wipe_blade", &"axe": &"stretch", &"knives": &"bounce"}
+	return [&"look_round", &"roll_neck", &"touch_wrist", &"shift", own.get(melee.id if melee != null else &"", &"stretch")].pick_random()
+
+
+## 0 fresh, 1 at the end of his strength.
+func _get_weariness() -> float:
+	var owner_: Player = get_parent() as Player
+	if owner_ == null or owner_.combat == null or owner_.combat.health == null:
+		return 0.0
+	return 1.0 - smoothstep(0.12, 0.42, owner_.combat.health.current / owner_.combat.health.maximum)
 
 
 func _get_pose(progress: float) -> PackedFloat32Array:
@@ -172,12 +227,13 @@ func _get_body_pose(progress: float) -> PackedFloat32Array:
 			return Pose.make({"root": -PI * 0.5, "root_y": -20.0, "lean": 0.0, "arm_f": -0.6, "elbow_f": 0.3, "arm_b": 0.8, "elbow_b": 0.4, "leg_f": 0.4, "knee_f": 0.6, "leg_b": 0.0, "drop": 0.0})
 		&"victory":
 			return Pose.make({"lean": -0.05, "head": -0.1, "arm_f": 0.15, "elbow_f": 0.35, "arm_b": 0.1, "elbow_b": 0.3, "leg_f": 0.15, "leg_b": -0.2, "weapon": 1.2, "drop": 2.0})
-	var breath: float = sin(_time * 2.6)
+	var tired: float = _get_weariness()
+	var breath: float = sin(_time * lerpf(2.6, 5.2, tired)) * lerpf(1.0, 2.4, tired)
 	# Now and then he looks round.
 	var look: float = 0.22 * smoothstep(0.0, 0.5, sin(_time * 0.7) - 0.75)
 	if not shows_weapon:
 		return Pose.make({"drop": 1.0, "arm_f": 0.08, "elbow_f": 0.2 + breath * 0.03, "arm_b": -0.05, "elbow_b": 0.2, "leg_f": 0.1, "knee_f": 0.05, "leg_b": -0.12, "knee_b": 0.05, "lean": breath * 0.012})
-	return Pose.make({"drop": 6.0 + breath * 1.6, "arm_f": 0.55 + breath * 0.05, "elbow_b": 1.3 + breath * 0.06, "lean": 0.06 + breath * 0.01, "head": -look + breath * 0.02})
+	return Pose.make({"drop": 6.0 + breath * 1.6 + tired * 12.0, "arm_f": 0.55 + breath * 0.05, "elbow_b": 1.3 + breath * 0.06, "lean": 0.06 + breath * 0.012 + tired * 0.2, "head": -look + breath * 0.02 + tired * 0.12})
 
 
 ## Arms up under the weight, legs walking below.
@@ -239,9 +295,23 @@ func _paint() -> void:
 		# The blade stays level while the body goes over.
 		pose = _pose.duplicate()
 		pose[Pose.WEAPON] -= place.get_rotation()
-	var face: StringName = &"angry" if SwingArt.has_move(animation) or animation == &"execute" else mood
+	var face: StringName = _get_face()
 	face = Blinker.get_shut(mood) if animation == &"dead" and _time > 0.8 else (face if animation == &"hurt" else _blinker.apply(face))
 	FigureArt.draw(ink, place, _look, pose, weapon, _flash, face, off_hand, off_angle)
+
+
+func _get_face() -> StringName:
+	if SwingArt.has_move(animation) or animation in [&"execute", &"throw", &"fury"]:
+		return &"angry"
+	if animation in [&"hurt", &"knockdown"]:
+		return &"shocked"
+	if _act == &"touch_wrist":
+		return &"tender"
+	if animation == &"victory":
+		return &"neutral"
+	if mood == &"determined" and _get_weariness() > 0.6:
+		return &"worried"
+	return mood
 
 
 ## One signature power, shown in the manner of the blade in his hand.

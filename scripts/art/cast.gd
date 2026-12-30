@@ -104,6 +104,31 @@ static func _build() -> void:
 			"skin": Color(0.66, 0.48, 0.37), "hair": FigureLook.Hair.SPIKES, "hair_color": Color(0.96, 0.48, 0.12), "top": Color(0.43, 0.27, 0.18), "trousers": Color(0.22, 0.2, 0.19),
 			"coat": true, "straps": true, "goggles": true, "accent": Color(0.95, 0.75, 0.25), "gloves": Color(0.2, 0.15, 0.12), "bulk": 1.1,
 		},
+		# Bandana, bare chest under an open shirt, a knife in a reverse grip.
+		&"knifer": {
+			"skin": Color(0.66, 0.46, 0.34), "hair": FigureLook.Hair.SHORT, "hair_color": Color(0.1, 0.08, 0.09), "top": Color(0.5, 0.52, 0.2), "trousers": Color(0.2, 0.22, 0.28), "bare_arms": true,
+			"tattoos": true, "scarf": Color(0.82, 0.62, 0.22), "wraps": Color(0.72, 0.66, 0.54), "accent": Color(0.9, 0.75, 0.3), "bulk": 0.92,
+		},
+		# Nothing loose, nothing heavy: made to move.
+		&"acrobat": {
+			"skin": Color(0.48, 0.32, 0.24), "hair": FigureLook.Hair.SPIKES, "hair_color": Color(0.2, 0.75, 0.72), "top": Color(0.1, 0.42, 0.46), "trousers": Color(0.86, 0.5, 0.18), "bare_arms": true,
+			"stripe": Color(0.95, 0.9, 0.7), "wraps": Color(0.92, 0.88, 0.8), "knee_pads": true, "accent": Color(0.25, 0.85, 0.8), "bulk": 0.88,
+		},
+		# Padded from neck to knee, face behind a visor.
+		&"warden": {
+			"skin": Color(0.6, 0.45, 0.36), "hair": FigureLook.Hair.HARD_HAT, "hair_color": Color(0.24, 0.27, 0.36), "top": Color(0.3, 0.34, 0.46), "trousers": Color(0.18, 0.2, 0.28), "vest": true, "goggles": true,
+			"pauldron": Color(0.42, 0.47, 0.6), "knee_pads": true, "gloves": Color(0.14, 0.15, 0.2), "accent": Color(0.6, 0.85, 1.0), "bulk": 1.22,
+		},
+		# Swings what others cannot lift.
+		&"breaker": {
+			"skin": Color(0.56, 0.38, 0.28), "hair": FigureLook.Hair.BEANIE, "hair_color": Color(0.32, 0.2, 0.34), "top": Color(0.42, 0.28, 0.46), "trousers": Color(0.24, 0.22, 0.26), "rolled": true, "apron": true, "beard": true,
+			"beard_color": Color(0.16, 0.12, 0.12), "gloves": Color(0.46, 0.32, 0.2), "knee_pads": true, "accent": Color(0.86, 0.7, 0.4), "bulk": 1.5, "head_size": 0.87,
+		},
+		# Voice, chains and a long pale coat.
+		&"ringleader": {
+			"skin": Color(0.42, 0.28, 0.21), "hair": FigureLook.Hair.CAP, "hair_color": Color(0.85, 0.82, 0.76), "top": Color(0.72, 0.7, 0.62), "trousers": Color(0.16, 0.17, 0.22), "coat": true, "tails": 0.95, "lining": Color(0.24, 0.5, 0.46),
+			"collar": true, "chains": true, "beard": true, "glasses": true, "gloves": Color(0.12, 0.12, 0.14), "accent": Color(0.3, 0.75, 0.66), "bulk": 1.2,
+		},
 		&"heavy_gunner": {
 			"skin": Color(0.45, 0.3, 0.22), "hair": FigureLook.Hair.NONE, "top": Color(0.27, 0.34, 0.29), "trousers": Color(0.18, 0.2, 0.18), "vest": true, "beard": true, "cigar": true,
 			"pauldron": Color(0.34, 0.4, 0.34), "straps": true, "accent": Color(0.9, 0.7, 0.25), "gloves": Color(0.13, 0.14, 0.13), "knee_pads": true, "bulk": 1.45, "head_size": 0.9,

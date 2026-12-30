@@ -5,10 +5,11 @@
 [ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_g2b8p"]
 [ext_resource type="Resource" path="res://resources/enemies/rifleman.tres" id="4_ge2dd"]
 [ext_resource type="Resource" path="res://resources/enemies/elite_fighter.tres" id="5_7ecls"]
-[ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="6_0hmra"]
 [ext_resource type="Resource" path="res://resources/enemies/bruiser.tres" id="6_3tt7f"]
+[ext_resource type="Resource" path="res://resources/enemies/knifer.tres" id="6_g2b8p"]
 [ext_resource type="Resource" path="res://resources/enemies/grenadier.tres" id="7_faqs8"]
 [ext_resource type="Resource" path="res://resources/enemies/assassin.tres" id="8_b8p1o"]
+[ext_resource type="Resource" path="res://resources/enemies/ringleader.tres" id="10_ge2dd"]
 
 [sub_resource type="Resource" id="Resource_efp7i"]
 script = ExtResource("3_g2b8p")
@@ -20,7 +21,7 @@ enemy = ExtResource("5_7ecls")
 
 [sub_resource type="Resource" id="Resource_g2b8p"]
 script = ExtResource("3_g2b8p")
-enemy = ExtResource("6_0hmra")
+enemy = ExtResource("6_g2b8p")
 lowest_level = 1
 
 [sub_resource type="Resource" id="Resource_ge2dd"]
@@ -46,7 +47,7 @@ enemy = ExtResource("8_b8p1o")
 
 [sub_resource type="Resource" id="Resource_7ecls"]
 script = ExtResource("3_g2b8p")
-enemy = ExtResource("6_0hmra")
+enemy = ExtResource("6_g2b8p")
 lowest_level = 1
 
 [sub_resource type="Resource" id="Resource_r78j6"]
@@ -62,19 +63,19 @@ count = 2
 script = ExtResource("3_g2b8p")
 enemy = ExtResource("4_ge2dd")
 
-[sub_resource type="Resource" id="Resource_xcfev"]
-script = ExtResource("3_g2b8p")
-enemy = ExtResource("8_b8p1o")
-lowest_level = 2
-
 [sub_resource type="Resource" id="Resource_3tt7f"]
 script = ExtResource("3_g2b8p")
-enemy = ExtResource("6_0hmra")
+enemy = ExtResource("6_g2b8p")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_faqs8"]
+script = ExtResource("3_g2b8p")
+enemy = ExtResource("10_ge2dd")
 lowest_level = 1
 
 [sub_resource type="Resource" id="Resource_fagaf"]
 script = ExtResource("2_0hmra")
-entries = Array[ExtResource("3_g2b8p")]([SubResource("Resource_odsij"), SubResource("Resource_ebosp"), SubResource("Resource_xcfev"), SubResource("Resource_3tt7f")])
+entries = Array[ExtResource("3_g2b8p")]([SubResource("Resource_odsij"), SubResource("Resource_ebosp"), SubResource("Resource_3tt7f"), SubResource("Resource_faqs8")])
 
 [resource]
 script = ExtResource("1_rw2lm")

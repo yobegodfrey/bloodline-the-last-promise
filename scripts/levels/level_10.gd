@@ -35,7 +35,7 @@ func _play_courtyard(is_loading: bool) -> void:
 	enter(Vector2(5600, 860), WALLS.y, is_loading, 0.0)
 	AudioManager.play_music(&"fortress")
 	hud.set_objective("Shut down the wall guns")
-	hud.show_hint("The guns sweep one half of the yard, then the other. Move to the half at rest", 12.0)
+	hud.show_hint("The guns sweep one half of the yard, then the other. Stay in the half at rest, and keep the others in the line of fire", 12.0)
 	_set_turrets(true)
 	await reach(7300.0)
 	await fight_wave("courtyard", Vector2(6000, 9300))

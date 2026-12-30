@@ -290,21 +290,6 @@ kind = 0
 share = 0.6
 player = NodePath("../Player")
 
-[node name="Prop1" type="Node2D" parent="Actors"]
-position = Vector2(1200, 664)
-script = ExtResource("6")
-kind = "bin"
-
-[node name="Prop2" type="Node2D" parent="Actors"]
-position = Vector2(4300, 668)
-script = ExtResource("6")
-kind = "car"
-
-[node name="Prop3" type="Node2D" parent="Actors"]
-position = Vector2(7500, 662)
-script = ExtResource("6")
-kind = "hydrant"
-
 [node name="AskNeighbour" parent="Actors" instance=ExtResource("9")]
 position = Vector2(4700, 730)
 verb = "Talk to Mrs Okoro"

@@ -240,7 +240,7 @@ with its old values. Medium and Hard:
 
 | | Easy | Medium | Hard |
 |---|---|---|---|
-| Enemy health | 1.0 | 1.22 | 1.5 |
+| Enemy health | 1.0 | 1.7 | 2.0 |
 | Boss health | 1.0 | 1.18 | 1.32 |
 | Safe from a second knockdown | 1.0 | 1.3 | 1.7 |
 | Quick blows until he shrugs them off | 4 | 4 | 3 |
@@ -255,3 +255,57 @@ with its old values. Medium and Hard:
 **Eyes:** a `Blinker` per character adds `_half` or `_shut` to the mood handed to `HeadArt`, which changes only the lids.
 
 **Notes:** `NoteReader` shows a note as a comic page; `NoteArt` draws its picture from `data/missions/notes.json`.
+
+## Scenery
+
+`data/levels/scenery.json` holds everything that makes a level look and sound like itself: colours, kinds of buildings, words, the rows of the skyline, the
+sounds, and `props`, the pieces that tell its story, as `[kind, x, options]`. `SceneryStyle` reads it, and every `SceneryBlock` finds the style of its level.
+
+| Part | Job |
+|---|---|
+| `StreetArt`, `OutdoorArt`, `InteriorArt` | One painter for each theme. They arrange pieces; the kits draw them |
+| `FacadeArt`, `ShopArt`, `WallMarks` | Houses, ground floors, and what time and people leave on walls |
+| `VehicleArt`, `StreetKit`, `InteriorKit` | Vehicles, street furniture, rooms and machines |
+| `SceneryFront` | A block's furniture, drawn once above all neighbouring blocks, so nothing is cut at the seams |
+| `SceneryLife` | The few things that move, drawn twenty times a second and only in view. Lights that never change are painted into the front layer |
+| `Backdrop` | Sky (`SkyArt`), three rows of `SkylineArt`, `FarTraffic`, and `ForegroundArt` in front |
+
+Order from back to front (`z_index`): skyline -20 to -15, walls -4, furniture -3, life -2, fighters 0, foreground 40. A block costs nothing until the camera is near.
+Foreground shapes may not reach above y 1006, where people stand; a test checks it.
+
+A piece adds light or movement by appending an entry such as `["neon", rect, colour, flickers]` to `life`. Triangles that change every time go through
+`SceneryLife._add_triangle`, because `InkBatch` would otherwise store each new shape.
+
+## Enemy tactics
+
+- A string is `EnemyMove.follow_up`, with `follow_up_level`, `follow_on` (always, after a hit, or while he is near) and an `alternate`. No string exceeds five blows,
+  every blow is announced for at least 0.35 seconds, and recovery grows with each one.
+- `EnemyData.specials` are kept for a moment: a jump, an opening, a blocked blow, or Mabullet behind him. `wits` times `DifficultyData.read_chance` decides whether he sees it.
+- `MoveMemory` remembers moves (for damage) and habits (for guards and held blows).
+- `EncounterDirector.pass_turn` sends the next one; `note_strike` counts blows and gives everybody a breath; `rally` lends one more turn.
+- `temper` shows below 38% health: desperate, cautious or rage.
+- `EnemySwingArt` gives each blow a warning and a strike pose; `IdleArt` lays small habits over the resting pose of enemies and Mabullet.
+- `Enemy.get_toughness` gives people with guns only half of the extra health.
+
+| | Easy | Medium | Hard |
+|---|---|---|---|
+| Enemy health | 1.0 | 1.7 | 2.0 |
+| Longest string | 1 to 2 | 2 to 3 | 3 to 5 |
+| Loss for each further person in a swing | 0 | 14% | 20% |
+| A stale move | 100% | 85% | 72% |
+| Sees through him | never | 0.35 x wits | 0.6 x wits |
+| The next one follows at once | never | 30% | 50% |
+| Breath after | off | 5 blows | 8 blows |
+| Safety after a blow | 100% | 80% | 65% |
+
+
+
+## Using things
+
+`Interactable` owns an `InteractPrompt`, a balloon drawn in the world. It places itself over the thing but above Mabullet's head, and shrinks to the key when an
+enemy is within 640 pixels. A press leaves a short-lived copy behind, because the thing itself may vanish at once.
+`Breakable` and `LiftGate` come from `objects.json` like the rest. Enemies raise a shutter that is in their way.
+
+## Ambience
+
+`StageSound` picks a bed from the theme under Mabullet's feet and now and then plays a distant sound from the level's list. Recipes are in `tools/world_sounds.gd`.

@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_4pucm"]
 [ext_resource type="Resource" path="res://resources/enemies/assassin.tres" id="4_gvd77"]
 [ext_resource type="Resource" path="res://resources/enemies/elite_fighter.tres" id="5_ltio6"]
+[ext_resource type="Resource" path="res://resources/enemies/warden.tres" id="6_17yx2"]
 
 [sub_resource type="Resource" id="Resource_nt23w"]
 script = ExtResource("3_4pucm")
@@ -34,7 +35,7 @@ count = 2
 
 [sub_resource type="Resource" id="Resource_mxdrr"]
 script = ExtResource("3_4pucm")
-enemy = ExtResource("5_ltio6")
+enemy = ExtResource("6_17yx2")
 lowest_level = 1
 
 [sub_resource type="Resource" id="Resource_5kil8"]

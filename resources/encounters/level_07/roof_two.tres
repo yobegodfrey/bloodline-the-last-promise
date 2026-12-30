@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://resources/enemies/gunman.tres" id="5_tsiqo"]
 [ext_resource type="Resource" path="res://resources/enemies/assassin.tres" id="6_afea4"]
 [ext_resource type="Resource" path="res://resources/enemies/bruiser.tres" id="7_68d6o"]
+[ext_resource type="Resource" path="res://resources/enemies/knifer.tres" id="7_k2jop"]
 
 [sub_resource type="Resource" id="Resource_hs00s"]
 script = ExtResource("3_7ybgq")
@@ -27,7 +28,7 @@ count = 2
 
 [sub_resource type="Resource" id="Resource_7b76r"]
 script = ExtResource("3_7ybgq")
-enemy = ExtResource("4_whmlp")
+enemy = ExtResource("7_k2jop")
 lowest_level = 1
 
 [sub_resource type="Resource" id="Resource_dooyi"]

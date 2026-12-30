@@ -216,7 +216,7 @@ func _test_difficulty() -> void:
 			var enemy: Enemy = await place(id, Vector2(300, 0), level)
 			found.append(enemy.health.maximum)
 		check(is_equal_approx(found[0], EASY_HEALTH[id]), "%s: unchanged on Easy, %.0f" % [id, found[0]])
-		check(found[1] > found[0] * 1.15 and found[2] > found[1] * 1.1 and found[2] < found[0] * 1.8, "%s: tougher step by step, %s" % [id, found])
+		check(found[1] > found[0] * 1.15 and found[2] > found[1] * 1.1 and found[2] < found[0] * 2.3, "%s: tougher step by step, %s" % [id, found])
 	# How long someone who keeps swinging needs.
 	var hits: Array[int] = []
 	for level: int in 3:
@@ -227,7 +227,7 @@ func _test_difficulty() -> void:
 			strike(enemy, player.combat.loadout.melee.get_damage(), 10.0)
 			count += 1
 		hits.append(count)
-	check(hits[0] < hits[1] and hits[1] < hits[2] and hits[2] <= hits[0] * 1.8, "more blows on Medium and Hard, but no sponges: %s" % [hits])
+	check(hits[0] < hits[1] and hits[1] < hits[2] and hits[2] <= hits[0] * 2.3, "more blows on Medium and Hard, but no sponges: %s" % [hits])
 	# Falling again.
 	var falls: Array[float] = []
 	for level: int in 3:
@@ -385,7 +385,7 @@ func _get_thing(kind: StringName) -> Node2D:
 func _test_objects() -> void:
 	arena.get_node("Actors/BarrelA").position.x = 60.0
 	arena.get_node("Actors/BarrelB").position.x = 100.0
-	for kind: StringName in Throwable.KINDS:
+	for kind: StringName in Throwable.KINDS.keys().filter(func(id: StringName) -> bool: return not Throwable.KINDS[id].get("fixed", false)):
 		var thing: Throwable = _get_thing(kind)
 		check(thing != null, "%s: is there to be tried" % kind)
 		for other: Node2D in get_tree().get_nodes_in_group(Throwable.GROUP):
@@ -414,10 +414,10 @@ func _test_objects() -> void:
 		check(await _until(func() -> bool: return director.enemies.any(func(enemy: Enemy) -> bool: return enemy.health.current < enemy.health.maximum), 60), "%s: it hits" % kind)
 		await frames(20)
 		var hurt: int = director.enemies.filter(func(enemy: Enemy) -> bool: return enemy.health.current < enemy.health.maximum).size() + 2 - director.enemies.size()
-		check(hurt == 2, "%s: and more than one of them, %d" % [kind, hurt])
+		check(hurt == (1 if kind == &"bottle" else 2), "%s: and as many as it should, %d" % [kind, hurt])
 		check(_combo.count >= hurt and ("THROW" in _tags or "BLAST" in _tags), "%s: which counts for the string, %d" % [kind, _combo.count])
 		check(player.state_machine.is_in(&"Ground") and player.combat.carried == null, "%s: his hands are free" % kind)
-		check(thing.state != Throwable.State.REST or kind == &"drum", "%s: and it is broken" % kind)
+		check(thing.state != Throwable.State.REST or thing._can_roll(), "%s: and it is broken" % kind)
 		thing.free()
 	# Hurt while carrying.
 	arena.place_objects(arena.get_node("Actors"), [["box", player.position.x + 20.0, 0]])

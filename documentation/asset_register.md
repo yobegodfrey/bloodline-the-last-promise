@@ -23,16 +23,16 @@ design of the art on 29 December 2026, then asked for bolder characters and stro
 | App icon, Android launcher icons, loading picture | `assets/ui/icon/`, made by `tools/render_art.tscn` | in review | |
 | Mabullet | `scripts/art/cast.gd`, `figure_art.gd`, `head_art.gd`, `torso_art.gd`, `scripts/player/player_visual.gd` | in review | See [model sheet](model_sheet_mabullet.png). One three-quarter view; there are no front, side or back views |
 | Mabullet's animation | `player_visual.gd` | approved | A stance per blade, three combo finishers, three mastery finishers, reloads per gun, three forms of Ghost Fury |
-| Nia, Dez, Victor and others, 11 enemy types, 12 bosses, 10 crews' outfits | `cast.gd`, `enemy_visual.gd` | in review | See [model sheet](model_sheet_cast.png) |
+| Nia, Dez, Victor and others, 16 enemy types, 12 bosses, 10 crews' outfits | `cast.gd`, `enemy_visual.gd` | in review | See [model sheet](model_sheet_cast.png) |
 | Portraits, 12 comic pictures, and 61 described in data | `comic_art.gd`, `data/dialogue/pictures.json` | in review | |
 | Weapons and props | `weapon_art.gd`, `prop_art.gd` | approved | |
-| 30 kinds of place, with embers, dust, mist, smoke, ash or glitter in the air | `*_art.gd`, `air_layer.gd` | approved | Shop names are invented |
+| 30 kinds of place, redrawn for 0.12: houses, shops, vehicles, street furniture, rooms, skylines, sky, moving lights | `street_art.gd`, `outdoor_art.gd`, `interior_art.gd`, `facade_art.gd`, `shop_art.gd`, `vehicle_art.gd`, `street_kit.gd`, `interior_kit.gd`, `wall_marks.gd`, `skyline_art.gd`, `sky_art.gd`, `scenery_life.gd` and others | in review | Shop, company and place names are invented |
 | Impacts, muzzle flashes, explosions, dust, speed lines, comic words | `impact_effect.gd`, `shot_effect.gd`, `speed_lines.gd` | approved | |
 | Touch buttons, HUD, key and button prompts, menus, ink wipe | `icon_art.gd`, `prompt_art.gd`, `combat_hud.gd`, `menu_screen.gd` | approved | |
-| Combo counter, things to throw, hanging things, machines | `combo_display.gd`, `object_art.gd` | in review | |
+| Combo counter, interaction balloon, combat words, things to throw and smash, hanging things, machines | `combo_display.gd`, `interact_prompt.gd`, `combat_callouts.gd`, `object_art.gd`, `breakable_art.gd` | in review | |
 | 36 pictures for the notes: papers and crayon drawings | `note_art.gd`, `data/missions/notes.json` | in review | |
 | 20 music themes | `assets/music/`, made by `tools/generate_audio.gd` | in review | Synthesised guitars, bass, drums, brass and whistle. Made without hearing them: only measured |
-| 105 sound effects and ambiences, 38 of them in three takes | `assets/sound_effects/`, made by `tools/generate_effects.gd` | in review | As above |
+| 160 sound effects and ambiences, 45 of them in three takes | `assets/sound_effects/`, made by `tools/generate_effects.gd` from its own list and `tools/world_sounds.gd` | in review | As above |
 | Lettering | Godot's built-in Open Sans, slanted and thickened by code | approved | Licence notice is in Credits |
 | Movement test stage | `movement_test.tscn` | development only | Reachable from Practice in debug builds only |
 

@@ -346,16 +346,6 @@ kind = 0
 share = 0.6
 player = NodePath("../Player")
 
-[node name="Prop1" type="Node2D" parent="Actors"]
-position = Vector2(700, 668)
-script = ExtResource("8")
-kind = "car"
-
-[node name="Prop2" type="Node2D" parent="Actors"]
-position = Vector2(22600, 668)
-script = ExtResource("8")
-kind = "car"
-
 [node name="Prop3" type="Node2D" parent="Actors"]
 position = Vector2(25200, 668)
 script = ExtResource("8")

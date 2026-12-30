@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_xv1bn"]
 [ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_jotfc"]
 [ext_resource type="Resource" path="res://resources/enemies/rifleman.tres" id="4_cx1tv"]
+[ext_resource type="Resource" path="res://resources/enemies/warden.tres" id="5_jotfc"]
 [ext_resource type="Resource" path="res://resources/enemies/shield_bearer.tres" id="5_p5xdm"]
 [ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="5_xv1bn"]
 [ext_resource type="Resource" path="res://resources/enemies/elite_fighter.tres" id="6_220eo"]
@@ -15,7 +16,7 @@ count = 2
 
 [sub_resource type="Resource" id="Resource_jotfc"]
 script = ExtResource("3_jotfc")
-enemy = ExtResource("5_xv1bn")
+enemy = ExtResource("5_jotfc")
 lowest_level = 1
 
 [sub_resource type="Resource" id="Resource_cx1tv"]
@@ -41,7 +42,7 @@ enemy = ExtResource("4_cx1tv")
 
 [sub_resource type="Resource" id="Resource_p5xdm"]
 script = ExtResource("3_jotfc")
-enemy = ExtResource("5_xv1bn")
+enemy = ExtResource("5_jotfc")
 lowest_level = 1
 
 [sub_resource type="Resource" id="Resource_c4dac"]

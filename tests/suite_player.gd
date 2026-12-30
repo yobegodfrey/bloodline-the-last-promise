@@ -269,7 +269,7 @@ func _test_interaction() -> void:
 	await tap_key(KEY_J)
 	check(used.size() == 2, "J still attacks on a keyboard")
 	await _reset(Vector2(2500, 850))
-	check(not sign_post.get_node("Prompt").visible, "the prompt hides when far away")
+	check(not sign_post.prompt.is_wanted(), "the prompt folds away when far")
 
 
 func _test_collision_and_camera() -> void:

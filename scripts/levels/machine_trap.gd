@@ -1,7 +1,8 @@
 class_name MachineTrap
 extends Node2D
-## A steam valve or a fuse box. A heavy blow or a shot sends its power away from Mabullet: steam throws people into
-## the air, current holds them still. Then it needs time to build up again.
+## A steam valve, a fuse box or a hydrant. A heavy blow or a shot sends its power away from Mabullet: steam throws people into
+## the air, current holds them still, water washes
+## them down the street. Then it needs time to build up again.
 
 const GROUP: StringName = &"machines"
 ## Nearest and furthest distance from the machine that is hit.
@@ -13,9 +14,11 @@ const STEAM_DAMAGE: float = 24.0
 const STEAM_LAUNCH: float = 1000.0
 const SPARK_DAMAGE: float = 20.0
 const STUN: float = 1.9
+const WATER_DAMAGE: float = 14.0
+const WATER_PUSH: float = 980.0
 const NOTICE_RANGE: float = 380.0
 
-@export_enum("steam", "spark") var kind: String = "steam"
+@export_enum("steam", "spark", "hydrant") var kind: String = "steam"
 
 var ink: InkBatch = InkBatch.new()
 
@@ -76,7 +79,7 @@ func _intercept(hit: HitData) -> Hurtbox.Result:
 
 
 func _strike() -> void:
-	AudioManager.play(&"steam" if kind == "steam" else &"zap")
+	AudioManager.play({"steam": &"steam", "spark": &"zap", "hydrant": &"water_burst"}[kind])
 	var swing: int = HitData.next_swing_id()
 	for target: Hurtbox in get_tree().get_nodes_in_group(Hurtbox.GROUP):
 		var along: float = (target.global_position.x - position.x) * _side
@@ -84,17 +87,18 @@ func _strike() -> void:
 			continue
 		var hit: HitData = HitData.new()
 		hit.kind = HitData.Kind.HEAVY
-		hit.damage = STEAM_DAMAGE if kind == "steam" else SPARK_DAMAGE
+		hit.damage = {"steam": STEAM_DAMAGE, "spark": SPARK_DAMAGE, "hydrant": WATER_DAMAGE}[kind]
 		hit.stagger = 130.0
 		hit.armour_damage = 60.0
 		hit.launch = STEAM_LAUNCH if kind == "steam" else 0.0
-		hit.knockback = Vector2(60.0 * _side, 0.0)
+		hit.knockback = Vector2((WATER_PUSH if kind == "hydrant" else 60.0) * _side, 0.0)
+		hit.knocks_down = kind == "hydrant"
 		hit.move = &"environment"
 		hit.swing_id = swing
 		hit.source = _combat.player
 		if target.receive(hit) != Hurtbox.Result.HIT:
 			continue
-		_combat.credit_environment(target, hit, "STEAM" if kind == "steam" else "SHOCK")
+		_combat.credit_environment(target, hit, {"steam": "STEAM", "spark": "SHOCK", "hydrant": "WASHED"}[kind])
 		var enemy: Enemy = target.get_parent() as Enemy
 		if kind == "spark" and enemy != null and enemy.can_fight() and not enemy.data.is_boss and enemy.is_grounded() and not enemy.is_down():
 			enemy.stagger(STUN)
@@ -108,7 +112,9 @@ func _draw() -> void:
 
 func _paint() -> void:
 	var is_used: bool = _age >= 0.0
-	if kind == "steam":
+	if kind == "hydrant":
+		PropArt.paint(ink, Transform2D(0.0, Vector2(1.35, 1.35), 0.0, Vector2.ZERO), "hydrant", false)
+	elif kind == "steam":
 		PropArt.paint(ink, Transform2D.IDENTITY, "valve", is_used)
 	else:
 		_paint_fuse_box(is_used)
@@ -123,7 +129,9 @@ func _paint() -> void:
 		_paint_area(_side, EnemyVisual.DANGER_COLOR, 0.35)
 	elif _age < WARNING + LASTS:
 		var share: float = (_age - WARNING) / LASTS
-		if kind == "steam":
+		if kind == "hydrant":
+			_paint_water(share)
+		elif kind == "steam":
 			_paint_steam(share)
 		else:
 			_paint_sparks(share)
@@ -152,6 +160,15 @@ func _paint_steam(share: float) -> void:
 		var along: float = lerpf(REACH.x + 20.0, REACH.y, fmod(i * 0.618 + share * 0.5, 1.0))
 		var rise: float = fmod(share * 1.7 + i / 16.0, 1.0)
 		ink.draw_circle(Vector2(along * _side, -rise * 300.0), 24.0 + rise * 44.0, Color(0.92, 0.95, 1.0, 0.5 * (1.0 - rise) * (1.0 - share * 0.6)))
+
+
+func _paint_water(share: float) -> void:
+	for i: int in 26:
+		var along: float = fmod(i * 0.618 + share * 3.2, 1.0)
+		var at: Vector2 = Vector2(lerpf(REACH.x + 20.0, REACH.y, along) * _side, -56.0 + sin(i * 5.1) * 24.0 + along * along * 40.0)
+		ink.draw_circle(at, 9.0 + along * 21.0, Color(0.72, 0.88, 1.0, 0.62 * (1.0 - share * 0.7)))
+	for i: int in 3:
+		ink.draw_line(Vector2(30.0 * _side, -62.0 + i * 11.0), Vector2(REACH.y * 0.9 * _side, -52.0 + i * 22.0), Color(1, 1, 1, 0.55 * (1.0 - share)), 7.0)
 
 
 func _paint_sparks(share: float) -> void:

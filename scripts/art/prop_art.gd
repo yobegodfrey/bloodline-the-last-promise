@@ -216,38 +216,11 @@ static func paint(canvas: InkBatch, place: Transform2D, what: String, is_open: b
 			for i: int in 4:
 				InkArt.box(canvas, Rect2(-68 + i * 36, -116, 26, 28), Color(0.5, 0.52, 0.58), 4.0)
 		"van":
-			_vehicle(canvas, Color(0.2, 0.2, 0.27), true, is_open)
+			VehicleArt.paint(canvas, place, "covenant_van", 6, {"open": is_open, "number": 6})
 		"car":
-			_vehicle(canvas, Color(0.25, 0.42, 0.55), false, is_open)
+			VehicleArt.paint(canvas, place, "car", 11, {"color": "3b6a86"})
 
 
 static func _shadow(canvas: InkBatch, half: float) -> void:
 	canvas.draw_colored_polygon(FigureArt._oval(Vector2.ZERO, Vector2(half, half * 0.24)), Color(0, 0, 0, 0.4))
 
-
-static func _vehicle(canvas: InkBatch, color: Color, is_van: bool, is_open: bool) -> void:
-	_shadow(canvas, 250)
-	if is_van:
-		InkArt.shape(canvas, PackedVector2Array([
-			Vector2(-220, -30), Vector2(-222, -220), Vector2(-206, -238), Vector2(110, -238), Vector2(172, -140), Vector2(226, -118), Vector2(232, -30),
-		]), color, 7.0)
-		InkArt.shape(canvas, PackedVector2Array([Vector2(84, -218), Vector2(108, -218), Vector2(158, -138), Vector2(84, -138)]), Color(0.45, 0.6, 0.75), 5.0)
-		canvas.draw_line(Vector2(-60, -232), Vector2(-60, -36), InkArt.INK, 5.0)
-		canvas.draw_line(Vector2(70, -232), Vector2(70, -36), InkArt.INK, 5.0)
-		if is_open:
-			InkArt.box(canvas, Rect2(-222, -222, 30, 176), Color(0.06, 0.05, 0.09), 5.0)
-		# The Covenant's mark: a closed eye.
-		canvas.draw_arc(Vector2(-140, -140), 26, 0.15 * PI, 0.85 * PI, 12, Color(0.8, 0.2, 0.2), 6.0)
-		for i: int in 3:
-			canvas.draw_line(Vector2(-155 + i * 15, -114 + (4 if i == 1 else 0)), Vector2(-159 + i * 19, -98 + (4 if i == 1 else 0)), Color(0.8, 0.2, 0.2), 5.0)
-	else:
-		InkArt.shape(canvas, PackedVector2Array([
-			Vector2(-218, -34), Vector2(-222, -92), Vector2(-130, -102), Vector2(-84, -154), Vector2(62, -154), Vector2(116, -100), Vector2(212, -86), Vector2(222, -34),
-		]), color, 7.0)
-		InkArt.shape(canvas, PackedVector2Array([Vector2(-108, -102), Vector2(-74, -142), Vector2(-14, -142), Vector2(-14, -102)]), Color(0.4, 0.52, 0.65), 4.0)
-		InkArt.shape(canvas, PackedVector2Array([Vector2(0, -102), Vector2(0, -142), Vector2(54, -142), Vector2(92, -102)]), Color(0.4, 0.52, 0.65), 4.0)
-	canvas.draw_circle(Vector2(222, -78), 13, Color(1.0, 0.92, 0.65))
-	canvas.draw_circle(Vector2(-218, -78), 10, Color(1.0, 0.25, 0.2))
-	for x: float in [-140.0, 140.0]:
-		canvas.draw_circle(Vector2(x, -28), 42, InkArt.INK)
-		canvas.draw_circle(Vector2(x, -28), 20, Color(0.6, 0.62, 0.7))

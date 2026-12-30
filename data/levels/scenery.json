@@ -1,0 +1,117 @@
+{
+	"level_01": {
+		"walls": ["#4d2f45", "#33395a", "#573b3c", "#38454f", "#443a5c"], "neons": ["#ff5a80", "#59e6ff", "#ffbf40", "#8cff99", "#d980ff"],
+		"lit": 0.42, "decay": 0.15, "shut": 0.25, "buildings": ["brick", "stone", "loft", "hotel", "brick", "office"], "vehicles": ["car", "hatch", "taxi", "van", "bike"], "traffic": 0.5, "crowd": 2,
+		"signs": ["LUCKY'S NOODLES", "PAWN & LOAN", "NITE OWL LAUNDRY", "SAL'S BARBER", "RECORD CELLAR", "CORNER GROCER", "HOTEL MERIDIAN", "KEYS CUT 24H", "ROSA'S BAKERY", "BLUE LINE BAR", "ALDER PHARMACY"],
+		"graffiti": ["RIVER KINGS", "NO SAINTS", "WAKE UP", "K-9", "4 AMARA"], "posters": ["FIGHT NITE", "VOTE HAYES", "JAZZ", "LOST CAT"], "haze": "#1f1d4033", "is_wet": true,
+		"backdrop": {"sky": ["#0b0a1f", "#3a2a58"], "clouds": "#6a5a9038", "stars": 50, "body": "moon", "far": ["city", "#241f3f", 60], "middle": ["city", "#2b2549", 170], "near": ["old", "#1d1933", 210], "traffic": "road", "traffic_line": 420, "front": "street"},
+		"sounds": {"bed": "city_night", "spots": ["siren_far", "dog_far", "horn_far", "train_far"]},
+		"props": [
+			["skid", 5200, {"y": 900, "width": 900}], ["bin", 5700, {"fallen": true, "y": 706}], ["papers", 5850, {"y": 716}], ["text", 9400, {"words": "THEY TOOK A KID", "y": 330, "size": 46, "color": "#d8d0c0"}],
+			["car", 10350, {"crashed": true, "hazard": true, "color": "#7d8894"}], ["glass", 10620, {"y": 742}], ["cone", 10760, {"fallen": true, "y": 744}],
+			["skid", 13300, {"y": 930, "width": 1100}], ["newspaper", 13650, {"y": 700}], ["bus_stop", 15500, {"words": "FLOOD ST", "y": 690}], ["bus", 16700, {"lights": true, "words": "14  RIVERSIDE"}],
+			["stall", 21700, {"y": 690}], ["stall", 22600, {"wrecked": true, "y": 698}], ["cart", 23000, {"y": 706}], ["stall", 23900, {"y": 690}], ["delivery", 25000, {"hazard": true, "words": "HALE & SONS"}],
+			["covenant_van", 33700, {"number": 6, "open": true, "hazard": true}], ["tyres", 34300, {"y": 700}], ["truck", 36500, {"words": "NORDSUND"}]
+		]
+	},
+	"level_02": {
+		"walls": ["#6b4038", "#5a4a4a", "#74503c", "#4c4350", "#6a5a48"], "neons": ["#ff8a5a", "#ffd070", "#7ad0c8", "#ff6a7a"], "lights": ["#ffc878", "#ffe6b0"],
+		"lit": 0.2, "decay": 0.3, "shut": 0.35, "buildings": ["stone", "brick", "brick", "loft", "stone"], "vehicles": ["hatch", "pickup", "delivery", "car", "bike"], "traffic": 0.42, "crowd": 3,
+		"signs": ["MARKET FISH", "OLD TOWN TAILOR", "GREEN GROCER", "MIMI'S BAKERY", "TIN & TOOLS", "BARBER & SON", "SUNRISE DINER", "SECOND HAND BOOKS", "CORNER CLOTHES"],
+		"graffiti": ["PAY OR MOVE", "THE EYE SEES", "RENT KILLS", "FLOOD ST 9"], "posters": ["MISSING", "MISSING", "SALE", "VOTE HAYES", "MARKET"], "haze": "#5c343040", "is_wet": false,
+		"backdrop": {"sky": ["#54304e", "#e08a5c"], "clouds": "#ffb08a40", "body": "sun", "clouds_count": 7, "far": ["city", "#a5626a", 110], "middle": ["old", "#7c4a5a", 170], "near": ["old", "#553347", 230], "traffic": "train", "traffic_line": 430, "front": "market", "light": "#ffe0a0"},
+		"sounds": {"bed": "city_day", "spots": ["horn_far", "bird_call", "train_far", "dog_far"]},
+		"props": [
+			["skid", 700, {"y": 920, "width": 800}], ["tape", 1500, {"y": 716, "width": 420}], ["police", 2150, {}], ["chalk", 1320, {"y": 800}], ["text", 3900, {"words": "ASK DEZ", "y": 330, "size": 52, "color": "#e8b070"}],
+			["bus_stop", 4500, {"words": "MARKET ST", "y": 690}], ["bus", 3780, {"words": "9  MARKET"}], ["stall", 6700, {"y": 690}], ["stall", 7300, {"y": 690}], ["table_set", 7650, {"y": 712}], ["stall", 8250, {"wrecked": true, "y": 700}],
+			["blood_trail", 8900, {"y": 716, "width": 380}], ["stall", 9850, {"y": 690}], ["pickup", 10250, {}], ["wreck", 17300, {}], ["drum_fire", 17750, {"y": 690}], ["text", 18300, {"words": "V. PAYS", "y": 560, "size": 44, "color": "#e07060"}], ["covenant_van", 22400, {"number": 4, "open": true}]
+		]
+	},
+	"level_03": {
+		"walls": ["#2c3850", "#34424a", "#3f3a48", "#28334a"], "neons": ["#ffc860", "#7ad8ff"], "lights": ["#ffe0a0", "#bfe8ff"], "lit": 0.3, "decay": 0.35, "shut": 0.8, "buildings": ["loft"], "vehicles": ["truck", "van", "pickup"], "traffic": 0.35,
+		"signs": ["NORDSUND FREIGHT"], "graffiti": ["BAY 7", "WHO ASKED?", "NIGHTS X2"], "posters": ["NOTICE", "MISSING", "SHIFTS"], "haze": "#0d142e4d", "is_wet": true,
+		"backdrop": {"sky": ["#050a18", "#1d2c50"], "clouds": "#40507838", "stars": 60, "body": "moon", "far": ["harbour", "#1a2748", 120], "middle": ["harbour", "#142040", 200], "near": ["factory", "#0f1830", 130], "traffic": "boats", "traffic_line": 520, "front": "yard"},
+		"sounds": {"bed": "harbour", "spots": ["foghorn", "clank_far", "dog_far", "gull"]},
+		"props": [
+			["truck", 1300, {"words": "NORDSUND", "box": "#48586a"}], ["tape", 2600, {"y": 716}], ["covenant_van", 5250, {"number": 6, "open": true}], ["suitcases", 5900, {"y": 706}], ["drawings", 13900, {"y": 470, "count": 3}], ["blood_trail", 16400, {"y": 706}],
+			["text", 19350, {"words": "SHE WAS HERE", "y": 470, "size": 40, "color": "#f0d070"}], ["conveyor", 28300, {"y": 690}], ["toys", 31000, {"y": 690}]
+		]
+	},
+	"level_04": {
+		"walls": ["#4a1c28", "#3a2030", "#52302a"], "neons": ["#ff4a50", "#ffae5a"], "lit": 0.4, "decay": 0.4, "graffiti": ["NO REFUNDS", "ONE MORE", "THE PIT"], "posters": ["FIGHT NITE", "BUTCHER", "MABULLET"], "haze": "#1c06104d", "is_wet": false,
+		"backdrop": {"sky": ["#0d0509", "#200a12"], "front": "office"},
+		"sounds": {"bed": "crowd_low", "spots": ["bell_far", "cheer_far"]},
+		"props": [["text", 1900, {"words": "NOBODY WINS", "y": 560, "size": 44, "color": "#d06060"}], ["gurney", 5050, {"y": 660}], ["blood_trail", 5400, {"y": 700, "width": 600}], ["meat", 6900, {"y": 640}], ["bar", 2350, {"y": 652, "width": 360}]]
+	},
+	"level_05": {
+		"walls": ["#5e3a30", "#4a3c3c", "#6a4a34", "#52443c"], "neons": ["#ff9a40", "#ffd060"], "lights": ["#ffa040", "#ffc070"], "lit": 0.5, "decay": 0.45, "graffiti": ["STRIKE", "RICO = RAT", "12 HOUR SHIFT"], "posters": ["STRIKE", "SAFETY 1ST", "HIRING"], "haze": "#40180c47", "is_wet": false,
+		"backdrop": {"sky": ["#5a2a20", "#c8703a"], "clouds": "#5a383850", "far": ["factory", "#8c4a34", 60], "middle": ["factory", "#6a362c", 100], "near": ["factory", "#442622", 150], "traffic": "road", "traffic_line": 470, "front": "works", "light": "#ffb050"},
+		"sounds": {"bed": "machinery", "spots": ["clank_far", "steam_far", "horn_far"]},
+		"props": [
+			["truck", 1600, {"words": "RIVERSIDE STEEL", "exhaust": true}], ["text", 2900, {"words": "ON STRIKE", "y": 560, "size": 48, "color": "#e8d0a0"}], ["barrier", 3000, {"y": 706}], ["drum_fire", 3250, {"y": 690}], ["excavator", 6300, {"y": 746}],
+			["press", 12100, {"y": 660}], ["truck", 17000, {"words": "CONVOY 4", "hazard": true}], ["wreck", 25200, {}], ["truck", 26500, {"words": "CONVOY 1", "crashed": true}], ["glass", 25600, {"y": 742}], ["suitcases", 27600, {"y": 706}]
+		]
+	},
+	"level_06": {
+		"walls": ["#39434c", "#30404c", "#434a50"], "neons": ["#7ac0ff", "#ff6a6a"], "lights": ["#e0f0ff", "#a0d0ff"], "lit": 0.5, "decay": 0.15, "graffiti": ["LIARS", "WHO GUARDS US"], "posters": ["WANTED", "MISSING", "SERVE"], "haze": "#0a16304d", "is_wet": true,
+		"backdrop": {"sky": ["#060c1a", "#24385a"], "clouds": "#50688838", "stars": 30, "beams": 2, "far": ["city", "#1c2c48", 80], "middle": ["city", "#15233c", 180], "near": ["city", "#101b30", 280], "traffic": "road", "traffic_line": 400, "front": "bunker"},
+		"sounds": {"bed": "office_hum", "spots": ["phone_far", "radio_far", "siren_far"]},
+		"props": [
+			["police", 1450, {}], ["police", 3000, {"flip": true, "dead": true}], ["ambulance", 3700, {}], ["text", 1230, {"words": "WHO GUARDS US", "y": 480, "size": 56, "color": "#c8d8e0"}], ["case_board", 11950, {"y": 330}], ["papers", 13200, {"y": 712, "count": 18}],
+			["police", 22500, {}], ["police", 24000, {"flip": true}], ["car_lift", 24700, {"y": 676, "car": "police"}], ["safe", 28900, {"y": 654, "open": true}], ["trophies", 27300, {"y": 652}]
+		]
+	},
+	"level_07": {
+		"walls": ["#5a3e38", "#4a4644", "#564e3c", "#443a48"], "neons": ["#c0506a", "#8a70c0"], "lights": ["#ffb060"], "lit": 0.07, "decay": 0.85, "shut": 0.9, "buildings": ["ruin", "brick", "ruin"], "vehicles": ["wreck", "hatch", "bus"], "traffic": 0.3,
+		"signs": ["OKORO'S DINER", "FLOOD ST BOOKS", "ELIAS TAILOR", "HOPE PHARMACY", "THE OLD BARBER", "SUNDAY BAKERY"], "graffiti": ["MABULLET DID THIS", "WE REMEMBER", "GOD LEFT", "STAY OUT", "HOME?"], "posters": ["MISSING", "EVICTED", "MISSING", "NOTICE"], "haze": "#1e0f304d", "is_wet": false,
+		"backdrop": {"sky": ["#1a0a24", "#7a3048"], "clouds": "#40203a70", "far": ["ruins", "#4a2446", 90], "middle": ["ruins", "#3a1c3a", 170], "near": ["old", "#28142c", 250], "traffic": "air", "traffic_line": 400, "front": "ruins", "light": "#ff9a50"},
+		"sounds": {"bed": "wind", "spots": ["dog_far", "crow", "siren_far", "rubble"]},
+		"props": [
+			["bus", 1900, {"dead": true, "flat": true, "words": "EVACUATION"}], ["suitcases", 2500, {"y": 706}], ["suitcases", 2750, {"y": 700, "flip": true}], ["hatch", 3300, {"loaded": true, "flat": true}], ["text", 4100, {"words": "MABULLET DID THIS", "y": 350, "size": 50, "color": "#d85060"}],
+			["shrine", 5400, {"words": "FOR THE FLOOD STREET NINE", "y": 672}], ["barrier", 6200, {"concrete": true, "y": 712}], ["barrier", 6480, {"concrete": true, "y": 712}], ["ambulance", 7050, {"flat": true, "dirt": 1.4}], ["gurney", 7480, {"y": 706}], ["shrine", 8400, {"words": "SHE SANG HERE", "y": 672}]
+		]
+	},
+	"level_08": {
+		"walls": ["#2c4450", "#3a4a4c"], "neons": ["#6ae0ff", "#ffb050"], "lights": ["#ffd890", "#a0e8ff"], "lit": 0.4, "decay": 0.4, "graffiti": ["LOCAL 41", "WE SEE CRATES"], "posters": ["UNION", "TIDES", "MISSING"], "haze": "#06202c47", "is_wet": true,
+		"backdrop": {"sky": ["#07161f", "#2a5a68"], "clouds": "#5a889048", "stars": 20, "body": "moon", "far": ["harbour", "#1e4654", 100], "middle": ["harbour", "#17384a", 170], "near": ["harbour", "#112b3a", 230], "traffic": "boats", "traffic_line": 510, "front": "harbour"},
+		"sounds": {"bed": "harbour", "spots": ["foghorn", "gull", "clank_far", "bell_far"]},
+		"props": [
+			["truck", 2300, {"words": "FARM TOOLS", "exhaust": true}], ["crates", 3100, {"y": 700, "words": "TOOLS"}], ["gun_rack", 4300, {"y": 690}], ["forklift", 9000, {"y": 740}], ["tape", 9900, {"y": 716}], ["generator", 11900, {"y": 696}], ["drawings", 20650, {"y": 420, "count": 2}],
+			["monitors", 17100, {"y": 680}], ["crates", 23600, {"y": 700, "words": "TOOLS"}]
+		]
+	},
+	"level_09": {
+		"walls": ["#5a1626", "#481430"], "neons": ["#ffc040", "#ff5a78"], "lights": ["#ffe0a0"], "lit": 0.6, "decay": 0.05, "haze": "#2c060f47", "is_wet": false,
+		"backdrop": {"sky": ["#1a0610", "#3a1020"], "front": "casino"},
+		"sounds": {"bed": "casino_floor", "spots": ["coins_far", "cheer_far", "bell_far"]},
+		"props": [["statue", 1700, {"color": "#c9a24e", "y": 656}], ["banner", 5050, {"y": 150, "color": "#4a0f1e"}], ["cooler", 9700, {"y": 652}], ["monitors", 12100, {"y": 668, "color": "#ffcf6a"}], ["chair", 17500, {"fallen": true, "y": 690}], ["blood_trail", 17700, {"y": 706}]]
+	},
+	"level_10": {
+		"walls": ["#3b4442", "#343d40", "#40443c"], "neons": ["#ff5a48", "#a0ffb0"], "lights": ["#e8ffd8"], "lit": 0.3, "decay": 0.2, "graffiti": ["DAY 9", "DON'T CALL OUT"], "posters": ["ORDERS", "SILENCE"], "haze": "#0a121447", "is_wet": true,
+		"backdrop": {"sky": ["#04070b", "#1d2c34"], "clouds": "#50606838", "stars": 24, "beams": 3, "far": ["hills", "#182226", 60], "middle": ["hills", "#121b1f", 130], "near": ["hills", "#0c1316", 210], "traffic": "air", "traffic_line": 380, "front": "bunker"},
+		"sounds": {"bed": "bunker_hum", "spots": ["radio_far", "clank_far", "alarm_far"]},
+		"props": [
+			["covenant_van", 1900, {"number": 2}], ["truck", 3400, {"words": "RATIONS", "box": "#3c4a3c"}], ["barrier", 6500, {"concrete": true, "y": 712}], ["drawings", 21100, {"y": 450, "count": 4}], ["toys", 22250, {"y": 690}],
+			["text", 23000, {"words": "HE IS NEARLY HERE", "y": 420, "size": 34, "color": "#f0d060"}], ["monitors", 13000, {"y": 668}], ["map_table", 17500, {"y": 676}], ["servers", 26300, {"y": 652, "count": 4}]
+		]
+	},
+	"level_11": {
+		"walls": ["#4a3428", "#3c3444", "#54402e"], "neons": ["#ffb060", "#9a80ff"], "lights": ["#ffd890"], "lit": 0.3, "decay": 0.4, "vehicles": ["car", "van", "pickup"], "traffic": 0.4, "graffiti": ["C + M", "BROTHERS", "OPEN 24H"], "posters": ["GRAND PRIX", "PARTS", "MISSING"], "haze": "#1610244d", "is_wet": true,
+		"backdrop": {"sky": ["#0c0a16", "#40345a"], "clouds": "#6a608040", "stars": 20, "body": "moon", "far": ["city", "#2a2440", 90], "middle": ["city", "#221d36", 200], "near": ["harbour", "#1a162a", 210], "traffic": "boats", "traffic_line": 530, "front": "yard"},
+		"sounds": {"bed": "rain_roof", "spots": ["thunder_far", "horn_far", "train_far"]},
+		"props": [
+			["trophies", 950, {"y": 650}], ["text", 1500, {"words": "C + M  '09", "y": 420, "size": 40, "color": "#e8c890"}], ["wreck", 13300, {}], ["car", 17900, {"crashed": true, "hazard": true}], ["bus", 19000, {"dead": true, "words": "NOT IN SERVICE"}], ["glass", 18250, {"y": 742}], ["suitcases", 19800, {"y": 700}],
+			["car", 21600, {"lights": true, "flip": true}], ["floodlight", 24300, {"y": 660}]
+		]
+	},
+	"level_12": {
+		"walls": ["#6a605c", "#4a2a34"], "neons": ["#ffd070", "#ff6a78"], "lights": ["#ffe0a8"], "lit": 0.6, "decay": 0.05, "haze": "#2c102447", "is_wet": false, "posters": ["EXTRA", "LEDGER"],
+		"backdrop": {"sky": ["#140a26", "#a8486a"], "clouds": "#ff90a030", "far": ["city", "#5c2c54", 200], "middle": ["city", "#44203f", 290], "near": ["city", "#2e1530", 380], "traffic": "air", "traffic_line": 470, "front": "tower"},
+		"sounds": {"bed": "tower_air", "spots": ["elevator_far", "clock_far"]},
+		"props": [["gold", 2300, {"y": 660}], ["banner", 3300, {"y": 150}], ["statue", 10400, {"y": 654, "color": "#c9a24e"}], ["toys", 21600, {"y": 668}], ["drawings", 22100, {"y": 470, "count": 4}]]
+	},
+	"arena": {
+		"walls": ["#4d2f45", "#33395a", "#573b3c", "#38454f"], "crowd": 0, "haze": "#1f1d4033",
+		"backdrop": {"sky": ["#0b0a1f", "#3a2a58"], "clouds": "#6a5a9038", "stars": 40, "body": "moon", "far": ["city", "#241f3f", 60], "middle": ["city", "#2b2549", 170], "near": ["old", "#1d1933", 210], "front": "street"}
+	}
+}

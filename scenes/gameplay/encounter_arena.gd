@@ -4,7 +4,10 @@ extends PlayableStage
 
 const RESULT_DELAY: float = 2.6
 ## One of each, so everything can be tried here.
-const PRACTICE_OBJECTS: Array = [["engine", 960, 12], ["box", 1130, 12], ["drum", 1900, 12], ["gas", 2180, 12], ["lamp", 2330, 12], ["steam", 2680, 0], ["chair", 3200, 12], ["spark", 3420, 0]]
+const PRACTICE_OBJECTS: Array = [
+	["engine", 960, 12], ["box", 1130, 12], ["bottle", 1290, 12], ["bin", 1420, 12], ["stack", 700, 0], ["drum", 1900, 12], ["tyre", 2050, 12], ["gas", 2180, 12], ["lamp", 2330, 12],
+	["hydrant", 2480, 0], ["steam", 2680, 0], ["trolley", 2860, 12], ["booth", 3560, 0], ["chair", 3200, 12], ["vending", 3680, 0], ["spark", 3420, 0],
+]
 
 var _result: String = ""
 var _result_wait: float = 0.0
@@ -19,11 +22,15 @@ var _result_wait: float = 0.0
 
 func _ready() -> void:
 	super()
+	dress("street", 40)
 	for barrel: Node in [$Actors/BarrelA, $Actors/BarrelB]:
 		barrel.exploded.connect(func(at: Vector2) -> void:
 			feedback.explode(at)
 			$Sounds.play(&"explosion"))
 	director.sounded.connect($Sounds.play)
+	var callouts: CombatCallouts = CombatCallouts.new()
+	$Actors.add_child(callouts)
+	callouts.watch(player, director)
 	director.wave_started.connect(func(number: int, total: int) -> void:
 		if total > 1:
 			_hud.show_title("Wave %d of %d" % [number, total], "", 1.4))

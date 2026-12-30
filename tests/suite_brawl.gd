@@ -499,7 +499,7 @@ func _test_terrain() -> void:
 		level.process_mode = Node.PROCESS_MODE_PAUSABLE
 		add_child(level)
 		await frames(2)
-		var ledges: Array = level.get_node("Actors").get_children().filter(func(node: Node) -> bool: return node is Ledge)
+		var ledges: Array = level.get_node("Actors").get_children().filter(func(node: Node) -> bool: return node is Ledge and not node is LiftGate)
 		check(ledges.size() >= 4 and ledges.size() == table[info.id].size(), "%s: has things to climb, %d" % [info.id, ledges.size()])
 		# From the ground first, then from whatever has been reached.
 		var reached: Array = []

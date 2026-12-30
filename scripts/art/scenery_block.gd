@@ -2,23 +2,41 @@ class_name SceneryBlock
 extends Node2D
 ## One stretch of background and floor. It is drawn when the camera comes near and dropped again behind
 ## it, because a whole level of drawn scenery would fill the video memory of a phone.
+##
+## Three nodes share the work: this one holds walls and ground, `SceneryFront` what stands in front of them, and
+## `SceneryLife` the few things that move.
 
 const BACK_EDGE: float = 616.0
 const BOTTOM: float = 1080.0
+## Where feet of street furniture and wheels of parked cars stand.
+const PAVEMENT: float = 700.0
+const KERB: float = 752.0
 ## Distance from the camera to the nearest edge at which a block is drawn, and at which it is dropped.
 const DRAW_DISTANCE: float = 1900.0
 const DROP_DISTANCE: float = 3000.0
+## Behind the fighters, in front of the skyline.
+const DEPTH: int = -4
 
 @export var width: float = 1600.0
 @export var variant: int = 1
 
 var ink: InkBatch = InkBatch.new()
+var style: SceneryStyle
+## What moves or shines here, collected while painting. See SceneryLife.
+var life: Array = []
+
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _is_drawn: bool = false
+var _front: SceneryFront
+var _life_node: SceneryLife
+## Places on the pavement that are taken: [from, to].
+var _taken: Array[Vector2] = []
 
 
 func _ready() -> void:
 	add_to_group(&"scenery")
+	z_index = DEPTH
+	style = SceneryStyle.find(self)
 	# Story scenes pause the game as soon as he arrives somewhere, before the place has been drawn.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
@@ -41,15 +59,48 @@ func _process(_delta: float) -> void:
 	if is_near != _is_drawn:
 		_is_drawn = is_near
 		queue_redraw()
+		if not is_near:
+			_drop_layers()
 
 
 func _draw() -> void:
 	if not _is_drawn:
 		return
 	_rng.seed = variant * 7919
+	life.clear()
+	_taken.clear()
+	ink.keeps_text_on_top = true
 	ink.begin(self)
 	_paint()
 	ink.flush()
+	_build_layers.call_deferred()
+
+
+func _build_layers() -> void:
+	_drop_layers()
+	if not _is_drawn or not is_inside_tree():
+		return
+	_front = SceneryFront.new()
+	_front.block = self
+	add_child(_front)
+
+
+## Called by the front layer once it has added its own lights and smoke.
+func start_life(entries: Array) -> void:
+	if _life_node != null:
+		_life_node.queue_free()
+	_life_node = SceneryLife.new()
+	_life_node.entries = entries
+	_life_node.width = width
+	add_child(_life_node)
+
+
+func _drop_layers() -> void:
+	for node: Node in [_front, _life_node]:
+		if node != null:
+			node.queue_free()
+	_front = null
+	_life_node = null
 
 
 ## Subclasses draw the block here. `_rng` gives the same result every time.
@@ -57,7 +108,88 @@ func _paint() -> void:
 	pass
 
 
+## Subclasses add what stands in front of the wall. The level's own pieces from scenery.json come first.
+func paint_front(front: InkBatch) -> void:
+	for row: Array in style.props:
+		var x: float = float(row[1]) - global_position.x
+		if x < 0.0 or x >= width:
+			continue
+		var options: Dictionary = row[2] if row.size() > 2 else {}
+		set_piece(front, row[0], x, options)
+
+
+## Puts one thing on the pavement, at the kerb, or wherever its options say.
+func set_piece(front: InkBatch, kind: String, x: float, options: Dictionary = {}) -> void:
+	var seed_: int = variant * 31 + int(x)
+	if kind in VehicleArt.KINDS:
+		var size: Vector2 = VehicleArt.get_size(kind)
+		VehicleArt.paint(front, Transform2D(0.0, Vector2(x, options.get("y", KERB))), kind, seed_, options, life)
+		_taken.append(Vector2(x - size.x, x + size.x))
+		return
+	if kind == "text":
+		WallMarks.graffiti(front, _rng, Vector2(x, options.get("y", 330.0)), options.words, options.get("size", 60), Color(options.get("color", "d9d2c4")))
+		return
+	if kind in InteriorKit.KINDS:
+		InteriorKit.paint(front, Vector2(x, options.get("y", PAVEMENT)), kind, seed_, options, life)
+	else:
+		StreetKit.paint(front, Vector2(x, options.get("y", PAVEMENT)), kind, seed_, style, options, life)
+	_taken.append(Vector2(x - 110.0, x + 110.0))
+
+
+## True where nothing stands yet.
+func is_free(x: float, half: float) -> bool:
+	return x - half > 10.0 and x + half < width - 10.0 and not _taken.any(func(span: Vector2) -> bool: return x + half > span.x and x - half < span.y)
+
+
 # --- Shared pieces
+
+## A thin veil over the wall, thicker toward the ground, so that fighters stand out against it.
+func _veil(strength: float = 1.0) -> void:
+	var low: Color = Color(style.haze, clampf(style.haze.a * strength, 0.0, 1.0))
+	var high: Color = Color(low, low.a * 0.25)
+	ink.draw_rect(Rect2(0, -400, width, 400), high)
+	ink.draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(width, 0), Vector2(width, BACK_EDGE), Vector2(0, BACK_EDGE)]), PackedColorArray([high, high, low, low]))
+	# Where wall and floor meet it is darkest.
+	var dark: Color = Color(InkArt.INK, 0.42)
+	ink.draw_polygon(PackedVector2Array([Vector2(0, BACK_EDGE), Vector2(width, BACK_EDGE), Vector2(width, BACK_EDGE + 46), Vector2(0, BACK_EDGE + 46)]), PackedColorArray([dark, dark, Color(dark, 0.0), Color(dark, 0.0)]))
+
+
+## Closes the picture toward the viewer.
+func _near_shade() -> void:
+	var dark: Color = Color(InkArt.INK, 0.5)
+	ink.draw_polygon(PackedVector2Array([Vector2(0, 930), Vector2(width, 930), Vector2(width, BOTTOM), Vector2(0, BOTTOM)]), PackedColorArray([Color(dark, 0.0), Color(dark, 0.0), dark, dark]))
+
+
+## Cracks, stains and small things on any floor. `count` grows with the wear of the place.
+func _wear(count: int, stain: Color, from: float = 640.0) -> void:
+	for i: int in count:
+		var at: Vector2 = Vector2(_rng.randf_range(40, width - 100), _rng.randf_range(from, 1050))
+		match i % 4:
+			0:
+				ink.draw_colored_polygon(FigureArt._oval(at, Vector2(_rng.randf_range(30, 110), _rng.randf_range(6, 15))), stain)
+			1:
+				var line: PackedVector2Array = [at]
+				for k: int in 4:
+					line.append(line[-1] + Vector2(_rng.randf_range(14, 40), _rng.randf_range(-9, 12)))
+				ink.draw_polyline(line, Color(InkArt.INK, 0.4), 3.0)
+			2:
+				for k: int in 4:
+					ink.draw_circle(at + Vector2(_rng.randf_range(-26, 26), _rng.randf_range(-7, 7)), _rng.randf_range(2, 4.5), Color(InkArt.INK, 0.38))
+			3:
+				if style.decay > 0.2:
+					StreetKit._litter(ink, _rng, at, 2)
+
+
+func _puddles(count: int, color: Color) -> void:
+	for i: int in count:
+		var at: Vector2 = Vector2(_rng.randf_range(90, width - 90), _rng.randf_range(650, 1046))
+		var size: Vector2 = Vector2(_rng.randf_range(50, 160), _rng.randf_range(7, 15))
+		ink.draw_colored_polygon(FigureArt._oval(at, size), Color(InkArt.INK, 0.2))
+		ink.draw_colored_polygon(FigureArt._oval(at + Vector2(0, 1.5), size * 0.93), Color(color, 0.17))
+		ink.draw_line(at + Vector2(-size.x * 0.55, -size.y * 0.2), at + Vector2(size.x * 0.2, -size.y * 0.2), Color(1, 1, 1, 0.2), 2.5)
+		if i % 3 == 0:
+			life.append(["ripple", at, size])
+
 
 func _wall(color: Color, stripes: float = 0.0) -> void:
 	ink.draw_rect(Rect2(0, -400, width, BACK_EDGE + 400), color)

@@ -15,6 +15,47 @@ knocks_down = true
 depth_reach = 38.0
 lunge = 260.0
 
+[sub_resource type="Resource" id="Resource_1vdu8"]
+script = ExtResource("2_ei375")
+kind = 1
+startup = 0.85
+active = 0.1
+recovery = 0.95
+knockback = 200.0
+depth_reach = 38.0
+lunge = 280.0
+
+[sub_resource type="Resource" id="Resource_ei375"]
+script = ExtResource("2_ei375")
+kind = 1
+startup = 0.95
+active = 0.1
+recovery = 1.15
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+
+[sub_resource type="Resource" id="Resource_pu043"]
+script = ExtResource("1_1vdu8")
+attack = SubResource("Resource_ei375")
+damage = 14.0
+stagger = 50.0
+reach = 185.0
+distance = Vector2(0, 150)
+can_parry = false
+style = &"overhead"
+
+[sub_resource type="Resource" id="Resource_pmr16"]
+script = ExtResource("1_1vdu8")
+attack = SubResource("Resource_1vdu8")
+damage = 9.0
+stagger = 40.0
+distance = Vector2(0, 150)
+style = &"headbutt"
+follow_up = SubResource("Resource_pu043")
+follow_up_level = 2
+follow_on = 2
+
 [sub_resource type="Resource" id="Resource_77g8n"]
 script = ExtResource("1_1vdu8")
 attack = SubResource("Resource_pivui")
@@ -23,6 +64,10 @@ stagger = 50.0
 reach = 195.0
 distance = Vector2(0, 160)
 weight = 2.0
+style = &"hook"
+follow_up = SubResource("Resource_pmr16")
+follow_up_level = 1
+follow_on = 2
 
 [sub_resource type="Resource" id="Resource_p12fb"]
 script = ExtResource("2_ei375")
@@ -47,6 +92,28 @@ reach = 270.0
 distance = Vector2(0, 220)
 can_parry = false
 
+[sub_resource type="Resource" id="Resource_xotn6"]
+script = ExtResource("2_ei375")
+kind = 1
+startup = 0.85
+active = 0.42
+recovery = 1.1
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 820.0
+
+[sub_resource type="Resource" id="Resource_athop"]
+script = ExtResource("1_1vdu8")
+kind = 2
+attack = SubResource("Resource_xotn6")
+damage = 13.0
+stagger = 45.0
+reach = 120.0
+distance = Vector2(230, 520)
+can_parry = false
+answers = 2
+
 [resource]
 script = ExtResource("3_pu043")
 id = &"bruiser"
@@ -59,5 +126,8 @@ fall_guard = 4.5
 walk_speed = 110.0
 run_speed = 200.0
 cooldown = 2.1
+specials = Array[ExtResource("1_1vdu8")]([SubResource("Resource_athop")])
+wits = 0.3
+temper = &"rage"
 color = Color(0.5, 0.25, 0.2, 1)
 size = 1.3

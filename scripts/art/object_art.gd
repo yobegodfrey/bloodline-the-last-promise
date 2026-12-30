@@ -4,7 +4,7 @@ extends RefCounted
 ## set them apart from scenery.
 
 const EDGE: Color = Color(1.0, 0.82, 0.3)
-const COLORS: Dictionary = {&"box": Color(0.68, 0.46, 0.27), &"chair": Color(0.62, 0.4, 0.25), &"drum": Color(0.36, 0.5, 0.56), &"gas": Color(0.82, 0.22, 0.15)}
+const COLORS: Dictionary = {&"box": Color(0.68, 0.46, 0.27), &"chair": Color(0.62, 0.4, 0.25), &"drum": Color(0.36, 0.5, 0.56), &"gas": Color(0.82, 0.22, 0.15), &"bottle": Color(0.4, 0.62, 0.42), &"bin": Color(0.5, 0.55, 0.6), &"tyre": Color(0.2, 0.2, 0.25), &"trolley": Color(0.66, 0.69, 0.75)}
 
 
 ## Draws a thing standing on the origin of `place`.
@@ -43,6 +43,38 @@ static func paint(canvas: InkBatch, place: Transform2D, kind: StringName) -> voi
 			# A flame says what it does.
 			canvas.draw_colored_polygon(PackedVector2Array([Vector2(1, -74), Vector2(15, -46), Vector2(9, -30), Vector2(-7, -30), Vector2(-13, -46), Vector2(-4, -54)]), InkArt.INK)
 			canvas.draw_colored_polygon(PackedVector2Array([Vector2(1, -64), Vector2(9, -45), Vector2(5, -35), Vector2(-4, -35), Vector2(-7, -46)]), Color(1.0, 0.82, 0.25))
+		&"bottle":
+			InkArt.shape(canvas, PackedVector2Array([Vector2(-13, 2), Vector2(-13, -30), Vector2(-5, -40), Vector2(-5, -54), Vector2(5, -54), Vector2(5, -40), Vector2(13, -30), Vector2(13, 2)]), EDGE, 6.0)
+			InkArt.shape(canvas, PackedVector2Array([Vector2(-10, 0), Vector2(-10, -28), Vector2(-3, -38), Vector2(-3, -52), Vector2(3, -52), Vector2(3, -38), Vector2(10, -28), Vector2(10, 0)]), color, 2.0)
+			canvas.draw_rect(Rect2(-9, -22, 18, 12), Color(0.94, 0.9, 0.78))
+		&"bin":
+			canvas.draw_rect(Rect2(-37, -92, 74, 96), EDGE)
+			InkArt.shape(canvas, PackedVector2Array([Vector2(-32, -76), Vector2(32, -76), Vector2(26, 1), Vector2(-26, 1)]), color, 5.0)
+			canvas.draw_colored_polygon(PackedVector2Array([Vector2(-30, -74), Vector2(-17, -74), Vector2(-14, 0), Vector2(-24, 0)]), FigureArt.deep(color))
+			for x: float in [-4.0, 12.0]:
+				canvas.draw_line(Vector2(x, -70), Vector2(x * 0.8, -6), Color(InkArt.INK, 0.5), 3.5)
+			InkArt.box(canvas, Rect2(-36, -86, 72, 12), color.lightened(0.15), 4.0)
+			InkArt.box(canvas, Rect2(-9, -93, 18, 8), color.lightened(0.15), 3.0)
+		&"tyre":
+			canvas.draw_circle(Vector2(0, -36), 41.0, EDGE)
+			canvas.draw_circle(Vector2(0, -36), 37.0, InkArt.INK)
+			canvas.draw_circle(Vector2(0, -36), 32.0, color)
+			for i: int in 8:
+				canvas.draw_line(Vector2(0, -36) + Vector2.from_angle(TAU * i / 8.0) * 24.0, Vector2(0, -36) + Vector2.from_angle(TAU * i / 8.0) * 33.0, InkArt.INK, 4.0)
+			canvas.draw_circle(Vector2(0, -36), 18.0, InkArt.INK)
+			canvas.draw_circle(Vector2(0, -36), 13.0, Color(0.5, 0.52, 0.58))
+		&"trolley":
+			canvas.draw_polyline(PackedVector2Array([Vector2(-60, -100), Vector2(58, -92), Vector2(46, -36), Vector2(-44, -36), Vector2(-60, -100)]), EDGE, 13.0)
+			InkArt.shape(canvas, PackedVector2Array([Vector2(-56, -98), Vector2(56, -90), Vector2(44, -38), Vector2(-42, -38)]), Color(color, 0.45), 5.0)
+			for i: int in 6:
+				canvas.draw_line(Vector2(-44 + i * 18, -96), Vector2(-34 + i * 14, -40), color, 4.0)
+			canvas.draw_line(Vector2(-52, -68), Vector2(50, -64), color, 4.0)
+			canvas.draw_line(Vector2(-56, -98), Vector2(-74, -112), InkArt.INK, 8.0)
+			canvas.draw_line(Vector2(-44, -20), Vector2(46, -20), InkArt.INK, 7.0)
+			canvas.draw_line(Vector2(-40, -38), Vector2(-44, -18), InkArt.INK, 6.0)
+			for x: float in [-40.0, 42.0]:
+				canvas.draw_circle(Vector2(x, -10), 11.0, InkArt.INK)
+				canvas.draw_circle(Vector2(x, -10), 5.0, Color(0.6, 0.62, 0.68))
 		&"lamp":
 			# A chandelier, or a heavy hall lamp.
 			canvas.draw_polyline(PackedVector2Array([Vector2(-84, -58), Vector2(0, -98), Vector2(84, -58)]), InkArt.INK, 9.0)

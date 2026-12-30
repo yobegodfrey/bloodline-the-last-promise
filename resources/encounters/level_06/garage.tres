@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://resources/enemies/rifleman.tres" id="5_h8xkt"]
 [ext_resource type="Resource" path="res://resources/enemies/grenadier.tres" id="6_cbxuw"]
 [ext_resource type="Resource" path="res://resources/enemies/heavy_gunner.tres" id="6_nkeay"]
+[ext_resource type="Resource" path="res://resources/enemies/warden.tres" id="8_upkp0"]
 
 [sub_resource type="Resource" id="Resource_rpleh"]
 script = ExtResource("3_upkp0")
@@ -37,12 +38,12 @@ enemy = ExtResource("6_nkeay")
 
 [sub_resource type="Resource" id="Resource_6u4gm"]
 script = ExtResource("3_upkp0")
-enemy = ExtResource("4_lrfk4")
+enemy = ExtResource("8_upkp0")
 lowest_level = 1
 
 [sub_resource type="Resource" id="Resource_h8xkt"]
 script = ExtResource("3_upkp0")
-enemy = ExtResource("4_lrfk4")
+enemy = ExtResource("8_upkp0")
 lowest_level = 1
 
 [sub_resource type="Resource" id="Resource_nkeay"]

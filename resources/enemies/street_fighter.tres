@@ -13,6 +13,27 @@ knockback = 200.0
 depth_reach = 38.0
 lunge = 120.0
 
+[sub_resource type="Resource" id="Resource_gx0n3"]
+script = ExtResource("2_u367w")
+startup = 0.6
+active = 0.1
+recovery = 0.75
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+low = 0.0
+high = 60.0
+lunge = 120.0
+
+[sub_resource type="Resource" id="Resource_u367w"]
+script = ExtResource("1_gx0n3")
+attack = SubResource("Resource_gx0n3")
+damage = 7.0
+reach = 165.0
+distance = Vector2(0, 150)
+can_parry = false
+style = &"sweep"
+
 [sub_resource type="Resource" id="Resource_vhox0"]
 script = ExtResource("2_u367w")
 startup = 0.5
@@ -22,12 +43,36 @@ knockback = 200.0
 depth_reach = 38.0
 lunge = 260.0
 
+[sub_resource type="Resource" id="Resource_konns"]
+script = ExtResource("2_u367w")
+kind = 1
+startup = 0.62
+active = 0.1
+recovery = 0.8
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 220.0
+
+[sub_resource type="Resource" id="Resource_hjsu2"]
+script = ExtResource("1_gx0n3")
+attack = SubResource("Resource_konns")
+damage = 9.0
+reach = 170.0
+distance = Vector2(0, 150)
+style = &"high_kick"
+
 [sub_resource type="Resource" id="Resource_dvkil"]
 script = ExtResource("1_gx0n3")
 attack = SubResource("Resource_vhox0")
 damage = 6.0
 reach = 155.0
 distance = Vector2(0, 130)
+style = &"cross"
+follow_up = SubResource("Resource_hjsu2")
+follow_up_level = 2
+follow_on = 2
+alternate = SubResource("Resource_u367w")
 
 [sub_resource type="Resource" id="Resource_f1ho1"]
 script = ExtResource("1_gx0n3")
@@ -35,8 +80,10 @@ attack = SubResource("Resource_agr3b")
 damage = 7.0
 distance = Vector2(0, 125)
 weight = 2.0
+style = &"jab"
 follow_up = SubResource("Resource_dvkil")
 follow_up_level = 1
+follow_on = 2
 
 [sub_resource type="Resource" id="Resource_5s0cm"]
 script = ExtResource("2_u367w")
@@ -48,12 +95,33 @@ knockback = 200.0
 depth_reach = 38.0
 lunge = 120.0
 
+[sub_resource type="Resource" id="Resource_kiwoa"]
+script = ExtResource("2_u367w")
+startup = 0.55
+active = 0.1
+recovery = 0.65
+knockback = 200.0
+depth_reach = 38.0
+lunge = 240.0
+
+[sub_resource type="Resource" id="Resource_ebaat"]
+script = ExtResource("1_gx0n3")
+attack = SubResource("Resource_kiwoa")
+damage = 6.0
+reach = 140.0
+distance = Vector2(0, 150)
+style = &"knee"
+
 [sub_resource type="Resource" id="Resource_yv05w"]
 script = ExtResource("1_gx0n3")
 attack = SubResource("Resource_5s0cm")
 damage = 11.0
 reach = 175.0
 distance = Vector2(60, 150)
+style = &"hook"
+follow_up = SubResource("Resource_ebaat")
+follow_up_level = 2
+follow_on = 2
 
 [resource]
 script = ExtResource("3_konns")
@@ -63,4 +131,6 @@ moves = Array[ExtResource("1_gx0n3")]([SubResource("Resource_f1ho1"), SubResourc
 health = 112.0
 poise = 20.0
 block_chance = 0.1
+wits = 0.25
+temper = &"desperate"
 color = Color(0.62, 0.42, 0.28, 1)

@@ -16,11 +16,21 @@ const RUN_DISTANCE: float = 330.0
 const COMMIT_LIMIT: float = 3.0
 const PERSONAL_SPACE: float = 95.0
 const REACT_COOLDOWN: float = 1.4
+## However well he reads Mabullet, some blows always get through.
+const BEST_GUARD: float = 0.8
 ## Close enough to use a mistake.
 const PUNISH_RANGE: float = 460.0
 ## People with guns step back from someone this close, on difficulties where they know how.
 const CROWDED: float = 230.0
 const RETREAT_PAUSE: float = 4.0
+## Height above him at which somebody counts as jumping in.
+const JUMP_HEIGHT: float = 70.0
+const JUMP_RANGE: float = 270.0
+## Pause between two jumps over the player, and the distance from which he tries.
+const VAULT_PAUSE: float = 5.5
+const VAULT_RANGE: Vector2 = Vector2(130.0, 330.0)
+## Those who wait do not stand still: they step in and out by this much.
+const PACING: float = 38.0
 
 @export var enemy: Enemy
 
@@ -34,6 +44,12 @@ var _patrol_side: int = 1
 var _patrol_wait: float = 0.0
 var _leap_wait: float = 0.0
 var _retreat_wait: float = 0.0
+var _vault_wait: float = 2.0
+var _rally_wait: float = 3.0
+## He looks at a jump only once.
+var _has_read_jump: bool = false
+var _blocked: int = 0
+var _clock: float = randf() * 9.0
 
 
 func _ready() -> void:
@@ -45,6 +61,11 @@ func _physics_process(delta: float) -> void:
 	_react_cooldown = maxf(_react_cooldown - delta, 0.0)
 	_leap_wait = maxf(_leap_wait - delta, 0.0)
 	_retreat_wait = maxf(_retreat_wait - delta, 0.0)
+	_vault_wait = maxf(_vault_wait - delta, 0.0)
+	_rally_wait = maxf(_rally_wait - delta, 0.0)
+	_clock += delta
+	if not enemy.player.is_airborne():
+		_has_read_jump = false
 
 
 func update(delta: float) -> void:
@@ -65,7 +86,7 @@ func hurry() -> void:
 	_cooldown = 0.0
 
 
-func on_player_swing(_attack: AttackData) -> void:
+func on_player_swing(attack: AttackData) -> void:
 	if enemy.state != Enemy.State.ENGAGE or _react_cooldown > 0.0:
 		return
 	var offset: Vector2 = enemy.global_position - enemy.player.global_position
@@ -73,11 +94,13 @@ func on_player_swing(_attack: AttackData) -> void:
 		return
 	var scale: float = GameSession.difficulty.defence_scale
 	var roll: float = randf()
-	var dodge: float = enemy.data.dodge_chance * scale
+	var dodge: float = enemy.data.dodge_chance * scale + (0.2 if enemy.get_temper() == &"cautious" else 0.0)
+	# Somebody who always does the same is expected.
+	var expected: float = enemy.get_reading() * enemy.player.combat.memory.get_habit(_get_action(attack))
 	if roll < dodge:
 		_react(Enemy.State.DODGE)
 		enemy.velocity = Vector2((1.0 if offset.x >= 0.0 else -1.0) * Enemy.DODGE_SPEED, 0.0)
-	elif roll < dodge + enemy.data.block_chance * scale:
+	elif roll < minf(dodge + enemy.data.block_chance * scale + expected, BEST_GUARD):
 		_react(Enemy.State.BLOCK)
 
 
@@ -86,12 +109,47 @@ func on_opening() -> void:
 	# Bosses have answers of their own.
 	if enemy is Boss or enemy.state != Enemy.State.ENGAGE or enemy.data.slot != EnemyData.Slot.MELEE or _distance_x() > PUNISH_RANGE:
 		return
-	if randf() < GameSession.difficulty.punish_chance:
-		hurry()
+	if randf() >= GameSession.difficulty.punish_chance:
+		return
+	hurry()
+	var answer: EnemyMove = get_special(EnemyMove.Answer.OPENING)
+	if answer != null and _fits(answer) and enemy.director.request_slot(enemy):
+		enemy.attack.start(answer)
+
+
+## Called for every blow that his guard has stopped. A good fighter answers the second one.
+func on_blocked() -> void:
+	_blocked += 1
+	var answer: EnemyMove = get_special(EnemyMove.Answer.BLOCKED)
+	if answer == null or _blocked < (1 if GameSession.difficulty.level >= 2 else 2) or enemy.state != Enemy.State.BLOCK:
+		return
+	_blocked = 0
+	if randf() < enemy.get_reading() + 0.25:
+		enemy.director.take_slot(enemy)
+		enemy.called_out.emit("COUNTER!", true)
+		enemy.attack.start(answer, 0.8)
+
+
+## The move he keeps for this, if he has one and the difficulty lets him use it.
+func get_special(what: EnemyMove.Answer) -> EnemyMove:
+	for move: EnemyMove in enemy.data.specials:
+		if move.answers == what and GameSession.difficulty.level >= move.answer_level:
+			return move
+	return null
+
+
+func _fits(move: EnemyMove) -> bool:
+	var distance: float = _distance_x()
+	return distance >= move.distance.x and distance <= move.distance.y
+
+
+static func _get_action(attack: AttackData) -> StringName:
+	return &"light" if attack == null or attack.kind == HitData.Kind.LIGHT else &"heavy"
 
 
 func _react(next: Enemy.State) -> void:
-	_react_cooldown = REACT_COOLDOWN
+	_react_cooldown = REACT_COOLDOWN * GameSession.difficulty.reaction_scale
+	_blocked = 0
 	chosen = null
 	enemy.director.release_slot(enemy)
 	enemy.face_player()
@@ -129,13 +187,20 @@ func _engage(delta: float) -> void:
 	_cooldown -= delta
 	if enemy.player.combat.health.is_dead():
 		return
+	if chosen == null and (_answer_jump() or _answer_behind() or _try_rally()):
+		return
 	if chosen == null and _cooldown <= 0.0 and enemy.director.request_slot(enemy):
 		chosen = _pick_move()
 		_commit_time = 0.0
 	if chosen == null:
-		if _step_back():
+		if _step_back() or _try_vault():
 			return
-		_walk_to(enemy.director.get_station(enemy))
+		var station: Vector2 = enemy.director.get_station(enemy)
+		if GameSession.difficulty.level > 0 and not enemy is Boss:
+			station.x += sin(_clock * 1.3) * PACING
+			if enemy.get_temper() == &"cautious":
+				station.x += signf(enemy.global_position.x - enemy.player.global_position.x) * 130.0
+		_walk_to(station)
 		return
 	_commit_time += delta
 	if _is_in_position():
@@ -147,6 +212,61 @@ func _engage(delta: float) -> void:
 		_cooldown = 0.5
 	else:
 		_walk_to(_get_attack_position())
+
+
+
+## Somebody drops in from above: strike upward before he lands.
+func _answer_jump() -> bool:
+	var player: Player = enemy.player
+	if _has_read_jump or not player.is_airborne() or player.height - enemy.height < JUMP_HEIGHT or _distance_x() > JUMP_RANGE:
+		return false
+	_has_read_jump = true
+	var answer: EnemyMove = get_special(EnemyMove.Answer.JUMP)
+	if answer == null or randf() > enemy.get_reading() + 0.3 * player.combat.memory.get_habit(&"air") or not enemy.director.request_slot(enemy):
+		return false
+	enemy.attack.start(answer, 0.8)
+	return true
+
+
+## He has slipped behind: a blow over the shoulder, if there is one.
+func _answer_behind() -> bool:
+	if _react_cooldown > 0.0 or enemy.time > 0.12:
+		return false
+	var answer: EnemyMove = get_special(EnemyMove.Answer.BEHIND)
+	if answer == null or not _fits(answer) or not enemy.was_passed or randf() > enemy.get_reading() or not enemy.director.request_slot(enemy):
+		return false
+	enemy.was_passed = false
+	_react_cooldown = REACT_COOLDOWN * 2.0
+	enemy.attack.start(answer)
+	return true
+
+
+## Calls the others on. It takes a moment, and a good blow silences him.
+func _try_rally() -> bool:
+	if enemy.data.rally_time <= 0.0 or _rally_wait > 0.0 or enemy.director.enemies.size() < 3 or _distance_x() < 200.0:
+		return false
+	_rally_wait = enemy.data.rally_time
+	enemy.change_state(Enemy.State.RALLY)
+	enemy.sounded.emit(&"rally")
+	enemy.called_out.emit("GET HIM!", true)
+	return true
+
+
+## Over his head and down on the other side.
+func _try_vault() -> bool:
+	if not enemy.data.vaults or _vault_wait > 0.0 or GameSession.difficulty.level < 1 or enemy.player.is_airborne() or enemy.player.floor_height != enemy.height:
+		return false
+	var distance: float = _distance_x()
+	if distance < VAULT_RANGE.x or distance > VAULT_RANGE.y:
+		return false
+	_vault_wait = VAULT_PAUSE * randf_range(0.7, 1.3)
+	var side: float = signf(enemy.player.global_position.x - enemy.global_position.x)
+	var goal: float = enemy.player.global_position.x + side * 190.0
+	var bounds: Rect2 = enemy.director.bounds
+	if goal < bounds.position.x or goal > bounds.end.x:
+		return false
+	enemy.vault(goal)
+	return true
 
 
 func _step_back() -> bool:

@@ -4,6 +4,26 @@
 [ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="2_44vdq"]
 [ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="3_srgbs"]
 
+[sub_resource type="Resource" id="Resource_uhd1b"]
+script = ExtResource("2_44vdq")
+startup = 0.6
+active = 0.1
+recovery = 0.8
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+low = 0.0
+high = 60.0
+
+[sub_resource type="Resource" id="Resource_44vdq"]
+script = ExtResource("1_uhd1b")
+attack = SubResource("Resource_uhd1b")
+damage = 7.0
+reach = 175.0
+distance = Vector2(0, 150)
+can_parry = false
+style = &"sweep"
+
 [sub_resource type="Resource" id="Resource_bofq2"]
 script = ExtResource("2_44vdq")
 startup = 0.5
@@ -21,12 +41,36 @@ knockback = 200.0
 depth_reach = 38.0
 lunge = 320.0
 
+[sub_resource type="Resource" id="Resource_srgbs"]
+script = ExtResource("2_44vdq")
+kind = 1
+startup = 0.65
+active = 0.1
+recovery = 1.0
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+both_sides = true
+lunge = 180.0
+
+[sub_resource type="Resource" id="Resource_pdg1j"]
+script = ExtResource("1_uhd1b")
+attack = SubResource("Resource_srgbs")
+damage = 9.0
+reach = 185.0
+distance = Vector2(0, 150)
+style = &"spin"
+
 [sub_resource type="Resource" id="Resource_wh6op"]
 script = ExtResource("1_uhd1b")
 attack = SubResource("Resource_uu33y")
 damage = 7.0
 reach = 170.0
 distance = Vector2(0, 150)
+style = &"slash_up"
+follow_up = SubResource("Resource_pdg1j")
+follow_up_level = 2
+follow_on = 2
 
 [sub_resource type="Resource" id="Resource_ehkxe"]
 script = ExtResource("1_uhd1b")
@@ -34,6 +78,7 @@ attack = SubResource("Resource_uu33y")
 damage = 7.0
 reach = 170.0
 distance = Vector2(0, 150)
+style = &"slash_down"
 follow_up = SubResource("Resource_wh6op")
 follow_up_level = 1
 
@@ -43,7 +88,9 @@ attack = SubResource("Resource_bofq2")
 reach = 175.0
 distance = Vector2(0, 150)
 weight = 2.0
+style = &"thrust"
 follow_up = SubResource("Resource_ehkxe")
+alternate = SubResource("Resource_44vdq")
 
 [sub_resource type="Resource" id="Resource_n5v8q"]
 script = ExtResource("2_44vdq")
@@ -63,6 +110,64 @@ damage = 14.0
 reach = 110.0
 distance = Vector2(260, 560)
 
+[sub_resource type="Resource" id="Resource_qb8qh"]
+script = ExtResource("2_44vdq")
+startup = 0.48
+active = 0.1
+recovery = 0.8
+knockback = 200.0
+depth_reach = 38.0
+lunge = 380.0
+
+[sub_resource type="Resource" id="Resource_3il8v"]
+script = ExtResource("1_uhd1b")
+attack = SubResource("Resource_qb8qh")
+damage = 12.0
+reach = 200.0
+distance = Vector2(0, 150)
+style = &"thrust"
+answers = 3
+
+[sub_resource type="Resource" id="Resource_nqww1"]
+script = ExtResource("2_44vdq")
+startup = 0.52
+active = 0.1
+recovery = 0.8
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+low = 40.0
+high = 420.0
+lunge = 240.0
+
+[sub_resource type="Resource" id="Resource_wrdkx"]
+script = ExtResource("1_uhd1b")
+attack = SubResource("Resource_nqww1")
+damage = 10.0
+reach = 190.0
+distance = Vector2(0, 280)
+style = &"slash_up"
+answers = 1
+
+[sub_resource type="Resource" id="Resource_40gnu"]
+script = ExtResource("2_44vdq")
+startup = 0.55
+active = 0.1
+recovery = 0.8
+knockback = 200.0
+depth_reach = 38.0
+lunge = 80.0
+
+[sub_resource type="Resource" id="Resource_08dbt"]
+script = ExtResource("1_uhd1b")
+attack = SubResource("Resource_40gnu")
+damage = 9.0
+reach = 185.0
+distance = Vector2(0, 230)
+style = &"backhand"
+answers = 4
+answer_level = 2
+
 [resource]
 script = ExtResource("3_srgbs")
 id = &"duelist"
@@ -70,10 +175,10 @@ display_name = "Duelist"
 moves = Array[ExtResource("1_uhd1b")]([SubResource("Resource_ywfia"), SubResource("Resource_qk47n")])
 health = 500.0
 poise = 60.0
-juggle_limit = 4
-fall_guard = 3.5
 stagger_guard = 2.5
 fury_damage_scale = 0.6
+juggle_limit = 4
+fall_guard = 3.5
 is_boss = true
 shows_boss_bar = true
 walk_speed = 260.0
@@ -81,5 +186,8 @@ run_speed = 480.0
 cooldown = 1.3
 block_chance = 0.15
 dodge_chance = 0.35
+specials = Array[ExtResource("1_uhd1b")]([SubResource("Resource_3il8v"), SubResource("Resource_wrdkx"), SubResource("Resource_08dbt")])
+wits = 0.9
+temper = &"desperate"
 size = 1.08
 weapon = &"katana"

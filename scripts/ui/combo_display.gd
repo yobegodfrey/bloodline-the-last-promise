@@ -22,6 +22,8 @@ var _ended_tier: int = 0
 var _broken: bool = false
 var _tag: String = ""
 var _tag_left: float = 0.0
+## Set while the last blow was one used too often.
+var _stale_left: float = 0.0
 
 
 func _init(new_combo: ComboCounter) -> void:
@@ -32,6 +34,7 @@ func _init(new_combo: ComboCounter) -> void:
 	combo.tagged.connect(func(label: String) -> void:
 		_tag = label
 		_tag_left = TAG_TIME)
+	combo.stale.connect(func() -> void: _stale_left = TAG_TIME)
 	combo.ended.connect(_on_ended)
 
 
@@ -41,6 +44,7 @@ func update(delta: float) -> void:
 	_burst = maxf(_burst - delta * 1.8, 0.0)
 	_ending = maxf(_ending - delta, 0.0)
 	_tag_left = maxf(_tag_left - delta, 0.0)
+	_stale_left = maxf(_stale_left - delta, 0.0)
 
 
 func is_ending() -> bool:
@@ -80,6 +84,9 @@ func _paint_running(ink: InkBatch, place: Transform2D) -> void:
 	if _tag_left > 0.0:
 		var age: float = 1.0 - _tag_left / TAG_TIME
 		_write(ink, Vector2(-66 + ease(minf(age * 5.0, 1.0), 0.3) * 24.0, bar.y + 54), "+ " + _tag, 34, Color(0.5, 0.92, 1.0, minf(_tag_left * 4.0, 1.0)))
+
+	elif _stale_left > 0.0:
+		_write(ink, Vector2(-66, bar.y + 50), "SAME MOVE: WEAKER", 25, Color(0.78, 0.76, 0.74, minf(_stale_left * 3.0, 1.0)))
 
 
 ## A blot of ink behind the number. Higher tiers turn it into a star that beats.

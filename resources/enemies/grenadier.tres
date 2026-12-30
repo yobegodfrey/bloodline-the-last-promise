@@ -34,11 +34,34 @@ knockback = 200.0
 depth_reach = 38.0
 lunge = 180.0
 
+[sub_resource type="Resource" id="Resource_j1iy5"]
+script = ExtResource("2_72ly4")
+kind = 1
+startup = 0.6
+active = 0.1
+recovery = 0.75
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 120.0
+
+[sub_resource type="Resource" id="Resource_72ly4"]
+script = ExtResource("1_j1iy5")
+attack = SubResource("Resource_j1iy5")
+damage = 7.0
+reach = 160.0
+distance = Vector2(0, 150)
+style = &"kick"
+
 [sub_resource type="Resource" id="Resource_78psv"]
 script = ExtResource("1_j1iy5")
 attack = SubResource("Resource_i4tjv")
 damage = 7.0
 reach = 145.0
+style = &"elbow"
+follow_up = SubResource("Resource_72ly4")
+follow_up_level = 1
+follow_on = 2
 
 [resource]
 script = ExtResource("3_gvc1q")
@@ -50,4 +73,6 @@ health = 108.0
 poise = 24.0
 waiting_distance = 520.0
 cooldown = 2.8
+wits = 0.3
+temper = &"cautious"
 weapon = &"charge"

@@ -22,6 +22,8 @@ var is_execution: bool = false
 var weapon: StringName = &""
 ## Same number for everything one swing or trigger pull does.
 var swing_id: int = 0
+## How many others the same swing has hit before.
+var order: int = 0
 ## Name of the move or gun, so that bosses recognise what they have just seen.
 var move: StringName = &""
 var source: Node2D

@@ -6,7 +6,9 @@
 [ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="4_xgfid"]
 [ext_resource type="Resource" path="res://resources/enemies/elite_fighter.tres" id="5_2mvuq"]
 [ext_resource type="Resource" path="res://resources/enemies/assassin.tres" id="5_cxje7"]
+[ext_resource type="Resource" path="res://resources/enemies/acrobat.tres" id="5_xgfid"]
 [ext_resource type="Resource" path="res://resources/enemies/bruiser.tres" id="6_ll4qc"]
+[ext_resource type="Resource" path="res://resources/enemies/warden.tres" id="9_2mvuq"]
 
 [sub_resource type="Resource" id="Resource_e3ea6"]
 script = ExtResource("3_0s76c")
@@ -15,7 +17,7 @@ count = 3
 
 [sub_resource type="Resource" id="Resource_0s76c"]
 script = ExtResource("3_0s76c")
-enemy = ExtResource("4_xgfid")
+enemy = ExtResource("5_xgfid")
 lowest_level = 1
 
 [sub_resource type="Resource" id="Resource_xgfid"]
@@ -42,7 +44,7 @@ lowest_level = 1
 
 [sub_resource type="Resource" id="Resource_ll4qc"]
 script = ExtResource("3_0s76c")
-enemy = ExtResource("4_xgfid")
+enemy = ExtResource("5_xgfid")
 lowest_level = 2
 
 [sub_resource type="Resource" id="Resource_4df2f"]
@@ -55,7 +57,7 @@ enemy = ExtResource("6_ll4qc")
 
 [sub_resource type="Resource" id="Resource_mutam"]
 script = ExtResource("3_0s76c")
-enemy = ExtResource("5_2mvuq")
+enemy = ExtResource("9_2mvuq")
 lowest_level = 1
 
 [sub_resource type="Resource" id="Resource_jwu77"]

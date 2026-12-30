@@ -5,24 +5,25 @@ extends Area2D
 signal interacted
 
 @export var verb: String = "Use"
+## A smaller prompt, for things to throw.
+@export var is_small: bool = false
 
-@onready var _label: Label = $Prompt
+var prompt: InteractPrompt
 
 
 func _ready() -> void:
-	set_highlighted(false)
-	InputManager.device_changed.connect(func(_kind: InputManager.DeviceKind) -> void: _refresh())
+	prompt = InteractPrompt.new()
+	prompt.name = "Prompt"
+	prompt.verb = verb
+	prompt.is_small = is_small
+	add_child(prompt)
 
 
 func set_highlighted(active: bool) -> void:
-	_label.visible = active
-	_refresh()
+	prompt.verb = verb
+	prompt.set_wanted(active)
 
 
 func interact() -> void:
+	prompt.answer_press()
 	interacted.emit()
-
-
-func _refresh() -> void:
-	var button: String = InputPrompts.for_action(&"interact")
-	_label.text = "Tap Light: %s" % verb if button.is_empty() else "[%s] %s" % [button, verb]

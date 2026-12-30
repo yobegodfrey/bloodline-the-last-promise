@@ -81,10 +81,14 @@ Mouse buttons are deliberately unbound. Godot emulates a mouse click from each t
 | Shoot during a chain | A stronger first shot, with the blade in the other hand. The next blow is a switch attack |
 | Shoot in the air | Up to 3 pistol shots, 6 rifle shots or 1 shotgun shot before landing |
 | Switch blade in the air | One more air blow |
-| Interact beside a marked box, chair, drum or gas canister | Lifts it. Any attack throws it, a roll drops it. With an enemy close by, the button strikes instead |
+| Interact beside a marked box, chair, drum, gas canister, bottle, bin or tyre | Lifts it. Any attack throws it, a roll drops it. With an enemy close by, the button strikes instead |
 | Heavy at one of those | Sends it flying |
 | Jump and strike, or shoot upward, at a hanging thing | Brings it down |
-| Heavy or shoot at a valve or fuse box | Steam throws enemies up, current stuns them, on the far side |
+| Heavy or shoot at a valve, fuse box or hydrant | Steam throws enemies up, current stuns them, water washes them down the street, on the far side |
+| Heavy at a shopping trolley | Sends it through a whole row. It is too heavy to lift |
+| Any blow at a phone booth, vending machine, stack, shelf, statue or fish tank | Breaks it after two to four light blows, half as many heavy ones. Splinters hurt whoever stands behind it; some drop health or ammunition |
+| Knock somebody into one of those | Breaks it, and hurts him more |
+| Interact at a shutter | Raises it for good. It can also be climbed |
 | Heavy at a red mark with a crate or wall behind the enemy | Finisher against the wall |
 | Light, heavy or shoot during a roll | Follows as soon as his feet are down |
 | Dodge just before a hit | Perfect dodge: 5% gauge and a counter window |
@@ -95,6 +99,13 @@ Mouse buttons are deliberately unbound. Godot emulates a mouse click from each t
 
 A dodge can cut in at the very start of a swing. After that only its recovery can be cancelled. A weapon changed during a chain comes in with
 the next move, and the HUD dims the names while they are locked.
+
+## What changes on Medium and Hard
+
+- A swing does its full damage to the first two people it hits and less to the others.
+- A move used more than twice among the last fourteen loses 15% on Medium and 28% on Hard. "SAME MOVE: WEAKER" says so.
+- After three blows in a row he always gets a moment in which nothing can hurt him.
+- After a long run of blows all enemies draw breath for 1.3 seconds. That is the time to strike.
 
 ## Combo
 
@@ -120,6 +131,8 @@ Settings has "Move touch buttons": drag them, or use Accept to pick one and the 
 |---|---|---|
 | Yellow circle | Can be parried | Parry or dodge |
 | Red triangle | Cannot be parried | Dodge; jump over ground slams |
+| Small dots beside the warning | That many more blows may follow. A parry ends the whole string |
+| "COUNTER!", "RAGE!", "GET HIM!" | He answers a hammered guard; he hits through light blows; he sends the others at you, unless you stop him |
 | Gun sight over the head, dashed line | Somebody is aiming, and still follows you | Get ready, or take cover |
 | Red sight, solid line, two beeps | His aim is fixed: he fires in a moment | Roll now, jump, or parry the bullet back |
 | Sight at the edge of the view | Somebody out of view is aiming | The same |

@@ -43,6 +43,17 @@ enum Slot { MELEE, RANGED }
 @export_range(0, 1) var block_chance: float = 0.0
 @export_range(0, 1) var dodge_chance: float = 0.0
 
+## Moves he keeps for the right moment. See EnemyMove.answers.
+@export var specials: Array[EnemyMove] = []
+## How well he reads Mabullet, from 0 to 1. Multiplies the chance the difficulty gives.
+@export_range(0, 1) var wits: float = 0.0
+## What he does when he is badly hurt: nothing, "desperate" (faster), "cautious" (keeps away) or "rage" (hits through blows).
+@export var temper: StringName
+## Jumps over Mabullet to get behind him.
+@export var vaults: bool = false
+## Seconds between two calls that drive the others on. 0 never calls.
+@export var rally_time: float = 0.0
+
 @export_group("Size")
 @export var color: Color = Color(0.6, 0.4, 0.3)
 @export var size: float = 1.0

@@ -56,6 +56,26 @@ knocks_down = true
 depth_reach = 38.0
 lunge = 260.0
 
+[sub_resource type="Resource" id="Resource_wvhy2"]
+script = ExtResource("2_ayh73")
+kind = 1
+startup = 0.85
+active = 0.1
+recovery = 1.05
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 160.0
+
+[sub_resource type="Resource" id="Resource_ayh73"]
+script = ExtResource("1_wvhy2")
+attack = SubResource("Resource_wvhy2")
+damage = 12.0
+reach = 185.0
+distance = Vector2(0, 150)
+can_parry = false
+style = &"overhead"
+
 [sub_resource type="Resource" id="Resource_0i7nn"]
 script = ExtResource("1_wvhy2")
 attack = SubResource("Resource_fyauf")
@@ -63,6 +83,10 @@ damage = 15.0
 reach = 190.0
 distance = Vector2(0, 165)
 can_parry = false
+style = &"shield_bash"
+follow_up = SubResource("Resource_ayh73")
+follow_up_level = 2
+follow_on = 2
 
 [resource]
 script = ExtResource("3_xrem1")
@@ -72,10 +96,10 @@ moves = Array[ExtResource("1_wvhy2")]([SubResource("Resource_5sytk"), SubResourc
 health = 620.0
 armour = 70.0
 poise = 95.0
-juggle_limit = 2
-fall_guard = 5.0
 stagger_guard = 3.0
 fury_damage_scale = 0.6
+juggle_limit = 2
+fall_guard = 5.0
 is_boss = true
 shows_boss_bar = true
 walk_speed = 130.0
@@ -83,5 +107,7 @@ run_speed = 230.0
 waiting_distance = 480.0
 cooldown = 1.9
 aim_scale = 1.1
+wits = 0.3
+temper = &"rage"
 size = 1.25
 weapon = &"rifle"

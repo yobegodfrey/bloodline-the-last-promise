@@ -265,46 +265,6 @@ kind = 0
 share = 0.6
 player = NodePath("../Player")
 
-[node name="Prop1" type="Node2D" parent="Actors"]
-position = Vector2(900, 668)
-script = ExtResource("8")
-kind = "car"
-
-[node name="Prop2" type="Node2D" parent="Actors"]
-position = Vector2(2000, 662)
-script = ExtResource("8")
-kind = "hydrant"
-
-[node name="Prop3" type="Node2D" parent="Actors"]
-position = Vector2(3100, 662)
-script = ExtResource("8")
-kind = "bin"
-
-[node name="Prop4" type="Node2D" parent="Actors"]
-position = Vector2(5600, 668)
-script = ExtResource("8")
-kind = "car"
-
-[node name="Prop5" type="Node2D" parent="Actors"]
-position = Vector2(7000, 664)
-script = ExtResource("8")
-kind = "bin"
-
-[node name="Prop6" type="Node2D" parent="Actors"]
-position = Vector2(9000, 668)
-script = ExtResource("8")
-kind = "car"
-
-[node name="Prop7" type="Node2D" parent="Actors"]
-position = Vector2(16400, 664)
-script = ExtResource("8")
-kind = "bin"
-
-[node name="Prop8" type="Node2D" parent="Actors"]
-position = Vector2(19900, 664)
-script = ExtResource("8")
-kind = "bin"
-
 [node name="Drawing" parent="Actors" instance=ExtResource("11")]
 position = Vector2(1500, 760)
 verb = "Pick up the drawing"

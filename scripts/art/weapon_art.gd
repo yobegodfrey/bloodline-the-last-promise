@@ -58,6 +58,13 @@ static func _paint(canvas: InkBatch, id: StringName) -> void:
 			_bar(canvas, -14, 58, 5.0, Color(0.5, 0.52, 0.58))
 			canvas.draw_arc(Vector2(62, 12), 20.0, -PI * 0.6, PI * 0.75, 12, InkArt.INK, 14.0)
 			canvas.draw_arc(Vector2(62, 12), 20.0, -PI * 0.6, PI * 0.75, 12, STEEL, 7.0)
+		&"sledge":
+			_bar(canvas, -30, 96, 5.5, WOOD)
+			InkArt.box(canvas, Rect2(84, -26, 34, 52), Color(0.42, 0.44, 0.5), 4.0)
+			canvas.draw_rect(Rect2(86, -24, 9, 48), Color(0.62, 0.65, 0.72))
+		&"twin_sticks":
+			_bar(canvas, -10, 58, 4.5, Color(0.72, 0.3, 0.2))
+			_bar(canvas, 44, 58, 6.0, Color(0.9, 0.8, 0.5))
 		&"baton":
 			_bar(canvas, -14, 72, 4.5, Color(0.16, 0.17, 0.22))
 			canvas.draw_circle(Vector2(72, 0), 7.0, Color(0.5, 0.8, 1.0))

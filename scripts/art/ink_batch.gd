@@ -229,7 +229,7 @@ func draw_string(
 	font: Font, at: Vector2, text: String, alignment: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT, width: float = -1.0,
 	size: int = 16, color: Color = Color.WHITE
 ) -> void:
-	var place: Transform2D = _place
+	var place: Transform2D = _get_text_place(at, width)
 	_write(func() -> void:
 		_canvas.draw_set_transform_matrix(place)
 		_canvas.draw_string(font, at, text, alignment, width, size, color))
@@ -238,10 +238,17 @@ func draw_string(
 func draw_string_outline(
 	font: Font, at: Vector2, text: String, alignment: HorizontalAlignment, width: float, size: int, outline: int, color: Color
 ) -> void:
-	var place: Transform2D = _place
+	var place: Transform2D = _get_text_place(at, width)
 	_write(func() -> void:
 		_canvas.draw_set_transform_matrix(place)
 		_canvas.draw_string_outline(font, at, text, alignment, width, size, outline, color))
+
+
+## Things may be turned round, but writing on them must still be readable.
+func _get_text_place(at: Vector2, width: float) -> Transform2D:
+	if _place.determinant() >= 0.0 or width <= 0.0:
+		return _place
+	return _place * Transform2D(0.0, Vector2(-1, 1), 0.0, Vector2(at.x * 2.0 + width, 0.0))
 
 
 func _write(text: Callable) -> void:

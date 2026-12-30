@@ -23,15 +23,23 @@ var _was_up: bool = false
 var _blinker: Blinker = Blinker.new()
 ## Which way the last blow bent him: 0 the head, 1 the stomach, 2 the shoulder.
 var _hit_side: int = 0
+## Set by a hard blow: he is still turning away from it.
+var _reel: float = 0.0
+var _act: StringName = &""
+var _act_time: float = 0.0
+var _act_wait: float = randf_range(1.0, 4.0)
 
 
 func _ready() -> void:
 	_look = Cast.get_look(enemy.data.id, enemy.outfit)
 	_weapon = enemy.data.weapon if enemy.data.weapon != &"" else WEAPONS.get(enemy.data.id, &"")
 	_clock = randf() * 5.0
-	enemy.get_node("Health").damaged.connect(func(_hit: HitData, _amount: float) -> void:
+	enemy.get_node("Health").damaged.connect(func(hit: HitData, _amount: float) -> void:
 		_flinch = 1.0
-		_hit_side = (_hit_side + 1 + randi() % 2) % 3)
+		_act = &""
+		if hit.kind != HitData.Kind.LIGHT:
+			_reel = 1.0
+		_hit_side = (_hit_side + 1 + randi() % 4) % 5)
 
 
 func _process(delta: float) -> void:
@@ -39,18 +47,78 @@ func _process(delta: float) -> void:
 	_blinker.update(delta)
 	_phase += delta * clampf(enemy.velocity.length() / 26.0, 0.0, 19.0)
 	_flinch = maxf(_flinch - delta * 5.0, 0.0)
+	_reel = maxf(_reel - delta * 3.2, 0.0)
+	_update_act(delta)
 	if _was_up and enemy.is_grounded():
 		ImpactEffect.spawn(enemy.get_parent(), enemy.global_position + Vector2(0.0, -enemy.height), ImpactEffect.Style.DUST, Color(0.8, 0.78, 0.8), 60.0 * enemy.data.size)
 	_was_up = not enemy.is_grounded()
 	var speed: float = 36.0 if enemy.state in [Enemy.State.STRIKE, Enemy.State.STAGGER, Enemy.State.EXECUTED] else 15.0
-	_pose = Pose.blend(_pose, _get_pose(), 1.0 - exp(-speed * delta))
+	var target: PackedFloat32Array = _get_pose()
+	if _act != &"":
+		target = IdleArt.apply(target, _act, _act_time / IdleArt.TIMES[_act])
+	if _reel > 0.0 and enemy.is_grounded() and enemy.state != Enemy.State.DEAD:
+		# Thrown off his feet for a moment, whatever he was doing.
+		target[Pose.LEAN] -= 0.3 * _reel
+		target[Pose.HEAD] -= 0.35 * _reel
+	_pose = Pose.blend(_pose, target, 1.0 - exp(-speed * delta))
+	if _is_turning():
+		# A full turn is never eased, or it would wind back.
+		_pose[Pose.ROOT] = _get_turn()
 	# The Performance profile changes poses 30 times a second. Movement stays at full rate.
 	var skips: bool = SettingsManager.get_value(&"performance_mode") and (Engine.get_process_frames() + get_instance_id()) % 2 == 0
 	if not skips and InkBatch.is_near_view(self, 260.0):
 		queue_redraw()
 
 
+## Something to do while others have their turn.
+func _update_act(delta: float) -> void:
+	if enemy.state != Enemy.State.ENGAGE and enemy.state != Enemy.State.PATROL or enemy.velocity.length() > 60.0 or enemy.brain.chosen != null:
+		_act = &""
+		return
+	if _act != &"":
+		_act_time += delta
+		if _act_time >= IdleArt.TIMES[_act]:
+			_act = &""
+			_act_wait = randf_range(1.6, 4.6)
+		return
+	_act_wait -= delta
+	if _act_wait <= 0.0:
+		_act_time = 0.0
+		_act = _choose_act()
+
+
+func _choose_act() -> StringName:
+	if enemy.state == Enemy.State.PATROL:
+		return [&"stretch", &"look_round", &"shift", &"spit"].pick_random()
+	if enemy.data.slot == EnemyData.Slot.RANGED:
+		return [&"check_gun", &"look_round", &"shift", &"roll_neck"].pick_random()
+	if enemy.data.size > 1.2:
+		return [&"crack_knuckles", &"roll_neck", &"laugh", &"beckon"].pick_random()
+	if enemy.data.vaults:
+		return [&"bounce", &"beckon", &"bounce", &"roll_neck"].pick_random()
+	return [&"beckon", &"point", &"spit", &"tap_weapon", &"roll_neck", &"bounce"].pick_random()
+
+
+func _is_turning() -> bool:
+	return enemy.is_vaulting or _get_style() == &"flip_kick" and enemy.state == Enemy.State.STRIKE
+
+
+func _get_turn() -> float:
+	if enemy.is_vaulting:
+		return TAU * clampf(enemy.velocity.x * enemy.facing / maxf(absf(enemy.velocity.x), 1.0), -1.0, 1.0) * enemy.get_vault_share()
+	return -TAU * clampf(enemy.time / maxf(enemy.attack.move.attack.active, 0.01), 0.0, 1.0)
+
+
+## The body language of the present blow, or empty.
+func _get_style() -> StringName:
+	if enemy.attack.move == null or enemy.attack.move.kind != EnemyMove.Kind.MELEE and enemy.attack.move.style == &"":
+		return &""
+	return EnemySwingArt.get_style(enemy.attack.move, _weapon)
+
+
 func _get_pose() -> PackedFloat32Array:
+	if enemy.is_vaulting:
+		return Pose.make({"drop": -20.0, "lean": 0.5, "leg_f": 1.6, "knee_f": 2.2, "leg_b": 1.3, "knee_b": 2.1, "arm_f": 1.0, "elbow_f": 1.4, "arm_b": 0.9, "elbow_b": 1.4})
 	if enemy.state == Enemy.State.PATROL and enemy.velocity.length() <= 40.0:
 		# Unaware: weight on one leg, weapon down.
 		return Pose.make({"drop": 2.0, "lean": -0.04, "head": 0.25 * sin(_clock * 0.9), "arm_f": 0.15, "elbow_f": 0.35, "arm_b": 0.1, "elbow_b": 0.5, "leg_f": 0.16, "knee_f": 0.05, "leg_b": -0.12, "weapon": 1.3})
@@ -58,6 +126,8 @@ func _get_pose() -> PackedFloat32Array:
 		Enemy.State.WINDUP:
 			return _get_windup()
 		Enemy.State.STRIKE:
+			if _get_style() != &"":
+				return Pose.make(EnemySwingArt.get_strike(_get_style()))
 			match enemy.attack.move.kind:
 				EnemyMove.Kind.LOB:
 					return Pose.make({"lean": 0.3, "arm_f": 2.0, "elbow_f": 0.1, "arm_b": -0.4, "leg_f": 0.7, "knee_f": 0.4, "leg_b": -0.6})
@@ -70,7 +140,13 @@ func _get_pose() -> PackedFloat32Array:
 			if _is_kick():
 				return Pose.make({"lean": -0.5, "head": 0.3, "leg_f": 1.62, "knee_f": 0.0, "leg_b": -0.12, "knee_b": 0.15, "arm_f": -0.5, "elbow_f": 1.0, "arm_b": 0.9, "elbow_b": 1.0})
 			return Pose.make({"lean": 0.35, "arm_f": 1.6, "elbow_f": 0.0, "weapon": 0.1, "leg_f": 0.85, "knee_f": 0.7, "leg_b": -0.75, "knee_b": 0.1, "arm_b": -0.5})
+		Enemy.State.RALLY:
+			var shake: float = sin(_clock * 16.0) * 0.14
+			return Pose.make({"lean": -0.2, "head": -0.45, "arm_f": 2.9 + shake, "elbow_f": 0.3, "arm_b": 0.9, "elbow_b": 1.6, "leg_f": 0.5, "leg_b": -0.5, "weapon": -1.2})
 		Enemy.State.RECOVER:
+			if _get_style() != &"" and enemy.time < 0.16:
+				# The blow is held for a moment before he sinks.
+				return Pose.make(EnemySwingArt.get_strike(_get_style()))
 			return Pose.make({"lean": 0.5, "head": 0.25, "arm_f": 0.25, "elbow_f": 0.3, "arm_b": 0.1, "elbow_b": 0.4, "drop": 16.0, "leg_f": 0.7, "knee_f": 0.8, "weapon": 1.2})
 		Enemy.State.BLOCK:
 			return Pose.make({"lean": -0.1, "arm_f": 1.5, "elbow_f": 1.4, "arm_b": 1.6, "elbow_b": 1.3, "drop": 14.0, "leg_f": 0.55, "knee_f": 0.6, "weapon": -1.4})
@@ -119,6 +195,12 @@ func _get_stagger() -> PackedFloat32Array:
 			return Pose.make({"lean": 0.62, "head": 0.4, "drop": 18.0, "arm_f": 0.6, "elbow_f": 1.9, "arm_b": 0.5, "elbow_b": 1.9, "leg_f": 0.6, "knee_f": 0.9, "leg_b": -0.3, "weapon": 1.4})
 		2:
 			return Pose.make({"lean": -0.3, "head": 0.3, "arm_f": -1.1, "elbow_f": 0.3, "arm_b": 0.9, "elbow_b": 0.8, "leg_f": 0.3, "knee_f": 0.4, "leg_b": -0.5, "weapon": 2.2})
+		3:
+			# Spun half round.
+			return Pose.make({"lean": 0.35, "head": -0.6, "arm_f": 1.9, "elbow_f": 0.8, "arm_b": -1.2, "elbow_b": 0.5, "leg_f": -0.2, "leg_b": 0.4, "knee_b": 0.5, "drop": 12.0, "weapon": 2.4})
+		4:
+			# One leg gives way.
+			return Pose.make({"lean": 0.3, "head": 0.5, "arm_f": 0.9, "elbow_f": 0.4, "arm_b": -0.4, "elbow_b": 0.6, "leg_f": 1.2, "knee_f": 1.9, "leg_b": -0.3, "knee_b": 0.5, "drop": 30.0, "weapon": 1.6})
 	return Pose.make({"lean": -0.45, "head": -0.55, "arm_f": -0.4, "elbow_f": 0.4, "arm_b": -0.7, "elbow_b": 0.3, "leg_f": 0.5, "knee_f": 0.5, "weapon": 1.8})
 
 
@@ -175,6 +257,11 @@ func _is_kick() -> bool:
 
 func _get_windup() -> PackedFloat32Array:
 	var tremble: float = sin(_clock * 40.0) * 0.03
+	if _get_style() != &"":
+		var drawn: PackedFloat32Array = Pose.make(EnemySwingArt.get_windup(_get_style()))
+		drawn[Pose.ARM_F] += tremble
+		drawn[Pose.LEAN] += tremble * 0.5
+		return drawn
 	match enemy.attack.move.kind:
 		EnemyMove.Kind.LOB:
 			return Pose.make({"lean": -0.35, "arm_f": -2.4 + tremble, "elbow_f": 0.8, "arm_b": 1.4, "elbow_b": 0.2, "leg_f": 0.5, "leg_b": -0.6, "knee_b": 0.5})
@@ -217,12 +304,14 @@ func _paint() -> void:
 		_draw_ground_warning()
 	if enemy is Boss and enemy.phase_index > 0:
 		InkArt.glow(ink, Vector2(0, -130), 190.0 + sin(_clock * 8.0) * 14.0, Color(1.0, 0.25, 0.1, 0.4))
+	if enemy.get_temper() != &"" and enemy.can_fight():
+		_draw_temper(size)
 	var alpha: float = clampf((Enemy.DEAD_TIME - enemy.time) * 2.5, 0.0, 1.0) if enemy.state == Enemy.State.DEAD else 1.0
 	self_modulate.a = alpha
 	var jolt: Vector2 = Vector2(randf_range(-6, 6) * _flinch, -enemy.height)
 	var base: Transform2D = Transform2D(0.0, Vector2(enemy.facing * size, size), 0.0, jolt)
 	var pulse: float = 0.18 + 0.18 * sin(_clock * 22.0) if warning else 0.0
-	var mood: StringName = &"shocked" if enemy.state in [Enemy.State.STAGGER, Enemy.State.KNOCKDOWN] else &"angry"
+	var mood: StringName = _get_mood()
 	mood = Blinker.get_shut(&"neutral") if enemy.state == Enemy.State.DEAD and enemy.time > 0.7 else _blinker.apply(mood)
 	if enemy is Boss:
 		if enemy.get_phase().has_ghosts and enemy.state in [Enemy.State.STRIKE, Enemy.State.WINDUP]:
@@ -239,6 +328,26 @@ func _paint() -> void:
 		PropArt.paint(ink, Transform2D(0.0, Vector2(enemy.facing * 90.0, 14.0)), "barricade", false)
 	ink.draw_set_transform_matrix(Transform2D.IDENTITY)
 	_draw_overhead(size)
+
+
+## What his face says.
+func _get_mood() -> StringName:
+	match enemy.state:
+		Enemy.State.STAGGER, Enemy.State.KNOCKDOWN, Enemy.State.LAUNCHED, Enemy.State.EXECUTED:
+			return &"shocked"
+		Enemy.State.PATROL:
+			return &"neutral"
+		Enemy.State.ALERT:
+			return &"worried"
+		Enemy.State.RALLY:
+			return &"laughing"
+		Enemy.State.GETUP:
+			return &"sad"
+	if _act == &"laugh":
+		return &"laughing"
+	if enemy.is_attacking() or enemy.get_temper() == &"rage" or _get_wounds() == 0:
+		return &"angry"
+	return &"worried" if _get_wounds() >= 2 else &"determined"
 
 
 ## Cuts that open as his health goes down.
@@ -328,6 +437,17 @@ func _draw_aim(progress: float) -> void:
 			ink.draw_line(muzzle + spoke * 8.0, muzzle + spoke * 24.0, Color(1.0, 0.95, 0.8), 3.0)
 
 
+## Steam rises from someone in a rage. Someone desperate breathes hard.
+func _draw_temper(size: float) -> void:
+	var is_rage: bool = enemy.get_temper() == &"rage"
+	var tint: Color = Color(1.0, 0.36, 0.16) if is_rage else Color(0.85, 0.9, 1.0)
+	if is_rage:
+		InkArt.glow(ink, Vector2(0, -120.0 * size - enemy.height), 120.0 * size + sin(_clock * 9.0) * 8.0, Color(tint, 0.3))
+	for i: int in 5 if is_rage else 2:
+		var rise: float = fmod(_clock * (1.5 if is_rage else 0.9) + i * 0.23, 1.0)
+		ink.draw_circle(Vector2(sin(i * 2.4 + _clock) * 26.0 + (0.0 if is_rage else enemy.facing * 30.0), (-190.0 - rise * 90.0) * size - enemy.height), 5.0 + rise * 11.0, Color(tint, 0.42 * (1.0 - rise)))
+
+
 func _draw_overhead(size: float) -> void:
 	var top: float = -240.0 * size - enemy.height
 	if enemy.state == Enemy.State.WINDUP:
@@ -342,6 +462,12 @@ func _draw_overhead(size: float) -> void:
 			InkArt.shape(ink, PackedVector2Array([at + Vector2(0, -34), at + Vector2(34, 24), at + Vector2(-34, 24)]), DANGER_COLOR, 5.0)
 		if enemy.attack.move.kind != EnemyMove.Kind.SHOT:
 			ink.draw_string(ThemeDB.fallback_font, at + Vector2(-20, 14), "!", HORIZONTAL_ALIGNMENT_CENTER, 40, 38, Color.BLACK)
+		_draw_ahead(at)
+	elif enemy.state == Enemy.State.RALLY:
+		var wave: float = fmod(_clock * 1.6, 1.0)
+		for k: int in 3:
+			var reach: float = 24.0 + fmod(wave + k / 3.0, 1.0) * 60.0
+			ink.draw_arc(Vector2(0, top + 6), snappedf(reach, 4.0), -2.4, -0.7, 12, Color(1.0, 0.8, 0.3, 1.0 - fmod(wave + k / 3.0, 1.0)), 7.0)
 	elif enemy.state == Enemy.State.ALERT:
 		InkArt.text(ink, Vector2(0, top - 12), "!", 48, Color.WHITE, 10, 60.0)
 	if enemy.data.shows_boss_bar or enemy.health.is_dead():
@@ -350,6 +476,15 @@ func _draw_overhead(size: float) -> void:
 		_draw_finish_mark(Vector2(0, (-150.0 if enemy.is_down() else top - 44.0) - (enemy.height if enemy.is_down() else 0.0)))
 	ink.draw_rect(Rect2(-49, top - 3, 98, 14), InkArt.INK)
 	ink.draw_rect(Rect2(-46, top, 92 * enemy.health.current / enemy.health.maximum, 8), Color(0.95, 0.28, 0.22))
+
+
+## One small mark for every blow that may still follow, so a string can be counted.
+func _draw_ahead(at: Vector2) -> void:
+	var count: int = enemy.attack.count_ahead()
+	for i: int in count:
+		var spot: Vector2 = at + Vector2(44.0 + i * 21.0, 0.0)
+		ink.draw_circle(spot, 8.0, InkArt.INK)
+		ink.draw_circle(spot, 5.0, _get_warning_color())
 
 
 ## A gun sight closing in over the head of whoever is about to fire.

@@ -38,6 +38,10 @@ const TRANSITION_WINDOW: float = 0.9
 const TRANSITION_BONUS: float = 1.25
 ## The first shot straight out of a string of blows hits harder.
 const COMBO_SHOT_BONUS: float = 1.3
+## Blows further apart than this do not belong together. After the third in a row he is left alone for a while.
+const BLOW_MEMORY: float = 1.9
+const MOST_BLOWS: int = 3
+const REPRIEVE: float = 1.1
 ## Shots he can fire before he has to land.
 const AIR_SHOTS: Dictionary = {&"pistol": 3, &"rifle": 6, &"shotgun": 1}
 
@@ -61,6 +65,8 @@ var air_shots: int = 0
 var is_combo_shot: bool = false
 ## What he holds over his head, or null.
 var carried: Throwable
+## What he has done lately. Enemies read it.
+var memory: MoveMemory = MoveMemory.new()
 ## The most recent blow taken. Hurt states read it.
 var last_hit: HitData
 
@@ -69,6 +75,9 @@ var _counter_time: float = 0.0
 var _dodge_rewarded: bool = false
 var _transition_time: float = 0.0
 var _perfect_left: float = 0.0
+## Blows taken one after the other, and the time in which the next one still counts.
+var _blows_taken: int = 0
+var _blow_time: float = 0.0
 var _base_health: float
 
 @onready var health: Health = $Health
@@ -91,6 +100,8 @@ func _ready() -> void:
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
 	loadout.melee_changed.connect(func(weapon: MeleeWeaponData) -> void: player.visual.melee = weapon)
+	swing_started.connect(func(attack: AttackData) -> void: memory.note_action(&"air" if player.is_airborne() else (&"light" if attack.kind == HitData.Kind.LIGHT else &"heavy")))
+	gun.fired.connect(func(_w: RangedWeaponData, _m: Vector2, _e: PackedVector2Array) -> void: memory.note_action(&"shoot"))
 	loadout.ranged_changed.connect(func(weapon: RangedWeaponData) -> void: player.visual.ranged = weapon)
 	$"../Visual".melee = loadout.melee
 	$"../Visual".ranged = loadout.ranged
@@ -101,6 +112,7 @@ func update(delta: float) -> void:
 	_safe_time = maxf(_safe_time - delta, 0.0)
 	_counter_time = maxf(_counter_time - delta, 0.0)
 	_transition_time = maxf(_transition_time - delta, 0.0)
+	_blow_time = maxf(_blow_time - delta, 0.0)
 	if not is_armed:
 		for action: StringName in ARMED_ACTIONS:
 			player.input.consume(action)
@@ -281,6 +293,14 @@ func _wants_finisher() -> bool:
 	return false
 
 
+## Time without harm after a blow: short on higher difficulties, but nobody is ever beaten without a way out.
+func get_mercy(seconds: float) -> float:
+	if _blows_taken >= MOST_BLOWS:
+		_blows_taken = 0
+		return REPRIEVE
+	return seconds * GameSession.difficulty.mercy
+
+
 func make_safe(seconds: float) -> void:
 	_safe_time = maxf(_safe_time, seconds)
 
@@ -303,6 +323,8 @@ func reset() -> void:
 	_transition_time = 0.0
 	_apply_difficulty()
 	combo.reset()
+	memory.clear()
+	_blows_taken = 0
 
 
 func _apply_difficulty() -> void:
@@ -361,6 +383,8 @@ func _on_landed(target: Hurtbox, hit: HitData, result: Hurtbox.Result) -> void:
 
 func _on_damaged(hit: HitData, _amount: float) -> void:
 	last_hit = hit
+	_blows_taken = _blows_taken + 1 if _blow_time > 0.0 else 1
+	_blow_time = BLOW_MEMORY
 	combo.reset(ComboCounter.HURT)
 	var falls: bool = hit.knocks_down or player.is_airborne()
 	player.state_machine.change_to(&"Knockdown" if falls else &"Hurt")

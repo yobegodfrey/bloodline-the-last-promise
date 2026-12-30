@@ -1,0 +1,115 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_move.gd" id="1_noxei"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="2_ramfe"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="3_ilquq"]
+
+[sub_resource type="Resource" id="Resource_tg8ul"]
+script = ExtResource("2_ramfe")
+kind = 1
+startup = 0.95
+active = 0.1
+recovery = 1.2
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+both_sides = true
+
+[sub_resource type="Resource" id="Resource_3goxu"]
+script = ExtResource("1_noxei")
+attack = SubResource("Resource_tg8ul")
+damage = 13.0
+stagger = 50.0
+reach = 220.0
+distance = Vector2(0, 150)
+style = &"spin"
+
+[sub_resource type="Resource" id="Resource_85ig1"]
+script = ExtResource("2_ramfe")
+kind = 1
+startup = 0.95
+active = 0.1
+recovery = 0.95
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 220.0
+
+[sub_resource type="Resource" id="Resource_ksrrh"]
+script = ExtResource("2_ramfe")
+kind = 1
+startup = 1.0
+active = 0.1
+recovery = 1.25
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 240.0
+
+[sub_resource type="Resource" id="Resource_0r2qi"]
+script = ExtResource("1_noxei")
+attack = SubResource("Resource_ksrrh")
+damage = 17.0
+stagger = 60.0
+reach = 230.0
+distance = Vector2(0, 150)
+can_parry = false
+style = &"overhead"
+
+[sub_resource type="Resource" id="Resource_u3pqt"]
+script = ExtResource("1_noxei")
+attack = SubResource("Resource_85ig1")
+damage = 15.0
+stagger = 50.0
+reach = 225.0
+distance = Vector2(0, 190)
+weight = 2.0
+style = &"side_swing"
+follow_up = SubResource("Resource_0r2qi")
+follow_up_level = 1
+follow_on = 2
+alternate = SubResource("Resource_3goxu")
+
+[sub_resource type="Resource" id="Resource_bkodu"]
+script = ExtResource("2_ramfe")
+kind = 1
+startup = 1.1
+active = 0.12
+recovery = 1.15
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+low = 0.0
+high = 45.0
+both_sides = true
+lunge = 0.0
+
+[sub_resource type="Resource" id="Resource_01wgv"]
+script = ExtResource("1_noxei")
+kind = 3
+attack = SubResource("Resource_bkodu")
+damage = 14.0
+stagger = 50.0
+reach = 300.0
+distance = Vector2(0, 240)
+can_parry = false
+style = &"overhead"
+
+[resource]
+script = ExtResource("3_ilquq")
+id = &"breaker"
+display_name = "Breaker"
+moves = Array[ExtResource("1_noxei")]([SubResource("Resource_u3pqt"), SubResource("Resource_01wgv")])
+health = 285.0
+poise = 110.0
+juggle_limit = 2
+fall_guard = 5.0
+walk_speed = 120.0
+run_speed = 220.0
+waiting_distance = 260.0
+cooldown = 2.2
+wits = 0.2
+temper = &"rage"
+color = Color(0.42, 0.28, 0.46, 1)
+size = 1.27
+weapon = &"sledge"

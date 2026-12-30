@@ -1,0 +1,140 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_move.gd" id="1_gxj5i"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="2_vnfix"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="3_8bijm"]
+
+[sub_resource type="Resource" id="Resource_ok2mg"]
+script = ExtResource("2_vnfix")
+startup = 0.6
+active = 0.1
+recovery = 0.65
+knockback = 200.0
+depth_reach = 38.0
+lunge = 140.0
+
+[sub_resource type="Resource" id="Resource_71rsd"]
+script = ExtResource("2_vnfix")
+startup = 0.55
+active = 0.1
+recovery = 0.75
+knockback = 200.0
+depth_reach = 38.0
+lunge = 160.0
+
+[sub_resource type="Resource" id="Resource_mfvji"]
+script = ExtResource("2_vnfix")
+kind = 1
+startup = 0.75
+active = 0.1
+recovery = 1.0
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 220.0
+
+[sub_resource type="Resource" id="Resource_ws42e"]
+script = ExtResource("1_gxj5i")
+attack = SubResource("Resource_mfvji")
+damage = 12.0
+stagger = 40.0
+reach = 170.0
+distance = Vector2(0, 150)
+can_parry = false
+style = &"overhead"
+
+[sub_resource type="Resource" id="Resource_ru562"]
+script = ExtResource("1_gxj5i")
+attack = SubResource("Resource_71rsd")
+reach = 165.0
+distance = Vector2(0, 150)
+style = &"backhand"
+follow_up = SubResource("Resource_ws42e")
+follow_up_level = 2
+follow_on = 2
+
+[sub_resource type="Resource" id="Resource_dq0tp"]
+script = ExtResource("1_gxj5i")
+attack = SubResource("Resource_ok2mg")
+reach = 165.0
+distance = Vector2(0, 140)
+weight = 2.0
+style = &"slash_down"
+follow_up = SubResource("Resource_ru562")
+follow_up_level = 1
+follow_on = 2
+
+[sub_resource type="Resource" id="Resource_bmd76"]
+script = ExtResource("2_vnfix")
+kind = 1
+startup = 0.65
+active = 0.1
+recovery = 0.75
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 100.0
+
+[sub_resource type="Resource" id="Resource_t171e"]
+script = ExtResource("1_gxj5i")
+attack = SubResource("Resource_bmd76")
+damage = 7.0
+reach = 165.0
+distance = Vector2(0, 140)
+style = &"kick"
+
+[sub_resource type="Resource" id="Resource_m2lrw"]
+script = ExtResource("2_vnfix")
+kind = 1
+startup = 0.5
+active = 0.1
+recovery = 0.85
+knockback = 200.0
+depth_reach = 38.0
+
+[sub_resource type="Resource" id="Resource_lcfjy"]
+script = ExtResource("1_gxj5i")
+attack = SubResource("Resource_m2lrw")
+damage = 11.0
+reach = 175.0
+distance = Vector2(0, 150)
+style = &"side_swing"
+answers = 3
+
+[sub_resource type="Resource" id="Resource_gscsx"]
+script = ExtResource("2_vnfix")
+startup = 0.55
+active = 0.1
+recovery = 0.75
+knockback = 200.0
+depth_reach = 38.0
+lunge = 80.0
+
+[sub_resource type="Resource" id="Resource_p6iig"]
+script = ExtResource("1_gxj5i")
+attack = SubResource("Resource_gscsx")
+reach = 170.0
+distance = Vector2(0, 220)
+style = &"backhand"
+answers = 4
+answer_level = 2
+
+[resource]
+script = ExtResource("3_8bijm")
+id = &"warden"
+display_name = "Warden"
+moves = Array[ExtResource("1_gxj5i")]([SubResource("Resource_dq0tp"), SubResource("Resource_t171e")])
+health = 145.0
+poise = 44.0
+juggle_limit = 4
+fall_guard = 3.4
+walk_speed = 165.0
+run_speed = 300.0
+waiting_distance = 230.0
+cooldown = 1.8
+block_chance = 0.34
+specials = Array[ExtResource("1_gxj5i")]([SubResource("Resource_lcfjy"), SubResource("Resource_p6iig")])
+wits = 0.85
+color = Color(0.3, 0.34, 0.46, 1)
+size = 1.06
+weapon = &"baton"

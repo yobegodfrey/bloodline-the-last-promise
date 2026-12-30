@@ -19,6 +19,11 @@ const PRACTICE: Array[EnemyData] = [
 	preload("res://resources/enemies/elite_fighter.tres"),
 	preload("res://resources/enemies/shield_bearer.tres"),
 	preload("res://resources/enemies/mini_boss.tres"),
+	preload("res://resources/enemies/knifer.tres"),
+	preload("res://resources/enemies/acrobat.tres"),
+	preload("res://resources/enemies/warden.tres"),
+	preload("res://resources/enemies/breaker.tres"),
+	preload("res://resources/enemies/ringleader.tres"),
 ]
 
 var _result: Label

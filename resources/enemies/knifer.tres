@@ -1,0 +1,176 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_move.gd" id="1_gmdsa"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="2_h4cni"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="3_wuo63"]
+
+[sub_resource type="Resource" id="Resource_sge3y"]
+script = ExtResource("2_h4cni")
+startup = 0.5
+active = 0.1
+recovery = 0.5
+knockback = 200.0
+depth_reach = 38.0
+
+[sub_resource type="Resource" id="Resource_r2e3l"]
+script = ExtResource("2_h4cni")
+startup = 0.42
+active = 0.1
+recovery = 0.6
+knockback = 200.0
+depth_reach = 38.0
+lunge = 220.0
+
+[sub_resource type="Resource" id="Resource_jbe0y"]
+script = ExtResource("2_h4cni")
+kind = 1
+startup = 0.6
+active = 0.1
+recovery = 0.8
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+
+[sub_resource type="Resource" id="Resource_1444r"]
+script = ExtResource("1_gmdsa")
+attack = SubResource("Resource_jbe0y")
+damage = 7.0
+reach = 165.0
+distance = Vector2(0, 150)
+style = &"kick"
+
+[sub_resource type="Resource" id="Resource_55sgp"]
+script = ExtResource("2_h4cni")
+startup = 0.45
+active = 0.1
+recovery = 0.65
+knockback = 200.0
+depth_reach = 38.0
+lunge = 240.0
+
+[sub_resource type="Resource" id="Resource_f8rbb"]
+script = ExtResource("2_h4cni")
+kind = 1
+startup = 0.6
+active = 0.1
+recovery = 0.9
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 420.0
+
+[sub_resource type="Resource" id="Resource_l8bdj"]
+script = ExtResource("1_gmdsa")
+attack = SubResource("Resource_f8rbb")
+reach = 175.0
+distance = Vector2(0, 150)
+style = &"thrust"
+
+[sub_resource type="Resource" id="Resource_3p5ei"]
+script = ExtResource("1_gmdsa")
+attack = SubResource("Resource_55sgp")
+damage = 6.0
+reach = 155.0
+distance = Vector2(0, 150)
+style = &"slash_up"
+follow_up = SubResource("Resource_l8bdj")
+follow_up_level = 2
+follow_on = 2
+alternate = SubResource("Resource_1444r")
+alternate_level = 1
+
+[sub_resource type="Resource" id="Resource_j8yoe"]
+script = ExtResource("1_gmdsa")
+attack = SubResource("Resource_r2e3l")
+damage = 5.0
+distance = Vector2(0, 150)
+style = &"slash_down"
+follow_up = SubResource("Resource_3p5ei")
+follow_up_level = 1
+follow_on = 2
+
+[sub_resource type="Resource" id="Resource_dib4u"]
+script = ExtResource("1_gmdsa")
+attack = SubResource("Resource_sge3y")
+damage = 5.0
+distance = Vector2(0, 125)
+weight = 2.0
+style = &"thrust"
+follow_up = SubResource("Resource_j8yoe")
+follow_on = 2
+
+[sub_resource type="Resource" id="Resource_vgesr"]
+script = ExtResource("2_h4cni")
+startup = 0.65
+active = 0.3
+recovery = 0.8
+knockback = 200.0
+depth_reach = 38.0
+lunge = 1000.0
+
+[sub_resource type="Resource" id="Resource_w1ok6"]
+script = ExtResource("1_gmdsa")
+kind = 2
+attack = SubResource("Resource_vgesr")
+damage = 9.0
+reach = 100.0
+distance = Vector2(200, 380)
+
+[sub_resource type="Resource" id="Resource_yrcon"]
+script = ExtResource("2_h4cni")
+startup = 0.5
+active = 0.1
+recovery = 0.75
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+low = 40.0
+high = 420.0
+lunge = 260.0
+
+[sub_resource type="Resource" id="Resource_l5okg"]
+script = ExtResource("1_gmdsa")
+attack = SubResource("Resource_yrcon")
+reach = 165.0
+distance = Vector2(0, 260)
+style = &"slash_up"
+answers = 1
+answer_level = 2
+
+[sub_resource type="Resource" id="Resource_gykxt"]
+script = ExtResource("2_h4cni")
+startup = 0.5
+active = 0.2
+recovery = 0.75
+knockback = 200.0
+depth_reach = 38.0
+lunge = 700.0
+
+[sub_resource type="Resource" id="Resource_21op7"]
+script = ExtResource("1_gmdsa")
+attack = SubResource("Resource_gykxt")
+damage = 9.0
+reach = 180.0
+distance = Vector2(0, 330)
+style = &"thrust"
+answers = 2
+
+[resource]
+script = ExtResource("3_wuo63")
+id = &"knifer"
+display_name = "Knife Fighter"
+moves = Array[ExtResource("1_gmdsa")]([SubResource("Resource_dib4u"), SubResource("Resource_w1ok6")])
+health = 96.0
+poise = 18.0
+fall_guard = 2.4
+walk_speed = 215.0
+run_speed = 430.0
+waiting_distance = 240.0
+cooldown = 1.45
+dodge_chance = 0.22
+specials = Array[ExtResource("1_gmdsa")]([SubResource("Resource_l5okg"), SubResource("Resource_21op7")])
+wits = 0.5
+temper = &"desperate"
+color = Color(0.5, 0.52, 0.2, 1)
+size = 0.98
+weapon = &"knife"

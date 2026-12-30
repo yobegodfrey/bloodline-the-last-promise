@@ -50,6 +50,9 @@ func physics_update(delta: float) -> StringName:
 	player.move_on_plane(move, player.movement.walk_speed * MOVE_SCALE, delta, 1.0 if not player.is_airborne() else player.movement.air_control)
 	player.face_towards(move.x)
 	player.visual.play(&"carry")
+	if player.wall is LiftGate:
+		# His hands are full, so he pushes it up with his shoulder.
+		(player.wall as LiftGate).raise()
 	for action: StringName in THROWS:
 		if player.input.consume(action):
 			_throwing = 0.0

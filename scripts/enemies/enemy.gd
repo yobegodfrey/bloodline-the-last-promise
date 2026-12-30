@@ -5,6 +5,8 @@ extends CharacterBody2D
 signal state_changed(state: State)
 signal defeated(enemy: Enemy)
 signal sounded(sound: StringName)
+## A short word for everyone to read. True when it means danger.
+signal called_out(word: String, is_threat: bool)
 
 enum State {
 	PATROL, ALERT, ENGAGE, WINDUP, STRIKE, RECOVER, BLOCK, DODGE, STAGGER, KNOCKDOWN, GETUP, DEAD, SCRIPTED,
@@ -12,6 +14,8 @@ enum State {
 	LAUNCHED,
 	## Held by a finisher.
 	EXECUTED,
+	## Calls the others on.
+	RALLY,
 }
 
 const GRAVITY: float = 3000.0
@@ -48,6 +52,14 @@ const FLINCH_MEMORY: float = 1.1
 const SHRUG_TIME: float = 1.5
 ## Bonus for the first blow on someone who has not noticed him.
 const SURPRISE_DAMAGE: float = 3.0
+const RALLY_TIME: float = 1.0
+const RALLY_EFFECT: float = 5.0
+## Height of a jump over somebody.
+const VAULT_HEIGHT: float = 270.0
+## Share of his health below which his temper shows.
+const TEMPER_SHARE: float = 0.38
+## Nobody takes less than this from a swing, however many it hits.
+const LEAST_SHARE: float = 0.45
 const ATTACK_STATES: Array[State] = [State.WINDUP, State.STRIKE, State.RECOVER]
 
 @export var data: EnemyData
@@ -74,6 +86,12 @@ var shield_full: float = 0.0
 var outfit: StringName = &""
 ## Side of the player (x) and extra distance (y) where it waits. Set by the director.
 var station: Vector2 = Vector2(1.0, 0.0)
+## Turning over in the air on the way to the other side.
+var is_vaulting: bool = false
+## Mabullet has rolled through to his other side during the last attack.
+var was_passed: bool = false
+## Seconds spent outside the arena. The director lets him in.
+var lost_time: float = 0.0
 
 var _vertical_speed: float = 0.0
 var _poise_left: float = 0.0
@@ -90,6 +108,9 @@ var _has_reeled: bool = false
 var _flinches: int = 0
 var _flinch_time: float = 0.0
 var _shrug_left: float = 0.0
+var _falls: int = 0
+var _has_temper: bool = false
+var _side: float = 0.0
 
 ## `data` with the difficulty applied.
 var _poise: float = 0.0
@@ -104,7 +125,7 @@ var _juggle_limit: int = 0
 
 func _ready() -> void:
 	var difficulty: DifficultyData = GameSession.difficulty
-	health.maximum = data.health * (difficulty.boss_health if data.is_boss else difficulty.enemy_health)
+	health.maximum = data.health * get_toughness(data, difficulty)
 	health.maximum_armour = data.armour
 	health.refill()
 	shield_full = data.shield
@@ -124,6 +145,14 @@ func _ready() -> void:
 	player.combat.left_open.connect(brain.on_opening)
 
 
+## How much more somebody withstands on this difficulty. People with guns gain only half as much: they hurt from afar, so
+## reaching one of them has to pay.
+static func get_toughness(kind: EnemyData, difficulty: DifficultyData) -> float:
+	if kind.is_boss:
+		return difficulty.boss_health
+	return lerpf(1.0, difficulty.enemy_health, 0.5) if kind.slot == EnemyData.Slot.RANGED else difficulty.enemy_health
+
+
 func _physics_process(delta: float) -> void:
 	time += delta
 	if state != State.STAGGER and state != State.KNOCKDOWN:
@@ -137,6 +166,7 @@ func _physics_process(delta: float) -> void:
 		_fall_guard = maxf(_fall_guard - delta, 0.0)
 	_apply_gravity(delta)
 	_wanted = Vector2.ZERO
+	_watch_player()
 	_update_state(delta)
 	var rate: float = FRICTION if _wanted.is_zero_approx() else ACCELERATION
 	if not is_grounded():
@@ -156,6 +186,12 @@ func steer(direction: Vector2, speed: float) -> void:
 		_wanted = Vector2(clampf(direction.x, -1.0, 1.0) * speed, 0.0)
 
 
+## How much of a jump over somebody is done, from 0 to 1.
+func get_vault_share() -> float:
+	var speed: float = sqrt(2.0 * GRAVITY * VAULT_HEIGHT)
+	return clampf((speed - _vertical_speed) / (2.0 * speed), 0.0, 1.0)
+
+
 func is_grounded() -> bool:
 	return height <= floor_height and _vertical_speed <= 0.0
 
@@ -169,7 +205,8 @@ func is_finishable() -> bool:
 	if data.is_boss or health.is_dead() or health.armour > 0.0 or not is_grounded():
 		return false
 	var share: float = health.current / health.maximum
-	return is_down() and share <= FINISH_DOWN or state == State.STAGGER and share <= FINISH_STAGGERED
+	var scale: float = GameSession.difficulty.finish_share
+	return is_down() and share <= FINISH_DOWN * scale or state == State.STAGGER and share <= FINISH_STAGGERED * scale
 
 
 ## A jump onto or over something, always high enough.
@@ -178,6 +215,15 @@ func leap(to_x: float, to_height: float) -> void:
 	_vertical_speed = sqrt(2.0 * GRAVITY * rise)
 	var time_up: float = _vertical_speed / GRAVITY + sqrt(2.0 * maxf(height + rise - to_height, 1.0) / GRAVITY)
 	velocity = Vector2(clampf((to_x - position.x) / time_up, -900.0, 900.0), 0.0)
+
+
+
+## Over somebody's head, turning once in the air.
+func vault(to_x: float) -> void:
+	_vertical_speed = sqrt(2.0 * GRAVITY * VAULT_HEIGHT)
+	velocity = Vector2((to_x - position.x) / (2.0 * _vertical_speed / GRAVITY), 0.0)
+	is_vaulting = true
+	sounded.emit(&"swing_enemy")
 
 
 ## Taken hold of by a finisher.
@@ -258,11 +304,37 @@ func get_stagger_guard() -> float:
 
 
 func get_speed_scale() -> float:
-	return director.speed_scale
+	return director.speed_scale * (1.15 if get_temper() in [&"desperate", &"rage"] else 1.0)
 
 
 func get_cooldown() -> float:
-	return data.cooldown * GameSession.difficulty.cooldown_scale
+	return data.cooldown * GameSession.difficulty.cooldown_scale * (0.6 if get_temper() == &"desperate" else 1.0)
+
+
+## Chance that he sees through what Mabullet is doing.
+func get_reading() -> float:
+	return data.wits * GameSession.difficulty.read_chance
+
+
+## The way he fights once he is badly hurt, or empty.
+func get_temper() -> StringName:
+	return data.temper if _has_temper else &""
+
+
+func get_swing_sound() -> StringName:
+	if data.size > 1.2:
+		return &"swing_axe"
+	return &"swing_knives" if data.weapon == &"knife" or data.id == &"assassin" else &"swing_enemy"
+
+
+## Notices when Mabullet passes through to the other side during an attack.
+func _watch_player() -> void:
+	var side: float = signf(player.global_position.x - global_position.x)
+	if is_attacking() and _side != 0.0 and side != _side and not player.is_airborne():
+		was_passed = true
+	elif state == State.ENGAGE and time > 0.2:
+		was_passed = false
+	_side = side
 
 
 func _update_state(delta: float) -> void:
@@ -297,6 +369,11 @@ func _update_state(delta: float) -> void:
 			if time >= GETUP_TIME:
 				brain.rest()
 				change_state(State.ENGAGE)
+		State.RALLY:
+			face_player()
+			if time >= RALLY_TIME:
+				director.rally(self, RALLY_EFFECT)
+				change_state(State.ENGAGE)
 		State.EXECUTED:
 			if time >= LONGEST_EXECUTION:
 				release()
@@ -316,6 +393,7 @@ func _apply_gravity(delta: float) -> void:
 	floor_height = Ledge.find_floor(position.x, height)
 	if is_grounded():
 		height = floor_height
+		is_vaulting = false
 		return
 	var floats: bool = state == State.LAUNCHED and not _is_slammed and _can_juggle()
 	_vertical_speed -= GRAVITY * (LAUNCH_GRAVITY if floats else 1.0) * delta
@@ -323,6 +401,7 @@ func _apply_gravity(delta: float) -> void:
 	if height <= floor_height and _vertical_speed <= 0.0:
 		height = floor_height
 		_vertical_speed = 0.0
+		is_vaulting = false
 
 
 func _can_juggle() -> bool:
@@ -362,7 +441,7 @@ func _intercept(hit: HitData) -> Hurtbox.Result:
 		return Hurtbox.Result.HIT
 	# Things keep their worth, however much more people withstand.
 	if hit.move == &"environment" and not data.is_boss:
-		hit.damage *= GameSession.difficulty.enemy_health
+		hit.damage *= get_toughness(data, GameSession.difficulty)
 	if state in [State.SCRIPTED, State.GETUP, State.EXECUTED]:
 		return Hurtbox.Result.IGNORED
 	if is_down() and time > 0.1:
@@ -374,11 +453,14 @@ func _intercept(hit: HitData) -> Hurtbox.Result:
 		return Hurtbox.Result.DODGED
 	if state == State.PATROL and hit.source is Player:
 		# A quiet takedown works the same on every difficulty.
-		hit.damage *= SURPRISE_DAMAGE * GameSession.difficulty.enemy_health
+		hit.damage *= SURPRISE_DAMAGE * get_toughness(data, GameSession.difficulty)
+	_weaken(hit)
 	if hit.is_fury or hit.kind == HitData.Kind.EXPLOSIVE or not _guards_against(hit):
 		return Hurtbox.Result.HIT
 	if hit.kind != HitData.Kind.HEAVY:
 		sounded.emit(&"block")
+		if hit.kind == HitData.Kind.LIGHT:
+			brain.on_blocked()
 		return Hurtbox.Result.BLOCKED
 	# Heavy attacks smash through a raised guard at once, and wear a shield down.
 	if state != State.BLOCK:
@@ -388,8 +470,23 @@ func _intercept(hit: HitData) -> Hurtbox.Result:
 			velocity = hit.knockback * 0.5
 			return Hurtbox.Result.BLOCKED
 	sounded.emit(&"guard_break")
+	called_out.emit("GUARD BROKEN", false)
 	stagger(1.1)
 	return Hurtbox.Result.HIT
+
+
+
+## A swing through a crowd spends itself, and a move used too often is expected. Easy turns both off.
+func _weaken(hit: HitData) -> void:
+	if data.is_boss or hit.is_fury or not hit.source is Player or hit.kind not in [HitData.Kind.LIGHT, HitData.Kind.HEAVY]:
+		return
+	var difficulty: DifficultyData = GameSession.difficulty
+	if hit.order >= 2:
+		hit.damage *= maxf(1.0 - difficulty.crowd_loss * (hit.order - 1), LEAST_SHARE)
+	if difficulty.stale_damage < 1.0 and hit.move != &"" and player.combat.memory.note(hit):
+		hit.damage *= difficulty.stale_damage
+		if hit.order == 0:
+			player.combat.combo.stale.emit()
 
 
 ## A shield covers the front except while attacking or off balance, which is the player's opening.
@@ -407,6 +504,7 @@ func _on_damaged(hit: HitData, _amount: float) -> void:
 	if state == State.PATROL:
 		wake_up()
 	director.alert_all()
+	_check_temper()
 	if state in [State.SCRIPTED, State.EXECUTED] or is_down():
 		return
 	# Armour keeps him standing until it breaks.
@@ -436,6 +534,22 @@ func _on_damaged(hit: HitData, _amount: float) -> void:
 			stagger()
 	else:
 		velocity += hit.knockback * 0.3
+
+
+
+func _check_temper() -> void:
+	if _has_temper or data.temper == &"" or not GameSession.difficulty.has_tempers or health.current > health.maximum * TEMPER_SHARE:
+		return
+	_has_temper = true
+	called_out.emit("RAGE!" if data.temper == &"rage" else ("DESPERATE" if data.temper == &"desperate" else "FALLS BACK"), true)
+	sounded.emit(&"grunt_heavy" if data.size > 1.2 else &"shout")
+	if data.temper == &"rage":
+		# He stops feeling the small ones.
+		_poise *= 1.6
+		_poise_left = _poise
+		_shrug_left = SHRUG_TIME
+	elif data.temper == &"desperate":
+		brain.hurry()
 
 
 func _shrugs_off(hit: HitData) -> bool:
@@ -498,6 +612,8 @@ func _reset_fall() -> void:
 
 ## Harder blows throw him higher and further.
 func _fall(hit: HitData) -> void:
+	_falls += 1
+	_fall_guard_time = data.fall_guard * GameSession.difficulty.fall_guard * (1.0 + GameSession.difficulty.fall_growth * _falls)
 	attack.cancel()
 	_reset_fall()
 	var force: float = clampf(absf(hit.knockback.x) / 520.0, 0.6, 1.5)

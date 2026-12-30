@@ -35,6 +35,14 @@ extends Resource
 @export var flinches: int = 4
 ## Share of the usual hits someone can take in the air.
 @export var juggle: float = 1.0
+## Share of a swing that is lost on everyone after the second it hits. One swing cannot clear a street.
+@export_range(0.0, 0.5) var crowd_loss: float = 0.0
+## Damage of a move used again and again. 1 turns this off.
+@export_range(0.3, 1.0) var stale_damage: float = 1.0
+## Every fall makes the next one harder, by this share of the guard.
+@export var fall_growth: float = 0.0
+## Scales how weak somebody must be for a finisher.
+@export var finish_share: float = 1.0
 
 @export_group("Bosses")
 @export var boss_health: float = 1.0
@@ -53,6 +61,20 @@ extends Resource
 @export var keeps_distance: bool = false
 ## Two who strike at the same time come from both sides.
 @export var pincers: bool = false
+## Chance to see through what Mabullet does: jumping, repeating himself, leaving an opening.
+@export_range(0.0, 1.0) var read_chance: float = 0.0
+## Pause before somebody can dodge or block again. Lower is quicker.
+@export var reaction_scale: float = 1.0
+## Chance that the next one follows at once when a string ends.
+@export_range(0.0, 1.0) var relay_chance: float = 0.0
+## Chance that a string takes its other way.
+@export_range(0.0, 1.0) var mixup_chance: float = 0.0
+## Blows in a row after which everybody has to draw breath. 0 turns this off, for slow fights.
+@export var breath_after: int = 0
+## Being badly hurt changes how somebody fights.
+@export var has_tempers: bool = false
+## How long Mabullet is safe after a blow. Three blows in a row always give him time.
+@export var mercy: float = 1.0
 
 @export_group("Ambushes")
 ## Fighters who can be in the street at once. The others wait outside until there is room.

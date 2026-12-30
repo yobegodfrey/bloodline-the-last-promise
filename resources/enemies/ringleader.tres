@@ -1,0 +1,190 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_move.gd" id="1_xgqy0"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="2_kv1e6"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="3_civ32"]
+
+[sub_resource type="Resource" id="Resource_wao25"]
+script = ExtResource("2_kv1e6")
+startup = 0.62
+active = 0.1
+recovery = 0.7
+knockback = 200.0
+depth_reach = 38.0
+
+[sub_resource type="Resource" id="Resource_3qrj8"]
+script = ExtResource("2_kv1e6")
+startup = 0.52
+active = 0.1
+recovery = 0.65
+knockback = 200.0
+depth_reach = 38.0
+lunge = 300.0
+
+[sub_resource type="Resource" id="Resource_0dd5q"]
+script = ExtResource("2_kv1e6")
+kind = 1
+startup = 0.78
+active = 0.1
+recovery = 1.05
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 240.0
+
+[sub_resource type="Resource" id="Resource_ltcew"]
+script = ExtResource("2_kv1e6")
+kind = 1
+startup = 0.7
+active = 0.1
+recovery = 1.1
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 260.0
+
+[sub_resource type="Resource" id="Resource_eq7wk"]
+script = ExtResource("1_xgqy0")
+attack = SubResource("Resource_ltcew")
+reach = 180.0
+distance = Vector2(0, 150)
+style = &"kick"
+
+[sub_resource type="Resource" id="Resource_wdeeq"]
+script = ExtResource("1_xgqy0")
+attack = SubResource("Resource_0dd5q")
+damage = 13.0
+stagger = 40.0
+reach = 190.0
+distance = Vector2(0, 150)
+can_parry = false
+style = &"overhead"
+follow_up = SubResource("Resource_eq7wk")
+follow_up_level = 2
+follow_on = 2
+
+[sub_resource type="Resource" id="Resource_wc8rg"]
+script = ExtResource("1_xgqy0")
+attack = SubResource("Resource_3qrj8")
+damage = 7.0
+reach = 145.0
+distance = Vector2(0, 150)
+style = &"knee"
+follow_up = SubResource("Resource_wdeeq")
+follow_up_level = 1
+follow_on = 2
+
+[sub_resource type="Resource" id="Resource_bqnyj"]
+script = ExtResource("1_xgqy0")
+attack = SubResource("Resource_wao25")
+damage = 9.0
+reach = 185.0
+distance = Vector2(0, 155)
+weight = 2.0
+style = &"side_swing"
+follow_up = SubResource("Resource_wc8rg")
+follow_up_level = 1
+follow_on = 2
+
+[sub_resource type="Resource" id="Resource_54nrp"]
+script = ExtResource("2_kv1e6")
+kind = 1
+startup = 0.8
+active = 0.4
+recovery = 0.95
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+lunge = 960.0
+
+[sub_resource type="Resource" id="Resource_fklck"]
+script = ExtResource("1_xgqy0")
+kind = 2
+attack = SubResource("Resource_54nrp")
+damage = 12.0
+reach = 115.0
+distance = Vector2(240, 500)
+can_parry = false
+
+[sub_resource type="Resource" id="Resource_21w42"]
+script = ExtResource("2_kv1e6")
+kind = 1
+startup = 0.55
+active = 0.1
+recovery = 0.85
+knockback = 340.0
+knocks_down = true
+depth_reach = 38.0
+low = 40.0
+high = 420.0
+lunge = 160.0
+
+[sub_resource type="Resource" id="Resource_scvp8"]
+script = ExtResource("1_xgqy0")
+attack = SubResource("Resource_21w42")
+damage = 11.0
+reach = 175.0
+distance = Vector2(0, 270)
+style = &"uppercut"
+answers = 1
+
+[sub_resource type="Resource" id="Resource_oe0cv"]
+script = ExtResource("2_kv1e6")
+startup = 0.5
+active = 0.1
+recovery = 0.8
+knockback = 200.0
+depth_reach = 38.0
+lunge = 280.0
+
+[sub_resource type="Resource" id="Resource_u1dqc"]
+script = ExtResource("1_xgqy0")
+attack = SubResource("Resource_oe0cv")
+damage = 10.0
+reach = 155.0
+distance = Vector2(0, 150)
+style = &"headbutt"
+answers = 3
+
+[sub_resource type="Resource" id="Resource_888s2"]
+script = ExtResource("2_kv1e6")
+startup = 0.55
+active = 0.1
+recovery = 0.8
+knockback = 200.0
+depth_reach = 38.0
+lunge = 80.0
+
+[sub_resource type="Resource" id="Resource_oiwsn"]
+script = ExtResource("1_xgqy0")
+attack = SubResource("Resource_888s2")
+reach = 180.0
+distance = Vector2(0, 230)
+style = &"backhand"
+answers = 4
+answer_level = 2
+
+[resource]
+script = ExtResource("3_civ32")
+id = &"ringleader"
+display_name = "Ringleader"
+moves = Array[ExtResource("1_xgqy0")]([SubResource("Resource_bqnyj"), SubResource("Resource_fklck")])
+health = 430.0
+poise = 70.0
+fury_damage_scale = 0.7
+juggle_limit = 3
+fall_guard = 3.8
+shows_boss_bar = true
+walk_speed = 190.0
+run_speed = 340.0
+waiting_distance = 330.0
+cooldown = 1.7
+block_chance = 0.22
+dodge_chance = 0.1
+specials = Array[ExtResource("1_xgqy0")]([SubResource("Resource_scvp8"), SubResource("Resource_u1dqc"), SubResource("Resource_oiwsn")])
+wits = 0.8
+temper = &"rage"
+rally_time = 11.0
+color = Color(0.72, 0.7, 0.62, 1)
+size = 1.14
+weapon = &"pipe"
