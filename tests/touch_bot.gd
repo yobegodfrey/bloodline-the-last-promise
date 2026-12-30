@@ -3,7 +3,7 @@ extends LevelBot
 ## Plays with fingers only: one on the stick, others on the round buttons, and taps for the story.
 
 const BUTTONS: Dictionary = {
-	KEY_J: &"attack_light", KEY_K: &"attack_heavy", KEY_L: &"dodge", KEY_SPACE: &"jump", KEY_E: &"attack_light", KEY_F: &"parry", KEY_Q: &"ghost_fury",
+	KEY_J: &"attack_light", KEY_K: &"attack_heavy", KEY_L: &"dodge", KEY_SPACE: &"jump", KEY_E: &"interact", KEY_F: &"parry", KEY_Q: &"ghost_fury",
 	KEY_I: &"shoot", KEY_1: &"switch_melee", KEY_2: &"switch_ranged",
 }
 const DIRECTIONS: Dictionary = {KEY_A: Vector2.LEFT, KEY_D: Vector2.RIGHT, KEY_W: Vector2.UP, KEY_S: Vector2.DOWN}
@@ -23,7 +23,7 @@ func _hold(key: Key, pressed: bool) -> void:
 	elif BUTTONS.has(key):
 		for i: int in level.touch.buttons.size():
 			if level.touch.buttons[i].action == BUTTONS[key]:
-				_touch(i + 1, level.touch.buttons[i].position, pressed)
+				_touch(i + 1, level.touch.buttons[i].home, pressed)
 
 
 func _update_stick() -> void:
@@ -34,7 +34,7 @@ func _update_stick() -> void:
 	way = way.limit_length(1.0) * (1.0 if _held.get(KEY_SHIFT, false) else 0.85)
 	if way.is_equal_approx(_stick):
 		return
-	var rest: Vector2 = level.touch.joystick.rest_position
+	var rest: Vector2 = level.touch.joystick.home
 	if _stick == Vector2.ZERO:
 		_touch(0, rest, true)
 	_stick = way

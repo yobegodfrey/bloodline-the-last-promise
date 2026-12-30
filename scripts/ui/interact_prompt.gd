@@ -17,6 +17,7 @@ const RED: Color = Color(0.74, 0.14, 0.14)
 const POP_TIME: float = 0.26
 const FOLD_TIME: float = 0.14
 const PRESS_TIME: float = 0.34
+const GROUP: StringName = &"interact_prompts"
 const FONT_SIZE: int = 32
 ## Above the head of somebody who stands on the ground.
 const HEAD_ROOM: float = 302.0
@@ -41,6 +42,8 @@ var _is_quiet: bool = false
 
 func _ready() -> void:
 	z_index = 60
+	if not _is_echo:
+		add_to_group(GROUP)
 	hide()
 
 
@@ -61,6 +64,12 @@ func set_wanted(on: bool) -> void:
 
 func is_wanted() -> bool:
 	return _is_wanted
+
+
+## Where it can be tapped on a touch screen, a little larger than the picture.
+func get_screen_rect() -> Rect2:
+	var size: Vector2 = Vector2(_get_width(), 92.0) + Vector2(28.0, 28.0)
+	return Rect2(get_global_transform_with_canvas().origin - size * 0.5, size)
 
 
 ## Leaves a copy behind that shows the key going down, since the thing itself may disappear at once.
@@ -134,7 +143,7 @@ func _get_kind() -> StringName:
 
 func _get_key() -> String:
 	var button: String = InputPrompts.for_action(&"interact")
-	return button if not button.is_empty() else "LIGHT"
+	return button if not button.is_empty() else "TAP"
 
 
 func _get_key_width() -> float:

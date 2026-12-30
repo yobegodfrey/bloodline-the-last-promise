@@ -24,6 +24,7 @@ func _ready() -> void:
 	visibility_changed.connect(_update_parent)
 	get_viewport().gui_focus_changed.connect(_on_focus_changed)
 	get_viewport().size_changed.connect(_apply_safe_area)
+	InputManager.screen_changed.connect(_apply_safe_area)
 	_apply_safe_area()
 	restore_focus()
 

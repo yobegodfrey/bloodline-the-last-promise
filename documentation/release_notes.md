@@ -1,5 +1,14 @@
 # Release notes
 
+## 0.12.1, 30 December 2026
+
+- Fixed: on a touch screen, pressing the Interact balloon on the left of the screen moved Mabullet instead of using the thing.
+- A real Interact button. It lights up when something can be used. The balloon itself can be tapped, too. The Light button now only attacks.
+- Every finger belongs to one control from landing to lifting. The joystick starts only inside its own field.
+- Nothing stays pressed after a call, a pause, a scene or a touch that Android takes back.
+- New layout screen: move every control and the joystick, change size and opacity one by one, try the layout, then save it or drop it.
+- The controls fit every screen shape, notches and tablets, and always keep a gap between each other.
+
 ## 0.12.0, 30 December 2026
 
 - Every stage has been redrawn: houses with lit rooms, shops of many trades, alleys, fire escapes and rooftops; cars, vans, lorries, buses and wrecks; street furniture, rooms full of furniture and machines.

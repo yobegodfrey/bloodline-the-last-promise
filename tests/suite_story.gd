@@ -219,12 +219,12 @@ func _test_opening() -> void:
 	player.position = Vector2(420, 730)
 	await frames(3)
 	check(level.get_node("Actors/Drawer/Use/Prompt").visible, "things in reach show a prompt")
-	# On a phone the Light button uses things.
+	# On a phone the Interact button uses things.
 	send_touch(0, Vector2(900, 300), true)
 	send_touch(0, Vector2(900, 300), false)
 	await frames(2)
 	for button: TouchButton in level.touch.buttons:
-		if button.action == &"attack_light":
+		if button.action == &"interact":
 			send_touch(1, button.position, true)
 			await frames(3)
 			send_touch(1, button.position, false)

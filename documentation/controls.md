@@ -50,16 +50,28 @@ Mouse buttons are deliberately unbound. Godot emulates a mouse click from each t
 
 ## Touch layout
 
-- Left: floating joystick for `move_*`. Pushing it to the edge runs.
-- Right: light, heavy, shoot, jump, dodge, Ghost Fury. Light also interacts near a prompt.
+- Left: floating joystick for `move_*`. Pushing it to the edge runs. It starts only inside its own round field.
+- Right: light, heavy, shoot, jump, dodge, guard, Ghost Fury, Interact. Light always attacks.
+- Interact lights up beside something that can be used. Tapping the balloon over the thing does the same.
 - Top right: reload, switch melee, switch ranged, pause.
 - Dragging from Shoot aims. Tapping Shoot fires at the nearest enemy in front.
 - The Ghost Fury button lights up at 100%.
-- Guard parries. It was added in step 7, because touch players had no way to parry.
 - In story scenes, tap anywhere to continue. Scenes seen before have a Skip button (B or Escape on other devices).
-- Each finger owns one control, so fingers never interfere. Losing focus releases everything.
-- Size, opacity and joystick sensitivity are adjustable.
-- Step 8: moving individual buttons.
+
+### Who gets a finger
+
+`TouchControls` decides once, when the finger lands: a button, then the balloon, then the stick. The finger stays with that control until it is lifted, wherever
+it slides, and nothing else in the game sees it. A near miss beside a button is ignored instead of starting the stick. Each control keeps its own
+fingers and its own presses under a device number of their own, so it never releases a key or pad button. A touch that Android takes back, a pause, a
+scene, another app in front or leaving the level releases everything.
+
+### Changing the layout
+
+Settings, "Touch controls: place, size, opacity". Every control, the stick included, can go anywhere, from 70% to 160% of its size and from 20% to 100%
+opacity. "Try it" shows what each finger presses. Nothing counts until Save; Reset works for one control or all. The sliders in Settings change all controls together.
+
+`TouchLayout.solve` makes any layout fit any screen: places are measured from the nearest corner of the safe area, controls keep a gap between each other and to the
+edge, the nearest free place is used when something is in the way, and everything shrinks a little if there is no room. Tablets do not blow the controls up.
 
 ## Combat moves
 
@@ -123,7 +135,7 @@ hurt or falls, when he swings at nothing twice in a row, and when he reloads.
 ## Menus
 
 D-pad or left stick moves, A accepts, B goes back one screen. Every control in every menu can be reached this way.
-Settings has "Move touch buttons": drag them, or use Accept to pick one and the D-pad to move it.
+The touch layout can be changed by pad as well: pick a control with < and >, then "Move with arrows".
 
 ## Reading enemy attacks
 

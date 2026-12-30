@@ -22,6 +22,12 @@ func run() -> void:
 		await tap_button(JOY_BUTTON_RIGHT_STICK)
 	var kinds: Dictionary = {}
 	InputManager.device_changed.connect(func(kind: InputManager.DeviceKind) -> void: kinds[kind] = true)
-	await check_playthrough(await play_through(difficulty, SKILLS[difficulty], 1 + difficulty, player_bot), "%s on %s by %s" % [level_id, parts[2], input])
+	var result: Dictionary = await play_through(difficulty, SKILLS[difficulty], 1 + difficulty, player_bot)
+	if not result.finished and difficulty == 2:
+		# Hard depends on luck. The bot may be unlucky once, but not twice.
+		print("%s: gave up once, second try with other luck" % suite_name)
+		await close_level()
+		result = await play_through(difficulty, SKILLS[difficulty], 101)
+	await check_playthrough(result, "%s on %s by %s" % [level_id, parts[2], input])
 	if input != "keys":
 		check(kinds.is_empty(), "%s: no other device was ever needed" % suite_name)

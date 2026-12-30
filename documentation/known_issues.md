@@ -1,4 +1,4 @@
-# Known issues, version 0.12.0
+# Known issues, version 0.12.1
 
 No critical or high-severity bug is known. These are limits and open questions.
 
@@ -6,7 +6,7 @@ No critical or high-severity bug is known. These are limits and open questions.
 - Never run on a physical phone. Speed, heat, battery and real touch are unknown.
 - Never used with a physical controller. Vibration is unconfirmed.
 - The new characters, music and sound have not been approved. The audio was measured, but its maker cannot hear it.
-- Version 0.12.0 reached the main menu on the emulator, which then stopped responding. The new scenery has not been seen or timed on Android.
+- Touch was tested on the emulator with several fingers, not with real thumbs. Android's back swipe can still take a touch that starts at the very edge; the controls then let go.
 - No AAB with the owner's key exists yet, and none has been uploaded to a store.
 
 ## Differences from the design document
@@ -22,6 +22,7 @@ No critical or high-severity bug is known. These are limits and open questions.
 - The owner had 250 unspent parts and no upgrades in Level 3, so the Weapons menu may be too easy to miss.
 - Three stars are common: the bot earned them on most levels, even on Hard.
 - Boss difficulty was tuned with a bot, not with people.
+- The first section of Level 10 on Hard is a gamble: the bot gave up there in 2 of 8 runs, and needed up to 14 retries in others.
 
 ## Small things
 - One save slot. New game erases it after a warning.

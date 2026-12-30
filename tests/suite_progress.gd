@@ -16,7 +16,6 @@ func run() -> void:
 	await _test_weapon_menus()
 	await _test_every_menu_by_pad()
 	await _test_pause_weapons()
-	await _test_touch_editor()
 	await _test_settings()
 
 
@@ -375,65 +374,6 @@ func _test_pause_weapons() -> void:
 	await _crawl(level.pause_menu, "Pause menu")
 	check(not get_tree().paused, "and then to the game")
 	await close_level()
-
-
-func _test_touch_editor() -> void:
-	var editor: TouchLayoutMenu = TouchLayoutMenu.new()
-	add_child(editor)
-	await tap_button(JOY_BUTTON_RIGHT_STICK)
-	editor.open()
-	await frames(2)
-	var preview: TouchControls = editor._preview
-	check(preview.visible, "the buttons are shown even with a pad")
-	for button: TouchButton in preview.buttons:
-		check(preview.is_clear(button), "%s: the default place is free" % button.action)
-	var first: TouchButton = preview.buttons[0]
-	var before: Vector2 = first.position
-	await tap_button(JOY_BUTTON_DPAD_LEFT)
-	check(first.position.is_equal_approx(before + Vector2(-10, 0)), "a pad can move a button")
-	await tap_button(JOY_BUTTON_A)
-	check(editor._selected == 1, "and choose another")
-	var fury: TouchButton
-	for button: TouchButton in preview.buttons:
-		if button.action == &"ghost_fury":
-			fury = button
-	var start: Vector2 = fury.position
-	var target: Vector2 = Vector2(960, start.y)
-	send_touch(0, start, true)
-	await frames(2)
-	send_drag(0, target)
-	await frames(2)
-	send_touch(0, target, false)
-	await frames(2)
-	check(fury.position.distance_to(target) < 2.0, "a finger can drag one, now at %s" % fury.position)
-	check(not Input.is_action_pressed(&"ghost_fury"), "without triggering it")
-	send_touch(0, fury.position, true)
-	await frames(2)
-	send_drag(0, first.position)
-	await frames(2)
-	send_touch(0, first.position, false)
-	await frames(2)
-	check(fury.position.distance_to(target) < 2.0, "a button dropped on another goes back")
-	await tap_button(JOY_BUTTON_B)
-	check(not editor.visible, "B saves and closes")
-	var kept: Vector2 = SettingsManager.touch_layout[&"ghost_fury"]
-	SettingsManager.touch_layout = {}
-	SettingsManager.load_file()
-	check(SettingsManager.touch_layout[&"ghost_fury"].is_equal_approx(kept), "the layout survives a restart")
-	var real: TouchControls = TouchControls.new()
-	add_child(real)
-	for button: TouchButton in real.buttons:
-		if button.action == &"ghost_fury":
-			check(button.position.distance_to(target) < 2.0, "and the game uses it")
-	real.layout(Rect2(0, 0, 900, 500))
-	for button: TouchButton in real.buttons:
-		check(Rect2(0, 0, 900, 500).has_point(button.position), "%s: stays on even a tiny screen" % button.action)
-	SettingsManager.set_touch_layout({"jump": "left", 4: Vector2.ZERO, "dodge": Vector2(INF, 0)})
-	check(SettingsManager.touch_layout.is_empty(), "nonsense positions are ignored")
-	SettingsManager.reset_values()
-	real.queue_free()
-	editor.queue_free()
-	await frames(2)
 
 
 func _test_settings() -> void:

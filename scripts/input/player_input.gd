@@ -3,6 +3,7 @@ extends Node
 ## Turns raw input into player intent: movement, buffered presses and controller chords.
 
 signal action_pressed(action: StringName)
+signal interact_changed(can_interact: bool)
 
 const BUFFERED_ACTIONS: Array[StringName] = [
 	&"jump", &"dodge", &"attack_light", &"attack_heavy", &"shoot", &"switch_melee", &"switch_ranged",
@@ -13,7 +14,11 @@ const BUFFERED_ACTIONS: Array[StringName] = [
 var buffer_time: float = 0.15
 var dodge_buffer: float = 0.24
 ## Set by the player when something nearby can be used.
-var can_interact: bool = false
+var can_interact: bool = false:
+	set(value):
+		if value != can_interact:
+			can_interact = value
+			interact_changed.emit(value)
 
 var _buffer: Dictionary = {}
 var _axis_held: Dictionary = {}
@@ -87,8 +92,8 @@ func _resolve(event: InputEvent, action: StringName) -> StringName:
 	if InputRemapper.is_pad_event(event) and InputPrompts.CHORDS.has(action) \
 			and Input.is_action_pressed(&"aim"):
 		return InputPrompts.CHORDS[action]
-	# The keyboard has its own interact key, so there the attack key always attacks.
-	if action == &"attack_light" and can_interact and not event is InputEventKey:
+	# The keyboard and the touch screen have an interact button of their own, so there the attack button always attacks.
+	if action == &"attack_light" and can_interact and InputRemapper.is_pad_event(event):
 		return &"interact"
 	return action
 

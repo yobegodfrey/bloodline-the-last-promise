@@ -4,7 +4,7 @@ extends SceneTree
 ## One suite:  add "-- combat" (or any name in SUITES). Suites are independent and can run in parallel.
 
 const SUITES: Array[String] = [
-	"input", "player", "ui", "combat", "weapons", "enemies", "boss", "groups", "brawl", "arsenal", "tactics", "places",
+	"input", "player", "ui", "combat", "weapons", "enemies", "boss", "groups", "brawl", "arsenal", "tactics", "places", "touch",
 	"story", "progress", "campaign", "art", "performance", "chain", "chain_easy", "chain_hard", "fuzz",
 ]
 ## One playthrough for every level on every difficulty is added to these: level_01_easy to level_12_hard.

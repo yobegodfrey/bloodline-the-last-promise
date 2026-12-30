@@ -45,7 +45,7 @@ const RANGES: Dictionary = {
 var file_path: String = "user://settings.cfg"
 ## Changed bindings only: action name -> Array of dictionaries. See InputRemapper.
 var bindings: Dictionary = {}
-## Moved touch controls only: action name -> offset from its corner at 100% size. See TouchControls.
+## Changed touch controls only. See TouchLayout.
 var touch_layout: Dictionary = {}
 
 var _values: Dictionary = DEFAULTS.duplicate()
@@ -74,13 +74,8 @@ func set_value(key: StringName, value: Variant) -> void:
 	changed.emit(key)
 
 
-## Ignores anything that is not a sensible position.
 func set_touch_layout(layout: Variant) -> void:
-	touch_layout = {}
-	if layout is Dictionary:
-		for key: Variant in layout:
-			if (key is String or key is StringName) and layout[key] is Vector2 and layout[key].is_finite():
-				touch_layout[StringName(key)] = layout[key]
+	touch_layout = TouchLayout.clean(layout)
 	changed.emit(&"touch_layout")
 
 

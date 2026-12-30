@@ -230,7 +230,7 @@ func _cut_to(place: Vector2) -> void:
 func _move_hint() -> String:
 	match InputManager.device_kind:
 		InputManager.DeviceKind.TOUCH:
-			return "Move with the left thumb. Tap Light to use things"
+			return "Move with the left thumb. Tap Interact, or the balloon itself, to use things"
 		InputManager.DeviceKind.GAMEPAD:
 			return "Move with the left stick. {interact} uses things"
 	return "Move with {move_left} {move_right}. {interact} uses things"

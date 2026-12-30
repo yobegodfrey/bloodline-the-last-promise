@@ -98,7 +98,7 @@ func _test_stage_pause_and_touch() -> void:
 	check(touch.visible, "a tap brings them back")
 
 	# Finger 0 steers while finger 1 jumps.
-	var thumb: Vector2 = touch.joystick.rest_position
+	var thumb: Vector2 = touch.joystick.home
 	var jump: TouchButton = _button(touch, &"jump")
 	send_touch(0, thumb, true)
 	send_drag(0, thumb + Vector2(70, 0))

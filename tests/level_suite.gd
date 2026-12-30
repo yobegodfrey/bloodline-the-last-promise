@@ -61,7 +61,7 @@ func play_through(difficulty: int, skill: float, seed_value: int, player_bot: Le
 		print("STOPPED at %s, goal %s, state %s, enemies %d" % [level.player.position, level.goal, level.player.state_machine.current.name, level.director.enemies.size()])
 		for enemy: Enemy in level.director.enemies:
 			print("  enemy %s at %s, %s, health %.0f" % [enemy.data.id, enemy.position, Enemy.State.keys()[enemy.state], enemy.health.current])
-		print("  can interact %s, nearby %s, fighting %s, area %s, held %s, fingers %s" % [level.player.input.can_interact, level.player._nearby, level.is_fighting, level._area, bot._held.keys().filter(func(key: Key) -> bool: return bot._held[key]), level.touch._fingers.keys()])
+		print("  can interact %s, nearby %s, fighting %s, area %s, held %s, fingers %s" % [level.player.input.can_interact, level.player._nearby, level.is_fighting, level._area, bot._held.keys().filter(func(key: Key) -> bool: return bot._held[key]), level.touch._owners.keys()])
 	# Stopped first, or it would press its keys again in the same moment.
 	bot.set_physics_process(false)
 	bot.release()

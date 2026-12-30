@@ -359,6 +359,37 @@ levels (24 in 0.11.0), ten of them in Level 9 and seven in Level 5. Hard is ther
 With eight enemies fighting in the new street, one frame took 18.6 ms of processor time on the PC (19.2 ms measured the same day for 0.11.0), with 73 draw calls instead of 24. Levels need up to 82.
 Every stretch of every level was looked at in pictures. **No person has played it yet, no phone has run it, and nobody has judged the new sounds by ear.**
 
+## Touch input and layout (0.12.1), 30 December 2026
+
+**The fault.** The Interact balloon over a thing looked like a button, but no control stood behind it: only the Light button used things. The joystick took every touch
+in the left 45% and lower 70% of the screen that no button had claimed, so pressing a balloon there moved Mabullet. A second finger on a pressed button fell
+through to the stick in the same way. Reproduced before the change (finger owned by the stick, nothing used) and fixed in the input handling.
+
+New suite `suite_touch`, with fingers sent through the real input pipeline:
+
+| Rule | Result |
+|---|---|
+| The balloon on the left uses the thing, once, at its middle and corners; the stick and Mabullet stay still, even when the finger slides away | Pass |
+| The same for the Interact button inside the stick's own field and on the right, at 13 points each | Pass |
+| Interact while walking: he goes on in the same direction at the same strength | Pass |
+| Nine buttons one by one while moving, then all nine at once, released in another order | Pass |
+| The stick starts only inside its field, never beside a button, and still reaches every direction at the edge of the screen | Pass |
+| Interrupted touches: cancelled by Android, another app, pause, hidden controls, lost release, leaving the level | Pass |
+| Lifting fingers never releases a held key or controller stick; E and X still use things | Pass |
+| The drawn circle and the one that reacts change together at 70%, 100% and 160% | Pass |
+| 32 layouts, 30 of them random, on 9 screen shapes at 5 scales with a notch: all inside, none closer than the gap | Pass |
+| Editor by finger and by pad, Try it, Cancel, Save, restart, Reset, layouts of older versions and damaged ones | Pass |
+
+**On the Android emulator** (Android 1080 x 2400, real touch events with up to three fingers): the balloon on the left; dragging Interact beside the stick, 120% size, 80%
+opacity, saved and still there after the app was killed; reading the sign with a second finger while walking on; jump while moving; Light and Dodge together while moving;
+Home pressed with two fingers down, nothing stuck afterwards; Reset all. Screens of 720 x 1280, 1600 x 2560 and 1536 x 2048 were looked at: everything inside and apart.
+The new scenery of 0.12.0 was seen running there, too. **Not tried:** a real phone with real thumbs, a real notch, and Android's back swipe from the edge.
+
+**Full run:** 82 suites, about 21,700 checks. Two suites used names that no longer existed and passed after they were corrected; everything else passed at once except Level 10 on Hard.
+There the bot gave up in the first section. With the same random numbers 0.12.0 and 0.12.1 play identically, tick by tick, over two runs of six minutes, so the
+touch change is not the cause: only the luck of the run had shifted. Over seven other seeds the bot needed 2 to 8 retries in 0.12.0, and 1 to 14 in 0.12.1, giving up in one.
+The yard wall of Level 10 is therefore a gamble on Hard. The test now allows the bot a second try on Hard. Retries in this run: Easy 0, Medium 6 in 36 runs, Hard 43.
+
 ## Bug tracker
 
 
@@ -403,3 +434,5 @@ Severity: critical, high, medium or low.
 | 33 | Medium | The knives launched with a backflip kick. Reported by the owner | Knives, up and heavy | Replaced with an uppercut, tested |
 | 34 | High | Rounding could leave a boss a hair above the next phase, which wasted a blow | Boss on Medium, strike him past a phase | Fixed, tested for every boss and difficulty |
 | 35 | Medium | Enemy grenades set off gas canisters beside Mabullet | Rico on Hard | Fixed: only Mabullet can set them off |
+| 36 | High | Pressing Interact on the left of a touch screen moved Mabullet instead. Reported by the owner | Stand at a thing on the left, press the balloon | Fixed in the input handling, tested, also on the emulator |
+| 37 | Low | The first hint named "Move Left" and "Move Right" buttons on a touch screen | Start Level 1 by touch after using a key | Fixed, tested |

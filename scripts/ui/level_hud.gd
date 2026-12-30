@@ -62,6 +62,8 @@ func show_notice(text: String) -> void:
 
 
 static func expand(text: String) -> String:
+	if InputManager.device_kind == InputManager.DeviceKind.TOUCH:
+		text = text.replace("{move_left} {move_right}", "the stick")
 	for action: StringName in InputMap.get_actions():
 		var token: String = "{%s}" % action
 		if token in text:
@@ -70,9 +72,7 @@ static func expand(text: String) -> String:
 				if TOUCH_WORDS.has(action):
 					text = text.replace(token, TOUCH_WORDS[action])
 					continue
-				var shown: StringName = &"attack_light" if action == &"interact" else action
-				var spec: Array = TouchControls.BUTTONS.get(shown, TouchControls.TOP_BUTTONS.get(shown, [String(action).capitalize()]))
-				prompt = spec[0]
+				prompt = TouchLayout.get_label(action)
 			text = text.replace(token, "[%s]" % prompt)
 	return text
 

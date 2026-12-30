@@ -47,6 +47,12 @@ static func draw(ink: InkBatch, at: Vector2, size: float, id: StringName, color:
 			for i: int in 3:
 				var x: float = -0.52 + i * 0.52
 				ink.draw_colored_polygon(PackedVector2Array([Vector2(x - 0.17, 0.8), Vector2(x - 0.17, -0.25), Vector2(x, -0.8), Vector2(x + 0.17, -0.25), Vector2(x + 0.17, 0.8)]), color)
+		&"interact":
+			# An open hand.
+			ink.draw_circle(Vector2(0.02, 0.36), 0.5, color)
+			for i: int in 4:
+				ink.draw_line(Vector2(-0.34 + i * 0.24, 0.3), Vector2(-0.46 + i * 0.31, -0.72 - (0.2 if i in [1, 2] else 0.0)), color, 0.2)
+			ink.draw_line(Vector2(-0.3, 0.5), Vector2(-0.88, -0.02), color, 0.22)
 		&"heart":
 			ink.draw_circle(Vector2(-0.38, -0.3), 0.47, color)
 			ink.draw_circle(Vector2(0.38, -0.3), 0.47, color)

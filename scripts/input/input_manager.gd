@@ -7,6 +7,8 @@ extends Node
 signal device_changed(kind: DeviceKind)
 signal controller_connected(device: int, pad_name: String)
 signal controller_disconnected(device: int, was_active: bool)
+## The usable part of the screen changed, also without a new size: turning a phone around moves the notch.
+signal screen_changed
 
 enum DeviceKind { KEYBOARD, TOUCH, GAMEPAD }
 enum PadFamily { GENERIC, XBOX, PLAYSTATION }
@@ -20,6 +22,7 @@ const STICK_ACTIONS: Array[StringName] = [
 ]
 ## Phone hardware keys. They must not make the game think a keyboard is in use.
 const PHONE_KEYS: Array[Key] = [KEY_VOLUMEUP, KEY_VOLUMEDOWN, KEY_VOLUMEMUTE, KEY_BACK]
+const SCREEN_CHECK: float = 0.5
 
 var device_kind: DeviceKind = DeviceKind.KEYBOARD
 ## The pad that last sent input, or NO_PAD.
@@ -27,6 +30,9 @@ var active_pad: int = NO_PAD
 var pad_family: PadFamily = PadFamily.GENERIC
 ## Fingers on the screen. Only the first one is turned into clicks by Godot.
 var fingers: Dictionary = {}
+
+var _safe_rect: Rect2
+var _next_screen_check: float = 0.0
 
 
 func _ready() -> void:
@@ -42,7 +48,21 @@ func _ready() -> void:
 		_use_pad(pads[0], Input.get_joy_name(pads[0]))
 
 
+func _process(delta: float) -> void:
+	_next_screen_check -= delta
+	if _next_screen_check > 0.0:
+		return
+	_next_screen_check = SCREEN_CHECK
+	var rect: Rect2 = SafeArea.get_rect(get_viewport())
+	if rect != _safe_rect:
+		_safe_rect = rect
+		screen_changed.emit()
+
+
 func _notification(what: int) -> void:
+	# Releases are lost while another app is in front.
+	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
+		fingers.clear()
 	# Android's Back gesture: pause during play, otherwise go back one menu.
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		var playing: bool = get_tree().has_group(&"gameplay") and not get_tree().paused
@@ -55,10 +75,7 @@ func _notification(what: int) -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
-		if event.pressed:
-			fingers[event.index] = true
-		else:
-			fingers.erase(event.index)
+		_count_finger(event)
 	# Mouse events synthesised from touches would otherwise read as a keyboard/mouse user.
 	if event.device == InputEvent.DEVICE_ID_EMULATION:
 		return
@@ -66,12 +83,16 @@ func _input(event: InputEvent) -> void:
 		_use_pad(event.device, Input.get_joy_name(event.device))
 	elif event is InputEventJoypadMotion and absf(event.axis_value) >= TAKEOVER_THRESHOLD:
 		_use_pad(event.device, Input.get_joy_name(event.device))
-	elif event is InputEventScreenTouch and event.pressed:
-		_set_kind(DeviceKind.TOUCH)
 	elif event is InputEventKey and event.keycode in PHONE_KEYS:
 		return
 	elif (event is InputEventKey or event is InputEventMouseButton) and event.is_pressed():
 		_set_kind(DeviceKind.KEYBOARD)
+
+
+## For whoever a touch belongs to: nothing else in the game sees it after this.
+func claim_touch(event: InputEventScreenTouch) -> void:
+	_count_finger(event)
+	get_viewport().set_input_as_handled()
 
 
 ## Public so tests can simulate plugging and unplugging without hardware.
@@ -118,6 +139,14 @@ static func identify_family(pad_name: String) -> PadFamily:
 		if lowered.contains(hint):
 			return PadFamily.XBOX
 	return PadFamily.GENERIC
+
+
+func _count_finger(event: InputEventScreenTouch) -> void:
+	if event.pressed:
+		fingers[event.index] = true
+		_set_kind(DeviceKind.TOUCH)
+	else:
+		fingers.erase(event.index)
 
 
 func _use_pad(device: int, pad_name: String) -> void:

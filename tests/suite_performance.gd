@@ -92,7 +92,7 @@ func _test_screens() -> void:
 		level.touch.refresh()
 		for button: TouchButton in level.touch.buttons:
 			check(view.grow(1.0).encloses(Rect2(button.position - Vector2.ONE * button.radius, Vector2.ONE * button.radius * 2.0)), "%s: %s is on the screen" % [shape, button.action])
-			check(level.touch.is_clear(button), "%s: %s overlaps nothing" % [shape, button.action])
+			check(TouchLayout.is_clear(level.touch.placed, button.action, button.home, button.radius), "%s: %s overlaps nothing" % [shape, button.action])
 		var half: float = view.size.x * 0.5
 		var camera: float = level.camera.global_position.x
 		check(camera - half >= level._area.x - 1.0 and camera + half <= level._area.y + 1.0, "%s: the camera shows only the stage" % shape)

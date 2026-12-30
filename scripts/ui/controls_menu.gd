@@ -71,11 +71,12 @@ func _title() -> String:
 func _build() -> void:
 	for row: Array in SLIDERS:
 		_add_slider(row[0], row[1])
+		if row[0] == &"touch_opacity":
+			add_button("Touch controls: place, size, opacity", func() -> void: _layout_editor.open())
 	for row: Array in CHOICES:
 		_add_toggle(row[0], row[1], row[2], row[3])
 	for row: Array in TOGGLES:
 		_add_toggle(row[0], row[1])
-	add_button("Move touch buttons", func() -> void: _layout_editor.open())
 	_device_button = add_button("", _toggle_binding_device)
 	_status = Label.new()
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

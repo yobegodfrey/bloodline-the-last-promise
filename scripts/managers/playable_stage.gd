@@ -24,6 +24,8 @@ func _ready() -> void:
 	InputManager.controller_disconnected.connect(_on_controller_disconnected)
 	player.combat.fury.changed.connect(func(value: float) -> void:
 		touch.set_highlight(&"ghost_fury", value >= GhostFury.MAXIMUM))
+	player.input.interact_changed.connect(touch.set_can_interact)
+	touch.set_can_interact(player.input.can_interact)
 	print("Stage ready: %s on %s, viewport %s" % [name, OS.get_name(), get_viewport_rect().size])
 
 
