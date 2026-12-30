@@ -112,7 +112,8 @@ static func draw(
 	if look.tails > 0.0 and has_body:
 		_part(canvas, base * Transform2D(-pose[Pose.LEG_F] * 0.55, hip + Vector2(4, 2)), look, &"flap", flash, func() -> void: _flap(canvas, look, flash))
 	var neck: Vector2 = shoulder + up * 6.0
-	var head: Vector2 = neck + up.rotated(pose[Pose.HEAD]) * 27.0 * lerpf(1.0, look.head_size, 0.6) + Vector2(5, 0)
+	var face: Transform2D = _get_head(pose, look)
+	var head: Vector2 = face.origin
 	if has_body:
 		_part(canvas, base * Transform2D((head - neck).angle(), neck), look, &"neck", flash, func() -> void: _neck(canvas, look, flash))
 	if not parts & Part.HEAD:
@@ -121,7 +122,7 @@ static func draw(
 	elif not has_body:
 		_stump(canvas, base * Transform2D((neck - head).angle(), head.lerp(neck, 0.72)), look, 12.0 * look.bulk)
 	if parts & Part.HEAD:
-		draw_head(canvas, base * Transform2D(pose[Pose.LEAN] * 0.4 + pose[Pose.HEAD], Vector2.ONE * HEAD_RADIUS * look.head_size, 0.0, head), look, mood, flash)
+		draw_head(canvas, base * face, look, mood, flash)
 	if has_body and (look.collar or FigureLook.has_color(look.fur) or FigureLook.has_color(look.scarf)):
 		_part(canvas, place, look, &"collar", flash, func() -> void: TorsoArt.paint_collar(canvas, look, flash))
 	if small != &"" and parts & Part.FAR_HAND:
@@ -141,6 +142,18 @@ static func draw(
 	elif is_helping:
 		HandArt.draw(canvas, base, look, far_hand, 0.0, grip.over, pose[Pose.WEAPON], true, is_left, flash)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## Where draw() puts the head: a head of radius 1 around the origin, turned, sized and moved into place. Anything that has
+## to stay on the face goes through this.
+static func get_head_place(pose: PackedFloat32Array, look: FigureLook) -> Transform2D:
+	return Transform2D(pose[Pose.ROOT], Vector2(0.0, pose[Pose.ROOT_Y])) * _get_head(pose, look)
+
+
+static func _get_head(pose: PackedFloat32Array, look: FigureLook) -> Transform2D:
+	var up: Vector2 = Vector2.UP.rotated(pose[Pose.LEAN])
+	var at: Vector2 = Vector2(0.0, -HIP_HEIGHT + pose[Pose.HIP_DROP]) + up * TORSO + up * 6.0 + up.rotated(pose[Pose.HEAD]) * 27.0 * lerpf(1.0, look.head_size, 0.6) + Vector2(5, 0)
+	return Transform2D(pose[Pose.LEAN] * 0.4 + pose[Pose.HEAD], Vector2.ONE * HEAD_RADIUS * look.head_size, 0.0, at)
 
 
 ## The angle of a forearm on the screen.

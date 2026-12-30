@@ -62,7 +62,7 @@ attack = SubResource("Resource_hgpqn")
 damage = 9.0
 reach = 160.0
 distance = Vector2(0, 150)
-style = &"flip_kick"
+style = &"high_kick"
 
 [sub_resource type="Resource" id="Resource_74xve"]
 script = ExtResource("1_lmohl")
@@ -90,13 +90,13 @@ follow_on = 2
 script = ExtResource("2_ftk8f")
 kind = 1
 startup = 0.65
-active = 0.34
+active = 0.4
 recovery = 0.85
 knockback = 340.0
 knocks_down = true
 depth_reach = 38.0
-high = 260.0
-lunge = 880.0
+high = 125.0
+lunge = 748.0
 
 [sub_resource type="Resource" id="Resource_7ll0g"]
 script = ExtResource("1_lmohl")
@@ -105,7 +105,7 @@ attack = SubResource("Resource_jni6s")
 damage = 9.0
 reach = 105.0
 distance = Vector2(190, 400)
-style = &"flip_kick"
+style = &"roll"
 
 [sub_resource type="Resource" id="Resource_7r4fi"]
 script = ExtResource("2_ftk8f")
@@ -160,7 +160,7 @@ dodge_chance = 0.38
 specials = Array[ExtResource("1_lmohl")]([SubResource("Resource_g3j2a"), SubResource("Resource_x160c")])
 wits = 0.7
 temper = &"cautious"
-vaults = true
+rolls = true
 color = Color(0.1, 0.42, 0.46, 1)
 size = 0.96
 weapon = &"twin_sticks"

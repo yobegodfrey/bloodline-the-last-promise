@@ -8,7 +8,7 @@ const LIGHT: Array[StringName] = [&"assassin", &"acrobat", &"captain_crow", &"kn
 const BLADES: Array[StringName] = [&"knife", &"machete", &"cleaver", &"katana", &"hook"]
 const BLUNT: Array[StringName] = [&"pipe", &"baton", &"twin_sticks", &"cane", &"sledge", &"chain"]
 const GUNS: Dictionary = {&"battle_rifle": &"enemy_rifle", &"rifle": &"enemy_rifle", &"smg": &"enemy_smg", &"machine_gun": &"enemy_machine_gun", &"hand_cannon": &"enemy_cannon", &"shotgun": &"enemy_cannon"}
-const KICKS: Array[StringName] = [&"flip_kick", &"sweep", &"knee", &"kick", &"low_kick"]
+const KICKS: Array[StringName] = [&"flip_kick", &"roll", &"sweep", &"knee", &"kick", &"low_kick"]
 
 
 static func get_weapon(enemy: Enemy) -> StringName:

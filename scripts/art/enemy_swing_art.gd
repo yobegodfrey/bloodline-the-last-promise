@@ -51,6 +51,8 @@ const STYLES: Dictionary = {
 		{"lean": 0.55, "drop": 50.0, "leg_f": 1.2, "knee_f": 1.9, "leg_b": 0.1, "knee_b": 1.6, "arm_f": -0.8, "elbow_f": 0.4, "arm_b": -0.9, "elbow_b": 0.4},
 		{"lean": -0.2, "leg_f": 1.9, "knee_f": 0.1, "leg_b": 0.9, "knee_b": 0.9, "arm_f": 1.9, "elbow_f": 0.4, "arm_b": 2.2, "elbow_b": 0.4, "drop": -26.0},
 	],
+	# Rolls into him along the ground. The turn itself comes from RollArt.
+	&"roll": [RollArt.CROUCH, RollArt.BALL],
 	# Blades and clubs.
 	&"slash_down": [
 		{"lean": -0.28, "arm_f": 2.7, "elbow_f": 0.8, "arm_b": 0.8, "elbow_b": 1.0, "leg_f": 0.4, "leg_b": -0.6, "knee_b": 0.5, "weapon": -1.9, "drop": 8.0},

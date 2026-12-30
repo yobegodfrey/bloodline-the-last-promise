@@ -18,7 +18,7 @@ const LIMP: Array[Enemy.State] = [
 const SPURT_TIME: float = 0.9
 const SPURT_STEP: float = 0.05
 ## Blows and habits that need the other hand.
-const HANDY: Array[StringName] = [&"cross", &"shield_bash", &"high_kick", &"flip_kick", &"sweep", &"beckon", &"stretch", &"crack_knuckles"]
+const HANDY: Array[StringName] = [&"cross", &"shield_bash", &"high_kick", &"flip_kick", &"roll", &"sweep", &"beckon", &"stretch", &"crack_knuckles"]
 
 var ink: InkBatch = InkBatch.new()
 
@@ -43,6 +43,11 @@ var _act_wait: float = randf_range(1.0, 4.0)
 var _shot_age: float = 9.0
 ## How firmly the other hand is on the weapon, from 0 to 1.
 var _support: float = 0.0
+## How much of a roll is drawn, from 0 to 1. Nothing is turned at either end.
+var _roll: float = 0.0
+## Where the head was last drawn, seen from this node, and how far its eyes were open.
+var _face: Transform2D = Transform2D.IDENTITY
+var _openness: float = 1.0
 ## What is left of him to draw, how he stood when he was cut, and how long the wound still spurts.
 var _parts: int = FigureArt.WHOLE
 var _cut_pose: PackedFloat32Array
@@ -76,11 +81,18 @@ func _process(delta: float) -> void:
 	if _was_up and enemy.is_grounded():
 		ImpactEffect.spawn(enemy.get_parent(), enemy.global_position + Vector2(0.0, -enemy.height), ImpactEffect.Style.DUST, Color(0.8, 0.78, 0.8), 60.0 * enemy.data.size)
 	_was_up = not enemy.is_grounded()
-	var speed: float = 36.0 if enemy.state in [Enemy.State.STRIKE, Enemy.State.STAGGER, Enemy.State.EXECUTED] else 15.0
+	var roll: Vector2 = enemy.get_roll()
+	var speed: float = 36.0 if roll.x >= 0.0 or enemy.state in [Enemy.State.STRIKE, Enemy.State.STAGGER, Enemy.State.EXECUTED] else 15.0
 	var target: PackedFloat32Array = _get_pose()
 	if WeaponGrip.is_long(_weapon) and enemy.state in CARRYING:
 		var is_running: bool = enemy.velocity.length() > enemy.data.walk_speed * 1.2
 		GunPose.carry(target, _look.bulk, _weapon, is_running, sin(_phase) if enemy.velocity.length() > 40.0 else sin(_clock * 2.2) * 0.5)
+	if roll.x >= 0.0:
+		target = RollArt.get_pose(roll.x, smoothstep(0.0, 1.0, roll.y), &"")
+		_roll = roll.x
+	elif _roll > 0.0 and _roll < 1.0:
+		# Struck in the middle of it: the shortest way back onto his feet.
+		_roll = move_toward(_roll, roundf(_roll), delta * 5.0)
 	if _act != &"":
 		target = IdleArt.apply(target, _act, _act_time / IdleArt.TIMES[_act])
 	if _reel > 0.0 and enemy.is_grounded() and enemy.state != Enemy.State.DEAD:
@@ -108,11 +120,30 @@ func _on_severed(cut: StringName, hit: HitData) -> void:
 	_spurt = SPURT_TIME
 	_spurt_wait = 0.0
 	_act = &""
-	get_tree().call_group(&"gore", &"throw_piece", cut, global_transform * _get_base(), _look, _pose, _weapon if cut in [&"arm", &"forearm", &"waist"] else &"", hit, Dismemberment.get_side(hit))
+	get_tree().call_group(&"gore", &"throw_piece", cut, global_transform * _get_base() * _get_place(), _look, _pose, _weapon if cut in [&"arm", &"forearm", &"waist"] else &"", hit, Dismemberment.get_side(hit))
 
 
 func _get_base() -> Transform2D:
 	return Transform2D(0.0, Vector2(enemy.facing, 1.0) * enemy.data.size, 0.0, Vector2(0.0, -enemy.height))
+
+
+## The turn of a roll: about the middle of the body, with the lowest part on the ground.
+func _get_place() -> Transform2D:
+	return RollArt.get_place(_pose, _roll)
+
+
+## Where his head is on the screen. A head of radius 1 around the origin, as in HeadArt, lands on the drawn one.
+func get_face() -> Transform2D:
+	return get_global_transform_with_canvas() * _face
+
+
+func get_look() -> FigureLook:
+	return _look
+
+
+## How far his eyes are open, from 0 to 1. A head that is gone has none.
+func get_openness() -> float:
+	return _openness if _parts & FigureArt.Part.HEAD else 0.0
 
 
 ## The wound beats a few times, weaker each time.
@@ -122,7 +153,7 @@ func _bleed(delta: float) -> void:
 	if _spurt_wait > 0.0:
 		return
 	_spurt_wait = SPURT_STEP
-	var wound: Transform2D = global_transform * _get_base() * FigureArt.get_joint(_pose, _look.bulk, Dismemberment.JOINTS[enemy.cut])
+	var wound: Transform2D = global_transform * _get_base() * _get_place() * FigureArt.get_joint(_pose, _look.bulk, Dismemberment.JOINTS[enemy.cut])
 	var way: Vector2 = wound.x.normalized()
 	if enemy.cut == &"waist":
 		way = Vector2.UP
@@ -447,10 +478,12 @@ func _paint() -> void:
 	var alpha: float = clampf((enemy.get_dead_time() - enemy.time) * 2.5, 0.0, 1.0) if enemy.state == Enemy.State.DEAD else 1.0
 	self_modulate.a = alpha
 	var jolt: Vector2 = Vector2(randf_range(-6, 6) * _flinch, -enemy.height)
-	var base: Transform2D = Transform2D(0.0, Vector2(enemy.facing * size, size), 0.0, jolt)
+	var base: Transform2D = Transform2D(0.0, Vector2(enemy.facing * size, size), 0.0, jolt) * _get_place()
 	var pulse: float = 0.18 + 0.18 * sin(_clock * 22.0) if warning else 0.0
 	var mood: StringName = _get_mood()
 	mood = Blinker.get_shut(&"neutral") if enemy.state == Enemy.State.DEAD and enemy.time > 0.7 else _blinker.apply(mood)
+	_face = base * FigureArt.get_head_place(_pose, _look)
+	_openness = Blinker.read(mood)[1]
 	if enemy is Boss:
 		if enemy.get_phase().has_ghosts and enemy.state in [Enemy.State.STRIKE, Enemy.State.WINDUP]:
 			_draw_ghosts()

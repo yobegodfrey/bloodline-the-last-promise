@@ -96,6 +96,8 @@ var outfit: StringName = &""
 var station: Vector2 = Vector2(1.0, 0.0)
 ## Turning over in the air on the way to the other side.
 var is_vaulting: bool = false
+## A roll along the ground. Only for those whose data says so.
+var roll: EnemyRoll = EnemyRoll.new(self)
 ## Mabullet has rolled through to his other side during the last attack.
 var was_passed: bool = false
 ## Seconds spent outside the arena. The director lets him in.
@@ -119,6 +121,7 @@ var _shrug_left: float = 0.0
 var _falls: int = 0
 var _has_temper: bool = false
 var _side: float = 0.0
+var _full_height: float = 0.0
 
 ## `data` with the difficulty applied.
 var _poise: float = 0.0
@@ -144,6 +147,7 @@ func _ready() -> void:
 	_poise_left = _poise
 	hurtbox.body_height *= data.size
 	hurtbox.half_width *= data.size
+	_full_height = hurtbox.body_height
 	hurtbox.is_boss = data.is_boss
 	hurtbox.fury_damage_scale = data.fury_damage_scale
 	hurtbox.interceptor = _intercept
@@ -186,6 +190,9 @@ func _physics_process(delta: float) -> void:
 	position.y = Ledge.PLANE_Y
 	wall = Ledge.push_out(self, height, before)
 	hurtbox.elevation = height
+	if data.rolls:
+		var turn: float = get_roll().x
+		hurtbox.body_height = _full_height * (EnemyRoll.CURLED if turn > 0.0 and turn < 1.0 else 1.0)
 
 
 ## Asks to move this way during the current tick.
@@ -234,6 +241,26 @@ func vault(to_x: float) -> void:
 	sounded.emit(&"evade")
 
 
+## Along the ground to `to_x`, facing the way he goes.
+func roll_to(to_x: float) -> void:
+	change_state(State.DODGE)
+	roll.start(to_x)
+	sounded.emit(&"roll")
+
+
+## How much of a roll is done (x) and how far he has got up after it (y), both from 0 to 1. x is negative when he is not
+## rolling. A roll is either a dodge or a blow with the style "roll".
+func get_roll() -> Vector2:
+	if state == State.DODGE and roll.is_active:
+		return Vector2(roll.turn, roll.get_rise())
+	if attack.move != null and attack.move.style == &"roll":
+		if state == State.STRIKE:
+			return Vector2(clampf(time / attack.move.attack.active, 0.0, 1.0), 0.0)
+		if state == State.RECOVER and time < EnemyRoll.RISE_TIME:
+			return Vector2(1.0, time / EnemyRoll.RISE_TIME)
+	return Vector2(-1.0, 0.0)
+
+
 ## Seconds the body stays.
 func get_dead_time() -> float:
 	return DEAD_TIME + (CUT_TIME if cut != &"" else 0.0)
@@ -265,6 +292,7 @@ func change_state(next: State) -> void:
 	is_aware = is_aware or not next in [State.PATROL, State.DEAD]
 	state = next
 	time = 0.0
+	roll.is_active = false
 	state_changed.emit(next)
 
 
@@ -363,7 +391,12 @@ func _update_state(delta: float) -> void:
 			face_player()
 			_end_after(BLOCK_TIME, State.ENGAGE)
 		State.DODGE:
-			_end_after(DODGE_TIME, State.ENGAGE)
+			if roll.is_active:
+				velocity.x = roll.update(delta)
+				_wanted = Vector2(velocity.x, 0.0)
+				_end_after(EnemyRoll.TIME, State.ENGAGE)
+			else:
+				_end_after(DODGE_TIME, State.ENGAGE)
 		State.STAGGER:
 			_end_after(_stagger_time, State.ENGAGE)
 		State.LAUNCHED:
@@ -461,7 +494,7 @@ func _intercept(hit: HitData) -> Hurtbox.Result:
 		if hit.kind != HitData.Kind.EXPLOSIVE and (not hit.hits_downed or _downed_hits >= 2):
 			return Hurtbox.Result.IGNORED
 		_downed_hits += 1
-	if state == State.DODGE:
+	if state == State.DODGE and (not roll.is_active or roll.is_safe()):
 		return Hurtbox.Result.DODGED
 	if state == State.PATROL and hit.source is Player:
 		# A quiet takedown works the same on every difficulty.

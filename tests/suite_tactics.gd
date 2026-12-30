@@ -59,7 +59,7 @@ func _test_data() -> void:
 		check(String(data.id) == id and Cast.get_ids().has(StringName(id)), "%s has a face of their own" % id)
 		check(_get_encounters_with(id) > 0, "%s is met in the story" % id)
 	check(get_enemy("breaker").poise > get_enemy("street_fighter").poise * 4.0 and get_enemy("knifer").run_speed > get_enemy("breaker").run_speed * 1.8, "the new faces differ in weight and speed")
-	check(get_enemy("warden").block_chance > 0.3 and get_enemy("acrobat").vaults and get_enemy("ringleader").rally_time > 0.0, "and in what they can do")
+	check(get_enemy("warden").block_chance > 0.3 and get_enemy("acrobat").rolls and get_enemy("ringleader").rally_time > 0.0, "and in what they can do")
 	var easy: DifficultyData = GameSession.DIFFICULTIES[0]
 	check(easy.crowd_loss == 0.0 and easy.stale_damage == 1.0 and easy.fall_growth == 0.0 and easy.finish_share == 1.0 and easy.mercy == 1.0, "Easy leaves damage and health as they were")
 	check(easy.read_chance == 0.0 and easy.relay_chance == 0.0 and easy.mixup_chance == 0.0 and easy.breath_after == 0 and not easy.has_tempers and easy.reaction_scale == 1.0, "and learns no tricks")
@@ -290,14 +290,23 @@ func _test_movement() -> void:
 	var enemy: Enemy = await place("acrobat", Vector2(240, 0), 1)
 	enemy.brain._cooldown = INF
 	enemy.brain._vault_wait = 0.0
-	check(await _until(func() -> bool: return enemy.is_vaulting, 30), "an acrobat jumps over him")
-	check(await _until(func() -> bool: return enemy.is_grounded() and not enemy.is_vaulting, 120), "and lands")
+	check(await _until(func() -> bool: return enemy.roll.is_active, 30), "an acrobat rolls past him")
+	check(await _until(func() -> bool: return enemy.state == Enemy.State.ENGAGE, 120), "and gets up")
 	check(enemy.position.x < player.position.x and absf(enemy.position.y - Ledge.PLANE_Y) < 0.1, "behind him, on the same line")
 	enemy = await place("acrobat", Vector2(240, 0), 0)
 	enemy.brain._cooldown = INF
 	enemy.brain._vault_wait = 0.0
 	await frames(60)
-	check(not enemy.is_vaulting and enemy.position.x > player.position.x, "not on Easy")
+	check(not enemy.roll.is_active and enemy.position.x > player.position.x, "not on Easy")
+	# Those who jump over him still do.
+	enemy = await place("acrobat", Vector2(240, 0), 1)
+	enemy.data = enemy.data.duplicate()
+	enemy.data.rolls = false
+	enemy.data.vaults = true
+	enemy.brain._cooldown = INF
+	enemy.brain._vault_wait = 0.0
+	check(await _until(func() -> bool: return enemy.is_vaulting, 30), "others jump over him")
+	check(await _until(func() -> bool: return enemy.is_grounded() and not enemy.is_vaulting, 120) and enemy.position.x < player.position.x, "and land behind him")
 
 
 func _test_damage_rules() -> void:

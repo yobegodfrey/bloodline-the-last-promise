@@ -9,6 +9,9 @@ const MOODS: Dictionary = {
 	&"laughing": [-0.05, 0.0, 0.15, 0.19], &"tender": [-0.07, 0.09, 0.08, 0.0], &"worried": [-0.13, 0.15, -0.08, 0.06],
 	&"sad": [-0.15, 0.09, -0.11, 0.0], &"angry": [0.2, 0.085, -0.12, 0.17], &"shocked": [-0.1, 0.19, -0.04, 0.22],
 }
+## Size of a shining eye and of the light around it.
+const GLOW_CORE: float = 0.19
+const GLOW: float = 0.5
 const FACE: Array[Vector2] = [
 	Vector2(-0.25, -1.0), Vector2(0.4, -0.98), Vector2(0.74, -0.62), Vector2(0.77, -0.2), Vector2(0.87, 0.06), Vector2(0.78, 0.38),
 	Vector2(0.73, 0.78), Vector2(0.5, 1.08), Vector2(0.08, 1.12), Vector2(-0.36, 0.88), Vector2(-0.62, 0.42), Vector2(-0.78, -0.05), Vector2(-0.8, -0.55), Vector2(-0.6, -0.88),
@@ -21,6 +24,11 @@ const CAP: Array[Vector2] = [
 	Vector2(-0.84, 0.1), Vector2(-0.95, -0.45), Vector2(-0.68, -0.98), Vector2(-0.08, -1.2), Vector2(0.52, -1.08), Vector2(0.84, -0.58),
 	Vector2(0.55, -0.66), Vector2(0.1, -0.7), Vector2(-0.35, -0.6), Vector2(-0.52, -0.24), Vector2(-0.6, 0.12),
 ]
+
+
+## The middle of both eyes, the near one first. Faces are drawn here, and so is anything that shines from them.
+const EYES: Array[Vector2] = [Vector2(0.09, -0.09), Vector2(0.57, -0.1)]
+const VISOR_EYES: Array[Vector2] = [Vector2(0.1, -0.12), Vector2(0.58, -0.12)]
 
 
 static func get_face(look: FigureLook = null) -> PackedVector2Array:
@@ -47,6 +55,22 @@ static func paint(canvas: InkBatch, look: FigureLook, mood: StringName, flash: f
 		_nose_and_mouth(canvas, look, skin, mood)
 	_front_hair(canvas, look, hair, flash)
 	_extras(canvas, look, flash)
+
+
+## Eyes that shine in the dark, drawn over the eyes of a head in `place`. They turn, grow and blink with it.
+static func paint_glow(canvas: InkBatch, place: Transform2D, look: FigureLook, color: Color, openness: float) -> void:
+	for eye: Vector2 in get_eyes(look):
+		canvas.draw_set_transform_matrix(place * Transform2D(0.0, Vector2(1.0, openness), 0.0, eye))
+		canvas.draw_circle(Vector2.ZERO, GLOW, Color(color, color.a * 0.25))
+		canvas.draw_circle(Vector2.ZERO, GLOW_CORE, color)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## The eyes that can be seen: a patch covers the far one.
+static func get_eyes(look: FigureLook) -> Array[Vector2]:
+	if FigureLook.has_color(look.visor):
+		return VISOR_EYES
+	return [EYES[0]] if look.eyepatch else EYES
 
 
 static func _beard(canvas: InkBatch, hair: Color) -> void:
@@ -76,15 +100,15 @@ static func _eyes(canvas: InkBatch, look: FigureLook, skin: Color, mood: StringN
 	var face: Array = MOODS.get(mood, MOODS[&"neutral"])
 	if FigureLook.has_color(look.visor):
 		canvas.draw_colored_polygon(PackedVector2Array([Vector2(-0.4, -0.32), Vector2(0.8, -0.34), Vector2(0.84, 0.08), Vector2(-0.34, 0.1)]), InkArt.INK)
-		for x: float in [0.1, 0.58]:
-			canvas.draw_circle(Vector2(x, -0.12), 0.2, Color(look.visor, 0.35))
-			canvas.draw_circle(Vector2(x, -0.12), 0.12, look.visor.lerp(Color.WHITE, 0.35))
+		for eye: Vector2 in VISOR_EYES:
+			canvas.draw_circle(eye, 0.2, Color(look.visor, 0.35))
+			canvas.draw_circle(eye, 0.12, look.visor.lerp(Color.WHITE, 0.35))
 		return
 	if not look.soft:
 		# Heavy brows throw the eyes into shadow.
 		canvas.draw_colored_polygon(PackedVector2Array([Vector2(-0.16, -0.3), Vector2(0.34, -0.2), Vector2(0.76, -0.3), Vector2(0.74, 0.02), Vector2(0.4, 0.04), Vector2(0.3, -0.02), Vector2(-0.1, 0.06)]), FigureArt.deep(skin))
 	var eye_size: float = 1.35 if look.soft else 1.0
-	for eye: Vector2 in [Vector2(0.09, -0.09), Vector2(0.57, -0.1)]:
+	for eye: Vector2 in EYES:
 		var is_near: bool = eye.x < 0.3
 		var inner: float = 1.0 if is_near else -1.0
 		var width: float = (0.17 if is_near else 0.14) * lerpf(1.0, eye_size, 0.4)

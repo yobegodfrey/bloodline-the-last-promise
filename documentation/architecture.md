@@ -108,6 +108,10 @@ enemy is doing. Recovery can be cancelled into nearly anything; startup only by 
 **Several key poses:** a move that needs a windup, a hit and a follow-through has an entry in `SwingArt.KEYED`. Each pose names its share of the whole
 move; the pose of the hit sits at `startup` divided by the duration. The knives' launcher, `n_rise`, is built this way.
 
+**Enemies who roll:** `EnemyData.rolls` gives an enemy an `EnemyRoll`, which owns movement, turn, safe window and size of the target. A blow with the style "roll" (kind CHARGE) is drawn the same way. `Enemy.get_roll()` tells the picture how far he is, and `RollArt` draws him. Never turn a figure with `Pose.ROOT` for this: its pivot is at the feet.
+
+**Things on a face:** `FigureArt.get_head_place()` is the one transform that puts a head on a body, and `HeadArt.EYES` says where the eyes are in it. `EnemyVisual.get_face()` keeps the place of the last drawing, so `Darkness` can draw shining eyes above the dark without losing the face. It does so while the picture is put together, after everybody has moved.
+
 **The roll:** `PlayerDodgeState` owns movement and turn, and hands the turn to `PlayerVisual.roll_turn`, so picture and travel cannot drift apart. `RollArt`
 turns the body about its own middle and rests its lowest joint on the ground. Blocked early, he rocks back; blocked late, he completes the turn. The
 safe window covers the whole turn. Outside it his hurtbox is 120 high instead of 210.

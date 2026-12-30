@@ -51,6 +51,8 @@ enum Slot { MELEE, RANGED }
 @export var temper: StringName
 ## Jumps over Mabullet to get behind him.
 @export var vaults: bool = false
+## Dodges with a forward roll along the ground, and rolls past Mabullet to get behind him. See EnemyRoll.
+@export var rolls: bool = false
 ## Seconds between two calls that drive the others on. 0 never calls.
 @export var rally_time: float = 0.0
 

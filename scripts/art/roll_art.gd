@@ -1,6 +1,6 @@
 class_name RollArt
 extends RefCounted
-## Mabullet's combat roll: he ducks, goes down over the shoulder and the back, and comes up on his feet.
+## The combat roll of Mabullet and of enemies who roll: he ducks, goes down over the shoulder and the back, and comes up on his feet.
 ## The body turns around its own middle, and whatever part is lowest rests on the ground.
 
 const CROUCH: Dictionary = {

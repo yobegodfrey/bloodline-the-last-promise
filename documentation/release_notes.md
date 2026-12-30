@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.16.1, 31 December 2026
+
+- The acrobat with the turquoise hair rolls properly: he ducks, goes over shoulder and back along the ground, and comes up in a crouch, to the left and to the right. He used to turn about his own feet, sometimes on the spot and half under the street.
+- He rolls under a blow and up behind Mabullet, or away when there is no room and on Easy. Rolling past replaces his jump over Mabullet's head. He cannot be hit until his feet come down, and is open for a moment while he gets up.
+- His rolling attack covers the same distance as before, but is only as high as he is, so it can be jumped. The somersault at the end of his string is now a high kick.
+- Glowing eyes in the dark sit in the face and follow it through every movement. Doctor Stitch's green eyes light his face a little, so they no longer seem to hang in the air. They fade in with the darkness and close when he blinks.
+
 ## 0.16.0, 30 December 2026
 
 **Stages**

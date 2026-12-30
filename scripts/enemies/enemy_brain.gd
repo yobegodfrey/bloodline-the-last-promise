@@ -26,7 +26,7 @@ const RETREAT_PAUSE: float = 4.0
 ## Height above him at which somebody counts as jumping in.
 const JUMP_HEIGHT: float = 70.0
 const JUMP_RANGE: float = 270.0
-## Pause between two jumps over the player, and the distance from which he tries.
+## Pause between two jumps over the player or rolls past him, and the distance from which he tries.
 const VAULT_PAUSE: float = 5.5
 const VAULT_RANGE: Vector2 = Vector2(130.0, 330.0)
 ## Those who wait do not stand still: they step in and out by this much.
@@ -97,11 +97,31 @@ func on_player_swing(attack: AttackData) -> void:
 	var dodge: float = enemy.data.dodge_chance * scale + (0.2 if enemy.get_temper() == &"cautious" else 0.0)
 	# Somebody who always does the same is expected.
 	var expected: float = enemy.get_reading() * enemy.player.combat.memory.get_habit(_get_action(attack))
-	if roll < dodge:
+	if roll < dodge and enemy.data.rolls:
+		_roll_from_blow()
+	elif roll < dodge:
 		_react(Enemy.State.DODGE)
 		enemy.velocity = Vector2((1.0 if offset.x >= 0.0 else -1.0) * Enemy.DODGE_SPEED, 0.0)
 	elif roll < minf(dodge + enemy.data.block_chance * scale + expected, BEST_GUARD):
 		_react(Enemy.State.BLOCK)
+
+
+## Forward under the blow and up behind him. Where there is no room, or on Easy, he turns and rolls out of reach.
+func _roll_from_blow() -> void:
+	var side: float = 1.0 if enemy.global_position.x >= enemy.player.global_position.x else -1.0
+	var goal: float = _get_goal_behind(EnemyRoll.PAST)
+	if GameSession.difficulty.level < 1 or not EnemyRoll.is_clear(enemy, goal):
+		goal = enemy.global_position.x + side * EnemyRoll.AWAY
+		if not EnemyRoll.is_clear(enemy, goal):
+			return
+	_react(Enemy.State.DODGE)
+	enemy.roll_to(goal)
+
+
+## A place on the other side of Mabullet.
+func _get_goal_behind(beyond: float) -> float:
+	var side: float = 1.0 if enemy.player.global_position.x >= enemy.global_position.x else -1.0
+	return enemy.global_position.x + side * maxf(_distance_x() + beyond, EnemyRoll.SHORTEST if enemy.data.rolls else 0.0)
 
 
 ## Mabullet has left himself open. Better fighters take the chance.
@@ -252,16 +272,21 @@ func _try_rally() -> bool:
 	return true
 
 
-## Over his head and down on the other side.
+## To his other side: over his head, or past him along the ground.
 func _try_vault() -> bool:
-	if not enemy.data.vaults or _vault_wait > 0.0 or GameSession.difficulty.level < 1 or enemy.player.is_airborne() or enemy.player.floor_height != enemy.height:
+	if not (enemy.data.vaults or enemy.data.rolls) or _vault_wait > 0.0 or GameSession.difficulty.level < 1 or enemy.player.is_airborne() or enemy.player.floor_height != enemy.height:
 		return false
 	var distance: float = _distance_x()
 	if distance < VAULT_RANGE.x or distance > VAULT_RANGE.y:
 		return false
 	_vault_wait = VAULT_PAUSE * randf_range(0.7, 1.3)
-	var side: float = signf(enemy.player.global_position.x - enemy.global_position.x)
-	var goal: float = enemy.player.global_position.x + side * 190.0
+	if enemy.data.rolls:
+		var spot: float = _get_goal_behind(EnemyRoll.PAST)
+		if not EnemyRoll.is_clear(enemy, spot):
+			return false
+		enemy.roll_to(spot)
+		return true
+	var goal: float = _get_goal_behind(190.0)
 	var bounds: Rect2 = enemy.director.bounds
 	if goal < bounds.position.x or goal > bounds.end.x:
 		return false

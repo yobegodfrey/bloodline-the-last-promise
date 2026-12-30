@@ -512,6 +512,21 @@ sometimes sets off late; the test now waits for him and passed six times in a ro
 **Not tested:** how any of it sounds to a person, real thumbs, a physical controller, a phone. The emulator showed 8 to 9 pictures a second for this build and for 0.14.2 alike that evening, so it says nothing about speed. One run of Level 10 ended without a result
 while scripts were being edited; Windows recorded no crash, and 44 further runs through that level passed.
 
+## Version 0.16.1: the acrobat's roll and eyes in the dark, 31 December 2026
+
+New suite `suite_figures`, about 200 checks:
+
+| Test | Result |
+|---|---|
+| Rolls left and right, tick by tick: always forward, tucked, on the ground, one whole turn, drawn in step with the movement | Pass |
+| Safe until 85% of the turn, open while getting up, target as low as the picture | Pass |
+| Under a blow, past Mabullet, away on Easy, against a crate, struck in the middle of it | Pass |
+| 75 seconds of fights between two acrobats and the bot: 9 rolls one way, 10 the other, none on the spot, no turn about the feet | Pass |
+| Doctor Stitch in 14 states facing both ways: the eyes keep one distance from the middle of the head | Pass |
+| 50 seconds of fighting him while the light goes on and off, at 60 and at 30 pictures a second | Pass |
+
+Both were also looked at in pictures from the running game, before and after. The sections of Levels 4, 7, 9, 10 and 12 with acrobats, Doctor Stitch or darkness were played by the bot. Not tested: a phone.
+
 ## Bug tracker
 
 
@@ -563,3 +578,5 @@ Severity: critical, high, medium or low.
 | 40 | High | Two quick taps on the door of a side room opened it again from inside, and the level could not go on | Tap twice at the door in Level 1's station | Fixed before release, tested |
 | 41 | Medium | A defeat late in a district cost up to three fights | Hard, Level 11 | Fixed: every fight, captain or task there is remembered |
 | 42 | Low | The camera looked past the end of a train | Level 2, the night train | Fixed, tested |
+| 43 | High | The acrobat turned about his feet instead of rolling, partly on the spot and below the street | Fight him in Level 4 or 7 | Fixed, tested |
+| 44 | High | Glowing eyes stood at a fixed height above the feet and left the face with every movement | Doctor Stitch, Level 4, when the light goes out | Fixed, tested |
