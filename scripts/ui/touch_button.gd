@@ -11,6 +11,10 @@ const AIM_DRAG: float = 45.0
 var is_highlighted: bool = false
 ## Drawn faintly while pressing it would do nothing. It still keeps its touches to itself.
 var is_idle: bool = false
+## Not there at all while it could do nothing: it is not drawn and takes no fingers.
+var is_absent: bool = false
+
+var _entrance: Tween
 
 
 func _init(button_action: StringName, text: String) -> void:
@@ -19,7 +23,7 @@ func _init(button_action: StringName, text: String) -> void:
 
 
 func contains(point: Vector2) -> bool:
-	return home.distance_to(point) <= radius * HIT_MARGIN
+	return not is_absent and home.distance_to(point) <= radius * HIT_MARGIN
 
 
 ## A second finger on the same button presses it again, so two fingers can hammer it.
@@ -51,6 +55,21 @@ func set_highlighted(value: bool) -> void:
 func set_idle(value: bool) -> void:
 	is_idle = value
 	queue_redraw()
+
+
+## It pops up when its moment comes, and is gone at once when that is over.
+func set_absent(value: bool) -> void:
+	if is_absent == value:
+		return
+	is_absent = value
+	visible = not value
+	if _entrance != null:
+		_entrance.kill()
+	scale = Vector2.ONE
+	if not value and is_inside_tree() and not SettingsManager.get_value(&"reduced_effects"):
+		scale = Vector2.ONE * 0.5
+		_entrance = create_tween()
+		_entrance.tween_property(self, ^"scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _set_aim(way: Vector2) -> void:

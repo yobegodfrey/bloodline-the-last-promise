@@ -12,7 +12,13 @@ const MAXIMUM: float = 100.0
 
 @export var data: GhostFuryData
 
-var gauge: float = 0.0
+## However it is set, everybody who shows it hears of it.
+var gauge: float = 0.0:
+	set(value):
+		if gauge == value:
+			return
+		gauge = value
+		changed.emit(gauge)
 var is_active: bool = false
 
 var _time: float = 0.0
@@ -36,7 +42,6 @@ func activate() -> bool:
 		return false
 	is_active = true
 	gauge = 0.0
-	changed.emit(gauge)
 	activated.emit()
 	return true
 
@@ -50,7 +55,6 @@ func add(amount: float) -> void:
 	if is_active or amount <= 0.0 or gauge >= MAXIMUM:
 		return
 	gauge = minf(gauge + amount, MAXIMUM)
-	changed.emit(gauge)
 	if gauge >= MAXIMUM:
 		became_ready.emit()
 

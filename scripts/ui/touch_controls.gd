@@ -30,6 +30,7 @@ func _ready() -> void:
 			continue
 		var button: TouchButton = TouchButton.new(action, TouchLayout.get_label(action))
 		button.is_idle = action == &"interact" and not is_preview
+		button.set_absent(action == &"ghost_fury" and not is_preview)
 		buttons.append(button)
 		add_child(button)
 	InputManager.device_changed.connect(func(_kind: InputManager.DeviceKind) -> void: refresh())
@@ -100,8 +101,11 @@ func get_control(action: StringName) -> TouchControl:
 	return null
 
 
-func set_highlight(action: StringName, on: bool) -> void:
-	(get_control(action) as TouchButton).set_highlighted(on)
+## The Ghost Fury button is there only while the gauge is full.
+func set_can_unleash(on: bool) -> void:
+	var button: TouchButton = get_control(&"ghost_fury") as TouchButton
+	button.set_highlighted(on)
+	button.set_absent(not on)
 
 
 ## Lights the Interact button up while there is something to use.
@@ -124,7 +128,7 @@ func find_owner(point: Vector2) -> TouchControl:
 		if button.contains(point):
 			if nearest == null or button.home.distance_to(point) - button.radius < nearest.home.distance_to(point) - nearest.radius:
 				nearest = button
-		elif button.home.distance_to(point) <= button.radius * TouchButton.HIT_MARGIN + NEAR_MISS * placed.fit:
+		elif not button.is_absent and button.home.distance_to(point) <= button.radius * TouchButton.HIT_MARGIN + NEAR_MISS * placed.fit:
 			is_near_miss = true
 	if nearest != null:
 		return nearest

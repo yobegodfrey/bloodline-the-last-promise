@@ -1,5 +1,10 @@
 # Release notes
 
+## 0.14.2, 30 December 2026
+
+- On a touch screen the Fury button appears only when the meter is full, and disappears as soon as it is used. The layout editor always shows it.
+- Fixed: after a restart with an empty meter the button could still look ready.
+
 ## 0.14.1, 30 December 2026
 
 - Hands have a grip of their own for each direction. Facing left, only fingers wrap around the weapon, and no thumb is seen. Facing right, the thumb lies against the weapon and only fingertips curl round it.

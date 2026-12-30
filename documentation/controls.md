@@ -55,7 +55,7 @@ Mouse buttons are deliberately unbound. Godot emulates a mouse click from each t
 - Interact lights up beside something that can be used. Tapping the balloon over the thing does the same.
 - Top right: reload, switch melee, switch ranged, pause.
 - Dragging from Shoot aims. Tapping Shoot fires at the nearest enemy in front.
-- The Ghost Fury button lights up at 100%.
+- The Ghost Fury button appears only when the meter is at 100% and disappears once it is used. In the layout editor it is always shown, so it can be moved.
 - In story scenes, tap anywhere to continue. Scenes seen before have a Skip button (B or Escape on other devices).
 
 ### Who gets a finger

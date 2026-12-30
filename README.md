@@ -3,7 +3,7 @@
 A 2D side-scrolling action-adventure for Android, made with Godot 4.8 and GDScript. Mabullet, a
 former gangster, fights through the criminal underworld to bring his daughter home.
 
-**Status:** step 12, 0.14.1, new hands and firearms, comic-book menus, rebuilt stages, smarter enemies and new touch controls. Read the [test report](documentation/test_report.md) and [known issues](documentation/known_issues.md). No placeholder art or sound is left. All twelve levels are playable from the first scene to the epilogue, each with its
+**Status:** step 12, 0.14.2, new hands and firearms, comic-book menus, rebuilt stages, smarter enemies and new touch controls. Read the [test report](documentation/test_report.md) and [known issues](documentation/known_issues.md). No placeholder art or sound is left. All twelve levels are playable from the first scene to the epilogue, each with its
 own place, rules, boss, story and music. Only a bot has played Levels 4 to 12. It has run on
 an Android emulator, but not yet on a phone, and the new characters and audio await the owner's approval.
 

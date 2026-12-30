@@ -26,6 +26,7 @@ func run() -> void:
 	await _test_field()
 	await _test_moving_and_pressing()
 	await _test_same_button()
+	await _test_fury_button()
 	await _test_interrupted()
 	await _test_other_devices()
 	await _test_sizes()
@@ -222,6 +223,39 @@ func _test_moving_and_pressing() -> void:
 	await frames(2)
 	check(not Input.is_action_pressed(&"aim_left") and Input.is_action_pressed(&"move_right"), "aiming ends alone")
 	send_touch(0, thumb, false)
+	await frames(2)
+
+
+## There only at a full meter. Before that its place is as empty as the rest of the screen.
+func _test_fury_button() -> void:
+	var button: TouchButton = touch.get_control(&"ghost_fury") as TouchButton
+	var fury: GhostFury = stage.player.combat.fury
+	fury.gauge = 0.0
+	check(not button.visible and touch.find_owner(button.home) == null, "no Fury button at an empty meter, and nothing to press")
+	fury.add(99.9)
+	check(not button.visible, "none at 99.9%")
+	await _tap(4, button.home)
+	check(is_equal_approx(fury.gauge, 99.9) and not fury.is_active, "a tap on its place does nothing")
+	fury.add(1.0)
+	check(button.visible and button.is_highlighted and touch.find_owner(button.home) == button, "it appears at 100%")
+	await frames(30)
+	check(button.scale.is_equal_approx(Vector2.ONE), "at its full size")
+	send_touch(4, button.home, true)
+	await frames(3)
+	check(fury.gauge == 0.0 and not button.visible, "it unleashes Ghost Fury and is gone, %.0f left" % fury.gauge)
+	send_touch(4, button.home, false)
+	await frames(2)
+	check(not button.is_held() and not Input.is_action_pressed(&"ghost_fury"), "and nothing stays pressed")
+	await frames(240)
+	# A new try starts without a meter.
+	fury.add(100.0)
+	fury.gauge = 0.0
+	check(not button.visible, "a meter that is taken away takes the button along")
+	var editor: TouchControls = TouchControls.new()
+	editor.is_preview = true
+	add_child(editor)
+	check((editor.get_control(&"ghost_fury") as TouchButton).visible, "the layout editor always shows it")
+	editor.queue_free()
 	await frames(2)
 
 

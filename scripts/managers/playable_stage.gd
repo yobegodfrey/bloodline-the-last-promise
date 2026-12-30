@@ -22,11 +22,15 @@ func _ready() -> void:
 	pause_menu.add_submenu(weapons)
 	pause_menu.weapons_requested.connect(weapons.open)
 	InputManager.controller_disconnected.connect(_on_controller_disconnected)
-	player.combat.fury.changed.connect(func(value: float) -> void:
-		touch.set_highlight(&"ghost_fury", value >= GhostFury.MAXIMUM))
+	player.combat.fury.changed.connect(func(_value: float) -> void: _show_fury())
+	_show_fury()
 	player.input.interact_changed.connect(touch.set_can_interact)
 	touch.set_can_interact(player.input.can_interact)
 	print("Stage ready: %s on %s, viewport %s" % [name, OS.get_name(), get_viewport_rect().size])
+
+
+func _show_fury() -> void:
+	touch.set_can_unleash(player.combat.fury.gauge >= GhostFury.MAXIMUM)
 
 
 func _notification(what: int) -> void:
