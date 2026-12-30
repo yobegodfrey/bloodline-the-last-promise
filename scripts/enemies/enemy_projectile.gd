@@ -4,6 +4,8 @@ extends Node2D
 
 const FLIGHT_HEIGHT: float = 128.0
 ## Drawn small: a gold slug with a short tail.
+## The end of the barrel, in front of whoever fires.
+const MUZZLE: float = 100.0
 const LENGTH: float = 17.0
 const THICKNESS: float = 4.5
 const TAIL: float = 74.0
@@ -11,6 +13,10 @@ const GOLD: Color = Color(1.0, 0.76, 0.22)
 const LIFETIME: float = 2.5
 const WORLD_LAYER: int = 1
 const REFLECT_BONUS: float = 3.0
+## A bullet is thin: it has to reach the body itself, not the space around it.
+const BODY: float = 0.72
+## Passing this close over him is heard and seen.
+const NEAR_MISS: float = 90.0
 
 var ink: InkBatch = InkBatch.new()
 
@@ -27,6 +33,7 @@ var _shooter: Enemy
 var _swing_id: int = HitData.next_swing_id()
 ## Targets that already dodged or took this bullet.
 var _passed: Array[Hurtbox] = []
+var _was_heard: bool = false
 
 
 static func spawn(shooter: Enemy, direction: Vector2, move: EnemyMove) -> void:
@@ -35,8 +42,8 @@ static func spawn(shooter: Enemy, direction: Vector2, move: EnemyMove) -> void:
 	bullet._velocity = direction * move.shot_speed
 	bullet._damage = move.damage * GameSession.difficulty.enemy_damage
 	bullet._stagger = move.stagger
-	bullet.position = Vector2(shooter.position.x + direction.x * 60.0, Ledge.PLANE_Y)
-	bullet.altitude = shooter.height + FLIGHT_HEIGHT - direction.y * 60.0
+	bullet.position = Vector2(shooter.position.x + direction.x * MUZZLE, Ledge.PLANE_Y)
+	bullet.altitude = shooter.height + FLIGHT_HEIGHT - direction.y * MUZZLE
 	shooter.get_parent().add_child(bullet)
 
 
@@ -54,7 +61,7 @@ func _physics_process(delta: float) -> void:
 	position += step
 	altitude -= _velocity.y * delta
 	for target: Hurtbox in get_tree().get_nodes_in_group(Hurtbox.GROUP):
-		if target.is_hostile_to(team) and not target in _passed and _touches(target, absf(step.x)):
+		if target.is_hostile_to(team) and not target in _passed and _touches(target, position.x - step.x - (signf(step.x) * MUZZLE if _age <= delta * 1.5 else 0.0), position.x):
 			_passed.append(target)
 			if _deliver(target):
 				return
@@ -74,9 +81,18 @@ func on_parried() -> void:
 		_velocity = way.normalized() * _velocity.length()
 
 
-func _touches(target: Hurtbox, travelled: float) -> bool:
-	return absf(target.global_position.x - global_position.x) <= target.half_width + travelled \
-			and target.elevation <= altitude and target.elevation + target.body_height >= altitude
+## The whole way flown in this tick counts, so nothing is skipped and nothing is hit early.
+func _touches(target: Hurtbox, from: float, to: float) -> bool:
+	var half: float = target.half_width * BODY
+	var x: float = target.global_position.x
+	if x + half < minf(from, to) or x - half > maxf(from, to):
+		return false
+	var is_level: bool = target.elevation <= altitude and target.elevation + target.body_height >= altitude
+	if not is_level and not _was_heard and target.team == Hurtbox.Team.PLAYER and team == Hurtbox.Team.ENEMY \
+			and altitude > target.elevation - NEAR_MISS and altitude < target.elevation + target.body_height + NEAR_MISS:
+		_was_heard = true
+		AudioManager.play(&"bullet_by", -4.0)
+	return is_level
 
 
 ## Returns true when the bullet is used up.

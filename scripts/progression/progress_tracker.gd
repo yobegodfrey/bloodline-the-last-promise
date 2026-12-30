@@ -20,7 +20,7 @@ func start(new_player: Player, director: EncounterDirector) -> void:
 
 ## One swing or shot counts once, however many enemies or pellets it involves. Takedowns always count.
 func _on_hit_landed(target: Hurtbox, hit: HitData, result: Hurtbox.Result) -> void:
-	if result != Hurtbox.Result.HIT or target.team != Hurtbox.Team.ENEMY or hit.is_fury:
+	if result != Hurtbox.Result.HIT or target.team != Hurtbox.Team.ENEMY or hit.is_fury or hit.move == &"environment":
 		return
 	var loadout: WeaponLoadout = player.combat.loadout
 	var weapon: Resource = loadout.ranged if hit.kind == HitData.Kind.RANGED else loadout.melee

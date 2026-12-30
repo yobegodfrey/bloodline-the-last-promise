@@ -35,4 +35,6 @@ func physics_update(delta: float) -> StringName:
 	if player.input.consume(&"attack_heavy"):
 		player.combat.attack_request = &"air_heavy"
 		return &"Attack"
+	if player.input.has(&"shoot") and player.combat.can_shoot_in_air():
+		return &"Shoot"
 	return &""

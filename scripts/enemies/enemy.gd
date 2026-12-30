@@ -42,9 +42,8 @@ const FINISH_STAGGERED: float = 0.25
 ## The first light blow below this share leaves him reeling, which is the opening for a finisher.
 const REEL_SHARE: float = 0.22
 const REEL_TIME: float = 1.4
-## After this many quick blows in a row he stops flinching for a moment. Heavy blows and launchers still move him,
-## so mashing one button is never enough.
-const FLINCHES: int = 4
+## Someone hit by several quick blows in a row stops flinching for a moment. Heavy blows and launchers still move him,
+## so mashing one button is never enough. How many it takes is set by the difficulty.
 const FLINCH_MEMORY: float = 1.1
 const SHRUG_TIME: float = 1.5
 ## Bonus for the first blow on someone who has not noticed him.
@@ -92,6 +91,11 @@ var _flinches: int = 0
 var _flinch_time: float = 0.0
 var _shrug_left: float = 0.0
 
+## `data` with the difficulty applied.
+var _poise: float = 0.0
+var _fall_guard_time: float = 0.0
+var _juggle_limit: int = 0
+
 @onready var health: Health = $Health
 @onready var hurtbox: Hurtbox = $Hurtbox
 @onready var brain: EnemyBrain = $Brain
@@ -99,12 +103,16 @@ var _shrug_left: float = 0.0
 
 
 func _ready() -> void:
-	health.maximum = data.health
+	var difficulty: DifficultyData = GameSession.difficulty
+	health.maximum = data.health * (difficulty.boss_health if data.is_boss else difficulty.enemy_health)
 	health.maximum_armour = data.armour
 	health.refill()
 	shield_full = data.shield
 	shield_left = shield_full
-	_poise_left = data.poise
+	_poise = data.poise * (1.0 if data.is_boss else difficulty.enemy_poise)
+	_fall_guard_time = data.fall_guard * difficulty.fall_guard
+	_juggle_limit = ceili(data.juggle_limit * difficulty.juggle)
+	_poise_left = _poise
 	hurtbox.body_height *= data.size
 	hurtbox.half_width *= data.size
 	hurtbox.is_boss = data.is_boss
@@ -113,13 +121,14 @@ func _ready() -> void:
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
 	player.combat.swing_started.connect(brain.on_player_swing)
+	player.combat.left_open.connect(brain.on_opening)
 
 
 func _physics_process(delta: float) -> void:
 	time += delta
 	if state != State.STAGGER and state != State.KNOCKDOWN:
 		_guard_left = maxf(_guard_left - delta, 0.0)
-	_poise_left = minf(_poise_left + data.poise * 0.3 * delta, data.poise)
+	_poise_left = minf(_poise_left + _poise * 0.3 * delta, _poise)
 	_shrug_left = maxf(_shrug_left - delta, 0.0)
 	_flinch_time = maxf(_flinch_time - delta, 0.0)
 	if _flinch_time <= 0.0:
@@ -224,8 +233,8 @@ func wake_up() -> void:
 func stagger(seconds: float = STAGGER_TIME) -> void:
 	attack.cancel()
 	_stagger_time = seconds
-	_poise_left = data.poise
-	_guard_left = data.stagger_guard
+	_poise_left = _poise
+	_guard_left = get_stagger_guard()
 	change_state(State.STAGGER)
 
 
@@ -242,6 +251,10 @@ func on_parried() -> void:
 ## Bosses override these three to change with their phase.
 func get_moves() -> Array[EnemyMove]:
 	return data.moves
+
+
+func get_stagger_guard() -> float:
+	return data.stagger_guard
 
 
 func get_speed_scale() -> float:
@@ -278,7 +291,7 @@ func _update_state(delta: float) -> void:
 			if not is_grounded():
 				time = 0.0
 			if time >= DOWN_TIME:
-				_fall_guard = data.fall_guard
+				_fall_guard = _fall_guard_time
 				change_state(State.GETUP)
 		State.GETUP:
 			if time >= GETUP_TIME:
@@ -313,7 +326,7 @@ func _apply_gravity(delta: float) -> void:
 
 
 func _can_juggle() -> bool:
-	return _juggle < data.juggle_limit and _juggle_time < LONGEST_JUGGLE
+	return _juggle < _juggle_limit and _juggle_time < LONGEST_JUGGLE
 
 
 ## Back on the ground after a flight. A slam shakes everyone nearby and throws him up once more.
@@ -347,6 +360,9 @@ func _shake_neighbours() -> void:
 func _intercept(hit: HitData) -> Hurtbox.Result:
 	if hit.is_execution:
 		return Hurtbox.Result.HIT
+	# Things keep their worth, however much more people withstand.
+	if hit.move == &"environment" and not data.is_boss:
+		hit.damage *= GameSession.difficulty.enemy_health
 	if state in [State.SCRIPTED, State.GETUP, State.EXECUTED]:
 		return Hurtbox.Result.IGNORED
 	if is_down() and time > 0.1:
@@ -357,7 +373,8 @@ func _intercept(hit: HitData) -> Hurtbox.Result:
 	if state == State.DODGE:
 		return Hurtbox.Result.DODGED
 	if state == State.PATROL and hit.source is Player:
-		hit.damage *= SURPRISE_DAMAGE
+		# A quiet takedown works the same on every difficulty.
+		hit.damage *= SURPRISE_DAMAGE * GameSession.difficulty.enemy_health
 	if hit.is_fury or hit.kind == HitData.Kind.EXPLOSIVE or not _guards_against(hit):
 		return Hurtbox.Result.HIT
 	if hit.kind != HitData.Kind.HEAVY:
@@ -406,7 +423,7 @@ func _on_damaged(hit: HitData, _amount: float) -> void:
 	if _shrugs_off(hit):
 		return
 	_poise_left -= hit.stagger
-	if hit.knocks_down and hit.stagger >= data.poise * 0.5 and _fall_guard <= 0.0:
+	if hit.knocks_down and hit.stagger >= _poise * 0.5 and _fall_guard <= 0.0:
 		_fall(hit)
 	elif not _has_reeled and not data.is_boss and health.current <= health.maximum * REEL_SHARE and state != State.KNOCKDOWN:
 		_has_reeled = true
@@ -428,7 +445,7 @@ func _shrugs_off(hit: HitData) -> bool:
 		return true
 	_flinches += 1
 	_flinch_time = FLINCH_MEMORY
-	if _flinches <= FLINCHES:
+	if _flinches <= GameSession.difficulty.flinches:
 		return false
 	_flinches = 0
 	_shrug_left = SHRUG_TIME
@@ -440,9 +457,9 @@ func _shrugs_off(hit: HitData) -> bool:
 
 ## Light people always fly. Heavy ones only when already off balance, bosses and shields never.
 func _can_be_launched(hit: HitData) -> bool:
-	if data.is_boss or data.juggle_limit <= 0 or shield_left > 0.0:
+	if data.is_boss or _juggle_limit <= 0 or shield_left > 0.0:
 		return false
-	return hit.stagger >= data.poise * 0.8 or state in [State.STAGGER, State.RECOVER]
+	return hit.stagger >= _poise * 0.8 or state in [State.STAGGER, State.RECOVER]
 
 
 func _launch(hit: HitData) -> void:
@@ -464,7 +481,7 @@ func _take_air_hit(hit: HitData) -> void:
 		return
 	_juggle += 1
 	if _can_juggle():
-		_vertical_speed = JUGGLE_LIFT * lerpf(1.0, 0.45, _juggle / float(data.juggle_limit))
+		_vertical_speed = JUGGLE_LIFT * lerpf(1.0, 0.45, _juggle / float(_juggle_limit))
 		velocity.x = signf(hit.knockback.x) * 90.0
 	else:
 		velocity.x = hit.knockback.x * 0.5
@@ -476,7 +493,7 @@ func _reset_fall() -> void:
 	_is_slammed = false
 	_bounced = false
 	_downed_hits = 0
-	_guard_left = data.stagger_guard
+	_guard_left = get_stagger_guard()
 
 
 ## Harder blows throw him higher and further.

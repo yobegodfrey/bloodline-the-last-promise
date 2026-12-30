@@ -21,6 +21,11 @@ const BOSS_DISTANCE: float = 620.0
 const DROP_HEIGHT: float = 760.0
 ## Extra distance for each further pair of enemies, so those who wait stand in a row.
 const STATION_STEP: float = 105.0
+## A wave no larger than this arrives together. The rest follow one by one as the street has room.
+const FIRST_GROUP: int = 5
+const FOLLOW_PAUSE: float = 0.7
+## Nobody ever appears closer to him than this.
+const CLEAR_SPACE: float = 420.0
 
 @export var player: Player
 @export var actors: Node2D
@@ -44,11 +49,15 @@ var _wave: int = 0
 var _pause_left: float = 0.0
 var _gap_left: float = 0.0
 var _spawned: int = 0
+## Those who still wait outside: [enemy data, outfit].
+var _waiting: Array[Array] = []
+var _follow_wait: float = 0.0
 
 
 func _physics_process(delta: float) -> void:
 	time_left = maxf(time_left - delta, 0.0)
 	_gap_left = maxf(_gap_left - delta, 0.0)
+	_send_next(delta)
 	if _pause_left > 0.0:
 		_pause_left -= delta
 		if _pause_left <= 0.0:
@@ -69,6 +78,7 @@ func clear() -> void:
 	_pause_left = 0.0
 	_gap_left = 0.0
 	_spawned = 0
+	_waiting.clear()
 	time_left = 0.0
 	for child: Node in actors.get_children():
 		if child is Enemy or child is EnemyProjectile or child is EnemyGrenade:
@@ -89,7 +99,7 @@ func spawn(data: EnemyData, at: Vector2, outfit: StringName = &"") -> Enemy:
 	enemy.director = self
 	enemy.position = Vector2(at.x, Ledge.PLANE_Y)
 	enemy.outfit = outfit
-	enemy.station = Vector2(1.0 if _spawned % 2 == 0 else -1.0, STATION_STEP * (int(_spawned / 2.0) % 3))
+	enemy.station = Vector2(1.0 if _spawned % 2 == 0 else -1.0, STATION_STEP * (int(_spawned / 2.0) % 4))
 	_spawned += 1
 	enemies.append(enemy)
 	enemy.defeated.connect(_on_defeated)
@@ -110,9 +120,21 @@ func request_slot(enemy: Enemy) -> bool:
 	var used: int = attackers.filter(func(other: Enemy) -> bool: return other.data.slot == enemy.data.slot).size()
 	if used >= limit:
 		return false
+	if not ranged and GameSession.difficulty.pincers and _is_same_side(enemy):
+		return false
 	attackers.append(enemy)
 	_gap_left = GameSession.difficulty.attack_gap
 	return true
+
+
+## With one of them already striking, the turn goes to somebody on his other side, if anyone is ready there.
+func _is_same_side(enemy: Enemy) -> bool:
+	var x: float = player.global_position.x
+	var side: float = signf(enemy.global_position.x - x)
+	if not attackers.any(func(other: Enemy) -> bool: return other.data.slot == enemy.data.slot and signf(other.global_position.x - x) == side):
+		return false
+	return enemies.any(func(other: Enemy) -> bool:
+		return other.data.slot == enemy.data.slot and other.state == Enemy.State.ENGAGE and signf(other.global_position.x - x) == -side and not other in attackers)
 
 
 func release_slot(enemy: Enemy) -> void:
@@ -151,12 +173,36 @@ func summon(wave: EncounterWave, outfit: StringName = &"") -> void:
 		if level < entry.lowest_level or level > entry.highest_level:
 			continue
 		for i: int in entry.count:
-			var is_boss: bool = entry.enemy is BossData
-			var enemy: Enemy = spawn(entry.enemy, _get_spawn_point(index, is_boss or drops_in), &"" if is_boss else outfit)
-			if drops_in and not is_boss:
-				enemy.height = DROP_HEIGHT
-			enemy.wake_up()
+			if index >= FIRST_GROUP or enemies.size() >= GameSession.difficulty.most_enemies:
+				_waiting.append([entry.enemy, outfit])
+			else:
+				_bring_in(entry.enemy, outfit, index)
 			index += 1
+	_follow_wait = FOLLOW_PAUSE
+
+
+func _bring_in(data: EnemyData, outfit: StringName, index: int) -> void:
+	var is_boss: bool = data is BossData
+	var enemy: Enemy = spawn(data, _get_spawn_point(index, is_boss or drops_in), &"" if is_boss else outfit)
+	if drops_in and not is_boss:
+		enemy.height = DROP_HEIGHT
+	enemy.wake_up()
+
+
+func _send_next(delta: float) -> void:
+	if _waiting.is_empty():
+		return
+	_follow_wait -= delta
+	if _follow_wait > 0.0 or enemies.size() >= GameSession.difficulty.most_enemies:
+		return
+	_follow_wait = FOLLOW_PAUSE
+	var next: Array = _waiting.pop_front()
+	_bring_in(next[0], next[1], _spawned % 2)
+
+
+## Everyone in this fight who has not fallen yet, also those outside.
+func count_left() -> int:
+	return enemies.size() + _waiting.size()
 
 
 ## Alternates sides. If the street ends on one side, everyone comes from the other.
@@ -174,7 +220,11 @@ func _get_spawn_point(index: int, in_view: bool) -> Vector2:
 		side = -side
 		x = centre + side * distance
 	x += side * floorf(index / 2.0) * SPAWN_SPREAD
-	return Vector2(clampf(x, limits.x, limits.y), Ledge.PLANE_Y)
+	x = clampf(x, limits.x, limits.y)
+	if not in_view and absf(x - player.global_position.x) < CLEAR_SPACE:
+		# The street ends right beside him, so they come from the far end.
+		x = limits.x if player.global_position.x - limits.x > limits.y - player.global_position.x else limits.y
+	return Vector2(x, Ledge.PLANE_Y)
 
 
 func _on_defeated(enemy: Enemy) -> void:
@@ -187,7 +237,8 @@ func _on_defeated(enemy: Enemy) -> void:
 			other.give_up()
 		enemies.clear()
 		attackers.clear()
-	if _encounter == null or not enemies.is_empty():
+		_waiting.clear()
+	if _encounter == null or not enemies.is_empty() or not _waiting.is_empty():
 		return
 	_wave += 1
 	var goes_on: bool = time_left > 0.0 if _encounter.survive_seconds > 0.0 else _wave < _encounter.waves.size()

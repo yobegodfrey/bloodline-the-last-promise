@@ -38,6 +38,8 @@ enum Slot { MELEE, RANGED }
 @export_group("Behaviour")
 ## Average pause between its attacks, before difficulty.
 @export var cooldown: float = 1.6
+## Length of the aiming before he fires, on top of the difficulty. Below 1 is for people who are very good with a gun.
+@export var aim_scale: float = 1.0
 @export_range(0, 1) var block_chance: float = 0.0
 @export_range(0, 1) var dodge_chance: float = 0.0
 

@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_jit0h"]
 [ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_ny7aj"]
 [ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="4_2mxu1"]
+[ext_resource type="Resource" path="res://resources/enemies/gunman.tres" id="5_jit0h"]
 [ext_resource type="Resource" path="res://resources/enemies/mini_boss.tres" id="5_m8ffq"]
 
 [sub_resource type="Resource" id="Resource_31a0k"]
@@ -11,9 +12,14 @@ script = ExtResource("3_ny7aj")
 enemy = ExtResource("4_2mxu1")
 count = 5
 
+[sub_resource type="Resource" id="Resource_ny7aj"]
+script = ExtResource("3_ny7aj")
+enemy = ExtResource("5_jit0h")
+lowest_level = 2
+
 [sub_resource type="Resource" id="Resource_e7ec5"]
 script = ExtResource("2_jit0h")
-entries = Array[ExtResource("3_ny7aj")]([SubResource("Resource_31a0k")])
+entries = Array[ExtResource("3_ny7aj")]([SubResource("Resource_31a0k"), SubResource("Resource_ny7aj")])
 
 [sub_resource type="Resource" id="Resource_vwk54"]
 script = ExtResource("3_ny7aj")
@@ -24,11 +30,22 @@ script = ExtResource("3_ny7aj")
 enemy = ExtResource("4_2mxu1")
 lowest_level = 1
 
+[sub_resource type="Resource" id="Resource_2mxu1"]
+script = ExtResource("3_ny7aj")
+enemy = ExtResource("4_2mxu1")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_m8ffq"]
+script = ExtResource("3_ny7aj")
+enemy = ExtResource("5_jit0h")
+lowest_level = 2
+
 [sub_resource type="Resource" id="Resource_j4yvj"]
 script = ExtResource("2_jit0h")
-entries = Array[ExtResource("3_ny7aj")]([SubResource("Resource_vwk54"), SubResource("Resource_uitcl")])
+entries = Array[ExtResource("3_ny7aj")]([SubResource("Resource_vwk54"), SubResource("Resource_uitcl"), SubResource("Resource_2mxu1"), SubResource("Resource_m8ffq")])
 
 [resource]
 script = ExtResource("1_04iym")
 title = "Five against one"
 waves = Array[ExtResource("2_jit0h")]([SubResource("Resource_e7ec5"), SubResource("Resource_j4yvj")])
+is_ambush = true

@@ -45,6 +45,59 @@ static func is_near_view(node: Node2D, half_width: float = 300.0) -> bool:
 	return absf(node.global_position.x - camera.global_position.x) < half_view + half_width
 
 
+## Remembers how much has been collected, for clip_since().
+func get_mark() -> int:
+	return _points.size()
+
+
+## Cuts everything collected after `mark` to a box in the space of `place`. Only for pictures inside a frame.
+func clip_since(mark: int, place: Transform2D, box: Rect2) -> void:
+	var back: Transform2D = place.affine_inverse()
+	var points: PackedVector2Array = _points.slice(0, mark)
+	var colors: PackedColorArray = _colors.slice(0, mark)
+	for i: int in range(mark, _points.size(), 3):
+		var corners: PackedVector2Array = [back * _points[i], back * _points[i + 1], back * _points[i + 2]]
+		var color: Color = _colors[i]
+		if not (box.has_point(corners[0]) and box.has_point(corners[1]) and box.has_point(corners[2])):
+			corners = _cut(corners, box)
+		for k: int in range(2, corners.size()):
+			for corner: Vector2 in [corners[0], corners[k - 1], corners[k]]:
+				points.append(place * corner)
+				colors.append(color)
+	_points = points
+	_colors = colors
+
+
+static func _cut(shape: PackedVector2Array, box: Rect2) -> PackedVector2Array:
+	for side: int in 4:
+		var result: PackedVector2Array = []
+		for i: int in shape.size():
+			var from: Vector2 = shape[i]
+			var to: Vector2 = shape[(i + 1) % shape.size()]
+			var a: float = _get_inside(from, box, side)
+			var b: float = _get_inside(to, box, side)
+			if a >= 0.0:
+				result.append(from)
+			if a * b < 0.0:
+				result.append(from.lerp(to, a / (a - b)))
+		shape = result
+		if shape.size() < 3:
+			return PackedVector2Array()
+	return shape
+
+
+## Distance from one side of the box, positive inside.
+static func _get_inside(point: Vector2, box: Rect2, side: int) -> float:
+	match side:
+		0:
+			return point.x - box.position.x
+		1:
+			return box.end.x - point.x
+		2:
+			return point.y - box.position.y
+	return box.end.y - point.y
+
+
 ## Sends everything collected so far. Text needs this too, so that it lands on top of earlier shapes.
 func flush() -> void:
 	_send_shapes()

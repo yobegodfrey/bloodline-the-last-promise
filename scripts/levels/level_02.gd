@@ -41,6 +41,7 @@ func _play_trail(is_loading: bool) -> void:
 	await reach(2700.0)
 	hud.show_hint("{shoot} fires, {aim} aims. {switch_ranged} changes gun", 11.0)
 	await fight_wave("corner")
+	hud.show_hint("Golden marks show what can be used. {interact} picks things up, {attack_light} throws them", 12.0)
 	await reach(5000.0)
 
 
@@ -82,6 +83,7 @@ func _play_rail(is_loading: bool) -> void:
 	AudioManager.play_music(&"rails")
 	hud.set_objective("Follow the tracks to the crew's yard")
 	await reach(16700.0)
+	hud.show_hint("A gun sight means somebody is aiming. When it turns red and beeps, {dodge} under the shot", 12.0)
 	await fight_wave("rail")
 	hud.show_hint("The live rail sparks in a rhythm. Jump it, or wait", 9.0)
 	await reach(18900.0)

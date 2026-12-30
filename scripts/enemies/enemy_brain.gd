@@ -16,6 +16,11 @@ const RUN_DISTANCE: float = 330.0
 const COMMIT_LIMIT: float = 3.0
 const PERSONAL_SPACE: float = 95.0
 const REACT_COOLDOWN: float = 1.4
+## Close enough to use a mistake.
+const PUNISH_RANGE: float = 460.0
+## People with guns step back from someone this close, on difficulties where they know how.
+const CROWDED: float = 230.0
+const RETREAT_PAUSE: float = 4.0
 
 @export var enemy: Enemy
 
@@ -28,6 +33,7 @@ var _home: Vector2
 var _patrol_side: int = 1
 var _patrol_wait: float = 0.0
 var _leap_wait: float = 0.0
+var _retreat_wait: float = 0.0
 
 
 func _ready() -> void:
@@ -38,6 +44,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_react_cooldown = maxf(_react_cooldown - delta, 0.0)
 	_leap_wait = maxf(_leap_wait - delta, 0.0)
+	_retreat_wait = maxf(_retreat_wait - delta, 0.0)
 
 
 func update(delta: float) -> void:
@@ -72,6 +79,15 @@ func on_player_swing(_attack: AttackData) -> void:
 		enemy.velocity = Vector2((1.0 if offset.x >= 0.0 else -1.0) * Enemy.DODGE_SPEED, 0.0)
 	elif roll < dodge + enemy.data.block_chance * scale:
 		_react(Enemy.State.BLOCK)
+
+
+## Mabullet has left himself open. Better fighters take the chance.
+func on_opening() -> void:
+	# Bosses have answers of their own.
+	if enemy is Boss or enemy.state != Enemy.State.ENGAGE or enemy.data.slot != EnemyData.Slot.MELEE or _distance_x() > PUNISH_RANGE:
+		return
+	if randf() < GameSession.difficulty.punish_chance:
+		hurry()
 
 
 func _react(next: Enemy.State) -> void:
@@ -117,6 +133,8 @@ func _engage(delta: float) -> void:
 		chosen = _pick_move()
 		_commit_time = 0.0
 	if chosen == null:
+		if _step_back():
+			return
 		_walk_to(enemy.director.get_station(enemy))
 		return
 	_commit_time += delta
@@ -129,6 +147,16 @@ func _engage(delta: float) -> void:
 		_cooldown = 0.5
 	else:
 		_walk_to(_get_attack_position())
+
+
+func _step_back() -> bool:
+	if not GameSession.difficulty.keeps_distance or enemy.data.slot != EnemyData.Slot.RANGED or enemy is Boss or _retreat_wait > 0.0 or _distance_x() > CROWDED:
+		return false
+	_retreat_wait = RETREAT_PAUSE
+	var away: float = 1.0 if enemy.global_position.x >= enemy.player.global_position.x else -1.0
+	_react(Enemy.State.DODGE)
+	enemy.velocity = Vector2(away * Enemy.DODGE_SPEED, 0.0)
+	return true
 
 
 ## Weighted choice that favours moves usable from where he already stands.

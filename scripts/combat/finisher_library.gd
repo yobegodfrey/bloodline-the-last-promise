@@ -83,6 +83,20 @@ const MOVES: Dictionary = {
 		],
 		"enemy": [[0.0, 0.0, DAZED], [0.17, 0.0, {"lean": -0.3, "head": -0.6}], [0.36, 0.0, {"root": -1.571, "root_y": -18.0, "drop": 0.0, "arm_f": 0.9, "leg_f": 0.5, "knee_f": 0.7, "leg_b": 0.0}], [0.55, 0.0, {"root": -1.571, "root_y": -18.0, "drop": 0.0, "head": 0.3, "arm_f": 1.3, "elbow_f": 0.8, "leg_f": 0.6, "knee_f": 1.0, "leg_b": 0.1}], [0.6, 0.0, {"root": -1.571, "root_y": -24.0, "drop": 0.0, "head": -0.2, "arm_f": 0.7, "leg_f": 0.3}], [1.0, 0.0, {"root": -1.571, "root_y": -18.0, "drop": 0.0, "arm_f": 0.2, "leg_f": 0.3, "knee_f": 0.3, "leg_b": 0.0}]],
 	},
+	# Nothing but hands, and whatever stands behind him.
+	&"wall": {
+		"seconds": 1.2, "beats": [[0.34, &"impact", 0.45], [0.68, &"finish_wall", 1.0]], "kick": -60.0,
+		"player": [
+			[0.0, -84.0, {"drop": 18.0, "lean": 0.35, "leg_f": 0.8, "knee_f": 0.9, "leg_b": -0.5, "arm_f": 1.5, "elbow_f": 0.4, "arm_b": 1.4, "elbow_b": 0.4}],
+			[0.18, -66.0, {"drop": 20.0, "lean": 0.4, "leg_f": 1.0, "knee_f": 1.1, "leg_b": -0.8, "arm_f": 1.75, "elbow_f": 0.5, "arm_b": 1.6, "elbow_b": 0.5}],
+			[0.34, -72.0, {"drop": 24.0, "lean": 0.6, "leg_f": 1.1, "knee_f": 1.1, "leg_b": -0.9, "arm_f": 1.6, "elbow_f": 0.0, "arm_b": 1.45, "elbow_b": 0.0}],
+			[0.54, -74.0, {"drop": 2.0, "lean": -0.32, "leg_f": 0.5, "knee_f": 0.5, "leg_b": -0.5, "arm_f": 2.0, "elbow_f": 1.0, "arm_b": 1.8, "elbow_b": 1.0}],
+			[0.68, -70.0, {"drop": 34.0, "lean": 0.85, "leg_f": 1.2, "knee_f": 1.4, "leg_b": -0.9, "arm_f": 1.35, "elbow_f": 0.0, "arm_b": 1.2, "elbow_b": 0.0}],
+			[0.82, -74.0, {"drop": 30.0, "lean": 0.7, "leg_f": 1.1, "knee_f": 1.3, "leg_b": -0.8, "arm_f": 1.1, "elbow_f": 0.2, "arm_b": 1.0, "elbow_b": 0.2}],
+			[1.0, -100.0, {"drop": 6.0, "arm_f": 0.5, "elbow_f": 0.9}],
+		],
+		"enemy": [[0.0, 0.0, DAZED], [0.16, 0.0, {"lean": 0.3, "head": 0.3, "leg_f": 0.6, "leg_b": -0.5}], [0.34, 0.0, {"lean": 0.75, "head": 0.5, "drop": 20.0, "leg_f": 0.3, "knee_f": 0.7, "leg_b": -0.5, "arm_f": 1.3, "arm_b": 1.0}], [0.54, 0.0, {"lean": -0.25, "head": -0.5, "drop": 12.0, "leg_f": 0.5, "knee_f": 0.8, "arm_f": 0.4, "arm_b": 0.2}], [0.68, 0.0, {"lean": 0.95, "head": 0.7, "drop": 34.0, "leg_f": 0.5, "knee_f": 1.2, "leg_b": -0.4, "knee_b": 0.8, "arm_f": 0.9, "arm_b": 0.6}], [1.0, 0.0, KNEEL]],
+	},
 	# Lifted off his feet by the barrel, and sent the rest of the way.
 	&"shotgun": {
 		"seconds": 1.25, "beats": [[0.16, &"impact", 0.3], [0.52, &"finish_shotgun", 1.0]], "kick": 1050.0,

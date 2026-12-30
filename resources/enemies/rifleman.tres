@@ -51,4 +51,5 @@ poise = 22.0
 walk_speed = 185.0
 waiting_distance = 600.0
 cooldown = 2.3
+aim_scale = 0.9
 weapon = &"rifle"

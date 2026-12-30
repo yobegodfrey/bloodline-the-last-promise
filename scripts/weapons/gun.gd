@@ -17,6 +17,8 @@ const WORLD_LAYER: int = 1
 
 ## Set to 0 by tests for repeatable shots.
 var spread_scale: float = 1.0
+## Damage and push of the next shot, raised for one that follows a string of blows.
+var bonus: float = 1.0
 
 var _cooldown: float = 0.0
 var _recoil: float = 0.0
@@ -77,7 +79,7 @@ func _trace(aim: Vector2, weapon: RangedWeaponData, damage_by_target: Dictionary
 			nearest = target
 			distance = along
 	if nearest != null:
-		var damage: float = weapon.get_damage() / weapon.pellets * weapon.get_falloff(distance)
+		var damage: float = weapon.get_damage() * bonus / weapon.pellets * weapon.get_falloff(distance)
 		damage_by_target[nearest] = damage_by_target.get(nearest, 0.0) + damage
 	return from + aim * distance
 
@@ -90,11 +92,12 @@ func _deliver(
 	var hit: HitData = HitData.new()
 	hit.damage = damage
 	hit.kind = HitData.Kind.RANGED
-	hit.stagger = weapon.stagger * strength
+	hit.stagger = weapon.stagger * strength * bonus
 	hit.armour_damage = weapon.armour_damage * strength
 	hit.knockback = direction * weapon.knockback * strength
 	hit.knocks_down = weapon.knocks_down and strength > 0.6
 	hit.weapon = weapon.id
+	hit.move = weapon.id
 	hit.swing_id = swing_id
 	hit.source = shooter
 	landed.emit(target, hit, target.receive(hit))

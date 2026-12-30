@@ -13,21 +13,21 @@ var _time: float = 0.0
 var _denied: float = 0.0
 ## Follows the health bar down slowly.
 var _shown_health: float = 1.0
-var _shown_combo: int = 0
-var _combo_pop: float = 0.0
+var _combo: ComboDisplay
 var _place: Transform2D = Transform2D.IDENTITY
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_combo = ComboDisplay.new(player.combat.combo)
 	player.combat.fury.denied.connect(func() -> void: _denied = 1.0)
 
 
 func _process(delta: float) -> void:
 	_time += delta
 	_denied = maxf(_denied - delta * 3.0, 0.0)
-	_combo_pop = maxf(_combo_pop - delta * 6.0, 0.0)
+	_combo.update(delta)
 	_shown_health = move_toward(_shown_health, player.combat.health.current / player.combat.health.maximum, delta * 0.35)
 	# Every other frame is enough for bars and text.
 	if Engine.get_process_frames() % 2 == 0:
@@ -69,17 +69,10 @@ func _draw_status(combat: PlayerCombat, origin: Vector2) -> void:
 	var low: bool = magazine <= ceili(loadout.ranged.magazine * 0.25)
 	_text(origin + Vector2(364, 132), "%d" % magazine, 44, Color(1.0, 0.5, 0.3) if low else Color.WHITE)
 	_text(origin + Vector2(424, 132), "/ %d" % loadout.get_reserve(), 26, Color(0.85, 0.85, 0.9))
-	if combat.combo.count >= 2:
-		if combat.combo.count != _shown_combo:
-			_combo_pop = 1.0
-		var size: int = int(minf(48.0 + combat.combo.count, 72.0) * (1.0 + 0.3 * _combo_pop))
-		_title(origin + Vector2(0, 236), "%d HITS" % combat.combo.count, size, Color(1.0, 0.75, 0.25).lerp(Color(1.0, 0.35, 0.2), minf(combat.combo.count / 25.0, 1.0)))
-		var tier: int = combat.combo.get_tier()
-		if tier > 0:
-			_title(origin + Vector2(4, 284), ComboCounter.NAMES[tier], 32, [Color.WHITE, Color(1.0, 0.8, 0.35), Color(1.0, 0.5, 0.2), Color(1.0, 0.25, 0.2)][tier])
-	_shown_combo = combat.combo.count
+	_combo.paint(ink, _place * Transform2D(0.0, origin + Vector2(0, 176)))
+	ink.draw_set_transform_matrix(_place)
 	if combat.has_counter():
-		_title(origin + Vector2(300, 236), "COUNTER!", 44, READY_COLOR)
+		_title(origin + Vector2(330, 236), "COUNTER!", 44, READY_COLOR)
 
 
 func _draw_weapon(at: Vector2, id: StringName, title: String, tint: Color, scale_: float) -> void:

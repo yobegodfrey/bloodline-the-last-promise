@@ -40,6 +40,7 @@ func _play_racks(is_loading: bool) -> void:
 	await reach(11700.0)
 	hud.show_hint("Strike the yellow lever to drop the load on whoever stands under it", 12.0)
 	await fight_wave("racks")
+	hud.show_hint("Jump and strike what hangs overhead. {attack_heavy} at a valve or fuse box turns it on them", 12.0)
 	hud.set_objective("Get past the night shift")
 	place_guards([["street_fighter", 15000], ["shield_bearer", 16900], ["gunman", 17700], ["street_fighter", 18300]], &"warehouse")
 	await sneak_to(19300.0)

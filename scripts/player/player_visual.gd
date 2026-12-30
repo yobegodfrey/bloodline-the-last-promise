@@ -11,6 +11,8 @@ const SNAP: float = 34.0
 const TRAIL_LENGTHS: Dictionary = {&"katana": 130.0, &"axe": 105.0, &"knives": 62.0}
 const GUN_ANIMATIONS: Array[StringName] = [&"aim", &"shoot", &"reload"]
 ## Pictures of the blade's way kept for the trail.
+## Both hands are busy with something else.
+const CARRYING: Array[StringName] = [&"lift", &"carry", &"throw"]
 const TRAIL_STEPS: int = 12
 const LANDINGS: Array[StringName] = [&"land", &"dodge"]
 
@@ -25,6 +27,10 @@ var shows_weapon: bool = true
 var mood: StringName = &"determined"
 ## How much of a roll is done, from 0 to 1. Set by the dodge state, so picture and movement cannot drift apart.
 var roll_turn: float = 0.0
+## The blade stays in his other hand while he fires out of a string of blows.
+var keeps_blade: bool = false
+
+var _blinker: Blinker = Blinker.new()
 
 var _time: float = 0.0
 var _duration: float = 1.0
@@ -51,10 +57,11 @@ func play(anim: StringName, duration: float = 1.0, restart: bool = false) -> voi
 
 func _process(delta: float) -> void:
 	_time += delta
+	_blinker.update(delta)
 	_phase += delta * (17.0 if animation == &"run" else 10.5)
 	_flash = maxf(_flash - delta * 6.0, 0.0)
 	var target: PackedFloat32Array = _get_pose(clampf(_time / _duration, 0.0, 1.0))
-	var speed: float = SNAP if SwingArt.has_move(animation) or animation in [&"shoot", &"parry", &"hurt", &"execute", &"climb", &"dodge"] else EASE
+	var speed: float = SNAP if SwingArt.has_move(animation) or animation in [&"shoot", &"parry", &"hurt", &"execute", &"climb", &"dodge", &"throw"] else EASE
 	# Spins turn all the way round, so they are not eased.
 	var root: float = target[Pose.ROOT]
 	_pose = Pose.blend(_pose, target, 1.0 - exp(-speed * delta))
@@ -65,7 +72,7 @@ func _process(delta: float) -> void:
 
 func _get_pose(progress: float) -> PackedFloat32Array:
 	var pose: PackedFloat32Array = SwingArt.get_pose(animation, progress) if SwingArt.has_move(animation) else _get_body_pose(progress)
-	if shows_weapon and melee != null and not animation in GUN_ANIMATIONS and not animation in [&"execute", &"climb", &"dodge"]:
+	if shows_weapon and melee != null and not animation in GUN_ANIMATIONS and not animation in [&"execute", &"climb", &"dodge"] and not animation in CARRYING:
 		_apply_grip(pose)
 	return pose
 
@@ -114,6 +121,14 @@ func _get_body_pose(progress: float) -> PackedFloat32Array:
 			return Pose.make({"lean": 0.3 + progress * 0.4, "arm_f": 2.9 - progress * 2.3, "elbow_f": 0.3 + pull * 0.9, "arm_b": 2.7 - progress * 2.2, "elbow_b": 0.4 + pull * 0.9, "leg_f": 0.5 + pull * 1.3, "knee_f": 0.6 + pull * 1.5, "leg_b": -0.1, "knee_b": 0.8, "weapon": 1.8})
 		&"execute":
 			return _get_finisher_pose()
+		&"lift":
+			return Pose.blend(Pose.make({"drop": 46.0, "lean": 0.8, "leg_f": 1.1, "knee_f": 1.7, "leg_b": -0.1, "knee_b": 1.2, "arm_f": 0.6, "elbow_f": 0.2, "arm_b": 0.7, "elbow_b": 0.2}), _get_carry_pose(), smoothstep(0.35, 1.0, progress))
+		&"carry":
+			return _get_carry_pose()
+		&"throw":
+			if progress < 0.33:
+				return Pose.make({"lean": -0.4, "drop": 4.0, "head": 0.2, "leg_f": 0.6, "knee_f": 0.8, "leg_b": -0.4, "arm_f": 3.5, "elbow_f": 0.4, "arm_b": 3.3, "elbow_b": 0.4})
+			return Pose.make({"lean": 0.62, "drop": 22.0, "leg_f": 1.0, "knee_f": 1.0, "leg_b": -0.85, "arm_f": 1.35, "elbow_f": 0.0, "arm_b": 1.2, "elbow_b": 0.0})
 		&"walk":
 			return Pose.stride(_phase, 0.5, 0.05)
 		&"run":
@@ -135,7 +150,13 @@ func _get_body_pose(progress: float) -> PackedFloat32Array:
 			if animation == &"reload":
 				pose.merge(_get_reload(progress), true)
 			var result: PackedFloat32Array = Pose.make(pose)
-			if animation != &"reload":
+			if keeps_blade:
+				# One hand on the gun, the other one back with the blade.
+				result[Pose.ARM_B] = -0.9
+				result[Pose.ELBOW_B] = 0.5
+				result[Pose.LEAN] += 0.1
+				result[Pose.HIP_DROP] += 14.0
+			elif animation != &"reload":
 				FigureArt.hold_with_both(result, _look.bulk, -3.0 if ranged == null or ranged.id == &"pistol" else 42.0)
 			return result
 		&"parry":
@@ -157,6 +178,18 @@ func _get_body_pose(progress: float) -> PackedFloat32Array:
 	if not shows_weapon:
 		return Pose.make({"drop": 1.0, "arm_f": 0.08, "elbow_f": 0.2 + breath * 0.03, "arm_b": -0.05, "elbow_b": 0.2, "leg_f": 0.1, "knee_f": 0.05, "leg_b": -0.12, "knee_b": 0.05, "lean": breath * 0.012})
 	return Pose.make({"drop": 6.0 + breath * 1.6, "arm_f": 0.55 + breath * 0.05, "elbow_b": 1.3 + breath * 0.06, "lean": 0.06 + breath * 0.01, "head": -look + breath * 0.02})
+
+
+## Arms up under the weight, legs walking below.
+func _get_carry_pose() -> PackedFloat32Array:
+	var speed: float = absf(get_parent().velocity.x)
+	var pose: PackedFloat32Array = Pose.stride(_phase, 0.45, 0.0) if speed > 40.0 else Pose.make({"drop": 14.0, "leg_f": 0.45, "knee_f": 0.4, "leg_b": -0.4, "knee_b": 0.2})
+	pose[Pose.LEAN] = -0.06
+	pose[Pose.ARM_F] = 2.75
+	pose[Pose.ELBOW_F] = 0.35
+	pose[Pose.ARM_B] = 2.95
+	pose[Pose.ELBOW_B] = 0.3
+	return pose
 
 
 func _get_finisher_pose() -> PackedFloat32Array:
@@ -192,9 +225,13 @@ func _paint() -> void:
 		weapon = get_parent().state_machine.get_node(^"Execute").weapon
 	elif animation in GUN_ANIMATIONS:
 		weapon = ranged.id if ranged != null else &""
-	elif shows_weapon and melee != null:
+	elif shows_weapon and melee != null and not animation in CARRYING:
 		weapon = melee.id
 	var off_hand: StringName = &"knife" if weapon == &"knives" else &""
+	var off_angle: float = NAN
+	if keeps_blade and animation in [&"aim", &"shoot"] and melee != null:
+		off_hand = &"knife" if melee.id == &"knives" else melee.id
+		off_angle = 2.5
 	var place: Transform2D = Transform2D.IDENTITY
 	var pose: PackedFloat32Array = _pose
 	if animation == &"dodge":
@@ -202,7 +239,9 @@ func _paint() -> void:
 		# The blade stays level while the body goes over.
 		pose = _pose.duplicate()
 		pose[Pose.WEAPON] -= place.get_rotation()
-	FigureArt.draw(ink, place, _look, pose, weapon, _flash, &"angry" if SwingArt.has_move(animation) or animation == &"execute" else mood, off_hand)
+	var face: StringName = &"angry" if SwingArt.has_move(animation) or animation == &"execute" else mood
+	face = Blinker.get_shut(mood) if animation == &"dead" and _time > 0.8 else (face if animation == &"hurt" else _blinker.apply(face))
+	FigureArt.draw(ink, place, _look, pose, weapon, _flash, face, off_hand, off_angle)
 
 
 ## One signature power, shown in the manner of the blade in his hand.

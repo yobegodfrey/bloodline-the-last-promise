@@ -183,9 +183,71 @@ cooldown_scale = 0.75
 line = "\"Now you see what I see.\""
 armour = 80.0
 
+[sub_resource type="Resource" id="Resource_myghw"]
+script = ExtResource("3_cm0md")
+kind = 1
+startup = 0.75
+active = 0.12
+recovery = 1.0
+knockback = 420.0
+knocks_down = true
+depth_reach = 38.0
+both_sides = true
+lunge = 0.0
+
+[sub_resource type="Resource" id="Resource_31alv"]
+script = ExtResource("1_myghw")
+attack = SubResource("Resource_myghw")
+damage = 11.0
+reach = 210.0
+distance = Vector2(0, 175)
+can_parry = false
+
+[sub_resource type="Resource" id="Resource_cm0md"]
+script = ExtResource("3_cm0md")
+kind = 1
+startup = 0.62
+active = 0.36
+recovery = 0.8
+knockback = 300.0
+depth_reach = 38.0
+lunge = 1150.0
+
+[sub_resource type="Resource" id="Resource_7ljir"]
+script = ExtResource("1_myghw")
+kind = 2
+attack = SubResource("Resource_cm0md")
+damage = 11.0
+reach = 115.0
+distance = Vector2(230, 620)
+weight = 1.3
+follow_up = SubResource("Resource_31alv")
+
+[sub_resource type="Resource" id="Resource_ca1rf"]
+script = ExtResource("1_myghw")
+kind = 1
+attack = SubResource("Resource_r4kf4")
+damage = 9.0
+reach = 0.0
+distance = Vector2(300, 760)
+weight = 0.8
+shots = 3
+shot_interval = 0.2125
+
+[sub_resource type="Resource" id="Resource_cp1mi"]
+script = ExtResource("2_31alv")
+starts_at = 0.16
+moves = Array[ExtResource("1_myghw")]([SubResource("Resource_gfquj"), SubResource("Resource_o0gbp"), SubResource("Resource_jsyt2"), SubResource("Resource_7ljir"), SubResource("Resource_31alv"), SubResource("Resource_ca1rf")])
+speed_scale = 1.2
+cooldown_scale = 0.7875000000000001
+lowest_level = 1
+line = "Come closer. Hear how quiet it gets."
+counter = SubResource("Resource_31alv")
+counter_after = 6
+
 [resource]
 script = ExtResource("5_ca1rf")
-phases = Array[ExtResource("2_31alv")]([SubResource("Resource_67bf5"), SubResource("Resource_t82ne"), SubResource("Resource_dcenx")])
+phases = Array[ExtResource("2_31alv")]([SubResource("Resource_67bf5"), SubResource("Resource_t82ne"), SubResource("Resource_dcenx"), SubResource("Resource_cp1mi")])
 subtitle = "You will hear it first"
 defeat_line = "The lights come back on."
 id = &"blackout"

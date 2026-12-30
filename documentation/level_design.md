@@ -30,7 +30,7 @@ Hazards that used to be avoided by stepping aside are now jumped (cars, cargo, f
 ## Pacing
 
 Each level alternates walking, a rule to learn, a fight that uses it, and a story beat. Difficulty changes who
-appears in a wave, how fast they act and how much is picked up, never enemy health.
+appears in a wave, how fast they act and how much is picked up. Since 0.11 Medium and Hard also raise enemy health; Easy does not.
 
 **Length.** The test bot, which reads no text, needs 4 to 6 minutes per level. The owner took 9:40 for Level 1 and 6:28 for
 Level 2, about 2.3 and 1.6 times as long as the bot. So a level lasts roughly 5 to 13 minutes and the campaign one and a half to two and a half hours. The GDD aims

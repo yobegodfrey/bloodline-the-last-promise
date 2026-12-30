@@ -31,6 +31,10 @@ const MOVES: Dictionary = {
 	&"k_sweep": [2.2, -4.0, {"lean": 0.4, "drop": 38.0, "leg_f": 1.2, "knee_f": 1.7}, {"lean": 0.1, "drop": 28.0, "leg_f": 1.2, "knee_f": 1.4, "leg_b": -0.9}],
 	&"k_moon": [2.0, -4.2, {"lean": 0.5, "drop": 44.0, "leg_f": 1.1, "knee_f": 1.8}, {"lean": -0.45, "drop": -10.0, "root_y": -26.0, "leg_f": 0.6, "knee_f": 0.9, "leg_b": -0.2}],
 	&"master_katana": [-3.0, 1.2, {"lean": -0.3, "drop": 0.0}, {"lean": 0.6, "drop": 32.0}],
+	# Blades drawn in the middle of a combo.
+	&"s_katana": [2.9, -1.9, {"lean": 0.75, "drop": 44.0, "leg_f": 1.2, "knee_f": 1.7, "leg_b": -1.0}, {"lean": -0.15, "drop": 8.0, "root_y": -10.0, "leg_f": 0.8, "knee_f": 0.5, "leg_b": -0.9}],
+	&"s_axe": [-3.3, 1.4, {"lean": -0.5, "root_y": -60.0, "drop": 0.0, "leg_f": 1.1, "knee_f": 1.9, "leg_b": 0.4, "knee_b": 1.9}, {"lean": 0.9, "root_y": 0.0, "drop": 46.0, "leg_f": 1.15, "knee_f": 1.8, "leg_b": -0.6}],
+	&"s_knives": [-1.9, 1.1, {"arm_b": 2.9, "elbow_b": 0.3, "lean": -0.15, "drop": 8.0}, {"arm_b": 0.3, "elbow_b": 0.1, "lean": 0.5, "drop": 34.0, "leg_f": 1.2, "knee_f": 1.3, "leg_b": -1.0}],
 	# Axe: the weight leads and the body follows.
 	&"x_hew": [-2.9, 1.3, {"lean": -0.45, "drop": -4.0, "leg_b": -0.6}, {"lean": 0.7, "drop": 40.0, "leg_f": 1.0, "knee_f": 1.4}],
 	&"x_back": [1.5, -2.2, {"lean": 0.55, "drop": 30.0}, {"lean": -0.25, "drop": 4.0}],

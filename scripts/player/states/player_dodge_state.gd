@@ -8,7 +8,7 @@ const CURLED_HEIGHT: float = 120.0
 ## Slower than this share of the planned speed means that something is in the way.
 const BLOCKED: float = 0.3
 ## Attacks that may be asked for at any moment of the roll. They start as soon as his feet are under him.
-const ATTACKS: Dictionary = {&"attack_light": &"dodge", &"attack_heavy": &"heavy"}
+const ATTACKS: Dictionary = {&"attack_light": &"dodge", &"attack_heavy": &"heavy", &"shoot": &"shoot"}
 
 ## How much of the turn is done, from 0 to 1.
 var turn: float = 0.0
@@ -64,9 +64,17 @@ func physics_update(delta: float) -> StringName:
 	return _recover()
 
 
+func get_age() -> float:
+	return _elapsed
+
+
 ## Feet on the ground again: from here he can strike, jump or simply run on.
 func _recover() -> StringName:
 	if _queued != &"":
+		if _queued == &"shoot":
+			# Straight from the roll into a shot.
+			player.input.press(&"shoot")
+			return &"Shoot"
 		player.combat.attack_request = _queued
 		return &"Attack"
 	if player.input.consume(&"jump"):

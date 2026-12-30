@@ -28,3 +28,5 @@ extends Resource
 
 @export_group("Input")
 @export var buffer_time: float = 0.15
+## A roll may be asked for a little earlier than other moves, because lives depend on it.
+@export var dodge_buffer: float = 0.24

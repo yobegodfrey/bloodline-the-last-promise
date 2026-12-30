@@ -22,6 +22,9 @@ func load_arena() -> void:
 
 ## Rule tests must not depend on a barrel that happens to stand nearby.
 func remove_barrels() -> void:
+	for group: StringName in [Throwable.GROUP, HangingObject.GROUP, MachineTrap.GROUP]:
+		for thing: Node in get_tree().get_nodes_in_group(group):
+			thing.free()
 	arena.get_node("Actors/BarrelA").free()
 	arena.get_node("Actors/BarrelB").free()
 

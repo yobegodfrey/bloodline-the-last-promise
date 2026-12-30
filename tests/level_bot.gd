@@ -21,7 +21,7 @@ func _physics_process(delta: float) -> void:
 		return
 	for key: Key in [KEY_E, KEY_I, KEY_1, KEY_2]:
 		_hold(key, false)
-	var talking: bool = level.dialogue.is_playing()
+	var talking: bool = level.is_reading()
 	scenes_read += int(talking and not _was_talking)
 	_was_talking = talking
 	if talking:

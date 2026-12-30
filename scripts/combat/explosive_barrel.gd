@@ -13,6 +13,9 @@ const PLAYER_SHARE: float = 0.4
 ## Seconds until it returns. 0 removes it for good.
 @export var respawn_time: float = 0.0
 
+## Whoever is hurt by it was hurt by Mabullet, also when one barrel lights the next.
+var credits_player: bool = false
+
 var _fuse_left: float = -1.0
 var _respawn_left: float = 0.0
 
@@ -40,13 +43,16 @@ func _physics_process(delta: float) -> void:
 
 func _intercept(hit: HitData) -> Hurtbox.Result:
 	var is_meant: bool = hit.kind in [HitData.Kind.RANGED, HitData.Kind.EXPLOSIVE] or hit.kind == HitData.Kind.HEAVY and (hit.source is Player or hit.source is Boss)
-	return Hurtbox.Result.HIT if is_meant else Hurtbox.Result.IGNORED
+	if not is_meant:
+		return Hurtbox.Result.IGNORED
+	credits_player = hit.source is Player or hit.source.get(&"credits_player") == true
+	return Hurtbox.Result.HIT
 
 
 func _explode() -> void:
 	hide()
 	exploded.emit(global_position + Vector2(0, -60))
-	Blast.detonate(self, radius, damage, PLAYER_SHARE)
+	Blast.detonate(self, radius, damage, PLAYER_SHARE, "BLAST" if credits_player else "")
 	_respawn_left = respawn_time
 	if respawn_time <= 0.0:
 		queue_free()

@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_b8yml"]
 [ext_resource type="Resource" path="res://resources/enemies/shield_bearer.tres" id="4_08056"]
 [ext_resource type="Resource" path="res://resources/enemies/grenadier.tres" id="5_pu474"]
+[ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="6_8vtre"]
 [ext_resource type="Resource" path="res://resources/enemies/elite_fighter.tres" id="6_f4m84"]
 [ext_resource type="Resource" path="res://resources/enemies/heavy_gunner.tres" id="7_6ow5n"]
 [ext_resource type="Resource" path="res://resources/enemies/rifleman.tres" id="8_nfcv1"]
@@ -17,18 +18,33 @@ enemy = ExtResource("4_08056")
 script = ExtResource("3_b8yml")
 enemy = ExtResource("5_pu474")
 
+[sub_resource type="Resource" id="Resource_b8yml"]
+script = ExtResource("3_b8yml")
+enemy = ExtResource("6_8vtre")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_08056"]
+script = ExtResource("3_b8yml")
+enemy = ExtResource("8_nfcv1")
+lowest_level = 2
+
 [sub_resource type="Resource" id="Resource_6tljk"]
 script = ExtResource("2_8vtre")
-entries = Array[ExtResource("3_b8yml")]([SubResource("Resource_fomnc"), SubResource("Resource_sgmga")])
+entries = Array[ExtResource("3_b8yml")]([SubResource("Resource_fomnc"), SubResource("Resource_sgmga"), SubResource("Resource_b8yml"), SubResource("Resource_08056")])
 
 [sub_resource type="Resource" id="Resource_aqxx3"]
 script = ExtResource("3_b8yml")
 enemy = ExtResource("6_f4m84")
 count = 2
 
+[sub_resource type="Resource" id="Resource_pu474"]
+script = ExtResource("3_b8yml")
+enemy = ExtResource("8_nfcv1")
+lowest_level = 1
+
 [sub_resource type="Resource" id="Resource_ty7ie"]
 script = ExtResource("2_8vtre")
-entries = Array[ExtResource("3_b8yml")]([SubResource("Resource_aqxx3")])
+entries = Array[ExtResource("3_b8yml")]([SubResource("Resource_aqxx3"), SubResource("Resource_pu474")])
 
 [sub_resource type="Resource" id="Resource_bqxdt"]
 script = ExtResource("3_b8yml")
@@ -39,12 +55,23 @@ script = ExtResource("3_b8yml")
 enemy = ExtResource("8_nfcv1")
 lowest_level = 1
 
+[sub_resource type="Resource" id="Resource_f4m84"]
+script = ExtResource("3_b8yml")
+enemy = ExtResource("6_8vtre")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_6ow5n"]
+script = ExtResource("3_b8yml")
+enemy = ExtResource("6_8vtre")
+lowest_level = 2
+
 [sub_resource type="Resource" id="Resource_xwtgy"]
 script = ExtResource("2_8vtre")
-entries = Array[ExtResource("3_b8yml")]([SubResource("Resource_bqxdt"), SubResource("Resource_ap1ui")])
+entries = Array[ExtResource("3_b8yml")]([SubResource("Resource_bqxdt"), SubResource("Resource_ap1ui"), SubResource("Resource_f4m84"), SubResource("Resource_6ow5n")])
 
 [resource]
 script = ExtResource("1_2ivwv")
 title = "Inner sector"
 waves = Array[ExtResource("2_8vtre")]([SubResource("Resource_6tljk"), SubResource("Resource_ty7ie"), SubResource("Resource_xwtgy")])
 outfit = &"fortress"
+is_ambush = true

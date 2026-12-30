@@ -249,6 +249,19 @@ low = -20.0
 high = 110.0
 both_sides = true
 
+[sub_resource type="Resource" id="Resource_j6jdp"]
+script = ExtResource("1_t0nak")
+animation = &"s_axe"
+kind = 1
+startup = 0.1
+active = 0.09
+recovery = 0.2
+damage = 1.35
+stagger = 2.0
+knockback = 300.0
+knocks_down = true
+lunge = 420.0
+
 [resource]
 script = ExtResource("2_npncn")
 id = &"axe"
@@ -272,4 +285,5 @@ low_attack = SubResource("Resource_ptsfx")
 ground_attack = SubResource("Resource_s78oj")
 back_attack = SubResource("Resource_3l80o")
 air_combo = Array[ExtResource("1_t0nak")]([SubResource("Resource_t0nak"), SubResource("Resource_npncn")])
+switch_attack = SubResource("Resource_j6jdp")
 armour_damage = 50.0

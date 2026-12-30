@@ -39,6 +39,9 @@ func apply(hit: HitData, damage_scale: float = 1.0) -> float:
 			armour_broken.emit()
 	amount = minf(amount, maxf(current - lower_limit, 0.0))
 	current -= amount
+	# Rounding must not leave a hair above the limit, or the next phase would wait for another blow.
+	if is_equal_approx(current, lower_limit):
+		current = lower_limit
 	changed.emit(current, maximum)
 	if is_dead():
 		died.emit(hit)

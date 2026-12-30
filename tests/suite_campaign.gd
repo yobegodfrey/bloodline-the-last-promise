@@ -338,10 +338,10 @@ func _test_cover_boss() -> void:
 	check(level.director.enemies.size() > 1, "he calls others in")
 	_strike(boss, 9999.0, HitData.Kind.HEAVY)
 	check(boss.phase_index == 1 and not boss.is_in_cover(), "his second phase leaves the cover")
-	for i: int in 2:
+	for i: int in boss.get_phases().size() - 1:
 		boss.change_state(Enemy.State.ENGAGE)
 		_strike(boss, 9999.0, HitData.Kind.HEAVY)
-	check(boss.health.is_dead() and level.director.enemies.is_empty(), "when he falls, the others give up")
+	check(boss.health.is_dead() and level.director.enemies.is_empty(), "when he falls, the others give up, phase %d, state %d, health %.0f, %d left" % [boss.phase_index, boss.state, boss.health.current, level.director.enemies.size()])
 	await close_level()
 
 

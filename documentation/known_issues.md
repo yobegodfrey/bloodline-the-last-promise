@@ -1,4 +1,4 @@
-# Known issues, version 0.10.1
+# Known issues, version 0.11.0
 
 No critical or high-severity bug is known. These are limits and open questions.
 
@@ -16,7 +16,7 @@ No critical or high-severity bug is known. These are limits and open questions.
 - No voices. The design makes them optional.
 
 ## Balance, to be checked by playing
-- The new combat has only been played by a bot. Health, damage, juggling, knockdowns and boss strength were tuned with it.
+- The new combat, the larger ambushes and the objects have only been played by a bot. Health, damage, juggling, knockdowns and boss strength were tuned with it.
 - Parts are generous: a bot could buy all 18 upgrades during one campaign.
 - The owner had 250 unspent parts and no upgrades in Level 3, so the Weapons menu may be too easy to miss.
 - Three stars are common: the bot earned them on most levels, even on Hard.
@@ -25,4 +25,4 @@ No critical or high-severity bug is known. These are limits and open questions.
 ## Small things
 - One save slot. New game erases it after a warning.
 - Uninstalling the app deletes the save, and Android does not back it up.
-- Victor Cross (Level 11) is erratic on Hard: the bot usually needs 1 to 3 tries, but sometimes more than 5.
+- On Hard, bosses are demanding: the bot, which uses none of the new objects, needs one to three tries for most and up to seven for Rico, Victor Cross and Don Alessandro.

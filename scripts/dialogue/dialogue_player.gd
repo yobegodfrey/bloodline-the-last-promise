@@ -27,6 +27,7 @@ var _age: float = 0.0
 var _time: float = 0.0
 var _blip: float = 0.0
 var _can_skip: bool = false
+var _blinker: Blinker = Blinker.new()
 var _text: Label = Label.new()
 var _skip: Button = Button.new()
 
@@ -84,6 +85,7 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	_age += delta
+	_blinker.update(delta)
 	if not _is_complete():
 		_shown += delta * CHARACTERS_PER_SECOND * SettingsManager.get_value(&"dialogue_speed")
 		_text.visible_characters = int(_shown)
@@ -237,7 +239,7 @@ func _draw_balloon(box: Rect2, line: Dictionary) -> void:
 	ink.draw_rect(portrait, look.top.lerp(Color(0.95, 0.85, 0.6), 0.45))
 	var radius: float = minf(portrait.size.y * 0.33, 78.0)
 	var centre: Vector2 = Vector2(portrait.get_center().x - 4.0, portrait.end.y - radius * 1.12)
-	FigureArt.draw_head(ink, Transform2D(0.0, Vector2(radius, radius), 0.0, centre), look, StringName(line.get("mood", "neutral")))
+	FigureArt.draw_head(ink, Transform2D(0.0, Vector2(radius, radius), 0.0, centre), look, _blinker.apply(StringName(line.get("mood", "neutral"))))
 	ink.draw_set_transform_matrix(Transform2D.IDENTITY)
 	ink.draw_rect(portrait, InkArt.INK, false, 6.0)
 	var speaker: String = Cast.NAMES.get(id, String(id).capitalize())

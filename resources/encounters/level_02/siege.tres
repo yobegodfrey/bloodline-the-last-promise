@@ -13,9 +13,19 @@ script = ExtResource("3_ddxd8")
 enemy = ExtResource("4_kr2i4")
 count = 2
 
+[sub_resource type="Resource" id="Resource_faovo"]
+script = ExtResource("3_ddxd8")
+enemy = ExtResource("4_kr2i4")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_ynu4g"]
+script = ExtResource("3_ddxd8")
+enemy = ExtResource("5_0mirg")
+lowest_level = 2
+
 [sub_resource type="Resource" id="Resource_8vldf"]
 script = ExtResource("2_ynu4g")
-entries = Array[ExtResource("3_ddxd8")]([SubResource("Resource_s2y62")])
+entries = Array[ExtResource("3_ddxd8")]([SubResource("Resource_s2y62"), SubResource("Resource_faovo"), SubResource("Resource_ynu4g")])
 
 [sub_resource type="Resource" id="Resource_wpe2c"]
 script = ExtResource("3_ddxd8")
@@ -26,9 +36,14 @@ count = 2
 script = ExtResource("3_ddxd8")
 enemy = ExtResource("5_0mirg")
 
+[sub_resource type="Resource" id="Resource_ddxd8"]
+script = ExtResource("3_ddxd8")
+enemy = ExtResource("4_kr2i4")
+lowest_level = 1
+
 [sub_resource type="Resource" id="Resource_c8gjh"]
 script = ExtResource("2_ynu4g")
-entries = Array[ExtResource("3_ddxd8")]([SubResource("Resource_wpe2c"), SubResource("Resource_478k3")])
+entries = Array[ExtResource("3_ddxd8")]([SubResource("Resource_wpe2c"), SubResource("Resource_478k3"), SubResource("Resource_ddxd8")])
 
 [sub_resource type="Resource" id="Resource_mspek"]
 script = ExtResource("3_ddxd8")
@@ -38,9 +53,19 @@ enemy = ExtResource("6_oh00r")
 script = ExtResource("3_ddxd8")
 enemy = ExtResource("4_kr2i4")
 
+[sub_resource type="Resource" id="Resource_kr2i4"]
+script = ExtResource("3_ddxd8")
+enemy = ExtResource("4_kr2i4")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_0mirg"]
+script = ExtResource("3_ddxd8")
+enemy = ExtResource("5_0mirg")
+lowest_level = 2
+
 [sub_resource type="Resource" id="Resource_613yn"]
 script = ExtResource("2_ynu4g")
-entries = Array[ExtResource("3_ddxd8")]([SubResource("Resource_mspek"), SubResource("Resource_dl4dl")])
+entries = Array[ExtResource("3_ddxd8")]([SubResource("Resource_mspek"), SubResource("Resource_dl4dl"), SubResource("Resource_kr2i4"), SubResource("Resource_0mirg")])
 
 [sub_resource type="Resource" id="Resource_mxkn6"]
 script = ExtResource("3_ddxd8")
@@ -52,12 +77,18 @@ script = ExtResource("3_ddxd8")
 enemy = ExtResource("7_skjp3")
 lowest_level = 1
 
+[sub_resource type="Resource" id="Resource_oh00r"]
+script = ExtResource("3_ddxd8")
+enemy = ExtResource("4_kr2i4")
+lowest_level = 2
+
 [sub_resource type="Resource" id="Resource_endka"]
 script = ExtResource("2_ynu4g")
-entries = Array[ExtResource("3_ddxd8")]([SubResource("Resource_mxkn6"), SubResource("Resource_62sle")])
+entries = Array[ExtResource("3_ddxd8")]([SubResource("Resource_mxkn6"), SubResource("Resource_62sle"), SubResource("Resource_oh00r")])
 
 [resource]
 script = ExtResource("1_faovo")
 title = "Hold the shop"
 waves = Array[ExtResource("2_ynu4g")]([SubResource("Resource_8vldf"), SubResource("Resource_c8gjh"), SubResource("Resource_613yn"), SubResource("Resource_endka")])
+is_ambush = true
 survive_seconds = 50.0

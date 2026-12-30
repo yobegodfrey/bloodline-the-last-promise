@@ -98,7 +98,7 @@ func _draw_boss_bar(at: Vector2) -> void:
 	if _boss.health.armour > 0.0:
 		ink.draw_rect(Rect2(at, Vector2(BAR_WIDTH * _boss.health.armour / _boss.health.maximum_armour, 7)), Color(0.75, 0.8, 0.9))
 	if _boss is Boss:
-		for phase: BossPhase in _boss.data.phases.slice(1):
+		for phase: BossPhase in _boss.get_phases().slice(1):
 			var x: float = at.x + BAR_WIDTH * phase.starts_at
 			ink.draw_line(Vector2(x, at.y), Vector2(x, at.y + 24), Color.WHITE, 3.0)
 
@@ -113,6 +113,12 @@ func _draw_arrows(safe: Rect2) -> void:
 		var back: float = -34.0 * side
 		var color: Color = EnemyVisual.DANGER_COLOR if enemy.is_attacking() else Color(1, 1, 1, 0.7)
 		ink.draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(back, -24), tip + Vector2(back, 24)]), color)
+		if enemy.state == Enemy.State.WINDUP and enemy.attack.move != null and enemy.attack.move.kind == EnemyMove.Kind.SHOT:
+			# Somebody out of sight is aiming.
+			var sight: Vector2 = tip + Vector2(back * 2.4, 0.0)
+			for layer: Array in [[11.0, InkArt.INK], [5.0, EnemyVisual.DANGER_COLOR]]:
+				ink.draw_arc(sight, lerpf(34.0, 18.0, enemy.attack.get_warning_progress()), 0.0, TAU, 22, layer[1], layer[0])
+			ink.draw_circle(sight, 6.0, EnemyVisual.DANGER_COLOR)
 
 
 func _centred(at: Vector2, text: String, font_size: int, color: Color) -> void:

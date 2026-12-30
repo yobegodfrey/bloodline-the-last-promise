@@ -299,6 +299,31 @@ Checked by eye in still pictures of every second tick, with all three blades. Al
 against Victor Cross in Level 11. That first exceeded the five minutes a section was allowed, so the test now allows twelve. Over 20 separate fights he took
 3.10 tries with the old roll and 3.15 with the new one, so the roll did not make him harder; he is simply erratic on Hard. **No person has played it yet, and no phone has run it.**
 
+## Combos, objects and tougher fights (0.11.0), 30 December 2026
+
+`suite_arsenal` covers what the owner asked to have verified:
+
+| Rule | Result |
+|---|---|
+| Every blow counts. Being hurt, time, two misses in a row and loading end the string; four tiers and round numbers are celebrated | Pass |
+| Blade to blade, blade to gun to blade, and shots in the air stay one string, with an attack of its own for each blade | Pass |
+| Easy keeps its health, damage and settings to the digit, and none of the new behaviour | Pass |
+| Health, poise and safety from knockdowns rise step by step on Medium and Hard, without sponges (under 1.8 times the blows) | Pass |
+| All 36 ambushes and the practice one are larger on Medium and Hard; waves of 11 arrive in turns, never next to him, never above the limit | Pass |
+| Boxes, chairs, drums, gas, lamp, steam and current: lifted, thrown, kicked, set off, hurt several people, count for the string, spare Mabullet | Pass |
+| 223 objects in 12 levels stand clear of ledges | Pass |
+| Every boss has one more phase on Medium and Hard, learns repeated blows and shakes off stuns; no phase can be skipped or get stuck | Pass |
+| Eyes: everyone blinks, briefly, at different times, and never while wide or closed | Pass |
+| All 36 notes keep every word, have a picture, and fit on four screen shapes at three text sizes | Pass |
+| Gunmen warn for at least 0.55 s with the aim locked at the end; the bullet leaves with the kick of the gun | Pass |
+| Rolls beat bullets from both sides, fast ones and several at once; too early or twice in a row does not | Pass |
+
+Full run on the final code: 79 suites, 13,820 checks, no failure, with 60 playthroughs and three whole campaigns. The bot needed no retry on Easy, none on Medium
+with the keyboard, one each with controller and touch, and 24 over all twelve levels on Hard (16 in 0.10.1), seven of them in Level 5.
+
+With eight enemies fighting, one frame took 18.5 ms of processor time on the PC (19.2 ms in 0.10.0), with 26 draw calls.
+**No person has played it yet, no phone has run it, and nobody has judged the new sounds by ear.**
+
 ## Bug tracker
 
 
@@ -341,3 +366,5 @@ Severity: critical, high, medium or low.
 | 31 | Medium | The turret yard and the lorry were unfair on Hard once nobody could step aside | Levels 5 and 10 on Hard | Eased, tested |
 | 32 | Medium | The roll wheeled Mabullet round his own feet, partly below the ground. Reported by the owner | Dodge | Replaced, tested |
 | 33 | Medium | The knives launched with a backflip kick. Reported by the owner | Knives, up and heavy | Replaced with an uppercut, tested |
+| 34 | High | Rounding could leave a boss a hair above the next phase, which wasted a blow | Boss on Medium, strike him past a phase | Fixed, tested for every boss and difficulty |
+| 35 | Medium | Enemy grenades set off gas canisters beside Mabullet | Rico on Hard | Fixed: only Mabullet can set them off |

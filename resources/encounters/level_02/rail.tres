@@ -13,9 +13,14 @@ script = ExtResource("3_7ci6p")
 enemy = ExtResource("4_hd4o0")
 count = 2
 
+[sub_resource type="Resource" id="Resource_0icmk"]
+script = ExtResource("3_7ci6p")
+enemy = ExtResource("6_qo4hj")
+lowest_level = 1
+
 [sub_resource type="Resource" id="Resource_2dbcj"]
 script = ExtResource("2_emhsm")
-entries = Array[ExtResource("3_7ci6p")]([SubResource("Resource_16376")])
+entries = Array[ExtResource("3_7ci6p")]([SubResource("Resource_16376"), SubResource("Resource_0icmk")])
 
 [sub_resource type="Resource" id="Resource_irxtq"]
 script = ExtResource("3_7ci6p")
@@ -25,9 +30,19 @@ enemy = ExtResource("5_nnqcl")
 script = ExtResource("3_7ci6p")
 enemy = ExtResource("6_qo4hj")
 
+[sub_resource type="Resource" id="Resource_emhsm"]
+script = ExtResource("3_7ci6p")
+enemy = ExtResource("6_qo4hj")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_7ci6p"]
+script = ExtResource("3_7ci6p")
+enemy = ExtResource("4_hd4o0")
+lowest_level = 2
+
 [sub_resource type="Resource" id="Resource_s2yx2"]
 script = ExtResource("2_emhsm")
-entries = Array[ExtResource("3_7ci6p")]([SubResource("Resource_irxtq"), SubResource("Resource_2iaev")])
+entries = Array[ExtResource("3_7ci6p")]([SubResource("Resource_irxtq"), SubResource("Resource_2iaev"), SubResource("Resource_emhsm"), SubResource("Resource_7ci6p")])
 
 [sub_resource type="Resource" id="Resource_dgrlw"]
 script = ExtResource("3_7ci6p")
@@ -42,11 +57,17 @@ script = ExtResource("3_7ci6p")
 enemy = ExtResource("6_qo4hj")
 lowest_level = 2
 
+[sub_resource type="Resource" id="Resource_hd4o0"]
+script = ExtResource("3_7ci6p")
+enemy = ExtResource("6_qo4hj")
+lowest_level = 1
+
 [sub_resource type="Resource" id="Resource_vlpre"]
 script = ExtResource("2_emhsm")
-entries = Array[ExtResource("3_7ci6p")]([SubResource("Resource_dgrlw"), SubResource("Resource_nkps2"), SubResource("Resource_2pndx")])
+entries = Array[ExtResource("3_7ci6p")]([SubResource("Resource_dgrlw"), SubResource("Resource_nkps2"), SubResource("Resource_2pndx"), SubResource("Resource_hd4o0")])
 
 [resource]
 script = ExtResource("1_0icmk")
 title = "Under the tracks"
 waves = Array[ExtResource("2_emhsm")]([SubResource("Resource_2dbcj"), SubResource("Resource_s2yx2"), SubResource("Resource_vlpre")])
+is_ambush = true

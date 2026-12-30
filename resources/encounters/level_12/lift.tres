@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_3tsre"]
 [ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_gq2ou"]
 [ext_resource type="Resource" path="res://resources/enemies/assassin.tres" id="4_2punw"]
+[ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="5_3tsre"]
 [ext_resource type="Resource" path="res://resources/enemies/elite_fighter.tres" id="5_gt2c4"]
 [ext_resource type="Resource" path="res://resources/enemies/bruiser.tres" id="6_yf4sr"]
 [ext_resource type="Resource" path="res://resources/enemies/grenadier.tres" id="7_j85sd"]
@@ -13,18 +14,33 @@ script = ExtResource("3_gq2ou")
 enemy = ExtResource("4_2punw")
 count = 2
 
+[sub_resource type="Resource" id="Resource_gq2ou"]
+script = ExtResource("3_gq2ou")
+enemy = ExtResource("5_3tsre")
+lowest_level = 1
+
 [sub_resource type="Resource" id="Resource_sdsfy"]
 script = ExtResource("2_3tsre")
-entries = Array[ExtResource("3_gq2ou")]([SubResource("Resource_cio12")])
+entries = Array[ExtResource("3_gq2ou")]([SubResource("Resource_cio12"), SubResource("Resource_gq2ou")])
 
 [sub_resource type="Resource" id="Resource_be3t2"]
 script = ExtResource("3_gq2ou")
 enemy = ExtResource("5_gt2c4")
 count = 2
 
+[sub_resource type="Resource" id="Resource_2punw"]
+script = ExtResource("3_gq2ou")
+enemy = ExtResource("5_3tsre")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_gt2c4"]
+script = ExtResource("3_gq2ou")
+enemy = ExtResource("5_3tsre")
+lowest_level = 2
+
 [sub_resource type="Resource" id="Resource_disj8"]
 script = ExtResource("2_3tsre")
-entries = Array[ExtResource("3_gq2ou")]([SubResource("Resource_be3t2")])
+entries = Array[ExtResource("3_gq2ou")]([SubResource("Resource_be3t2"), SubResource("Resource_2punw"), SubResource("Resource_gt2c4")])
 
 [sub_resource type="Resource" id="Resource_e6ff5"]
 script = ExtResource("3_gq2ou")
@@ -50,13 +66,19 @@ enemy = ExtResource("5_gt2c4")
 script = ExtResource("3_gq2ou")
 enemy = ExtResource("4_2punw")
 
+[sub_resource type="Resource" id="Resource_yf4sr"]
+script = ExtResource("3_gq2ou")
+enemy = ExtResource("5_3tsre")
+lowest_level = 1
+
 [sub_resource type="Resource" id="Resource_sop5d"]
 script = ExtResource("2_3tsre")
-entries = Array[ExtResource("3_gq2ou")]([SubResource("Resource_hqrpg"), SubResource("Resource_a8i6j")])
+entries = Array[ExtResource("3_gq2ou")]([SubResource("Resource_hqrpg"), SubResource("Resource_a8i6j"), SubResource("Resource_yf4sr")])
 
 [resource]
 script = ExtResource("1_gprpy")
 title = "Going up"
 waves = Array[ExtResource("2_3tsre")]([SubResource("Resource_sdsfy"), SubResource("Resource_disj8"), SubResource("Resource_3tr8s"), SubResource("Resource_sop5d")])
 outfit = &"palace"
+is_ambush = true
 survive_seconds = 65.0

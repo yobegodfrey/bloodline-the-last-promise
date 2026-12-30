@@ -33,6 +33,7 @@ var _nearby: Array[Interactable] = []
 
 func _ready() -> void:
 	input.buffer_time = movement.buffer_time
+	input.dodge_buffer = movement.dodge_buffer
 	$InteractionArea.area_entered.connect(_on_area_entered)
 	$InteractionArea.area_exited.connect(_on_area_exited)
 	state_machine.start(self)
@@ -91,7 +92,7 @@ func start_dodge_cooldown() -> void:
 
 func interact() -> void:
 	if not _nearby.is_empty():
-		_nearby.back().interact()
+		_get_nearest_item().interact()
 
 
 func respawn(at: Vector2) -> void:
@@ -147,7 +148,15 @@ func _on_area_exited(area: Area2D) -> void:
 		_refresh_interactables()
 
 
+## Things that belong to the story come before things to throw.
+func _get_nearest_item() -> Interactable:
+	for i: int in range(_nearby.size() - 1, -1, -1):
+		if not _nearby[i].get_parent() is Throwable:
+			return _nearby[i]
+	return _nearby.back()
+
+
 func _refresh_interactables() -> void:
 	input.can_interact = not _nearby.is_empty()
 	for item: Interactable in _nearby:
-		item.set_highlighted(item == _nearby.back())
+		item.set_highlighted(item == _get_nearest_item())

@@ -6,8 +6,12 @@ signal hit_landed(target: Hurtbox, hit: HitData, result: Hurtbox.Result)
 signal swing_started(attack: AttackData)
 ## A blow was avoided by a perfect dodge or a parry.
 signal evaded(result: Hurtbox.Result, hit: HitData)
+## A bullet rolled under. `is_perfect` when he moved at the last moment.
+signal bullet_dodged(at: Vector2, is_perfect: bool)
 signal reload_started
 signal gun_empty
+## He is busy or off balance for a moment: loading, lifting something, or after a swing at nothing.
+signal left_open
 signal finisher_started(weapon: StringName, target: Enemy)
 ## `beat` comes from FinisherLibrary: time, sound and shake.
 signal finisher_struck(weapon: StringName, target: Enemy, beat: Array, is_last: bool)
@@ -20,9 +24,22 @@ const ARMED_ACTIONS: Array[StringName] = [
 ]
 const COUNTER_WINDOW: float = 0.7
 const COUNTER_BONUS: float = 1.5
+## A bullet dodged this soon after the start of a roll was dodged perfectly. That opens a longer counter.
+const PERFECT_TIME: float = 0.17
+const PERFECT_COUNTER: float = 1.2
 ## A finisher can start from this far away. He covers the distance himself.
 const FINISHER_RANGE: float = 230.0
 const FINISHER_BACK_RANGE: float = 120.0
+## A wall this high and this close behind him is used instead of the blade.
+const WALL_HEIGHT: float = 80.0
+const WALL_RANGE: float = 190.0
+## After a change of weapon or a shot, the next blow within this time is a transition attack.
+const TRANSITION_WINDOW: float = 0.9
+const TRANSITION_BONUS: float = 1.25
+## The first shot straight out of a string of blows hits harder.
+const COMBO_SHOT_BONUS: float = 1.3
+## Shots he can fire before he has to land.
+const AIR_SHOTS: Dictionary = {&"pistol": 3, &"rifle": 6, &"shotgun": 1}
 
 @export var player: Player
 
@@ -38,12 +55,20 @@ var is_armed: bool = true:
 		player.visual.shows_weapon = value
 ## Air attacks made since he left the ground.
 var air_steps: int = 0
+## Shots fired since he left the ground.
+var air_shots: int = 0
+## True while the gun is drawn beside a blade that has just struck.
+var is_combo_shot: bool = false
+## What he holds over his head, or null.
+var carried: Throwable
 ## The most recent blow taken. Hurt states read it.
 var last_hit: HitData
 
 var _safe_time: float = 0.0
 var _counter_time: float = 0.0
 var _dodge_rewarded: bool = false
+var _transition_time: float = 0.0
+var _perfect_left: float = 0.0
 var _base_health: float
 
 @onready var health: Health = $Health
@@ -57,6 +82,7 @@ var _base_health: float
 
 
 func _ready() -> void:
+	add_to_group(&"player_combat")
 	hurtbox.interceptor = _intercept
 	_base_health = health.maximum
 	_apply_difficulty()
@@ -74,6 +100,7 @@ func _ready() -> void:
 func update(delta: float) -> void:
 	_safe_time = maxf(_safe_time - delta, 0.0)
 	_counter_time = maxf(_counter_time - delta, 0.0)
+	_transition_time = maxf(_transition_time - delta, 0.0)
 	if not is_armed:
 		for action: StringName in ARMED_ACTIONS:
 			player.input.consume(action)
@@ -82,15 +109,54 @@ func update(delta: float) -> void:
 	hitbox.facing = player.facing
 	if not player.is_airborne():
 		air_steps = 0
+		air_shots = 0
 	if not player.is_invulnerable:
 		_dodge_rewarded = false
 	if can_switch():
 		if player.input.consume(&"switch_melee"):
-			loadout.cycle_melee()
+			switch_melee()
 		if player.input.consume(&"switch_ranged"):
-			loadout.cycle_ranged()
+			switch_ranged()
 	if not health.is_dead() and player.input.consume(&"lock_on"):
 		targeting.toggle_lock()
+
+
+## Changes the blade. In the middle of a combo the next blow uses the change.
+func switch_melee() -> void:
+	loadout.cycle_melee()
+	open_transition()
+
+
+func switch_ranged() -> void:
+	loadout.cycle_ranged()
+
+
+func open_transition() -> void:
+	if combo.count > 0:
+		_transition_time = TRANSITION_WINDOW
+
+
+## True once, when a transition attack may start now.
+func take_transition() -> bool:
+	var is_open: bool = _transition_time > 0.0 and combo.count > 0
+	_transition_time = 0.0
+	return is_open
+
+
+func can_shoot_in_air() -> bool:
+	return air_shots < AIR_SHOTS.get(loadout.ranged.id, 3) and loadout.get_magazine() > 0
+
+
+## Someone was hurt by a thing that Mabullet set in motion. It counts like a blow of his own.
+func credit_environment(target: Hurtbox, hit: HitData, label: String) -> void:
+	if target.team != Hurtbox.Team.ENEMY:
+		return
+	combo.add()
+	combo.tag(label)
+	fury.add_for_hit(target, hit)
+	# Blasts and falling things have a show of their own.
+	if hit.kind != HitData.Kind.EXPLOSIVE:
+		hit_landed.emit(target, hit, Hurtbox.Result.HIT)
 
 
 func can_switch() -> bool:
@@ -152,6 +218,24 @@ func find_finishable() -> Enemy:
 	return best
 
 
+## Something solid close behind a beaten enemy, on the side away from Mabullet, or null.
+func get_finisher_wall(enemy: Enemy) -> Ledge:
+	if enemy.is_down():
+		return null
+	var side: float = 1.0 if enemy.position.x >= player.position.x else -1.0
+	for ledge: Ledge in get_tree().get_nodes_in_group(Ledge.GROUP):
+		var gap: float = (ledge.position.x - enemy.position.x) * side - ledge.width * 0.5
+		if ledge.is_solid and ledge.height - enemy.height >= WALL_HEIGHT and gap > 0.0 and gap < WALL_RANGE:
+			return ledge
+	return null
+
+
+## The blade in his hand, or the wall if one stands ready.
+func choose_finisher() -> StringName:
+	var enemy: Enemy = find_finishable()
+	return &"wall" if enemy != null and get_finisher_wall(enemy) != null else loadout.melee.id
+
+
 ## Someone he has thrown into the air and can still reach.
 func get_launched() -> Enemy:
 	for enemy: Enemy in _get_enemies():
@@ -188,7 +272,7 @@ func _get_enemies() -> Array[Enemy]:
 ## Heavy finishes with the blade, shoot with the gun, as long as it is loaded.
 func _wants_finisher() -> bool:
 	if player.input.consume(&"attack_heavy"):
-		execution_weapon = loadout.melee.id
+		execution_weapon = choose_finisher()
 		return true
 	if player.input.has(&"shoot") and loadout.get_magazine() > 0:
 		player.input.consume(&"shoot")
@@ -216,6 +300,7 @@ func take_counter_bonus() -> float:
 func reset() -> void:
 	_safe_time = 1.0
 	_counter_time = 0.0
+	_transition_time = 0.0
 	_apply_difficulty()
 	combo.reset()
 
@@ -230,6 +315,8 @@ func _intercept(hit: HitData) -> Hurtbox.Result:
 	if _safe_time > 0.0 or state in [&"Fury", &"Knockdown", &"Dead", &"Victory", &"Execute"]:
 		return Hurtbox.Result.IGNORED
 	if player.is_invulnerable:
+		if hit.kind == HitData.Kind.RANGED:
+			_dodge_bullet(hit)
 		if not _dodge_rewarded:
 			_dodge_rewarded = true
 			_reward_evasion(Hurtbox.Result.DODGED, hit, fury.data.perfect_dodge)
@@ -242,8 +329,18 @@ func _intercept(hit: HitData) -> Hurtbox.Result:
 	return Hurtbox.Result.HIT
 
 
+## Several shooters can miss him in one roll. Each bullet is seen to pass, but only the first one pays.
+func _dodge_bullet(hit: HitData) -> void:
+	var roll: PlayerDodgeState = player.state_machine.current as PlayerDodgeState
+	var is_perfect: bool = roll != null and roll.get_age() <= PERFECT_TIME and not _dodge_rewarded
+	bullet_dodged.emit(hit.source.global_position if hit.source != null else player.global_position, is_perfect)
+	if is_perfect:
+		_perfect_left = PERFECT_COUNTER
+
+
 func _reward_evasion(result: Hurtbox.Result, hit: HitData, gauge: float) -> void:
-	_counter_time = COUNTER_WINDOW
+	_counter_time = maxf(COUNTER_WINDOW, _perfect_left)
+	_perfect_left = 0.0
 	fury.add(gauge)
 	evaded.emit(result, hit)
 
@@ -256,18 +353,20 @@ func _on_landed(target: Hurtbox, hit: HitData, result: Hurtbox.Result) -> void:
 	if result == Hurtbox.Result.HIT:
 		if target.team == Hurtbox.Team.ENEMY:
 			combo.add()
+			if hit.kind == HitData.Kind.RANGED:
+				open_transition()
 		fury.add_for_hit(target, hit)
 	hit_landed.emit(target, hit, result)
 
 
 func _on_damaged(hit: HitData, _amount: float) -> void:
 	last_hit = hit
-	combo.reset()
+	combo.reset(ComboCounter.HURT)
 	var falls: bool = hit.knocks_down or player.is_airborne()
 	player.state_machine.change_to(&"Knockdown" if falls else &"Hurt")
 
 
 func _on_died(hit: HitData) -> void:
 	last_hit = hit
-	combo.reset()
+	combo.reset(ComboCounter.HURT)
 	player.state_machine.change_to(&"Dead")

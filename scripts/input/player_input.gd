@@ -11,6 +11,7 @@ const BUFFERED_ACTIONS: Array[StringName] = [
 
 ## Seconds a press stays valid while the player is busy with something else.
 var buffer_time: float = 0.15
+var dodge_buffer: float = 0.24
 ## Set by the player when something nearby can be used.
 var can_interact: bool = false
 
@@ -35,7 +36,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	for action: StringName in BUFFERED_ACTIONS:
 		if _is_new_press(event, action):
 			var resolved: StringName = _resolve(event, action)
-			_buffer[resolved] = buffer_time
+			_buffer[resolved] = dodge_buffer if resolved == &"dodge" else buffer_time
 			action_pressed.emit(resolved)
 
 
@@ -63,6 +64,11 @@ func has(action: StringName) -> bool:
 ## True once per press, if the press is recent enough.
 func consume(action: StringName) -> bool:
 	return _buffer.erase(action)
+
+
+## Puts a press back, so the next state can use it.
+func press(action: StringName) -> void:
+	_buffer[action] = buffer_time
 
 
 func clear() -> void:

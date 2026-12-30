@@ -18,17 +18,18 @@ const VOWELS: Array = [[600.0, 1050.0, 2400.0], [760.0, 1250.0, 2600.0], [480.0,
 const TAKES: Array[String] = [
 	"swing_katana", "swing_katana_heavy", "swing_axe", "swing_axe_heavy", "swing_knives", "swing_knives_heavy", "swing_enemy", "hit_katana", "hit_katana_heavy", "hit_axe", "hit_axe_heavy", "hit_knives",
 	"hit_knives_heavy", "hit_pistol", "hit_rifle", "hit_shotgun", "hit_armour", "body", "shell", "ricochet", "grunt", "grunt_heavy", "shout", "effort", "hurt", "step", "step_metal",
-	"step_wood", "step_soft", "block", "fall", "pistol", "rifle", "shotgun", "enemy_shot",
+	"bullet_by", "wood_break", "step_wood", "step_soft", "block", "fall", "pistol", "rifle", "shotgun", "enemy_shot",
 ]
 ## Interface sounds stay below the fight.
 const QUIET: Dictionary = {
-	"grunt": 0.62, "grunt_heavy": 0.68, "shout": 0.55, "effort": 0.5, "hurt": 0.85, "fall": 0.75, "swing_katana": 0.62, "swing_katana_heavy": 0.74, "swing_axe": 0.72, "swing_axe_heavy": 0.85, "swing_knives": 0.5, "swing_knives_heavy": 0.62, "swing_enemy": 0.6, "shell": 0.28, "ricochet": 0.4, "tier": 0.6, "body": 0.8, "stinger": 0.8, "evade": 0.7,
+	"grunt": 0.62, "grunt_heavy": 0.68, "shout": 0.55, "effort": 0.5, "hurt": 0.85, "fall": 0.75, "swing_katana": 0.62, "swing_katana_heavy": 0.74, "swing_axe": 0.72, "swing_axe_heavy": 0.85, "swing_knives": 0.5, "swing_knives_heavy": 0.62, "swing_enemy": 0.6, "shell": 0.28, "ricochet": 0.4, "tier": 0.6, "tier_up_2": 0.55, "tier_up_3": 0.6, "tier_up_4": 0.7, "milestone": 0.55, "combo_end": 0.55, "combo_break": 0.6, "switch_blade": 0.6, "lift": 0.5, "aim_raise": 0.4, "aim_lock": 0.55, "bullet_by": 0.6, "perfect": 0.7, "note_open": 0.55, "body": 0.8, "stinger": 0.8, "evade": 0.7,
 	"ui_move": 0.35, "ui_accept": 0.45, "blip": 0.3, "page": 0.5, "pickup": 0.6, "checkpoint": 0.7, "warning": 0.5, "alert": 0.6, "denied": 0.45, "steam": 0.7, "alarm": 0.6,
 }
 ## Size of the room around a sound, and how much of it is heard.
 const ROOMS: Dictionary = {
-	"finish_katana": [0.8, 0.6], "finish_cut": [0.7, 0.5], "finish_axe": [0.8, 0.6], "finish_knives": [0.6, 0.45], "finish_pistol": [1.0, 0.8], "finish_rifle": [0.9, 0.7], "finish_shotgun": [1.0, 0.9], "slam_body": [0.7, 0.45], "launch": [0.4, 0.2], "ricochet": [0.6, 0.5],
+	"finish_katana": [0.8, 0.6], "finish_cut": [0.7, 0.5], "finish_axe": [0.8, 0.6], "finish_knives": [0.6, 0.45], "finish_wall": [0.7, 0.5], "finish_pistol": [1.0, 0.8], "finish_rifle": [0.9, 0.7], "finish_shotgun": [1.0, 0.9], "slam_body": [0.7, 0.45], "launch": [0.4, 0.2], "ricochet": [0.6, 0.5],
 	"pistol": [0.8, 0.55], "rifle": [0.7, 0.5], "shotgun": [0.9, 0.7], "enemy_shot": [0.8, 0.45], "explosion": [1.0, 0.8], "slam": [0.8, 0.5], "crash": [0.8, 0.6], "roar": [0.8, 0.6],
+	"milestone": [0.8, 0.5], "tier_up_4": [0.9, 0.6], "perfect": [0.9, 0.7], "drum_hit": [0.6, 0.4], "wood_break": [0.5, 0.3],
 	"boss_fall": [0.9, 0.7], "stinger": [0.9, 0.7], "fury": [0.8, 0.6], "impact": [0.7, 0.45], "door": [0.7, 0.5], "train": [0.8, 0.4], "guard_break": [0.6, 0.4], "shout": [0.5, 0.25], "zap": [0.5, 0.3],
 }
 const SOUNDS: Dictionary = {
@@ -54,11 +55,32 @@ const SOUNDS: Dictionary = {
 	"body": [["boom", 0.0, 0.26, 140, 44, 1.1, 2.6], ["noise", 0.0, 0.14, 180, 2200, 0.7, 0], ["noise", 0.09, 0.1, 200, 1800, 0.35, 0]],
 	"slam_body": [["boom", 0.0, 0.8, 160, 28, 1.6, 4.6], ["noise", 0.0, 0.16, 250, 9000, 1.2, 0], ["wet", 0.02, 0.4, 200, 2800, 0.7, 0], ["noise", 0.1, 0.4, 100, 1400, 0.6, 0]],
 	"tier": [["grit", 0.0, 0.4, 146.8, 146.8, 0.5, 0], ["grit", 0.0, 0.4, 220.0, 220.0, 0.4, 0], ["noise", 0.0, 0.25, 4000, 14000, 0.3, 0]],
+	# The string of hits: higher chords, a round number, a good end and a bad one.
+	"tier_up_2": [["grit", 0.05, 0.5, 293.7, 293.7, 0.4, 0], ["grit", 0.05, 0.5, 440.0, 440.0, 0.3, 0]],
+	"tier_up_3": [["grit", 0.05, 0.6, 349.2, 349.2, 0.4, 0], ["grit", 0.05, 0.6, 523.3, 523.3, 0.35, 0], ["boom", 0.0, 0.4, 140, 40, 0.8, 3.0]],
+	"tier_up_4": [["grit", 0.05, 0.9, 440.0, 440.0, 0.4, 0], ["grit", 0.05, 0.9, 659.3, 659.3, 0.35, 0], ["grit", 0.17, 0.8, 880.0, 880.0, 0.25, 0], ["boom", 0.0, 0.7, 130, 32, 1.1, 4.0], ["noise", 0.0, 0.5, 5000, 15000, 0.4, 0]],
+	"milestone": [["metal", 0.0, 0.6, 1175, 0, 0.4, 6.0], ["metal", 0.09, 0.8, 1568, 0, 0.4, 5.0], ["boom", 0.0, 0.3, 160, 50, 0.7, 2.4]],
+	"combo_end": [["grit", 0.0, 0.26, 293.7, 293.7, 0.35, 0], ["grit", 0.12, 0.5, 220.0, 220.0, 0.4, 0], ["boom", 0.12, 0.3, 120, 48, 0.8, 2.6]],
+	"combo_break": [["wet", 0.0, 0.3, 2500, 12000, 0.6, 0], ["grit", 0.0, 0.5, 196.0, 82.0, 0.4, 0], ["boom", 0.0, 0.3, 200, 44, 0.8, 2.4]],
+	"switch_blade": [["metal", 0.0, 0.32, 2600, 0, 0.35, 9.0], ["swish", 0.0, 0.14, 1800, 6400, 0.8, 1.9]],
+	# Things that are thrown, dropped and broken.
+	"lift": [["swish", 0.0, 0.2, 300, 1300, 0.7, 1.2], ["boom", 0.0, 0.1, 180, 110, 0.5, 1.6]],
+	"throw": [["swish", 0.0, 0.3, 280, 1900, 1.0, 1.2], ["voice", 0.0, 0.16, 150, 120, 0.4, 0]],
+	"wood_break": [["noise", 0.0, 0.05, 900, 9000, 1.4, 0], ["wet", 0.0, 0.45, 700, 5200, 1.1, 0], ["boom", 0.0, 0.3, 230, 60, 1.1, 2.8], ["noise", 0.1, 0.05, 1200, 6000, 0.6, 0]],
+	"drum_hit": [["metal", 0.0, 0.7, 260, 0, 0.7, 5.5], ["metal", 0.0, 0.4, 610, 0, 0.35, 9.0], ["boom", 0.0, 0.4, 150, 52, 1.1, 2.8]],
+	"rope_snap": [["noise", 0.0, 0.03, 1500, 11000, 1.2, 0], ["swish", 0.03, 0.35, 2600, 500, 0.6, 1.4]],
+	# A gun that has found its aim, and a bullet that has not found him.
+	"aim_raise": [["noise", 0.0, 0.03, 1500, 7000, 0.5, 0], ["metal", 0.0, 0.1, 1750, 0, 0.4, 26.0]],
+	"aim_lock": [["tone", 0.0, 0.07, 1480, 1480, 0.45, 0], ["tone", 0.09, 0.1, 1980, 1980, 0.45, 0], ["metal", 0.0, 0.08, 2300, 0, 0.3, 30.0]],
+	"bullet_by": [["swish", 0.0, 0.2, 7000, 1500, 1.0, 2.4], ["tone", 0.0, 0.16, 2600, 1300, 0.12, 0]],
+	"perfect": [["tone", 0.0, 0.5, 1174.7, 1174.7, 0.25, 0], ["tone", 0.06, 0.6, 1760.0, 1760.0, 0.22, 0], ["swish", 0.0, 0.5, 500, 3800, 0.8, 1.3]],
+	"note_open": [["swish", 0.0, 0.3, 900, 4200, 0.9, 1.1], ["noise", 0.24, 0.05, 500, 4000, 0.6, 0], ["boom", 0.24, 0.14, 180, 80, 0.5, 1.8]],
 	# One finisher for each weapon.
 	"finish_katana": [["swish", 0.0, 0.34, 900, 7200, 1.0, 2.2], ["metal", 0.04, 1.3, 2050, 0, 0.4, 2.6], ["boom", 0.0, 0.2, 200, 80, 0.6, 2.0]],
 	"finish_cut": [["noise", 0.0, 0.08, 2400, 14000, 1.6, 0], ["wet", 0.0, 0.6, 500, 6000, 1.3, 0], ["boom", 0.02, 0.6, 180, 36, 1.4, 3.8]],
 	"finish_axe": [["noise", 0.0, 0.1, 600, 9000, 1.8, 0], ["wet", 0.0, 0.6, 160, 2400, 1.5, 0], ["noise", 0.05, 0.04, 1400, 6000, 1.0, 0], ["noise", 0.1, 0.05, 1200, 5000, 0.8, 0], ["boom", 0.0, 1.0, 150, 26, 1.9, 5.4]],
 	"finish_knives": [["noise", 0.0, 0.04, 3000, 14000, 1.5, 0], ["wet", 0.0, 0.3, 700, 6500, 1.3, 0], ["metal", 0.0, 0.5, 2600, 0, 0.25, 6.0], ["wet", 0.22, 0.4, 400, 3600, 0.8, 0], ["boom", 0.0, 0.4, 220, 48, 1.2, 3.2]],
+	"finish_wall": [["noise", 0.0, 0.07, 700, 8000, 1.7, 0], ["wet", 0.0, 0.5, 300, 3200, 1.2, 0], ["noise", 0.05, 0.05, 1100, 5200, 0.9, 0], ["boom", 0.0, 0.9, 170, 30, 1.8, 4.8], ["metal", 0.02, 0.4, 310, 0, 0.2, 8.0]],
 	"finish_pistol": [["noise", 0.0, 0.035, 1200, 15000, 1.7, 0], ["boom", 0.0, 0.5, 300, 40, 1.5, 4.6], ["noise", 0.01, 0.9, 120, 2400, 0.8, 0], ["wet", 0.02, 0.4, 500, 4200, 0.8, 0]],
 	"finish_rifle": [["noise", 0.0, 0.03, 1600, 15000, 1.6, 0], ["boom", 0.0, 0.34, 340, 52, 1.3, 4.2], ["noise", 0.01, 0.7, 180, 3200, 0.8, 0], ["wet", 0.02, 0.34, 600, 4600, 0.9, 0]],
 	"finish_shotgun": [["noise", 0.0, 0.09, 500, 15000, 1.8, 0], ["boom", 0.0, 1.2, 180, 24, 2.0, 6.0], ["noise", 0.01, 1.4, 60, 1800, 1.2, 0], ["wet", 0.03, 0.7, 250, 4200, 1.3, 0]],

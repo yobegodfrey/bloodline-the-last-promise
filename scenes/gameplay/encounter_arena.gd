@@ -3,6 +3,8 @@ extends PlayableStage
 ## Step 6 test scene for enemies, groups and the first boss. Not game content.
 
 const RESULT_DELAY: float = 2.6
+## One of each, so everything can be tried here.
+const PRACTICE_OBJECTS: Array = [["engine", 960, 12], ["box", 1130, 12], ["drum", 1900, 12], ["gas", 2180, 12], ["lamp", 2330, 12], ["steam", 2680, 0], ["chair", 3200, 12], ["spark", 3420, 0]]
 
 var _result: String = ""
 var _result_wait: float = 0.0
@@ -34,6 +36,7 @@ func _ready() -> void:
 	pause_menu.add_button("Show hit volumes", func() -> void: _debug.visible = not _debug.visible)
 	select.chosen.connect(begin)
 	select.left.connect(_quit)
+	place_objects($Actors, PRACTICE_OBJECTS)
 	open_select("")
 
 

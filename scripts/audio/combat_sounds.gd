@@ -24,8 +24,19 @@ func _ready() -> void:
 	combat.hit_landed.connect(_on_hit)
 	combat.gun.fired.connect(_on_fired)
 	combat.finisher_struck.connect(func(_weapon: StringName, _target: Enemy, beat: Array, _is_last: bool) -> void: play(beat[1]))
-	combat.combo.tier_reached.connect(func(_tier: int) -> void: play(&"tier"))
+	combat.combo.tier_reached.connect(func(tier: int) -> void: _on_tier(tier))
+	combat.combo.milestone_reached.connect(func(_count: int) -> void: play(&"milestone"))
+	combat.combo.ended.connect(func(count: int, reason: StringName) -> void:
+		if count >= ComboDisplay.WORTH_SAYING:
+			play(&"combo_break" if reason in [ComboCounter.HURT, ComboCounter.MISSED] else &"combo_end"))
+	combat.combo.tagged.connect(func(label: String) -> void:
+		if label == "SWITCH":
+			play(&"switch_blade"))
 	combat.evaded.connect(func(_r: Hurtbox.Result, _h: HitData) -> void: play(&"evade"))
+	combat.bullet_dodged.connect(func(_at: Vector2, is_perfect: bool) -> void:
+		play(&"bullet_by")
+		if is_perfect:
+			play(&"perfect"))
 	combat.gun_empty.connect(play.bind(&"empty"))
 	combat.reload_started.connect(play.bind(&"reload"))
 	combat.health.damaged.connect(func(_h: HitData, _a: float) -> void: play(&"hurt"))
@@ -48,6 +59,13 @@ func _physics_process(delta: float) -> void:
 
 func play(sound: StringName) -> void:
 	AudioManager.play(sound)
+
+
+## Every tier strikes a higher chord.
+func _on_tier(tier: int) -> void:
+	play(&"tier")
+	if tier > 1:
+		play(StringName("tier_up_%d" % mini(tier, 4)))
 
 
 func _on_fired(weapon: RangedWeaponData, _muzzle: Vector2, _ends: PackedVector2Array) -> void:

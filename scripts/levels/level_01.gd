@@ -80,7 +80,7 @@ func _play_aftermath(is_loading: bool) -> void:
 	player.combat.is_armed = true
 	player.combat.loadout.refill()
 	hud.set_objective("Go after them")
-	hud.show_hint("{switch_melee} changes blade, {switch_ranged} changes gun", 9.0)
+	hud.show_hint("{switch_melee} changes blade. In the middle of a combo, the next blow is stronger for it", 11.0)
 	await use(_door)
 	AudioManager.play(&"door")
 	await _cut_to(Vector2(STREET_START + 1500.0, 860.0))

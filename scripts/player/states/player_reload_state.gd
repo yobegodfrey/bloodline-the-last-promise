@@ -9,8 +9,11 @@ var _elapsed: float = 0.0
 
 func enter() -> void:
 	_elapsed = 0.0
+	# Standing still to load is the end of any string.
+	player.combat.combo.reset(ComboCounter.STOPPED)
 	player.visual.play(&"reload", player.combat.loadout.ranged.reload_time, true)
 	player.combat.reload_started.emit()
+	player.combat.left_open.emit()
 
 
 func physics_update(delta: float) -> StringName:

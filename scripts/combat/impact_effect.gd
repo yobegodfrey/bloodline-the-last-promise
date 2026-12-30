@@ -3,11 +3,11 @@ extends Node2D
 ## What a blow looks like where it lands. Every weapon and kind of hit has its own shape.
 ## Finished effects wait, hidden, to be used again.
 
-enum Style { SLASH, CHOP, STAB, BULLET, BLAST, GUARD, EVADE, DUST, STRIKE }
+enum Style { SLASH, CHOP, STAB, BULLET, BLAST, GUARD, EVADE, DUST, STRIKE, GRAZE }
 
 const LIFETIMES: Dictionary = {
 	Style.SLASH: 0.2, Style.CHOP: 0.28, Style.STAB: 0.16, Style.BULLET: 0.16, Style.BLAST: 0.6, Style.GUARD: 0.2, Style.EVADE: 0.3,
-	Style.DUST: 0.42, Style.STRIKE: 0.18,
+	Style.DUST: 0.42, Style.STRIKE: 0.18, Style.GRAZE: 0.26,
 }
 const WEAPON_STYLES: Dictionary = {&"katana": Style.SLASH, &"axe": Style.CHOP, &"knives": Style.STAB}
 const WORDS: Dictionary = {
@@ -114,6 +114,12 @@ func _paint(progress: float) -> void:
 			for i: int in 5:
 				var side: float = (i - 2) / 2.0
 				ink.draw_circle(Vector2(side * radius * (0.4 + progress), -radius * 0.25 * progress * (1.0 + (i * 37 % 10) * 0.1)), radius * (0.16 + 0.2 * progress), Color(color, 0.42 * fade))
+		Style.GRAZE:
+			# Torn air along the way of a bullet.
+			for i: int in 3:
+				var y: float = (i - 1) * 13.0 * (1.0 + progress)
+				var way: float = cos(angle)
+				ink.draw_line(Vector2(-radius * 1.3 * way, y), Vector2(radius * (0.6 + progress * 1.8) * way, y * 0.5), Color(color, fade * 0.85), (6.0 - absf(i - 1) * 2.5) * fade + 0.5)
 		_:
 			_star(8, radius * (0.5 + progress * 0.7), 0.4, Color(color, 1.0 - progress * 0.8))
 

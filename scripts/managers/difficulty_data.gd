@@ -1,6 +1,7 @@
 class_name DifficultyData
 extends Resource
-## One campaign difficulty. It changes how enemies behave, never how much health they have.
+## One campaign difficulty. The defaults describe a neutral game, so whatever a file leaves out changes nothing.
+## Easy leaves out everything in the groups Durability, Bosses, Behaviour and Ambushes.
 
 @export var id: StringName
 @export var display_name: String
@@ -12,6 +13,8 @@ extends Resource
 @export var cooldown_scale: float = 1.0
 ## Length of attack warnings. Higher is more readable.
 @export var warning_scale: float = 1.0
+## Length of the aiming before a shot, on top of `warning_scale`.
+@export var aim_scale: float = 1.0
 ## Chance of enemies blocking and dodging.
 @export var defence_scale: float = 1.0
 ## Longest attack combination enemies use, compared with EnemyMove.follow_up_level.
@@ -21,3 +24,36 @@ extends Resource
 ## Least time between two enemies starting to attack.
 @export var attack_gap: float = 0.5
 @export var pickup_scale: float = 1.0
+
+@export_group("Durability")
+@export var enemy_health: float = 1.0
+## Stagger an enemy withstands before he is interrupted.
+@export var enemy_poise: float = 1.0
+## How long nothing knocks an enemy down again after he got up.
+@export var fall_guard: float = 1.0
+## Quick blows in a row that make someone flinch, before he shrugs off the next ones.
+@export var flinches: int = 4
+## Share of the usual hits someone can take in the air.
+@export var juggle: float = 1.0
+
+@export_group("Bosses")
+@export var boss_health: float = 1.0
+@export var boss_guard: float = 1.0
+## Damage a boss still takes from a blow he has just seen several times. 1 turns this off.
+@export_range(0.1, 1.0) var boss_repeat_damage: float = 1.0
+## Chance that a boss holds a blow longer to catch someone who dodges too early.
+@export_range(0.0, 1.0) var boss_delay_chance: float = 0.0
+## Bosses throw Mabullet back when they recover from being stunned.
+@export var boss_breaks_free: bool = false
+
+@export_group("Behaviour")
+## Chance that an enemy strikes at once when Mabullet reloads, swings at nothing or lifts something.
+@export_range(0.0, 1.0) var punish_chance: float = 0.0
+## Ranged enemies keep away from someone who comes close.
+@export var keeps_distance: bool = false
+## Two who strike at the same time come from both sides.
+@export var pincers: bool = false
+
+@export_group("Ambushes")
+## Fighters who can be in the street at once. The others wait outside until there is room.
+@export var most_enemies: int = 6

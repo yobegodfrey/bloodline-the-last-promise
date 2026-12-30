@@ -28,6 +28,8 @@ static func get_face(look: FigureLook = null) -> PackedVector2Array:
 
 
 static func paint(canvas: InkBatch, look: FigureLook, mood: StringName, flash: float) -> void:
+	var seen: Array = Blinker.read(mood)
+	mood = seen[0]
 	var skin: Color = FigureArt.lit(look.skin, flash)
 	var hair: Color = FigureArt.lit(look.hair_color, flash)
 	_back_hair(canvas, look, hair, flash)
@@ -40,7 +42,7 @@ static func paint(canvas: InkBatch, look: FigureLook, mood: StringName, flash: f
 		_beard(canvas, FigureArt.lit(look.beard_color, flash) if FigureLook.has_color(look.beard_color) else hair)
 	if look.mask:
 		_mask(canvas, look, flash)
-	_eyes(canvas, look, skin, mood, flash)
+	_eyes(canvas, look, skin, mood, flash, seen[1])
 	if not look.mask:
 		_nose_and_mouth(canvas, look, skin, mood)
 	_front_hair(canvas, look, hair, flash)
@@ -70,7 +72,7 @@ static func _mask(canvas: InkBatch, look: FigureLook, flash: float) -> void:
 	FigureArt.stroke(canvas, Vector2(0.7, 0.62), Vector2(0.06, 0.66), 0.07)
 
 
-static func _eyes(canvas: InkBatch, look: FigureLook, skin: Color, mood: StringName, flash: float) -> void:
+static func _eyes(canvas: InkBatch, look: FigureLook, skin: Color, mood: StringName, flash: float, openness: float = 1.0) -> void:
 	var face: Array = MOODS.get(mood, MOODS[&"neutral"])
 	if FigureLook.has_color(look.visor):
 		canvas.draw_colored_polygon(PackedVector2Array([Vector2(-0.4, -0.32), Vector2(0.8, -0.34), Vector2(0.84, 0.08), Vector2(-0.34, 0.1)]), InkArt.INK)
@@ -93,7 +95,13 @@ static func _eyes(canvas: InkBatch, look: FigureLook, skin: Color, mood: StringN
 			continue
 		if height <= 0.0:
 			canvas.draw_arc(eye + Vector2(0, 0.06), width, PI * 1.1, PI * 1.9, 8, InkArt.INK, LINE)
+		elif openness <= 0.0:
+			# The lid, in the colour of the skin, with the lashes where the eye was.
+			var lid: Color = skin.darkened(0.2)
+			canvas.draw_colored_polygon(FigureArt._oval(eye, Vector2(width, height * 0.9)), lid)
+			canvas.draw_arc(eye + Vector2(0, -height * 0.55), width * 1.05, PI * 0.18, PI * 0.82, 8, InkArt.INK, LINE)
 		else:
+			height *= openness
 			var white: PackedVector2Array = FigureArt._oval(eye, Vector2(width, height)) if look.soft else PackedVector2Array([
 				eye + Vector2(-width, -height * (0.2 + inner * 0.5)), eye + Vector2(width, -height * (0.2 - inner * 0.5)), eye + Vector2(width * 0.7, height), eye + Vector2(-width * 0.7, height),
 			])

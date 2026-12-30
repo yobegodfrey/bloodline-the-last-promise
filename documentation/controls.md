@@ -77,15 +77,30 @@ Mouse buttons are deliberately unbound. Godot emulates a mouse click from each t
 | Heavy in the air | Plunge. Slams anyone in the air into the ground |
 | Walk against a crate, or jump at its edge | Climb |
 | Down and jump on a thin platform | Drop through |
-| Switch weapon during a chain | The next move uses the new weapon |
-| Light during a roll | Dodge attack, as soon as his feet are down |
+| Switch blade during a combo, then light or heavy | A switch attack of the new blade, 25% stronger. The chain goes on from there |
+| Shoot during a chain | A stronger first shot, with the blade in the other hand. The next blow is a switch attack |
+| Shoot in the air | Up to 3 pistol shots, 6 rifle shots or 1 shotgun shot before landing |
+| Switch blade in the air | One more air blow |
+| Interact beside a marked box, chair, drum or gas canister | Lifts it. Any attack throws it, a roll drops it. With an enemy close by, the button strikes instead |
+| Heavy at one of those | Sends it flying |
+| Jump and strike, or shoot upward, at a hanging thing | Brings it down |
+| Heavy or shoot at a valve or fuse box | Steam throws enemies up, current stuns them, on the far side |
+| Heavy at a red mark with a crate or wall behind the enemy | Finisher against the wall |
+| Light, heavy or shoot during a roll | Follows as soon as his feet are down |
 | Dodge just before a hit | Perfect dodge: 5% gauge and a counter window |
+| Roll under a bullet at the last moment | Perfect: a longer counter window, and the world slows for a moment |
 | Parry just before a hit from the front | Staggers the attacker, 5% gauge and a counter window |
 | Any melee attack during a counter window | 1.5x damage |
 | Shoot held | The assault rifle keeps firing; pistol and shotgun fire once per press |
 
 A dodge can cut in at the very start of a swing. After that only its recovery can be cancelled. A weapon changed during a chain comes in with
 the next move, and the HUD dims the names while they are locked.
+
+## Combo
+
+The number under the weapons counts hits that follow one another; the bar shows the time left, 2.4 seconds at first and 1.9 at the highest tier. Blows, shots, air
+attacks, finishers, thrown and falling things, blasts, steam and current all count. Tiers at 8, 18, 32 and 50 hits. It ends when time runs out, when he is
+hurt or falls, when he swings at nothing twice in a row, and when he reloads.
 
 ## Mastery moves
 
@@ -105,7 +120,9 @@ Settings has "Move touch buttons": drag them, or use Accept to pick one and the 
 |---|---|---|
 | Yellow circle | Can be parried | Parry or dodge |
 | Red triangle | Cannot be parried | Dodge; jump over ground slams |
-| Line on the ground | A gunman is aiming | Step aside, take cover, or parry the bullet back |
+| Gun sight over the head, dashed line | Somebody is aiming, and still follows you | Get ready, or take cover |
+| Red sight, solid line, two beeps | His aim is fixed: he fires in a moment | Roll now, jump, or parry the bullet back |
+| Sight at the edge of the view | Somebody out of view is aiming | The same |
 
 The shaded ground shows the area about to be hit. Shields and raised guards stop light attacks and bullets.
 Use heavy attacks, explosions, an attack from behind, or wait until the enemy strikes.

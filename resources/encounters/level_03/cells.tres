@@ -12,9 +12,19 @@
 script = ExtResource("3_5jd0c")
 enemy = ExtResource("4_0s6s6")
 
+[sub_resource type="Resource" id="Resource_lhc7d"]
+script = ExtResource("3_5jd0c")
+enemy = ExtResource("5_oq5tj")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_g78iu"]
+script = ExtResource("3_5jd0c")
+enemy = ExtResource("7_k5m5c")
+lowest_level = 2
+
 [sub_resource type="Resource" id="Resource_y6i4r"]
 script = ExtResource("2_g78iu")
-entries = Array[ExtResource("3_5jd0c")]([SubResource("Resource_cotct")])
+entries = Array[ExtResource("3_5jd0c")]([SubResource("Resource_cotct"), SubResource("Resource_lhc7d"), SubResource("Resource_g78iu")])
 
 [sub_resource type="Resource" id="Resource_nc37v"]
 script = ExtResource("3_5jd0c")
@@ -25,9 +35,14 @@ count = 2
 script = ExtResource("3_5jd0c")
 enemy = ExtResource("6_46mtk")
 
+[sub_resource type="Resource" id="Resource_5jd0c"]
+script = ExtResource("3_5jd0c")
+enemy = ExtResource("7_k5m5c")
+lowest_level = 1
+
 [sub_resource type="Resource" id="Resource_i8hrh"]
 script = ExtResource("2_g78iu")
-entries = Array[ExtResource("3_5jd0c")]([SubResource("Resource_nc37v"), SubResource("Resource_7xbf7")])
+entries = Array[ExtResource("3_5jd0c")]([SubResource("Resource_nc37v"), SubResource("Resource_7xbf7"), SubResource("Resource_5jd0c")])
 
 [sub_resource type="Resource" id="Resource_588eh"]
 script = ExtResource("3_5jd0c")
@@ -42,12 +57,18 @@ script = ExtResource("3_5jd0c")
 enemy = ExtResource("5_oq5tj")
 lowest_level = 2
 
+[sub_resource type="Resource" id="Resource_0s6s6"]
+script = ExtResource("3_5jd0c")
+enemy = ExtResource("5_oq5tj")
+lowest_level = 1
+
 [sub_resource type="Resource" id="Resource_dogw3"]
 script = ExtResource("2_g78iu")
-entries = Array[ExtResource("3_5jd0c")]([SubResource("Resource_588eh"), SubResource("Resource_lbr7y"), SubResource("Resource_3byio")])
+entries = Array[ExtResource("3_5jd0c")]([SubResource("Resource_588eh"), SubResource("Resource_lbr7y"), SubResource("Resource_3byio"), SubResource("Resource_0s6s6")])
 
 [resource]
 script = ExtResource("1_lhc7d")
 title = "The holding room"
 waves = Array[ExtResource("2_g78iu")]([SubResource("Resource_y6i4r"), SubResource("Resource_i8hrh"), SubResource("Resource_dogw3")])
 outfit = &"warehouse"
+is_ambush = true

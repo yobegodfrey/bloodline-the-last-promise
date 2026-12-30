@@ -11,6 +11,12 @@ const MAX_AIM_ANGLE: float = deg_to_rad(30.0)
 const CRASH_TIME: float = 1.5
 ## Lunges stop here instead of sliding through the player.
 const CONTACT_DISTANCE: float = 80.0
+## A gun is always announced at least this long.
+const SHORTEST_AIM: float = 0.55
+## Longer warning of a blow that a boss holds back.
+const DELAY: float = 1.45
+## The arm jumps for this long after each shot.
+const KICK_TIME: float = 0.09
 
 @export var enemy: Enemy
 @export var hitbox: Hitbox
@@ -20,27 +26,44 @@ var warning_time: float = 1.0
 var direction: Vector2 = Vector2.LEFT
 ## Counts attacks, so each one can be told apart.
 var starts: int = 0
+## True once a gun no longer follows the player: this is the moment to move.
+var is_locked: bool = false
 
 var _shots_left: int = 0
 var _next_shot: float = 0.0
+var _kick_left: float = 0.0
 
 
 func start(new_move: EnemyMove, hurry: float = 1.0) -> void:
 	move = new_move
 	starts += 1
 	enemy.face_player()
-	var wanted: float = move.attack.startup * GameSession.difficulty.warning_scale * hurry
-	warning_time = maxf(wanted, SHORTEST_WARNING)
-	enemy.sounded.emit(&"warning")
+	var difficulty: DifficultyData = GameSession.difficulty
+	var wanted: float = move.attack.startup * difficulty.warning_scale * hurry
+	is_locked = false
+	if move.kind == EnemyMove.Kind.SHOT:
+		warning_time = maxf(wanted * difficulty.aim_scale * enemy.data.aim_scale, SHORTEST_AIM)
+		enemy.sounded.emit(&"aim_raise")
+	else:
+		warning_time = maxf(wanted, SHORTEST_WARNING)
+		enemy.sounded.emit(&"warning")
+		# The marking on the ground fills more slowly too, so watching beats guessing.
+		if enemy is Boss and hurry >= 1.0 and randf() < difficulty.boss_delay_chance:
+			warning_time *= DELAY
 	enemy.change_state(Enemy.State.WINDUP)
 
 
 func update(delta: float) -> void:
+	_kick_left = maxf(_kick_left - delta, 0.0)
 	match enemy.state:
 		Enemy.State.WINDUP:
 			if enemy.time < warning_time * TRACKING:
 				enemy.face_player()
 				direction = _aim()
+			elif not is_locked:
+				is_locked = true
+				if move.kind == EnemyMove.Kind.SHOT:
+					enemy.sounded.emit(&"aim_lock")
 			if enemy.time >= warning_time:
 				_strike()
 		Enemy.State.STRIKE:
@@ -59,6 +82,10 @@ func cancel() -> void:
 		move = null
 		enemy.brain.rest()
 	enemy.director.release_slot(enemy)
+
+
+func is_kicking() -> bool:
+	return _kick_left > 0.0
 
 
 func get_warning_progress() -> float:
@@ -123,6 +150,9 @@ func _update_shots(delta: float) -> void:
 		enemy.sounded.emit(&"swing_enemy")
 		return
 	EnemyProjectile.spawn(enemy, direction, move)
+	_kick_left = KICK_TIME
+	var muzzle: Vector2 = enemy.global_position + Vector2(0.0, -enemy.height - EnemyProjectile.FLIGHT_HEIGHT) + direction * EnemyProjectile.MUZZLE
+	ShotEffect.spawn(enemy.get_parent(), muzzle, PackedVector2Array([muzzle + direction * 30.0]), &"pistol")
 	enemy.sounded.emit(&"enemy_shot")
 
 

@@ -29,8 +29,10 @@ design of the art on 29 December 2026, then asked for bolder characters and stro
 | 30 kinds of place, with embers, dust, mist, smoke, ash or glitter in the air | `*_art.gd`, `air_layer.gd` | approved | Shop names are invented |
 | Impacts, muzzle flashes, explosions, dust, speed lines, comic words | `impact_effect.gd`, `shot_effect.gd`, `speed_lines.gd` | approved | |
 | Touch buttons, HUD, key and button prompts, menus, ink wipe | `icon_art.gd`, `prompt_art.gd`, `combat_hud.gd`, `menu_screen.gd` | approved | |
+| Combo counter, things to throw, hanging things, machines | `combo_display.gd`, `object_art.gd` | in review | |
+| 36 pictures for the notes: papers and crayon drawings | `note_art.gd`, `data/missions/notes.json` | in review | |
 | 20 music themes | `assets/music/`, made by `tools/generate_audio.gd` | in review | Synthesised guitars, bass, drums, brass and whistle. Made without hearing them: only measured |
-| 64 sound effects, 21 of them in three takes | `assets/sound_effects/`, made by `tools/generate_effects.gd` | in review | As above |
+| 105 sound effects and ambiences, 38 of them in three takes | `assets/sound_effects/`, made by `tools/generate_effects.gd` | in review | As above |
 | Lettering | Godot's built-in Open Sans, slanted and thickened by code | approved | Licence notice is in Credits |
 | Movement test stage | `movement_test.tscn` | development only | Reachable from Practice in debug builds only |
 

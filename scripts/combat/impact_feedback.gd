@@ -6,6 +6,9 @@ extends CanvasLayer
 const FROZEN: float = 0.05
 const SLOW: float = 0.35
 const FURY_SLOW_TIME: float = 0.35
+## A perfectly dodged bullet slows the world for a moment, but not again for a while.
+const PERFECT_SLOW: float = 0.22
+const PERFECT_PAUSE: float = 4.0
 ## Per hit kind: freeze seconds, shake strength, burst colour, burst radius.
 const STYLES: Dictionary = {
 	HitData.Kind.LIGHT: [0.035, 0.12, Color(1.0, 0.95, 0.8), 46.0],
@@ -19,6 +22,7 @@ const STYLES: Dictionary = {
 
 var _freeze_left: float = 0.0
 var _slow_left: float = 0.0
+var _perfect_wait: float = 0.0
 var _flash: ColorRect = ColorRect.new()
 var _lines: SpeedLines = SpeedLines.new()
 
@@ -33,6 +37,7 @@ func _ready() -> void:
 	var combat: PlayerCombat = player.combat
 	combat.hit_landed.connect(_on_hit_landed)
 	combat.evaded.connect(_on_evaded)
+	combat.bullet_dodged.connect(_on_bullet_dodged)
 	combat.health.damaged.connect(func(hit: HitData, _amount: float) -> void: _on_player_hurt(hit))
 	combat.health.died.connect(_on_player_hurt)
 	combat.gun.fired.connect(_on_fired)
@@ -52,6 +57,7 @@ func _notification(what: int) -> void:
 func _physics_process(delta: float) -> void:
 	var real_delta: float = delta / Engine.time_scale
 	_freeze_left = maxf(_freeze_left - real_delta, 0.0)
+	_perfect_wait = maxf(_perfect_wait - real_delta, 0.0)
 	if _freeze_left <= 0.0:
 		_slow_left = maxf(_slow_left - real_delta, 0.0)
 	Engine.time_scale = FROZEN if _freeze_left > 0.0 else (SLOW if _slow_left > 0.0 else 1.0)
@@ -147,10 +153,21 @@ func _leave_pool(at: Vector2) -> void:
 		get_tree().call_group(&"blood", &"pool", at, randf_range(46.0, 74.0))
 
 
-func _on_evaded(result: Hurtbox.Result, _hit: HitData) -> void:
-	freeze(0.08)
+func _on_evaded(result: Hurtbox.Result, hit: HitData) -> void:
+	# Bullets are followed by _on_bullet_dodged.
+	freeze(0.03 if result == Hurtbox.Result.DODGED and hit.kind == HitData.Kind.RANGED else 0.08)
 	var color: Color = Color(0.5, 0.9, 1.0) if result == Hurtbox.Result.DODGED else Color(1.0, 0.95, 0.6)
 	ImpactEffect.spawn(player.get_parent(), player.global_position + Vector2(40 * player.facing, -140 - player.height), ImpactEffect.Style.EVADE, color, 90.0)
+
+
+func _on_bullet_dodged(at: Vector2, is_perfect: bool) -> void:
+	ImpactEffect.spawn(player.get_parent(), Vector2(at.x, player.global_position.y - player.height - 128.0), ImpactEffect.Style.GRAZE, Color(1.0, 0.85, 0.4), 60.0, 0.0 if at.x < player.global_position.x else PI)
+	if not is_perfect:
+		return
+	ImpactEffect.spawn(player.get_parent(), player.global_position + Vector2(0, -60 - player.height), ImpactEffect.Style.EVADE, Color(0.5, 0.9, 1.0), 130.0)
+	if _perfect_wait <= 0.0 and not SettingsManager.get_value(&"reduced_effects"):
+		_perfect_wait = PERFECT_PAUSE
+		slow_down(PERFECT_SLOW)
 
 
 func _on_player_hurt(hit: HitData) -> void:

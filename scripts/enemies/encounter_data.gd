@@ -7,6 +7,8 @@ extends Resource
 ## Clothing of everyone in it, from Cast.OUTFITS. Empty keeps each enemy's own look.
 @export var outfit: StringName
 ## Above 0, waves repeat until this many seconds have passed.
+## Meant to surround him: more fighters on Medium and Hard, who arrive in turns.
+@export var is_ambush: bool = false
 @export var survive_seconds: float = 0.0
 
 

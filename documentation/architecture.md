@@ -112,7 +112,9 @@ move; the pose of the hit sits at `startup` divided by the duration. The knives'
 turns the body about its own middle and rests its lowest joint on the ground. Blocked early, he rocks back; blocked late, he completes the turn. The
 safe window covers the whole turn. Outside it his hurtbox is 120 high instead of 210.
 
-**Combo tiers** (`ComboCounter`): 8 hits lengthen the light chain, 18 and 32 strengthen the enders.
+**The combo** (`ComboCounter`) holds count, time window, forgiven misses and the reason it ended; all of these are exported values. `ComboDisplay` only draws it.
+`PlayerCombat.open_transition()` starts the time in which the next blow becomes `MeleeWeaponData.switch_attack`. Whatever hurts an enemy without being a blow
+reports to `PlayerCombat.credit_environment()`.
 
 **In the air:** a launcher puts a light enemy into `LAUNCHED`. Each hit holds him up a little less, `juggle_limit` and 2.6 seconds end it, and a slam ends
 it at once. Heavy enemies fly only when off balance. Bosses and shields never do.
@@ -125,6 +127,11 @@ weapon from `FinisherLibrary`, which holds the poses of both people, the distanc
 If anything interrupts it, `exit()` lets the enemy go, and an enemy held too long frees himself.
 
 **Blood** (`BloodLayer`) is one node with two meshes and fixed limits. It can be turned off in Settings.
+
+## Things to use
+
+`Throwable`, `HangingObject` and `MachineTrap` are neutral hurtboxes that react only to what Mabullet does. Where they stand is data: `data/levels/objects.json`,
+as kind, place and seconds until a new one comes. Their damage grows with enemy health on Medium and Hard, so they keep their worth.
 
 ## Enemies and bosses
 
@@ -146,7 +153,7 @@ A new enemy type or boss normally needs only a new resource, not code.
 - A boss phase cannot be skipped by a large hit. Bosses resist stagger for a while after each opening, except
   from a parry or from crashing into a wall.
 - Difficulty changes damage, warnings, pauses, combinations, slots, defence, group make-up and pickups. It never
-  changes enemy health.
+  changes enemy health on Easy.
 
 ## Levels and story
 
@@ -225,3 +232,26 @@ notes, and scenes already seen. Fields missing from an older save get their defa
 
 Files and folders use `snake_case`, classes `PascalCase`, private members a leading underscore, and
 signals the past tense. One main class per file, with parameters and return values typed.
+
+## Difficulty
+
+`DifficultyData` is neutral by default. Easy leaves out the groups Durability, Bosses, Behaviour and Ambushes, so nothing there can change it; tests compare it
+with its old values. Medium and Hard:
+
+| | Easy | Medium | Hard |
+|---|---|---|---|
+| Enemy health | 1.0 | 1.22 | 1.5 |
+| Boss health | 1.0 | 1.18 | 1.32 |
+| Safe from a second knockdown | 1.0 | 1.3 | 1.7 |
+| Quick blows until he shrugs them off | 4 | 4 | 3 |
+| Fighters in the street at once | 6 | 6 | 8 |
+| Last stand of a boss, shaking him off, delayed blows | no | yes | yes, more often |
+| Uses your mistakes, guns keep away, attacks from both sides | no | sometimes | yes |
+
+**Bosses** remember the last eight blows. One they have seen three times does 80% (Medium) or 70% (Hard) of its damage.
+
+**Waves:** up to five arrive together, the rest one by one while there is room. Nobody appears within 420 pixels of Mabullet.
+
+**Eyes:** a `Blinker` per character adds `_half` or `_shut` to the mood handed to `HeadArt`, which changes only the lids.
+
+**Notes:** `NoteReader` shows a note as a comic page; `NoteArt` draws its picture from `data/missions/notes.json`.

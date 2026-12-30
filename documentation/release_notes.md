@@ -1,5 +1,16 @@
 # Release notes
 
+## 0.11.0, 30 December 2026
+
+- A combo counter with four tiers, a time bar, sounds, and an ending for good and broken combos.
+- Switch blades or fire a gun in the middle of a combo: each blade has its own switch attack. Guns also work in the air.
+- Boxes, chairs, drums and gas canisters to throw, lamps, engines and signs to bring down, steam valves and fuse boxes to set off, and a finisher against walls.
+- Ambushes have about half as many fighters again on Medium and three quarters more on Hard. They arrive in turns.
+- Enemies and bosses withstand more on Medium and Hard. Every boss has a last stand there, with new attacks. Easy is unchanged.
+- Gunmen aim visibly: a sight, a line that locks, and a warning sound. Bullets rolled under at the last moment slow the world and open a counter.
+- Everybody blinks.
+- Notes open as comic pages, each with a picture of its own.
+
 ## 0.10.1, 30 December 2026
 
 - A new combat roll. Mabullet ducks, goes over shoulder and back along the ground, and comes up on his feet. Before, he wheeled around his own feet.

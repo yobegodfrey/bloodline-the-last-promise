@@ -12,9 +12,19 @@ script = ExtResource("3_ws71a")
 enemy = ExtResource("4_x6mf6")
 count = 3
 
+[sub_resource type="Resource" id="Resource_ar7ci"]
+script = ExtResource("3_ws71a")
+enemy = ExtResource("4_x6mf6")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_2j87g"]
+script = ExtResource("3_ws71a")
+enemy = ExtResource("5_ojgrm")
+lowest_level = 2
+
 [sub_resource type="Resource" id="Resource_iur2c"]
 script = ExtResource("2_2j87g")
-entries = Array[ExtResource("3_ws71a")]([SubResource("Resource_3b88n")])
+entries = Array[ExtResource("3_ws71a")]([SubResource("Resource_3b88n"), SubResource("Resource_ar7ci"), SubResource("Resource_2j87g")])
 
 [sub_resource type="Resource" id="Resource_nundt"]
 script = ExtResource("3_ws71a")
@@ -25,18 +35,33 @@ count = 2
 script = ExtResource("3_ws71a")
 enemy = ExtResource("5_ojgrm")
 
+[sub_resource type="Resource" id="Resource_ws71a"]
+script = ExtResource("3_ws71a")
+enemy = ExtResource("4_x6mf6")
+lowest_level = 1
+
 [sub_resource type="Resource" id="Resource_3dq3d"]
 script = ExtResource("2_2j87g")
-entries = Array[ExtResource("3_ws71a")]([SubResource("Resource_nundt"), SubResource("Resource_3mmf1")])
+entries = Array[ExtResource("3_ws71a")]([SubResource("Resource_nundt"), SubResource("Resource_3mmf1"), SubResource("Resource_ws71a")])
 
 [sub_resource type="Resource" id="Resource_wpxed"]
 script = ExtResource("3_ws71a")
 enemy = ExtResource("4_x6mf6")
 count = 4
 
+[sub_resource type="Resource" id="Resource_x6mf6"]
+script = ExtResource("3_ws71a")
+enemy = ExtResource("4_x6mf6")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_ojgrm"]
+script = ExtResource("3_ws71a")
+enemy = ExtResource("4_x6mf6")
+lowest_level = 2
+
 [sub_resource type="Resource" id="Resource_t3j4x"]
 script = ExtResource("2_2j87g")
-entries = Array[ExtResource("3_ws71a")]([SubResource("Resource_wpxed")])
+entries = Array[ExtResource("3_ws71a")]([SubResource("Resource_wpxed"), SubResource("Resource_x6mf6"), SubResource("Resource_ojgrm")])
 
 [sub_resource type="Resource" id="Resource_hf3fj"]
 script = ExtResource("3_ws71a")
@@ -46,13 +71,19 @@ enemy = ExtResource("6_exsrm")
 script = ExtResource("3_ws71a")
 enemy = ExtResource("4_x6mf6")
 
+[sub_resource type="Resource" id="Resource_exsrm"]
+script = ExtResource("3_ws71a")
+enemy = ExtResource("4_x6mf6")
+lowest_level = 1
+
 [sub_resource type="Resource" id="Resource_ubucd"]
 script = ExtResource("2_2j87g")
-entries = Array[ExtResource("3_ws71a")]([SubResource("Resource_hf3fj"), SubResource("Resource_gv50w")])
+entries = Array[ExtResource("3_ws71a")]([SubResource("Resource_hf3fj"), SubResource("Resource_gv50w"), SubResource("Resource_exsrm")])
 
 [resource]
 script = ExtResource("1_ar7ci")
 title = "Round one"
 waves = Array[ExtResource("2_2j87g")]([SubResource("Resource_iur2c"), SubResource("Resource_3dq3d"), SubResource("Resource_t3j4x"), SubResource("Resource_ubucd")])
 outfit = &"club"
+is_ambush = true
 survive_seconds = 60.0

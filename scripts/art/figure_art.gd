@@ -43,7 +43,7 @@ const BOOT: Array[Vector2] = [
 ## Draws the figure. `weapon` is an id from WeaponArt or empty, and `off_weapon` goes in the other hand.
 static func draw(
 	canvas: InkBatch, base: Transform2D, look: FigureLook, pose: PackedFloat32Array, weapon: StringName = &"",
-	flash: float = 0.0, mood: StringName = &"determined", off_weapon: StringName = &""
+	flash: float = 0.0, mood: StringName = &"determined", off_weapon: StringName = &"", off_angle: float = NAN
 ) -> void:
 	# Few steps of brightness, so stored parts can be reused.
 	flash = snappedf(flash, 0.125)
@@ -54,7 +54,7 @@ static func draw(
 	var far: Vector2 = shoulder + _get_shoulder(FAR_SHOULDER, look, pose)
 	var far_hand: Vector2 = _arm(canvas, base, look, far, pose[Pose.ARM_B], pose[Pose.ELBOW_B], true, flash)
 	if off_weapon != &"":
-		WeaponArt.draw(canvas, base * Transform2D(pose[Pose.WEAPON], far_hand), off_weapon)
+		WeaponArt.draw(canvas, base * Transform2D(pose[Pose.WEAPON] if is_nan(off_angle) else off_angle, far_hand), off_weapon)
 	# Cloth trails behind whichever leg is further back.
 	var sway: float = clampf(minf(pose[Pose.LEG_B], pose[Pose.LEG_F]) * 0.75 - pose[Pose.LEAN] * 0.35, -1.3, 0.3)
 	if look.tails > 0.0:

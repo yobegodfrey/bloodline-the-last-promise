@@ -18,9 +18,14 @@ count = 2
 script = ExtResource("3_c4p8a")
 enemy = ExtResource("5_yhfpw")
 
+[sub_resource type="Resource" id="Resource_qjonc"]
+script = ExtResource("3_c4p8a")
+enemy = ExtResource("4_sxm0p")
+lowest_level = 1
+
 [sub_resource type="Resource" id="Resource_ihsef"]
 script = ExtResource("2_vtwi8")
-entries = Array[ExtResource("3_c4p8a")]([SubResource("Resource_6d055"), SubResource("Resource_6uv65")])
+entries = Array[ExtResource("3_c4p8a")]([SubResource("Resource_6d055"), SubResource("Resource_6uv65"), SubResource("Resource_qjonc")])
 
 [sub_resource type="Resource" id="Resource_ifj8t"]
 script = ExtResource("3_c4p8a")
@@ -31,20 +36,36 @@ script = ExtResource("3_c4p8a")
 enemy = ExtResource("7_hbl8k")
 lowest_level = 1
 
+[sub_resource type="Resource" id="Resource_vtwi8"]
+script = ExtResource("3_c4p8a")
+enemy = ExtResource("4_sxm0p")
+lowest_level = 1
+
 [sub_resource type="Resource" id="Resource_xd616"]
 script = ExtResource("2_vtwi8")
-entries = Array[ExtResource("3_c4p8a")]([SubResource("Resource_ifj8t"), SubResource("Resource_n50oq")])
+entries = Array[ExtResource("3_c4p8a")]([SubResource("Resource_ifj8t"), SubResource("Resource_n50oq"), SubResource("Resource_vtwi8")])
 
 [sub_resource type="Resource" id="Resource_237s6"]
 script = ExtResource("3_c4p8a")
 enemy = ExtResource("8_ee6cb")
 
+[sub_resource type="Resource" id="Resource_c4p8a"]
+script = ExtResource("3_c4p8a")
+enemy = ExtResource("4_sxm0p")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_sxm0p"]
+script = ExtResource("3_c4p8a")
+enemy = ExtResource("4_sxm0p")
+lowest_level = 2
+
 [sub_resource type="Resource" id="Resource_shpe8"]
 script = ExtResource("2_vtwi8")
-entries = Array[ExtResource("3_c4p8a")]([SubResource("Resource_237s6")])
+entries = Array[ExtResource("3_c4p8a")]([SubResource("Resource_237s6"), SubResource("Resource_c4p8a"), SubResource("Resource_sxm0p")])
 
 [resource]
 script = ExtResource("1_qjonc")
 title = "Everyone aboard"
 waves = Array[ExtResource("2_vtwi8")]([SubResource("Resource_ihsef"), SubResource("Resource_xd616"), SubResource("Resource_shpe8")])
 outfit = &"factory"
+is_ambush = true

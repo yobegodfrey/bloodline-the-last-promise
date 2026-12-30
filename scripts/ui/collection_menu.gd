@@ -1,9 +1,10 @@
 class_name CollectionMenu
 extends MenuScreen
-## Notes found in the levels, and the optional objectives.
+## Notes found in the levels. A found one opens again as its comic page.
 
 var _text: Label
 var _entries: Array = []
+var _reader: NoteReader = NoteReader.new()
 
 
 func open() -> void:
@@ -24,8 +25,9 @@ func _build() -> void:
 			continue
 		add_label(level.title)
 		for item: Dictionary in level.collectibles:
-			_entries.append([item, add_button("", _read.bind(item))])
+			_entries.append([item, add_button("", _read.bind(item, level))])
 	add_button("Back", close)
+	add_child(_reader)
 
 
 func _refresh() -> void:
@@ -37,5 +39,10 @@ func _refresh() -> void:
 	_text.text = "%d of %d notes found." % [found, _entries.size()]
 
 
-func _read(item: Dictionary) -> void:
-	_text.text = item.text if item.id in SaveManager.data.collectibles else "Look away from the main path."
+func _read(item: Dictionary, level: Dictionary) -> void:
+	if not item.id in SaveManager.data.collectibles:
+		_text.text = "Look away from the main path."
+	elif not _reader.is_playing():
+		_text.text = item.title
+		await _reader.read(item, level.title, level.collectibles.find(item) + 1)
+		restore_focus()

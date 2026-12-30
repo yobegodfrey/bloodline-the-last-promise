@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/enemies/encounter_wave.gd" id="2_okhy2"]
 [ext_resource type="Script" path="res://scripts/enemies/spawn_entry.gd" id="3_6p88d"]
 [ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="4_3ermx"]
+[ext_resource type="Resource" path="res://resources/enemies/gunman.tres" id="5_okhy2"]
 [ext_resource type="Resource" path="res://resources/enemies/elite_fighter.tres" id="5_pvsa0"]
 [ext_resource type="Resource" path="res://resources/enemies/assassin.tres" id="6_neqva"]
 [ext_resource type="Resource" path="res://resources/enemies/bruiser.tres" id="7_gpg4m"]
@@ -14,9 +15,19 @@ script = ExtResource("3_6p88d")
 enemy = ExtResource("4_3ermx")
 count = 3
 
+[sub_resource type="Resource" id="Resource_6p88d"]
+script = ExtResource("3_6p88d")
+enemy = ExtResource("5_okhy2")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_3ermx"]
+script = ExtResource("3_6p88d")
+enemy = ExtResource("4_3ermx")
+lowest_level = 2
+
 [sub_resource type="Resource" id="Resource_gd0f2"]
 script = ExtResource("2_okhy2")
-entries = Array[ExtResource("3_6p88d")]([SubResource("Resource_y42vy")])
+entries = Array[ExtResource("3_6p88d")]([SubResource("Resource_y42vy"), SubResource("Resource_6p88d"), SubResource("Resource_3ermx")])
 
 [sub_resource type="Resource" id="Resource_283o4"]
 script = ExtResource("3_6p88d")
@@ -26,9 +37,19 @@ enemy = ExtResource("5_pvsa0")
 script = ExtResource("3_6p88d")
 enemy = ExtResource("6_neqva")
 
+[sub_resource type="Resource" id="Resource_pvsa0"]
+script = ExtResource("3_6p88d")
+enemy = ExtResource("4_3ermx")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_neqva"]
+script = ExtResource("3_6p88d")
+enemy = ExtResource("5_okhy2")
+lowest_level = 2
+
 [sub_resource type="Resource" id="Resource_v14hw"]
 script = ExtResource("2_okhy2")
-entries = Array[ExtResource("3_6p88d")]([SubResource("Resource_283o4"), SubResource("Resource_b7gm0")])
+entries = Array[ExtResource("3_6p88d")]([SubResource("Resource_283o4"), SubResource("Resource_b7gm0"), SubResource("Resource_pvsa0"), SubResource("Resource_neqva")])
 
 [sub_resource type="Resource" id="Resource_hodb6"]
 script = ExtResource("3_6p88d")
@@ -39,18 +60,33 @@ script = ExtResource("3_6p88d")
 enemy = ExtResource("4_3ermx")
 count = 2
 
+[sub_resource type="Resource" id="Resource_gpg4m"]
+script = ExtResource("3_6p88d")
+enemy = ExtResource("5_okhy2")
+lowest_level = 1
+
 [sub_resource type="Resource" id="Resource_3ev4v"]
 script = ExtResource("2_okhy2")
-entries = Array[ExtResource("3_6p88d")]([SubResource("Resource_hodb6"), SubResource("Resource_ltyrs")])
+entries = Array[ExtResource("3_6p88d")]([SubResource("Resource_hodb6"), SubResource("Resource_ltyrs"), SubResource("Resource_gpg4m")])
 
 [sub_resource type="Resource" id="Resource_3jboq"]
 script = ExtResource("3_6p88d")
 enemy = ExtResource("5_pvsa0")
 count = 2
 
+[sub_resource type="Resource" id="Resource_2i268"]
+script = ExtResource("3_6p88d")
+enemy = ExtResource("4_3ermx")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_v7180"]
+script = ExtResource("3_6p88d")
+enemy = ExtResource("8_2i268")
+lowest_level = 2
+
 [sub_resource type="Resource" id="Resource_io4ce"]
 script = ExtResource("2_okhy2")
-entries = Array[ExtResource("3_6p88d")]([SubResource("Resource_3jboq")])
+entries = Array[ExtResource("3_6p88d")]([SubResource("Resource_3jboq"), SubResource("Resource_2i268"), SubResource("Resource_v7180")])
 
 [sub_resource type="Resource" id="Resource_f07sq"]
 script = ExtResource("3_6p88d")
@@ -61,13 +97,19 @@ count = 2
 script = ExtResource("3_6p88d")
 enemy = ExtResource("8_2i268")
 
+[sub_resource type="Resource" id="Resource_xxvn3"]
+script = ExtResource("3_6p88d")
+enemy = ExtResource("4_3ermx")
+lowest_level = 1
+
 [sub_resource type="Resource" id="Resource_w7m42"]
 script = ExtResource("2_okhy2")
-entries = Array[ExtResource("3_6p88d")]([SubResource("Resource_f07sq"), SubResource("Resource_7tb82")])
+entries = Array[ExtResource("3_6p88d")]([SubResource("Resource_f07sq"), SubResource("Resource_7tb82"), SubResource("Resource_xxvn3")])
 
 [resource]
 script = ExtResource("1_u3tno")
 title = "Victor's crew"
 waves = Array[ExtResource("2_okhy2")]([SubResource("Resource_gd0f2"), SubResource("Resource_v14hw"), SubResource("Resource_3ev4v"), SubResource("Resource_io4ce"), SubResource("Resource_w7m42")])
 outfit = &"cross"
+is_ambush = true
 survive_seconds = 75.0

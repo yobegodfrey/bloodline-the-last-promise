@@ -170,9 +170,60 @@ line = "\"Bleed on my roof, then!\""
 counter = SubResource("Resource_fggjw")
 counter_after = 3
 
+[sub_resource type="Resource" id="Resource_6mjqs"]
+script = ExtResource("3_wqgt2")
+kind = 1
+startup = 0.62
+active = 0.36
+recovery = 0.8
+knockback = 300.0
+depth_reach = 38.0
+lunge = 1150.0
+
+[sub_resource type="Resource" id="Resource_2u1fq"]
+script = ExtResource("3_wqgt2")
+kind = 1
+startup = 0.75
+active = 0.12
+recovery = 1.0
+knockback = 420.0
+knocks_down = true
+depth_reach = 38.0
+both_sides = true
+lunge = 0.0
+
+[sub_resource type="Resource" id="Resource_wqgt2"]
+script = ExtResource("1_6mjqs")
+attack = SubResource("Resource_2u1fq")
+damage = 7.0
+reach = 198.0
+distance = Vector2(0, 165)
+can_parry = false
+
+[sub_resource type="Resource" id="Resource_8wp11"]
+script = ExtResource("1_6mjqs")
+kind = 2
+attack = SubResource("Resource_6mjqs")
+damage = 10.0
+reach = 105.0
+distance = Vector2(230, 620)
+weight = 1.3
+follow_up = SubResource("Resource_wqgt2")
+
+[sub_resource type="Resource" id="Resource_qvmku"]
+script = ExtResource("2_2u1fq")
+starts_at = 0.12
+moves = Array[ExtResource("1_6mjqs")]([SubResource("Resource_35qhg"), SubResource("Resource_o6nwu"), SubResource("Resource_8wp11"), SubResource("Resource_wqgt2")])
+speed_scale = 1.25
+cooldown_scale = 0.75
+lowest_level = 1
+line = "One of us goes off this roof!"
+counter = SubResource("Resource_fggjw")
+counter_after = 3
+
 [resource]
 script = ExtResource("5_qvmku")
-phases = Array[ExtResource("2_2u1fq")]([SubResource("Resource_7b6t5"), SubResource("Resource_dc22y"), SubResource("Resource_pd0gd")])
+phases = Array[ExtResource("2_2u1fq")]([SubResource("Resource_7b6t5"), SubResource("Resource_dc22y"), SubResource("Resource_pd0gd"), SubResource("Resource_qvmku")])
 subtitle = "Swing twice and pay for it"
 defeat_line = "The roof belongs to the wind again."
 id = &"razor"

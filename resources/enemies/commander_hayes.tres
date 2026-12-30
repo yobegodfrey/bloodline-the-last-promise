@@ -162,9 +162,71 @@ speed_scale = 1.25
 cooldown_scale = 0.7
 line = "\"I kept this city standing!\""
 
+[sub_resource type="Resource" id="Resource_rvsle"]
+script = ExtResource("3_xyg3t")
+kind = 1
+startup = 0.75
+active = 0.12
+recovery = 1.0
+knockback = 420.0
+knocks_down = true
+depth_reach = 38.0
+both_sides = true
+lunge = 0.0
+
+[sub_resource type="Resource" id="Resource_qm026"]
+script = ExtResource("1_rvsle")
+attack = SubResource("Resource_rvsle")
+damage = 10.0
+reach = 210.0
+distance = Vector2(0, 175)
+can_parry = false
+
+[sub_resource type="Resource" id="Resource_xyg3t"]
+script = ExtResource("3_xyg3t")
+kind = 1
+startup = 0.62
+active = 0.36
+recovery = 0.8
+knockback = 300.0
+depth_reach = 38.0
+lunge = 1150.0
+
+[sub_resource type="Resource" id="Resource_fgty6"]
+script = ExtResource("1_rvsle")
+kind = 2
+attack = SubResource("Resource_xyg3t")
+damage = 12.0
+reach = 120.0
+distance = Vector2(230, 620)
+weight = 1.3
+follow_up = SubResource("Resource_qm026")
+
+[sub_resource type="Resource" id="Resource_ak1ry"]
+script = ExtResource("1_rvsle")
+kind = 1
+attack = SubResource("Resource_1bipb")
+damage = 6.0
+reach = 0.0
+distance = Vector2(300, 760)
+weight = 0.8
+shots = 3
+shot_interval = 0.238
+
+[sub_resource type="Resource" id="Resource_2oym2"]
+script = ExtResource("2_qm026")
+starts_at = 0.12
+moves = Array[ExtResource("1_rvsle")]([SubResource("Resource_axh3o"), SubResource("Resource_da2oa"), SubResource("Resource_3fxs0"), SubResource("Resource_fgty6"), SubResource("Resource_qm026"), SubResource("Resource_ak1ry")])
+speed_scale = 1.25
+cooldown_scale = 0.75
+lowest_level = 1
+line = "No badge. No rules. Just you and me."
+counter = SubResource("Resource_qm026")
+counter_after = 6
+
 [resource]
 script = ExtResource("9_wr4yx")
-phases = Array[ExtResource("2_qm026")]([SubResource("Resource_7327i"), SubResource("Resource_kujkd"), SubResource("Resource_pe4r1")])
+phases = Array[ExtResource("2_qm026")]([SubResource("Resource_7327i"), SubResource("Resource_kujkd"), SubResource("Resource_pe4r1"), SubResource("Resource_2oym2")])
 subtitle = "Order, at a price"
 defeat_line = "Order falls with its commander."
 id = &"commander_hayes"

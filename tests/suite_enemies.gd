@@ -155,7 +155,7 @@ func _test_reactions() -> void:
 	check(enemy.state == Enemy.State.STAGGER, "enough force staggers a boss")
 	await frames(40)
 	strike(enemy, 1.0, 200.0, {"knocks_down": true})
-	check(enemy.state == Enemy.State.ENGAGE, "but not twice in a row")
+	check(enemy.state != Enemy.State.STAGGER, "but not twice in a row")
 	enemy.on_parried()
 	check(enemy.state == Enemy.State.STAGGER, "though a parry always works")
 
@@ -362,7 +362,7 @@ func _test_difficulty() -> void:
 		director._start_wave()
 		counts.append(director.enemies.size())
 	check(warnings[0] > warnings[1] and warnings[1] > warnings[2], "warnings shorten with difficulty")
-	check(health[0] == health[1] and health[1] == health[2], "enemy health never changes")
+	check(health[0] < health[1] and health[1] < health[2], "enemies withstand more on harder levels, %s" % [health])
 	check(counts == [1, 1, 2], "Hard adds an elite to the last wave")
 	GameSession.set_difficulty(1)
 

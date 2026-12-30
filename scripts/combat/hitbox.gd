@@ -102,6 +102,7 @@ func _strike(target: Hurtbox) -> void:
 	hit.slams = attack.slams
 	hit.hits_downed = attack.hits_downed
 	hit.weapon = weapon
+	hit.move = attack.animation
 	hit.swing_id = _swing_id
 	hit.source = attacker
 	var side: float = signf(target.global_position.x - attacker.global_position.x)

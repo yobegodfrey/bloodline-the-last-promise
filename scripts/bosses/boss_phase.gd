@@ -7,6 +7,8 @@ extends Resource
 @export var moves: Array[EnemyMove] = []
 @export var speed_scale: float = 1.0
 @export var cooldown_scale: float = 1.0
+## Lowest difficulty on which the phase exists: 0 Easy, 1 Medium, 2 Hard.
+@export_range(0, 2) var lowest_level: int = 0
 @export var line: String
 @export var color: Color = Color(0.3, 0.32, 0.4)
 

@@ -59,3 +59,22 @@ func _on_controller_disconnected(_device: int, was_active: bool) -> void:
 func _quit() -> void:
 	get_tree().paused = false
 	SceneRouter.go_to(MENU)
+
+
+## Things to throw, to drop on people and to set off. Each entry is [kind, place, seconds until a new one, or 0].
+func place_objects(where: Node2D, entries: Array) -> void:
+	for entry: Array in entries:
+		var thing: Node2D
+		if Throwable.KINDS.has(StringName(entry[0])):
+			thing = Throwable.new()
+			thing.kind = StringName(entry[0])
+			thing.respawn_time = entry[2]
+		elif entry[0] in ["steam", "spark"]:
+			thing = MachineTrap.new()
+			thing.kind = entry[0]
+		else:
+			thing = HangingObject.new()
+			thing.kind = entry[0]
+			thing.respawn_time = entry[2]
+		thing.position.x = entry[1]
+		where.add_child(thing)

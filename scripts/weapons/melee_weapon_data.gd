@@ -41,6 +41,8 @@ var mastery_finisher: AttackData
 ## Answers someone behind him.
 @export var back_attack: AttackData
 @export var air_combo: Array[AttackData] = []
+## First blow after taking this blade in hand, or after a shot, in the middle of a combo.
+@export var switch_attack: AttackData
 
 @export_group("Armour")
 @export var armour_damage: float = 10.0

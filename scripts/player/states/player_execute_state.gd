@@ -17,6 +17,9 @@ var _beat: int = 0
 var _side: int = 1
 var _origin: float = 0.0
 var _swing_id: int = 0
+## Where his face meets the wall, for the finisher that needs one.
+var _wall_x: float = 0.0
+var _grab_x: float = 0.0
 
 
 func enter() -> void:
@@ -28,9 +31,13 @@ func enter() -> void:
 		return
 	_side = 1 if target.global_position.x >= player.global_position.x else -1
 	_origin = target.position.x
+	_grab_x = _origin
+	if weapon == &"wall":
+		var wall: Ledge = player.combat.get_finisher_wall(target)
+		_wall_x = wall.position.x - _side * (wall.width * 0.5 + 34.0) if wall != null else _origin
 	_swing_id = HitData.next_swing_id()
 	player.facing = _side
-	target.facing = -_side
+	target.facing = _side if weapon == &"wall" else -_side
 	target.hold_for(self)
 	player.combat.combo.hold(get_move().seconds + 1.0)
 	player.combat.finisher_started.emit(weapon, target)
@@ -57,6 +64,10 @@ func physics_update(delta: float) -> StringName:
 		return &"Ground"
 	_elapsed += delta
 	var share: float = get_share()
+	if weapon == &"wall" and is_instance_valid(target) and target.state == Enemy.State.EXECUTED:
+		# He is driven the last steps to it.
+		target.position.x = lerpf(_grab_x, _wall_x, smoothstep(0.08, 0.3, share))
+		_origin = target.position.x
 	var place: Array = FinisherLibrary.sample(weapon, "player", share)
 	var goal: float = _origin + place[0] * _side
 	# Walls still count, so he moves by speed rather than being put there.

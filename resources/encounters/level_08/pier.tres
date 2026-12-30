@@ -14,9 +14,19 @@ script = ExtResource("3_ba2yu")
 enemy = ExtResource("4_8hq6t")
 count = 3
 
+[sub_resource type="Resource" id="Resource_4rnni"]
+script = ExtResource("3_ba2yu")
+enemy = ExtResource("6_glw5b")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_asqbq"]
+script = ExtResource("3_ba2yu")
+enemy = ExtResource("4_8hq6t")
+lowest_level = 2
+
 [sub_resource type="Resource" id="Resource_8xqye"]
 script = ExtResource("2_asqbq")
-entries = Array[ExtResource("3_ba2yu")]([SubResource("Resource_dhhg8")])
+entries = Array[ExtResource("3_ba2yu")]([SubResource("Resource_dhhg8"), SubResource("Resource_4rnni"), SubResource("Resource_asqbq")])
 
 [sub_resource type="Resource" id="Resource_iuu8m"]
 script = ExtResource("3_ba2yu")
@@ -26,9 +36,15 @@ enemy = ExtResource("5_b2tfk")
 script = ExtResource("3_ba2yu")
 enemy = ExtResource("6_glw5b")
 
+[sub_resource type="Resource" id="Resource_ba2yu"]
+script = ExtResource("3_ba2yu")
+enemy = ExtResource("4_8hq6t")
+count = 2
+lowest_level = 1
+
 [sub_resource type="Resource" id="Resource_mje6g"]
 script = ExtResource("2_asqbq")
-entries = Array[ExtResource("3_ba2yu")]([SubResource("Resource_iuu8m"), SubResource("Resource_55yl4")])
+entries = Array[ExtResource("3_ba2yu")]([SubResource("Resource_iuu8m"), SubResource("Resource_55yl4"), SubResource("Resource_ba2yu")])
 
 [sub_resource type="Resource" id="Resource_2m0r6"]
 script = ExtResource("3_ba2yu")
@@ -43,12 +59,18 @@ script = ExtResource("3_ba2yu")
 enemy = ExtResource("4_8hq6t")
 lowest_level = 1
 
+[sub_resource type="Resource" id="Resource_8hq6t"]
+script = ExtResource("3_ba2yu")
+enemy = ExtResource("4_8hq6t")
+lowest_level = 1
+
 [sub_resource type="Resource" id="Resource_83bqm"]
 script = ExtResource("2_asqbq")
-entries = Array[ExtResource("3_ba2yu")]([SubResource("Resource_2m0r6"), SubResource("Resource_53ggw"), SubResource("Resource_oryar")])
+entries = Array[ExtResource("3_ba2yu")]([SubResource("Resource_2m0r6"), SubResource("Resource_53ggw"), SubResource("Resource_oryar"), SubResource("Resource_8hq6t")])
 
 [resource]
 script = ExtResource("1_4rnni")
 title = "Dock hands"
 waves = Array[ExtResource("2_asqbq")]([SubResource("Resource_8xqye"), SubResource("Resource_mje6g"), SubResource("Resource_83bqm")])
 outfit = &"docks"
+is_ambush = true

@@ -92,7 +92,7 @@ func _test_moves() -> void:
 	var last_sounds: Dictionary = {}
 	for weapon: StringName in FinisherLibrary.MOVES:
 		last_sounds[FinisherLibrary.MOVES[weapon].beats.back()[1]] = true
-	check(last_sounds.size() == 6, "every finisher ends in a sound of its own")
+	check(last_sounds.size() == FinisherLibrary.MOVES.size(), "every finisher ends in a sound of its own")
 
 
 ## The chain grows while the combo is hot, and the number of light hits decides the ender.
@@ -315,7 +315,7 @@ func _test_knockdowns() -> void:
 ## One button is not enough: after a few quick blows he fights back. A heavy one still moves him.
 func _test_flinching() -> void:
 	var enemy: Enemy = await _dummy("street_fighter", 110.0, 9000.0)
-	for i: int in Enemy.FLINCHES + 1:
+	for i: int in GameSession.difficulty.flinches + 1:
 		strike(enemy, 5.0, 40.0)
 	check(enemy.state == Enemy.State.ENGAGE, "he shakes off the fifth quick blow")
 	strike(enemy, 5.0, 40.0)

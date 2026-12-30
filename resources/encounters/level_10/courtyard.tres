@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://resources/enemies/elite_fighter.tres" id="4_klf1g"]
 [ext_resource type="Resource" path="res://resources/enemies/rifleman.tres" id="5_tc5fd"]
 [ext_resource type="Resource" path="res://resources/enemies/bruiser.tres" id="6_0w23v"]
+[ext_resource type="Resource" path="res://resources/enemies/street_fighter.tres" id="6_87elf"]
 [ext_resource type="Resource" path="res://resources/enemies/grenadier.tres" id="7_wcre3"]
 [ext_resource type="Resource" path="res://resources/enemies/shield_bearer.tres" id="8_ep5vl"]
 
@@ -17,9 +18,19 @@ enemy = ExtResource("4_klf1g")
 script = ExtResource("3_3pwkh")
 enemy = ExtResource("5_tc5fd")
 
+[sub_resource type="Resource" id="Resource_3pwkh"]
+script = ExtResource("3_3pwkh")
+enemy = ExtResource("6_87elf")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_klf1g"]
+script = ExtResource("3_3pwkh")
+enemy = ExtResource("8_ep5vl")
+lowest_level = 2
+
 [sub_resource type="Resource" id="Resource_fx636"]
 script = ExtResource("2_87elf")
-entries = Array[ExtResource("3_3pwkh")]([SubResource("Resource_8pj8e"), SubResource("Resource_i1x3j")])
+entries = Array[ExtResource("3_3pwkh")]([SubResource("Resource_8pj8e"), SubResource("Resource_i1x3j"), SubResource("Resource_3pwkh"), SubResource("Resource_klf1g")])
 
 [sub_resource type="Resource" id="Resource_3ensp"]
 script = ExtResource("3_3pwkh")
@@ -33,9 +44,19 @@ enemy = ExtResource("7_wcre3")
 script = ExtResource("3_3pwkh")
 enemy = ExtResource("5_tc5fd")
 
+[sub_resource type="Resource" id="Resource_tc5fd"]
+script = ExtResource("3_3pwkh")
+enemy = ExtResource("6_87elf")
+lowest_level = 1
+
+[sub_resource type="Resource" id="Resource_0w23v"]
+script = ExtResource("3_3pwkh")
+enemy = ExtResource("6_87elf")
+lowest_level = 2
+
 [sub_resource type="Resource" id="Resource_q20ex"]
 script = ExtResource("2_87elf")
-entries = Array[ExtResource("3_3pwkh")]([SubResource("Resource_3ensp"), SubResource("Resource_ok8mr"), SubResource("Resource_ndlhg")])
+entries = Array[ExtResource("3_3pwkh")]([SubResource("Resource_3ensp"), SubResource("Resource_ok8mr"), SubResource("Resource_ndlhg"), SubResource("Resource_tc5fd"), SubResource("Resource_0w23v")])
 
 [sub_resource type="Resource" id="Resource_lbqgj"]
 script = ExtResource("3_3pwkh")
@@ -60,3 +81,4 @@ script = ExtResource("1_q2lwo")
 title = "Courtyard"
 waves = Array[ExtResource("2_87elf")]([SubResource("Resource_fx636"), SubResource("Resource_q20ex"), SubResource("Resource_8pnlq")])
 outfit = &"fortress"
+is_ambush = true

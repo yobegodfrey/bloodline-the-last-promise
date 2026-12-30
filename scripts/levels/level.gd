@@ -14,6 +14,7 @@ const BACK_ROOM: float = 1300.0
 ## Close enough to a goal counts as there.
 const ARRIVAL_SLACK: float = 20.0
 const TERRAIN: String = "res://data/levels/terrain.json"
+const OBJECTS: String = "res://data/levels/objects.json"
 const IDLE_BEFORE_ARROW: float = 2.5
 
 @export var level_id: String = "level_01"
@@ -29,6 +30,7 @@ var goal: Vector2 = Vector2.ZERO
 var is_fighting: bool = false
 var is_finished: bool = false
 var darkness: Darkness
+var notes: NoteReader
 
 var _area: Vector2 = Vector2.ZERO
 var _idle: float = 0.0
@@ -46,9 +48,12 @@ var _tracker: ProgressTracker
 func _ready() -> void:
 	# Not made with the variables: the base scene would make them once more, and nobody would free those.
 	darkness = Darkness.new()
+	notes = NoteReader.new()
 	_tracker = ProgressTracker.new()
 	super()
+	$Menus.add_child(notes)
 	_build_terrain()
+	place_objects($Actors, (load(OBJECTS) as JSON).data.get(level_id, []))
 	dialogue.load_scenes(story_path)
 	dialogue.seen_prefix = "" if level_id == "level_01" else level_id + "/"
 	results.hide()
@@ -100,7 +105,7 @@ func _physics_process(delta: float) -> void:
 
 
 func pause(notice: String = "") -> void:
-	if dialogue.is_playing() or results.visible:
+	if is_reading() or results.visible:
 		return
 	super(notice if not notice.is_empty() else _describe_objectives())
 
@@ -405,9 +410,17 @@ func _read_note(item: Interactable) -> void:
 	AudioManager.play(&"pickup")
 	for note: Dictionary in Campaign.get_level(level_id).collectibles:
 		if note.id == id:
-			dialogue.scenes[id] = [{"text": "%s: %s" % [note.title, note.text]}]
-	await talk(id)
+			touch.release_all()
+			$Hud.hide()
+			await notes.read(note, Campaign.get_level(level_id).title, Campaign.get_level(level_id).collectibles.find(note) + 1)
+			$Hud.show()
+			player.input.clear()
 	_check_notes()
+
+
+## True while a story scene or a note covers the street.
+func is_reading() -> bool:
+	return dialogue.is_playing() or notes.is_playing()
 
 
 func _check_notes() -> void:

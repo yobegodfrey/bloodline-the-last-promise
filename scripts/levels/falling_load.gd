@@ -21,6 +21,7 @@ var _left: float = -1.0
 var _reset: float = 0.0
 var _height: float = HANG_HEIGHT
 var _was_moving: bool = true
+var _credits_player: bool = false
 var _health: Health = Health.new()
 var _lever: PropArt = PropArt.new()
 
@@ -41,7 +42,9 @@ func _ready() -> void:
 	# The lever is sorted with the actors, not with the marking on the floor.
 	_lever.position += position
 	get_parent().add_child.call_deferred(_lever)
-	_health.died.connect(func(_hit: HitData) -> void: pull())
+	_health.died.connect(func(hit: HitData) -> void:
+		_credits_player = hit.source is Player or hit.source.get(&"credits_player") == true
+		pull())
 
 
 func is_ready_to_drop() -> bool:
@@ -97,8 +100,11 @@ func _land() -> void:
 		hit.knockback = Vector2(300.0 * (1.0 if target.global_position.x >= global_position.x else -1.0), 0.0)
 		hit.swing_id = swing
 		hit.source = self
+		hit.move = &"environment"
 		if target.receive(hit) == Hurtbox.Result.HIT and target.team == Hurtbox.Team.ENEMY:
 			enemies += 1
+			if _credits_player:
+				get_tree().call_group(&"player_combat", &"credit_environment", target, hit, "DROP")
 	dropped.emit(enemies)
 
 

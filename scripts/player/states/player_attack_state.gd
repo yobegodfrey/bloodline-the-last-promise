@@ -30,6 +30,10 @@ var _ground_hits: int = 0
 var _chain_done: bool = false
 var _is_air: bool = false
 var _has_landed: bool = false
+## Something was there, even if it was blocked. Otherwise the swing counts as a miss.
+var _has_connected: bool = false
+var _is_transition: bool = false
+var _wants_switch: bool = false
 var _target: Hurtbox
 
 
@@ -38,12 +42,14 @@ func enter() -> void:
 	_heavy_step = 0
 	_ground_hits = 0
 	_chain_done = false
+	_wants_switch = false
 	if not player.combat.hitbox.landed.is_connected(_on_landed):
 		player.combat.hitbox.landed.connect(_on_landed)
 	_start(_choose(player.combat.attack_request))
 
 
 func exit() -> void:
+	_settle()
 	player.combat.hitbox.close()
 
 
@@ -78,18 +84,28 @@ func physics_update(delta: float) -> StringName:
 func _continue(airborne: bool) -> StringName:
 	var combat: PlayerCombat = player.combat
 	if airborne:
+		if _wants_switch:
+			_wants_switch = false
+			combat.switch_melee()
+			# A fresh blade is good for one more blow up here.
+			combat.air_steps = maxi(combat.air_steps - 1, 0)
+			combat.combo.tag("SWITCH")
+		if player.input.has(&"shoot") and combat.can_shoot_in_air():
+			combat.is_combo_shot = _has_landed
+			return &"Shoot"
 		if _queued == &"" or not _is_air or combat.air_steps >= combat.loadout.melee.air_combo.size() and _queued == &"light":
 			return &""
 		var air_request: StringName = &"air_heavy" if _queued == &"heavy" else &"air_light"
 		_queued = &""
 		_start(_choose(air_request))
 		return &""
-	if player.input.consume(&"switch_melee"):
-		combat.loadout.cycle_melee()
+	if _wants_switch:
+		_wants_switch = false
+		combat.switch_melee()
 	if player.input.consume(&"switch_ranged"):
-		combat.loadout.cycle_ranged()
+		combat.switch_ranged()
 	if _queued == &"heavy" and combat.find_finishable() != null:
-		combat.execution_weapon = combat.loadout.melee.id
+		combat.execution_weapon = combat.choose_finisher()
 		return &"Execute"
 	# After a launcher, light alone is enough to go up after him.
 	if _queued == &"light" and attack.launch > 0.0 and _has_landed and combat.get_launched() != null:
@@ -105,10 +121,13 @@ func _continue(airborne: bool) -> StringName:
 	if next != &"":
 		return next
 	next = combat.check_quick_moves()
+	if next == &"Shoot":
+		combat.is_combo_shot = _has_landed
 	return next
 
 
 func _start(next: AttackData) -> void:
+	_settle()
 	var weapon: MeleeWeaponData = player.combat.loadout.melee
 	attack = next
 	_elapsed = 0.0
@@ -116,6 +135,7 @@ func _start(next: AttackData) -> void:
 	_finished_active = false
 	_queued = &""
 	_has_landed = false
+	_has_connected = false
 	_scale = weapon.get_time_scale()
 	_is_air = attack in weapon.air_combo or attack == weapon.air_heavy
 	if attack == weapon.back_attack:
@@ -124,6 +144,14 @@ func _start(next: AttackData) -> void:
 		player.face_towards(player.input.get_move().x)
 	_target = player.combat.targeting.find_nearest(weapon.get_reach() + (220.0 if _is_air else 120.0), PI * 0.45)
 	player.visual.play(attack.animation, attack.get_duration() * _scale, true)
+
+
+## Looks back at the swing that is over.
+func _settle() -> void:
+	if _opened and not _has_connected:
+		player.combat.combo.miss()
+		player.combat.left_open.emit()
+	_opened = false
 
 
 ## Jumps after someone he has just launched and strikes at once.
@@ -139,6 +167,8 @@ func _open() -> void:
 	var bonus: float = combat.take_counter_bonus()
 	if _chain_done:
 		bonus *= ComboCounter.ENDER_BONUS[combat.combo.get_tier()]
+	if _is_transition:
+		bonus *= PlayerCombat.TRANSITION_BONUS
 	combat.loadout.melee.open(combat.hitbox, attack, bonus)
 	if attack.plunge_speed > 0.0:
 		player.vertical_speed = -attack.plunge_speed
@@ -146,6 +176,8 @@ func _open() -> void:
 
 
 func _on_landed(target: Hurtbox, _hit: HitData, result: Hurtbox.Result) -> void:
+	if player.state_machine.current == self and result != Hurtbox.Result.IGNORED:
+		_has_connected = true
 	if player.state_machine.current != self or result != Hurtbox.Result.HIT or target.team != Hurtbox.Team.ENEMY:
 		return
 	_has_landed = true
@@ -155,6 +187,8 @@ func _on_landed(target: Hurtbox, _hit: HitData, result: Hurtbox.Result) -> void:
 
 ## Presses during startup and active time are remembered until recovery begins.
 func _read_queue() -> void:
+	if player.input.consume(&"switch_melee"):
+		_wants_switch = true
 	if player.input.consume(&"attack_light"):
 		_queued = &"light"
 	if player.input.consume(&"attack_heavy"):
@@ -198,12 +232,21 @@ func _get_lunge() -> float:
 func _choose(request: StringName) -> AttackData:
 	var combat: PlayerCombat = player.combat
 	var weapon: MeleeWeaponData = combat.loadout.melee
+	_is_transition = false
 	if request == &"air_light":
 		combat.air_steps += 1
 		return weapon.air_combo[mini(combat.air_steps, weapon.air_combo.size()) - 1]
 	if request == &"air_heavy":
 		combat.air_steps = weapon.air_combo.size()
 		return weapon.air_heavy
+	if request in [&"light", &"heavy"] and absf(player.input.get_move().y) <= DIRECTION and combat.take_transition():
+		# The string goes on from here, whatever ended it before.
+		_chain_done = false
+		_light_step = 1
+		_heavy_step = 0
+		_is_transition = true
+		combat.combo.tag("SWITCH")
+		return weapon.switch_attack
 	if _chain_done or request == &"":
 		return null
 	if request == &"dodge":
