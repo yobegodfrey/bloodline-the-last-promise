@@ -34,6 +34,8 @@ var _swing_id: int = HitData.next_swing_id()
 ## Targets that already dodged or took this bullet.
 var _passed: Array[Hurtbox] = []
 var _was_heard: bool = false
+## Distance it still has to fly inside the barrel, where nobody sees it.
+var _hidden: float = 0.0
 
 
 static func spawn(shooter: Enemy, direction: Vector2, move: EnemyMove) -> void:
@@ -44,11 +46,13 @@ static func spawn(shooter: Enemy, direction: Vector2, move: EnemyMove) -> void:
 	bullet._stagger = move.stagger
 	bullet.position = Vector2(shooter.position.x + direction.x * MUZZLE, Ledge.PLANE_Y)
 	bullet.altitude = shooter.height + FLIGHT_HEIGHT - direction.y * MUZZLE
+	bullet._hidden = maxf(shooter.get_node(^"Visual").get_muzzle().distance_to(Vector2(0.0, -shooter.height - FLIGHT_HEIGHT)) - MUZZLE, 0.0)
 	shooter.get_parent().add_child(bullet)
 
 
 func _physics_process(delta: float) -> void:
 	_age += delta
+	_hidden -= _velocity.length() * delta
 	var step: Vector2 = Vector2(_velocity.x * delta, 0.0)
 	var reach: float = absf(step.x)
 	var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(
@@ -119,6 +123,8 @@ func _draw() -> void:
 
 
 func _paint() -> void:
+	if _hidden > 0.0:
+		return
 	var color: Color = GOLD if team == Hurtbox.Team.ENEMY else Color(0.55, 0.92, 1.0)
 	var at: Vector2 = Vector2(0.0, -altitude)
 	var way: Vector2 = _velocity.normalized()

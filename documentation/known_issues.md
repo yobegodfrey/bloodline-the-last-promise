@@ -1,11 +1,11 @@
-# Known issues, version 0.13.0
+# Known issues, version 0.14.0
 
 No critical or high-severity bug is known. These are limits and open questions.
 
 ## Must be settled before publishing
 - Never run on a physical phone. Speed, heat, battery and real touch are unknown.
 - Never used with a physical controller. Vibration is unconfirmed.
-- The new characters, menus, music and sound have not been approved. The audio was measured, but its maker cannot hear it.
+- The new characters, hands, firearms, menus, music and sound have not been approved. The audio was measured, but its maker cannot hear it.
 - Touch was tested on the emulator with several fingers, not with real thumbs. Android's back swipe can still take a touch that starts at the very edge; the controls then let go.
 - No AAB with the owner's key exists yet, and none has been uploaded to a store.
 

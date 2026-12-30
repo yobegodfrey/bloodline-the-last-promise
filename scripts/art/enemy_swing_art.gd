@@ -93,7 +93,7 @@ const WITH_FISTS: Array[StringName] = [&"jab", &"kick"]
 static func get_style(move: EnemyMove, weapon: StringName) -> StringName:
 	if STYLES.has(move.style):
 		return move.style
-	if weapon == &"" or weapon in [&"pistol", &"rifle", &"charge"]:
+	if weapon == &"" or weapon == &"charge" or WeaponGrip.is_gun(weapon):
 		return WITH_FISTS[int(move.attack.knocks_down)]
 	return WITH_BLADE[int(move.attack.kind == HitData.Kind.HEAVY)]
 

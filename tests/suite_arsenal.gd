@@ -504,7 +504,7 @@ func _test_warnings() -> void:
 			check(arena.get_node("Actors").get_children().filter(func(node: Node) -> bool: return node is EnemyProjectile).size() == 0, "%s: nothing flies before the warning is over" % id)
 			await frames(2)
 			var bullets: Array = arena.get_node("Actors").get_children().filter(func(node: Node) -> bool: return node is EnemyProjectile)
-			check(bullets.size() == 1 and enemy.state == Enemy.State.STRIKE and enemy.attack.is_kicking(), "%s: the bullet leaves with the kick of the gun" % id)
+			check(bullets.size() == 1 and enemy.state == Enemy.State.STRIKE and enemy.get_node("Visual")._shot_age < 0.1, "%s: the bullet leaves with the kick of the gun" % id)
 			check(warned >= EnemyAttack.SHORTEST_AIM - 0.02 and locked >= 0.18, "%s, level %d: %.2f s of warning, the last %.2f s locked" % [id, level, warned, locked])
 			times.append(warned)
 		check(times[0] >= times[1] and times[1] >= times[2], "%s: shorter on harder levels, %s" % [id, times])

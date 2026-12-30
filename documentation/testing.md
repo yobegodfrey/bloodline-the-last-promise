@@ -390,6 +390,31 @@ There the bot gave up in the first section. With the same random numbers 0.12.0 
 touch change is not the cause: only the luck of the run had shifted. Over seven other seeds the bot needed 2 to 8 retries in 0.12.0, and 1 to 14 in 0.12.1, giving up in one.
 The yard wall of Level 10 is therefore a gamble on Hard. The test now allows the bot a second try on Hard. Retries in this run: Easy 0, Medium 6 in 36 runs, Hard 43.
 
+## Hands and firearms (0.14.0), 30 December 2026
+
+New suite `suite_grips`:
+
+| Rule | Result |
+|---|---|
+| Every weapon an enemy carries can be held; every gun has a barrel, a flash, and a drawn end that match | Pass |
+| No two of the eight guns share more than 78 % of their outline | Pass |
+| At nine angles from 40° up to 40° down both hands reach the gun and the barrel lies on the line of the shot, to within 1 pixel | Pass |
+| Pistol, rifle and shotgun fired facing left and right: flash at the drawn barrel, trail and gun point the same way, the second hand never slips | Pass |
+| Running, jumping, striking and rolling with each blade, facing left and right: it never leaves the hand | Pass |
+| Changing blades is shown; a shot never waits for the draw | Pass |
+| Loading: the right magazine or shell in the hand, the old one falls, the gun ends up loaded | Pass |
+| Five armed enemies on both sides: carried in both hands, and the bullet leaves the drawn barrel | Pass |
+
+**Checked by eye** in pictures from the running game: standing, walking, running, jumping, falling, landing, parrying, being hurt, victory, carrying, the ground and air attacks of the three blades, rolls, firing, loading, the three gun finishers,
+and four enemies warning and firing. Found and fixed that way: the recoil of the shotgun pulled the barrel away from its flash; chest armour covered an enemy's hands and gun; the rifle hid Mabullet's face in its finisher;
+barrels disappeared behind the victim in the pistol and shotgun finishers.
+
+**Cost on the PC:** the same as 0.13.0 within the spread of the measurement (768 to 932 frames per second in four levels, 826 to 1017 before; slowest 1 % of frames 1.7 to 2.2 ms in both).
+
+**On the Android emulator:** main menu, practice, firing rifle and shotgun by touch, loading, changing guns. No script errors. Not tried on a real phone.
+
+**Full run:** 84 suites, 22341 checks, 0 failed. In the first run `chain_hard` was cut off by the time limit of 580 seconds at Level 10; with more time it finished all twelve levels.
+
 ## Comic menus (0.13.0), 30 December 2026
 
 New suite `suite_menus`:

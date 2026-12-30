@@ -8,8 +8,6 @@ extends Resource
 
 ## Set on the copies WeaponProgress makes; the resource files always describe stage 1.
 var mastery_stage: int = 1
-## Distance from his centre to the end of the barrel, in pixels.
-@export var muzzle_forward: float = 115.0
 
 @export_group("Design scores")
 @export_range(0, 100) var damage: float = 50.0

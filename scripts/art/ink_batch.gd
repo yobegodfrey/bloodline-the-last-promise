@@ -98,6 +98,16 @@ static func _get_inside(point: Vector2, box: Rect2, side: int) -> float:
 	return box.end.y - point.y
 
 
+## The box around everything drawn since begin().
+func get_bounds() -> Rect2:
+	if _points.is_empty():
+		return Rect2()
+	var box: Rect2 = Rect2(_points[0], Vector2.ZERO)
+	for point: Vector2 in _points:
+		box = box.expand(point)
+	return box
+
+
 ## Sends everything collected so far. Text needs this too, so that it lands on top of earlier shapes.
 func flush() -> void:
 	_send_shapes()

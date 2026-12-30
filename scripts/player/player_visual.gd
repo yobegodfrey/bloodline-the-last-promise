@@ -10,13 +10,21 @@ const EASE: float = 16.0
 const SNAP: float = 34.0
 const TRAIL_LENGTHS: Dictionary = {&"katana": 130.0, &"axe": 105.0, &"knives": 62.0}
 const GUN_ANIMATIONS: Array[StringName] = [&"aim", &"shoot", &"reload"]
-## Pictures of the blade's way kept for the trail.
 ## Both hands are busy with something else.
 const CARRYING: Array[StringName] = [&"lift", &"carry", &"throw"]
+## Pictures of the blade's way kept for the trail.
 const TRAIL_STEPS: int = 12
 const LANDINGS: Array[StringName] = [&"land", &"dodge"]
 const IDLE_PAUSE: Vector2 = Vector2(3.0, 7.0)
 const GROUND_MOVES: Array[StringName] = [&"idle", &"walk", &"run"]
+## What he does with a free moment for changing weapons where it can be seen.
+const CALM: Array[StringName] = [&"idle", &"walk", &"run", &"aim"]
+const SWAP_TIME: float = 0.24
+## Share of the change at which one weapon is away and the other comes out.
+const SWAP_POINT: float = 0.4
+## Small habits that need the other hand.
+const HANDY_ACTS: Array[StringName] = [&"wipe_blade", &"touch_wrist", &"stretch"]
+const LITTER_TIME: float = 1.1
 
 var ink: InkBatch = InkBatch.new()
 
@@ -31,6 +39,8 @@ var mood: StringName = &"determined"
 var roll_turn: float = 0.0
 ## The blade stays in his other hand while he fires out of a string of blows.
 var keeps_blade: bool = false
+## Which way he aims, in radians. Negative is up. Set by the shoot state.
+var aim_angle: float = 0.0
 
 var _blinker: Blinker = Blinker.new()
 
@@ -47,6 +57,18 @@ var _act_wait: float = 3.5
 ## Weight thrown forward or back when he starts, stops or turns.
 var _sway: float = 0.0
 var _last_speed: float = 0.0
+## Seconds since the last shot.
+var _shot_age: float = 9.0
+## The weapon in his hand, the one before it, and how far the change has come.
+var _held: StringName = &""
+var _held_before: StringName = &""
+var _swap: float = 1.0
+## How firmly the other hand is on the weapon, from 0 to 1.
+var _support: float = 0.0
+## Magazine, slide and hands: see FigureArt.draw().
+var _detail: Dictionary = {}
+## An empty magazine on its way to the ground.
+var _litter: Dictionary = {}
 
 
 ## Starts an animation. Asking for the one already playing does nothing unless `restart` is set.
@@ -58,6 +80,10 @@ func play(anim: StringName, duration: float = 1.0, restart: bool = false) -> voi
 	_time = 0.0
 	if anim == &"hurt":
 		_flash = 0.8
+	elif anim == &"shoot":
+		_shot_age = 0.0
+		_support = 1.0
+		_swap = 1.0
 	if anim in LANDINGS and is_inside_tree():
 		ImpactEffect.spawn(get_parent().get_parent(), get_parent().global_position, ImpactEffect.Style.DUST, Color(0.8, 0.78, 0.8), 52.0)
 		if anim == &"land":
@@ -66,9 +92,12 @@ func play(anim: StringName, duration: float = 1.0, restart: bool = false) -> voi
 
 func _process(delta: float) -> void:
 	_time += delta
+	_shot_age += delta
 	_blinker.update(delta)
 	_phase += delta * (17.0 if animation == &"run" else 10.5)
 	_flash = maxf(_flash - delta * 6.0, 0.0)
+	_update_weapon(delta)
+	_detail = {}
 	var target: PackedFloat32Array = _get_pose(clampf(_time / _duration, 0.0, 1.0))
 	_update_rest(delta)
 	if _act != &"":
@@ -76,13 +105,131 @@ func _process(delta: float) -> void:
 	if animation in GROUND_MOVES:
 		target[Pose.LEAN] += _sway
 		target[Pose.HIP_DROP] += absf(_sway) * 34.0
-	var speed: float = SNAP if SwingArt.has_move(animation) or animation in [&"shoot", &"parry", &"hurt", &"execute", &"climb", &"dodge", &"throw"] else EASE
+	_reach_for_weapon(target)
+	var speed: float = SNAP if SwingArt.has_move(animation) or animation in [&"shoot", &"parry", &"hurt", &"execute", &"climb", &"dodge", &"throw", &"aim", &"reload"] else EASE
 	# Spins turn all the way round, so they are not eased.
 	var root: float = target[Pose.ROOT]
 	_pose = Pose.blend(_pose, target, 1.0 - exp(-speed * delta))
+	if animation == &"shoot":
+		# The flash is already there, so the gun has to be as well.
+		for joint: int in [Pose.LEAN, Pose.HIP_DROP, Pose.ARM_F, Pose.ELBOW_F, Pose.WEAPON]:
+			_pose[joint] = target[joint]
 	if animation in SwingArt.TURNING or absf(_pose[Pose.ROOT]) > PI:
 		_pose[Pose.ROOT] = root
+	_update_support(delta)
+	_update_litter(delta)
 	queue_redraw()
+
+
+## The weapon that belongs in his hand now, or empty.
+func _get_weapon() -> StringName:
+	if animation == &"execute":
+		return get_parent().state_machine.get_node(^"Execute").weapon
+	if animation in GUN_ANIMATIONS:
+		return ranged.id if ranged != null else &""
+	return melee.id if shows_weapon and melee != null and not animation in CARRYING else &""
+
+
+func _get_shown() -> StringName:
+	return _held_before if _swap < SWAP_POINT else _held
+
+
+## Changing weapons shows when he has a moment for it. In the middle of a fight the new one is simply there.
+func _update_weapon(delta: float) -> void:
+	_swap = minf(_swap + delta / SWAP_TIME, 1.0) if animation in CALM else 1.0
+	var wanted: StringName = _get_weapon()
+	if wanted == _held:
+		return
+	_held_before = _get_shown()
+	_held = wanted
+	_swap = 0.0 if animation in CALM and wanted != &"" and _held_before != &"" else 1.0
+	_support = 0.0
+
+
+## The hand goes to the hip or over the shoulder, and comes back with the other weapon.
+func _reach_for_weapon(target: PackedFloat32Array) -> void:
+	if _swap >= 1.0:
+		return
+	var stowed: Dictionary = GunPose.STOWED[WeaponGrip.get_grip(_get_shown()).get("stow", &"hip")]
+	var weight: float = smoothstep(0.0, SWAP_POINT, _swap) if _swap < SWAP_POINT else 1.0 - smoothstep(SWAP_POINT, 1.0, _swap)
+	for joint: String in stowed:
+		target[Pose.NAMES[joint]] = lerpf(target[Pose.NAMES[joint]], stowed[joint], weight)
+	if _swap >= SWAP_POINT and _pose[Pose.WEAPON] != stowed.weapon and weight > 0.9:
+		_pose[Pose.WEAPON] = stowed.weapon
+
+
+## The other hand is put on the weapon after everything else, so it stays there while poses flow into each other.
+func _update_support(delta: float) -> void:
+	_support = move_toward(_support, float(_wants_both_hands()), delta * 14.0)
+	if animation != &"reload":
+		WeaponGrip.attach(_pose, _look.bulk, _get_shown(), smoothstep(0.0, 1.0, _support), _detail.get("action", 0.0))
+
+
+func _wants_both_hands() -> bool:
+	if _swap < 0.8 or _act in HANDY_ACTS:
+		return false
+	var is_swing: bool = SwingArt.has_move(animation)
+	match _get_shown():
+		&"katana":
+			return is_swing and not animation in SwingArt.TURNING or animation in [&"idle", &"walk"]
+		&"axe":
+			return is_swing and not animation in SwingArt.FREE_ARMS
+		&"rifle", &"shotgun":
+			# The shotgun is turned round in one hand after the last shot of its finisher.
+			if animation == &"execute":
+				return _get_execution().get_share() < 0.58 or _held == &"rifle"
+			return not keeps_blade
+		&"pistol":
+			return animation in [&"aim", &"shoot"] and not keeps_blade
+	return false
+
+
+func _get_execution() -> PlayerExecuteState:
+	return get_parent().state_machine.get_node(^"Execute")
+
+
+## The end of the barrel on the screen when he fires in `direction`. The drawn gun is there in the same frame.
+func get_muzzle(direction: Vector2) -> Vector2:
+	var side: float = -1.0 if direction.x < 0.0 else 1.0
+	aim_angle = atan2(direction.y, absf(direction.x))
+	var at: Vector2 = GunPose.get_muzzle(ranged.id, aim_angle, _get_line())
+	return global_position + Vector2(at.x * side, at.y)
+
+
+## The end of the barrel as it is drawn at this moment, and the way it points.
+func get_drawn_muzzle() -> Transform2D:
+	var grip: Dictionary = WeaponGrip.get_grip(_get_shown())
+	var place: Transform2D = global_transform * Transform2D(_pose[Pose.ROOT], Vector2(0.0, _pose[Pose.ROOT_Y])) * Transform2D(_pose[Pose.WEAPON], FigureArt.get_hand(_pose, _look.bulk))
+	var at: Vector2 = place * (grip.get("muzzle", Vector2.ZERO) as Vector2)
+	return Transform2D(place.x.angle(), at)
+
+
+## Height of the barrel. It sinks with him when he crouches.
+func _get_line() -> float:
+	return WeaponGrip.get_grip(ranged.id).line - (14.0 if keeps_blade else 0.0)
+
+
+func _update_litter(delta: float) -> void:
+	if _litter.is_empty():
+		return
+	_litter.age += delta
+	if _litter.age > LITTER_TIME:
+		_litter = {}
+		return
+	if _litter.at.y < _litter.floor:
+		_litter.speed += 1500.0 * delta
+		_litter.at.y = minf(_litter.at.y + _litter.speed * delta, _litter.floor)
+		_litter.turn += 7.0 * delta
+
+
+func _drop_magazine(id: StringName) -> void:
+	var hand: Vector2 = FigureArt.get_hand(_pose, _look.bulk) + Vector2(12, 26)
+	_litter = {"id": id, "at": to_global(hand), "speed": 40.0, "turn": 0.2, "age": 0.0, "floor": global_position.y - 6.0}
+
+
+func _draw_litter() -> void:
+	if not _litter.is_empty() and _litter.age < LITTER_TIME:
+		WeaponArt.draw(ink, Transform2D(_litter.turn, to_local(_litter.at)), _litter.id)
 
 
 ## Weight and small habits. Nothing here changes how he moves, only how it looks.
@@ -132,22 +279,17 @@ func _get_pose(progress: float) -> PackedFloat32Array:
 	return pose
 
 
-## Each blade is carried in its own way: two hands on the katana, the axe on the shoulder, knives low and wide.
+## Each blade is carried in its own way: the axe on the shoulder, knives low and wide. Where both hands
+## are on the weapon, _update_support() puts the second one there.
 func _apply_grip(pose: PackedFloat32Array) -> void:
-	var is_swing: bool = SwingArt.has_move(animation)
 	var is_resting: bool = animation in [&"idle", &"walk"]
 	match melee.id:
-		&"katana":
-			if is_swing and not animation in SwingArt.TURNING or is_resting:
-				FigureArt.hold_with_both(pose, _look.bulk, -13.0)
 		&"axe":
 			if is_resting:
 				pose[Pose.ARM_F] = 0.75
 				pose[Pose.ELBOW_F] = 2.0
 				pose[Pose.WEAPON] = -2.3
 				pose[Pose.LEAN] -= 0.05
-			elif is_swing and not animation in SwingArt.FREE_ARMS:
-				FigureArt.hold_with_both(pose, _look.bulk, 30.0)
 		&"knives":
 			if is_resting:
 				pose[Pose.HIP_DROP] += 11.0
@@ -197,23 +339,7 @@ func _get_body_pose(progress: float) -> PackedFloat32Array:
 		&"dodge":
 			return RollArt.get_pose(roll_turn, smoothstep(0.75, 1.0, progress) if roll_turn >= 1.0 else 0.0, melee.id if melee != null else &"")
 		&"aim", &"shoot", &"reload":
-			var kick: float = (1.0 - progress) * 0.28 if animation == &"shoot" else 0.0
-			var pose: Dictionary = {"arm_f": PI * 0.5 + kick, "elbow_f": 0.0, "weapon": -kick, "leg_f": 0.45, "leg_b": -0.4, "arm_b": 1.1, "elbow_b": 0.7, "lean": 0.04 - kick * 0.4}
-			if ranged != null and ranged.id != &"pistol":
-				# Long guns rest at the shoulder, with the other hand under the barrel.
-				pose.merge({"arm_f": 1.25 + kick, "elbow_f": 0.35, "weapon": -kick * 0.7, "arm_b": 1.45 + kick, "elbow_b": 0.1, "lean": 0.12 - kick * 0.5}, true)
-			if animation == &"reload":
-				pose.merge(_get_reload(progress), true)
-			var result: PackedFloat32Array = Pose.make(pose)
-			if keeps_blade:
-				# One hand on the gun, the other one back with the blade.
-				result[Pose.ARM_B] = -0.9
-				result[Pose.ELBOW_B] = 0.5
-				result[Pose.LEAN] += 0.1
-				result[Pose.HIP_DROP] += 14.0
-			elif animation != &"reload":
-				FigureArt.hold_with_both(result, _look.bulk, -3.0 if ranged == null or ranged.id == &"pistol" else 42.0)
-			return result
+			return _get_gun_pose(progress)
 		&"parry":
 			return Pose.make({"lean": -0.14, "arm_f": 1.7, "elbow_f": 0.9, "weapon": -1.25, "arm_b": 1.6, "elbow_b": 1.0, "leg_b": -0.55, "leg_f": 0.5})
 		&"hurt":
@@ -253,14 +379,47 @@ func _get_finisher_pose() -> PackedFloat32Array:
 	return FinisherLibrary.sample(state.weapon, "player", state.get_share())[1] if FinisherLibrary.MOVES.has(state.weapon) else Pose.make()
 
 
-## The hands do what the gun needs: change a magazine, or feed shells one by one.
-func _get_reload(progress: float) -> Dictionary:
-	if ranged != null and ranged.id == &"shotgun":
-		var push: float = absf(sin(progress * PI * 4.0))
-		return {"arm_f": 0.95, "elbow_f": 0.9, "weapon": -0.15, "arm_b": 0.75 + push * 0.3, "elbow_b": 1.35 - push * 0.35, "head": 0.3, "lean": 0.14}
-	var pull: float = sin(minf(progress * 2.0, 1.0) * PI)
-	var slap: float = smoothstep(0.72, 0.8, progress) * (1.0 - smoothstep(0.84, 0.95, progress))
-	return {"arm_f": 0.85, "elbow_f": 0.95, "weapon": -0.25 + slap * 0.2, "arm_b": 0.85 - pull * 0.75, "elbow_b": 1.2 - pull * 0.7, "head": 0.28, "lean": 0.1}
+## Aiming, firing and loading. The barrel lies on the line of the shot; see GunPose.
+func _get_gun_pose(progress: float) -> PackedFloat32Array:
+	var id: StringName = ranged.id if ranged != null else &"pistol"
+	var is_long: bool = WeaponGrip.is_long(id)
+	var kick: float = GunPose.get_kick(_shot_age)
+	var pose: PackedFloat32Array = Pose.make({"leg_f": 0.45, "leg_b": -0.4, "arm_b": 1.1, "elbow_b": 0.7, "lean": (0.12 if is_long else 0.04) - kick * 0.1, "head": aim_angle * 0.45 - kick * 0.1})
+	_set_legs(pose)
+	if animation == &"reload":
+		pose[Pose.HEAD] = 0.28
+		_detail = GunPose.load_up(pose, _look.bulk, id, progress)
+		if _detail.held == &"":
+			_detail.erase("held")
+		if progress > 0.2 and progress < 0.3 and _litter.is_empty() and WeaponGrip.get_grip(id).has("rack"):
+			_drop_magazine(StringName("mag_" + String(id)))
+		return pose
+	_detail = {"action": GunPose.get_action(id, _shot_age)}
+	if keeps_blade:
+		# One hand on the gun, the other one back with the blade.
+		pose[Pose.ARM_B] = -0.9
+		pose[Pose.ELBOW_B] = 0.5
+		pose[Pose.LEAN] += 0.1
+		pose[Pose.HIP_DROP] += 14.0
+	GunPose.aim(pose, _look.bulk, id, aim_angle, _get_line(), kick)
+	return pose
+
+
+## With a gun in his hands he still walks, and in the air he draws his legs up.
+func _set_legs(pose: PackedFloat32Array) -> void:
+	var owner_: Player = get_parent() as Player
+	if owner_ == null:
+		return
+	if owner_.is_airborne():
+		pose[Pose.LEG_F] = 1.0
+		pose[Pose.KNEE_F] = 1.6
+		pose[Pose.LEG_B] = 0.1
+		pose[Pose.KNEE_B] = 1.4
+	elif absf(owner_.velocity.x) > 40.0:
+		var way: float = signf(owner_.velocity.x * owner_.facing)
+		var step: PackedFloat32Array = Pose.stride(_phase * 0.8 * way, 0.45, 0.0)
+		for joint: int in [Pose.LEG_F, Pose.KNEE_F, Pose.LEG_B, Pose.KNEE_B]:
+			pose[joint] = step[joint]
 
 
 func _draw() -> void:
@@ -276,13 +435,7 @@ func _paint() -> void:
 		_draw_ghosts(2, 46.0, melee.color)
 	if SwingArt.has_move(animation):
 		_draw_trail()
-	var weapon: StringName = &""
-	if animation == &"execute":
-		weapon = get_parent().state_machine.get_node(^"Execute").weapon
-	elif animation in GUN_ANIMATIONS:
-		weapon = ranged.id if ranged != null else &""
-	elif shows_weapon and melee != null and not animation in CARRYING:
-		weapon = melee.id
+	var weapon: StringName = _get_shown()
 	var off_hand: StringName = &"knife" if weapon == &"knives" else &""
 	var off_angle: float = NAN
 	if keeps_blade and animation in [&"aim", &"shoot"] and melee != null:
@@ -297,7 +450,12 @@ func _paint() -> void:
 		pose[Pose.WEAPON] -= place.get_rotation()
 	var face: StringName = _get_face()
 	face = Blinker.get_shut(mood) if animation == &"dead" and _time > 0.8 else (face if animation == &"hurt" else _blinker.apply(face))
-	FigureArt.draw(ink, place, _look, pose, weapon, _flash, face, off_hand, off_angle)
+	if animation in CARRYING:
+		_detail.merge({"near": &"splayed", "far": &"splayed"})
+	elif animation == &"run":
+		_detail.far = &"fist"
+	FigureArt.draw(ink, place, _look, pose, weapon, _flash, face, off_hand, off_angle, _detail)
+	_draw_litter()
 
 
 func _get_face() -> StringName:
@@ -366,7 +524,7 @@ func _draw_trail() -> void:
 	for i: int in TRAIL_STEPS:
 		var share: float = maxf(progress - window * i / TRAIL_STEPS, start)
 		var pose: PackedFloat32Array = SwingArt.get_pose(animation, share)
-		var hand: Vector2 = Vector2(0.0, pose[Pose.ROOT_Y]) + FigureArt.get_hand(pose).rotated(pose[Pose.ROOT])
+		var hand: Vector2 = Vector2(0.0, pose[Pose.ROOT_Y]) + FigureArt.get_hand(pose, _look.bulk).rotated(pose[Pose.ROOT])
 		var way: Vector2 = Vector2.from_angle(pose[Pose.WEAPON] + pose[Pose.ROOT])
 		var thin: float = 1.0 - float(i) / TRAIL_STEPS
 		outer.append(hand + way * length)

@@ -16,8 +16,6 @@ const CONTACT_DISTANCE: float = 80.0
 const SHORTEST_AIM: float = 0.55
 ## Longer warning of a blow that a boss holds back.
 const DELAY: float = 1.45
-## The arm jumps for this long after each shot.
-const KICK_TIME: float = 0.09
 ## No string is longer than this, whatever the data says.
 const MOST_STRIKES: int = 5
 ## Every blow after the first leaves him open a little longer at the end.
@@ -40,7 +38,6 @@ var strikes: int = 0
 
 var _shots_left: int = 0
 var _next_shot: float = 0.0
-var _kick_left: float = 0.0
 var _has_hit: bool = false
 
 
@@ -79,7 +76,6 @@ func _get_delay_chance() -> float:
 
 
 func update(delta: float) -> void:
-	_kick_left = maxf(_kick_left - delta, 0.0)
 	match enemy.state:
 		Enemy.State.WINDUP:
 			if enemy.time < warning_time * TRACKING:
@@ -113,10 +109,6 @@ func cancel() -> void:
 		move = null
 		enemy.brain.rest()
 	enemy.director.release_slot(enemy)
-
-
-func is_kicking() -> bool:
-	return _kick_left > 0.0
 
 
 func get_warning_progress() -> float:
@@ -195,9 +187,10 @@ func _update_shots(delta: float) -> void:
 		enemy.sounded.emit(&"swing_enemy")
 		return
 	EnemyProjectile.spawn(enemy, direction, move)
-	_kick_left = KICK_TIME
-	var muzzle: Vector2 = enemy.global_position + Vector2(0.0, -enemy.height - EnemyProjectile.FLIGHT_HEIGHT) + direction * EnemyProjectile.MUZZLE
-	ShotEffect.spawn(enemy.get_parent(), muzzle, PackedVector2Array([muzzle + direction * 30.0]), &"pistol")
+	var gun: EnemyVisual = enemy.get_node(^"Visual")
+	var muzzle: Vector2 = enemy.global_position + gun.get_muzzle()
+	gun.note_shot()
+	ShotEffect.spawn(enemy.get_parent(), muzzle, PackedVector2Array([muzzle + direction * 30.0]), gun.get_gun(), 0.0, enemy.data.size)
 	enemy.sounded.emit(&"enemy_shot")
 
 

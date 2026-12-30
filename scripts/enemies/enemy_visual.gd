@@ -5,9 +5,17 @@ extends Node2D
 const PARRY_COLOR: Color = Color(1.0, 0.85, 0.2)
 const DANGER_COLOR: Color = Color(1.0, 0.2, 0.12)
 const WEAPONS: Dictionary = {
-	&"gunman": &"pistol", &"assassin": &"knife", &"elite_fighter": &"machete", &"mini_boss": &"pipe", &"street_enforcer": &"chain",
+	&"gunman": &"revolver", &"assassin": &"knife", &"elite_fighter": &"machete", &"mini_boss": &"pipe", &"street_enforcer": &"chain",
 	&"shield_bearer": &"", &"bruiser": &"", &"street_fighter": &"",
 }
+## States in which a long gun is simply carried.
+const CARRYING: Array[Enemy.State] = [Enemy.State.PATROL, Enemy.State.ALERT, Enemy.State.ENGAGE, Enemy.State.RECOVER, Enemy.State.RALLY]
+## States in which a body has no grip left to speak of.
+const LIMP: Array[Enemy.State] = [
+	Enemy.State.STAGGER, Enemy.State.KNOCKDOWN, Enemy.State.LAUNCHED, Enemy.State.DEAD, Enemy.State.EXECUTED, Enemy.State.GETUP, Enemy.State.SCRIPTED,
+]
+## Blows and habits that need the other hand.
+const HANDY: Array[StringName] = [&"cross", &"shield_bash", &"high_kick", &"flip_kick", &"sweep", &"beckon", &"stretch", &"crack_knuckles"]
 
 var ink: InkBatch = InkBatch.new()
 
@@ -28,6 +36,10 @@ var _reel: float = 0.0
 var _act: StringName = &""
 var _act_time: float = 0.0
 var _act_wait: float = randf_range(1.0, 4.0)
+## Seconds since his last shot.
+var _shot_age: float = 9.0
+## How firmly the other hand is on the weapon, from 0 to 1.
+var _support: float = 0.0
 
 
 func _ready() -> void:
@@ -44,6 +56,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
+	_shot_age += delta
 	_blinker.update(delta)
 	_phase += delta * clampf(enemy.velocity.length() / 26.0, 0.0, 19.0)
 	_flinch = maxf(_flinch - delta * 5.0, 0.0)
@@ -54,6 +67,9 @@ func _process(delta: float) -> void:
 	_was_up = not enemy.is_grounded()
 	var speed: float = 36.0 if enemy.state in [Enemy.State.STRIKE, Enemy.State.STAGGER, Enemy.State.EXECUTED] else 15.0
 	var target: PackedFloat32Array = _get_pose()
+	if WeaponGrip.is_long(_weapon) and enemy.state in CARRYING:
+		var is_running: bool = enemy.velocity.length() > enemy.data.walk_speed * 1.2
+		GunPose.carry(target, _look.bulk, _weapon, is_running, sin(_phase) if enemy.velocity.length() > 40.0 else sin(_clock * 2.2) * 0.5)
 	if _act != &"":
 		target = IdleArt.apply(target, _act, _act_time / IdleArt.TIMES[_act])
 	if _reel > 0.0 and enemy.is_grounded() and enemy.state != Enemy.State.DEAD:
@@ -64,10 +80,44 @@ func _process(delta: float) -> void:
 	if _is_turning():
 		# A full turn is never eased, or it would wind back.
 		_pose[Pose.ROOT] = _get_turn()
+	# Put on last, so that the hand stays on the weapon while poses flow into each other.
+	_support = move_toward(_support, float(_wants_both_hands()), delta * 11.0)
+	WeaponGrip.attach(_pose, _look.bulk, _weapon, smoothstep(0.0, 1.0, _support))
 	# The Performance profile changes poses 30 times a second. Movement stays at full rate.
 	var skips: bool = SettingsManager.get_value(&"performance_mode") and (Engine.get_process_frames() + get_instance_id()) % 2 == 0
 	if not skips and InkBatch.is_near_view(self, 260.0):
 		queue_redraw()
+
+
+## Called for every shot, so gun and body kick with it.
+func note_shot() -> void:
+	_shot_age = 0.0
+
+
+## The gun in his hands. Somebody without one still needs a flash.
+func get_gun() -> StringName:
+	return _weapon if WeaponGrip.is_gun(_weapon) else &"pistol"
+
+
+## The end of the barrel while he aims, seen from his feet on the ground plane.
+func get_muzzle() -> Vector2:
+	var size: float = enemy.data.size
+	if not WeaponGrip.is_gun(_weapon):
+		return Vector2(0.0, -enemy.height - EnemyProjectile.FLIGHT_HEIGHT) + enemy.attack.direction * EnemyProjectile.MUZZLE
+	var at: Vector2 = GunPose.get_muzzle(_weapon, _get_tilt(), EnemyProjectile.FLIGHT_HEIGHT / size) * size
+	return Vector2(at.x * enemy.facing, at.y - enemy.height)
+
+
+## The direction of his shot for a figure that faces right.
+func _get_tilt() -> float:
+	return atan2(enemy.attack.direction.y, enemy.attack.direction.x * enemy.facing)
+
+
+func _wants_both_hands() -> bool:
+	if enemy.state in LIMP or _act in HANDY or _get_style() in HANDY:
+		return false
+	var is_aiming: bool = enemy.is_attacking() and enemy.attack.move != null and enemy.attack.move.kind == EnemyMove.Kind.SHOT
+	return WeaponGrip.get_grip(_weapon).has("steady") or is_aiming and WeaponGrip.is_gun(_weapon)
 
 
 ## Something to do while others have their turn.
@@ -132,7 +182,7 @@ func _get_pose() -> PackedFloat32Array:
 				EnemyMove.Kind.LOB:
 					return Pose.make({"lean": 0.3, "arm_f": 2.0, "elbow_f": 0.1, "arm_b": -0.4, "leg_f": 0.7, "knee_f": 0.4, "leg_b": -0.6})
 				EnemyMove.Kind.SHOT:
-					return _get_gun_pose(1.0, 0.3 if enemy.attack.is_kicking() else 0.0)
+					return _get_gun_pose(1.0)
 				EnemyMove.Kind.SLAM:
 					return Pose.make({"lean": 0.75, "drop": 34.0, "arm_f": 0.7, "elbow_f": 0.0, "arm_b": 0.6, "elbow_b": 0.0, "leg_f": 0.9, "knee_f": 1.4, "leg_b": -0.6, "weapon": 0.8})
 				EnemyMove.Kind.CHARGE:
@@ -266,7 +316,7 @@ func _get_windup() -> PackedFloat32Array:
 		EnemyMove.Kind.LOB:
 			return Pose.make({"lean": -0.35, "arm_f": -2.4 + tremble, "elbow_f": 0.8, "arm_b": 1.4, "elbow_b": 0.2, "leg_f": 0.5, "leg_b": -0.6, "knee_b": 0.5})
 		EnemyMove.Kind.SHOT:
-			return _get_gun_pose(smoothstep(0.0, 0.3, enemy.attack.get_warning_progress()), 0.0)
+			return _get_gun_pose(smoothstep(0.0, 0.3, enemy.attack.get_warning_progress()))
 		EnemyMove.Kind.SLAM:
 			return Pose.make({"lean": -0.3, "arm_f": 2.9 + tremble, "elbow_f": 0.4, "arm_b": 2.8, "elbow_b": 0.5, "leg_f": 0.5, "leg_b": -0.5, "weapon": -1.7})
 		EnemyMove.Kind.CHARGE:
@@ -277,13 +327,18 @@ func _get_windup() -> PackedFloat32Array:
 
 
 ## Raised from the hip to the shoulder, knees bent, both hands on the gun. The barrel is level with the bullet.
-func _get_gun_pose(raised: float, kick: float) -> PackedFloat32Array:
-	var tilt: float = enemy.attack.direction.angle() if enemy.facing > 0 else PI - enemy.attack.direction.angle()
+func _get_gun_pose(raised: float) -> PackedFloat32Array:
+	var tilt: float = _get_tilt()
+	var kick: float = GunPose.get_kick(_shot_age)
 	var low: PackedFloat32Array = Pose.make({"drop": 8.0, "lean": 0.05, "arm_f": 0.35, "elbow_f": 0.5, "weapon": 1.1, "arm_b": 0.5, "elbow_b": 0.9})
 	var aimed: PackedFloat32Array = Pose.make({
-		"drop": 34.0, "lean": 0.12 - kick * 0.5, "head": 0.12, "leg_f": 0.85, "knee_f": 1.15, "leg_b": -0.6, "knee_b": 0.7,
-		"arm_f": 1.12 + kick * 0.7, "elbow_f": 0.42, "weapon": wrapf(tilt, -PI, PI) - kick, "arm_b": 1.3, "elbow_b": 0.25,
+		"drop": 38.0, "lean": 0.12 - kick * 0.12, "head": 0.12 + tilt * 0.4, "leg_f": 0.95, "knee_f": 1.3, "leg_b": -0.6, "knee_b": 0.8,
+		"arm_f": 1.12 + kick * 0.2, "elbow_f": 0.42, "weapon": tilt - kick * 0.3, "arm_b": 1.3, "elbow_b": 0.25,
 	})
+	if WeaponGrip.is_long(_weapon):
+		GunPose.carry(low, _look.bulk, _weapon, false)
+	if WeaponGrip.is_gun(_weapon):
+		GunPose.aim(aimed, _look.bulk, _weapon, tilt, EnemyProjectile.FLIGHT_HEIGHT / enemy.data.size, kick)
 	return Pose.blend(low, aimed, raised)
 
 
@@ -316,12 +371,8 @@ func _paint() -> void:
 	if enemy is Boss:
 		if enemy.get_phase().has_ghosts and enemy.state in [Enemy.State.STRIKE, Enemy.State.WINDUP]:
 			_draw_ghosts()
-	FigureArt.draw(ink, base, _look, _pose, _weapon, maxf(_flinch * 0.75, pulse), mood)
+	FigureArt.draw(ink, base, _look, _pose, _weapon, maxf(_flinch * 0.75, pulse), mood, &"", NAN, {"action": GunPose.get_action(_weapon, _shot_age), "has_plate": enemy.health.armour > 0.0})
 	_draw_wounds(base)
-	if enemy.health.armour > 0.0:
-		ink.draw_set_transform_matrix(base * Transform2D(_pose[Pose.LEAN], Vector2(0, -FigureArt.HIP_HEIGHT + _pose[Pose.HIP_DROP])))
-		InkArt.shape(ink, PackedVector2Array([Vector2(-26, -70), Vector2(30, -72), Vector2(26, -20), Vector2(4, -6), Vector2(-20, -20)]), Color(0.72, 0.78, 0.88), 4.0)
-		ink.draw_line(Vector2(4, -70), Vector2(4, -10), InkArt.INK, 3.0)
 	if enemy.shield_left > 0.0:
 		_draw_shield(base)
 	if enemy is Boss and enemy.get_phase().holds_cover and absf(enemy.position.x - enemy.cover_spot.x) < Boss.COVER_DISTANCE:
@@ -416,7 +467,7 @@ func _draw_ground_warning() -> void:
 ## red at the end: now is the time to roll.
 func _draw_aim(progress: float) -> void:
 	var way: Vector2 = enemy.attack.direction
-	var muzzle: Vector2 = Vector2(0.0, -enemy.height - EnemyProjectile.FLIGHT_HEIGHT) + way * EnemyProjectile.MUZZLE
+	var muzzle: Vector2 = get_muzzle()
 	var is_locked: bool = enemy.attack.is_locked
 	var color: Color = _get_warning_color()
 	if is_locked:

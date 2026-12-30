@@ -254,4 +254,4 @@ waiting_distance = 560.0
 cooldown = 1.5
 dodge_chance = 0.2
 size = 1.15
-weapon = &"rifle"
+weapon = &"smg"

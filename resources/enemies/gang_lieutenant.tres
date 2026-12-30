@@ -267,4 +267,4 @@ walk_speed = 185.0
 run_speed = 350.0
 cooldown = 1.5
 size = 1.12
-weapon = &"pistol"
+weapon = &"hand_cannon"

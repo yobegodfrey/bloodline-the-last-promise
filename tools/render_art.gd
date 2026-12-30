@@ -9,8 +9,7 @@ const BOSSES: Array[StringName] = [
 	&"street_enforcer", &"gang_lieutenant", &"warehouse_boss", &"butcher", &"rico", &"commander_hayes", &"razor", &"dockmaster", &"collector", &"blackout",
 	&"victor_cross", &"don_alessandro",
 ]
-const GRIPS: Dictionary = {&"katana": -13.0, &"pistol": -3.0, &"rifle": 42.0, &"shotgun": 42.0}
-const WEAPONS: Array[StringName] = [&"chain", &"pistol", &"hook", &"cleaver", &"rifle", &"baton", &"machete", &"hook", &"cane", &"baton", &"katana", &"cane"]
+const WEAPONS: Array[StringName] = [&"chain", &"hand_cannon", &"hook", &"cleaver", &"smg", &"baton", &"machete", &"hook", &"cane", &"baton", &"katana", &"cane"]
 
 var ink: InkBatch = InkBatch.new()
 
@@ -97,8 +96,10 @@ func _sheet_mabullet(size: Vector2) -> void:
 	for i: int in poses.size():
 		var at: Vector2 = Vector2(200 + (i % 4) * 500, 400 + int(i / 4.0) * 400) if i < 4 else Vector2(300 + (i - 4) * 640, 800)
 		var pose: PackedFloat32Array = Pose.make(poses[i][1])
-		if GRIPS.has(poses[i][2]):
-			FigureArt.hold_with_both(pose, look.bulk, GRIPS[poses[i][2]])
+		if WeaponGrip.is_gun(poses[i][2]):
+			GunPose.aim(pose, look.bulk, poses[i][2], 0.0, WeaponGrip.get_grip(poses[i][2]).line)
+		if poses[i][2] != &"axe":
+			WeaponGrip.attach(pose, look.bulk, poses[i][2])
 		FigureArt.draw(ink, Transform2D(0.0, Vector2(1.45, 1.45), 0.0, at), look, pose, poses[i][2], 0.0, &"determined", &"knife" if poses[i][2] == &"knives" else &"")
 		InkArt.text(ink, at + Vector2(0, 54), poses[i][0], 30, DARK, 0, 260.0)
 	for i: int in 6:

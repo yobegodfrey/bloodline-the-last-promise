@@ -106,7 +106,8 @@ func _on_finisher(weapon: StringName, target: Enemy, beat: Array, is_last: bool)
 		_spill(at, Vector2(player.facing, -0.15), weapon, 0.6)
 		InputManager.rumble(0.2, 0.5, 0.08)
 	if weapon in [&"pistol", &"rifle", &"shotgun"] and beat[1] != &"impact":
-		ShotEffect.spawn(player.get_parent(), at - Vector2(player.facing * 44.0, 26.0), PackedVector2Array([at]), weapon)
+		var barrel: Transform2D = player.visual.get_drawn_muzzle()
+		ShotEffect.spawn(player.get_parent(), barrel.origin, PackedVector2Array([barrel.origin + barrel.x * 60.0]), weapon)
 
 
 func _spill(at: Vector2, way: Vector2, weapon: StringName, force: float) -> void:
@@ -177,7 +178,7 @@ func _on_player_hurt(hit: HitData) -> void:
 
 
 func _on_fired(weapon: RangedWeaponData, muzzle: Vector2, ends: PackedVector2Array) -> void:
-	ShotEffect.spawn(player.get_parent(), muzzle, ends, weapon.id)
+	ShotEffect.spawn(player.get_parent(), muzzle, ends, weapon.id, weapon.get_range() * 0.97)
 	camera.shake(0.35 if weapon.pellets > 1 else 0.08)
 	InputManager.rumble(0.1, 0.6 if weapon.pellets > 1 else 0.2, 0.08)
 

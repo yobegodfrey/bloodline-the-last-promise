@@ -142,10 +142,11 @@ script = ExtResource("12")
 melee_weapons = Array[ExtResource("40")]([ExtResource("30"), ExtResource("31"), ExtResource("32")])
 ranged_weapons = Array[ExtResource("41")]([ExtResource("33"), ExtResource("34"), ExtResource("35")])
 
-[node name="Gun" type="Node" parent="Combat" node_paths=PackedStringArray("shooter", "loadout")]
+[node name="Gun" type="Node" parent="Combat" node_paths=PackedStringArray("shooter", "loadout", "visual")]
 script = ExtResource("13")
 shooter = NodePath("../..")
 loadout = NodePath("../Loadout")
+visual = NodePath("../../Visual")
 
 [node name="Hitbox" type="Node" parent="Combat" node_paths=PackedStringArray("attacker")]
 script = ExtResource("14")

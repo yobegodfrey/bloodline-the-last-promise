@@ -2,9 +2,6 @@ class_name CardArt
 extends RefCounted
 ## Pictures for the cards of the menus. Each function returns a painter for ComicButton.art, which draws inside a box around the origin.
 
-## Weapon -> its length, and how far its middle is from the hand.
-const REACH: Dictionary = {&"katana": [160.0, 59.0], &"axe": [142.0, 46.0], &"knives": [72.0, 23.0], &"pistol": [52.0, 14.0], &"rifle": [132.0, 21.0], &"shotgun": [134.0, 22.0]}
-
 
 ## A page out of a level: its sky, its roofs and the boss who waits there. Nobody is shown before the level is open.
 static func level(data: Dictionary, is_open: Callable) -> Callable:
@@ -46,11 +43,8 @@ static func weapon(id: StringName, tint: Color) -> Callable:
 		_rays(ink, box.get_center(), box.size.length(), Color(1, 1, 1, 0.09 + 0.08 * heat), time * 0.3 * heat)
 		_dots(ink, box, tint)
 		# Each is as large as its box allows, with its middle in the middle.
-		var reach: Array = REACH.get(id, [80.0, 30.0])
-		var large: float = minf(box.size.y / (reach[0] * 0.44 + 18.0), box.size.x / (reach[0] * 1.15))
-		var turn: float = (-0.3 if box.size.x > box.size.y * 2.2 else -0.42) - 0.06 * heat
-		var from: Vector2 = box.get_center() - Vector2.from_angle(turn) * reach[1] * large
-		WeaponArt.draw(ink, place * Transform2D(turn, Vector2(large, large), 0.0, from), id)
+		var turn: float = (-0.13 if box.size.x > box.size.y * 2.2 else -0.42) - 0.06 * heat
+		WeaponArt.draw(ink, place * WeaponArt.fit(id, box.grow(-4.0), turn), id)
 		ink.clip_since(mark, place, box)
 
 

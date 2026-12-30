@@ -32,7 +32,7 @@ func _test_cards() -> void:
 	for level: Dictionary in Campaign.get_levels():
 		check(CardArt._find_boss(level.boss) != &"thug", "%s has a picture of its boss" % level.id)
 	for weapon: Resource in WeaponsMenu.WEAPONS:
-		check(CardArt.REACH.has(weapon.id), "%s has a size" % weapon.id)
+		check(WeaponArt.get_bounds(weapon.id).size.x > 40.0, "%s has a picture" % weapon.id)
 	for sound: StringName in [&"menu_select", &"menu_back", &"page_turn", &"bubble", &"title_slam", &"star_hit", &"voice_mabullet", &"voice_nia", &"voice_low"]:
 		check(AudioManager.get_sound(sound) != null, "sound %s exists" % sound)
 

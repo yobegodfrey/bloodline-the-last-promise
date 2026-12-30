@@ -38,6 +38,7 @@ func physics_update(delta: float) -> StringName:
 		player.move_on_plane(player.input.get_move(), player.movement.walk_speed, delta, player.movement.air_control)
 	else:
 		player.move_on_plane(player.input.get_move(), player.movement.walk_speed * MOVE_SCALE, delta)
+	player.visual.aim_angle = atan2(direction.y, absf(direction.x))
 	var held: bool = Input.is_action_pressed(&"shoot")
 	if combat.gun.is_ready() and (player.input.has(&"shoot") or (weapon.automatic and held)):
 		player.input.consume(&"shoot")

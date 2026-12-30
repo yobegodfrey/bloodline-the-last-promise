@@ -1,5 +1,18 @@
 # Release notes
 
+## 0.14.0, 30 December 2026
+
+- New hands for everybody: back, palm, thumb and jointed fingers that close around what is held. Hilts, pistol grips, handguards, front grips and grenades each have their own way of being held; empty hands are fists, hang open, or spread under a load.
+- Hands stay on the weapon. One table says where each weapon is held and where its barrel ends, and arms bend to reach it in every animation, facing left or right.
+- Eight firearms drawn from scratch. Mabullet: a steel and walnut pistol, an olive assault rifle with a sight, a pump shotgun. Enemies: a nickel revolver (Gunman), a gold hand cannon (Gang Lieutenant), a submachine gun (Rico), a wooden battle rifle (Rifleman), a machine gun (Heavy Gunner).
+- Mabullet aims where he shoots, up and down as well, walks while aiming and draws his legs up in the air.
+- Drawing a gun and changing weapons can be seen. A shot never waits for it.
+- Loading: the old magazine falls, a new one comes from the belt, and the slide is pulled. The shotgun takes shells one by one and is pumped.
+- Slides, bolts and the pump move with each shot. Every gun has its own flash at the end of its barrel, cases leave through the side, and shots that strike something throw sparks.
+- Enemies carry long guns with both hands. Their aiming line, flash and bullet all leave the drawn barrel. Chest armour no longer covers what they hold.
+- New axe head, a longer wrapped hilt for the katana, and guards on the knives.
+- Damage, range, rate of fire, ammunition, loading times and enemy attacks are unchanged.
+
 ## 0.13.0, 30 December 2026
 
 - Every menu is now a page of a comic: main menu, new game, level selection, weapons and their details, collection, practice, settings, touch controls, credits, pause, results and the page of a defeat.

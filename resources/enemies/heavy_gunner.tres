@@ -110,4 +110,4 @@ aim_scale = 1.1
 wits = 0.3
 temper = &"rage"
 size = 1.25
-weapon = &"rifle"
+weapon = &"machine_gun"

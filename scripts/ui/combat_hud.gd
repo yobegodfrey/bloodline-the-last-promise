@@ -63,8 +63,8 @@ func _draw_status(combat: PlayerCombat, origin: Vector2) -> void:
 	_draw_fury(origin + Vector2(34, 48), combat.fury.gauge / GhostFury.MAXIMUM)
 	var tint: Color = Color.WHITE if combat.can_switch() else Color(1, 1, 1, 0.45)
 	var loadout: WeaponLoadout = combat.loadout
-	_draw_weapon(origin + Vector2(0, 86), loadout.melee.id, loadout.melee.display_name, tint, 0.62)
-	_draw_weapon(origin + Vector2(178, 86), loadout.ranged.id, loadout.ranged.display_name, tint, 0.8)
+	_draw_weapon(origin + Vector2(0, 86), loadout.melee.id, loadout.melee.display_name, tint)
+	_draw_weapon(origin + Vector2(178, 86), loadout.ranged.id, loadout.ranged.display_name, tint)
 	var magazine: int = loadout.get_magazine()
 	var low: bool = magazine <= ceili(loadout.ranged.magazine * 0.25)
 	_text(origin + Vector2(364, 132), "%d" % magazine, 44, Color(1.0, 0.5, 0.3) if low else Color.WHITE)
@@ -75,10 +75,10 @@ func _draw_status(combat: PlayerCombat, origin: Vector2) -> void:
 		_title(origin + Vector2(330, 236), "COUNTER!", 44, READY_COLOR)
 
 
-func _draw_weapon(at: Vector2, id: StringName, title: String, tint: Color, scale_: float) -> void:
+func _draw_weapon(at: Vector2, id: StringName, title: String, tint: Color) -> void:
 	var box: Rect2 = Rect2(at, Vector2(162, 62))
 	InkArt.panel(ink, box, Color(0.14, 0.12, 0.19, 0.82 * tint.a), 7.0, 3.5)
-	WeaponArt.draw(ink, _place * Transform2D(-0.12, Vector2(scale_, scale_), 0.0, at + Vector2(46 if id != &"axe" else 34, 34)), id)
+	WeaponArt.draw(ink, _place * WeaponArt.fit(id, Rect2(box.position + Vector2(8, 5), Vector2(146, 34)), -0.12), id)
 	ink.draw_set_transform_matrix(_place)
 	_text(at + Vector2(6, 58), title, 19, tint)
 

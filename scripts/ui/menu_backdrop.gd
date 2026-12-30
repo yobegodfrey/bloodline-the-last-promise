@@ -223,6 +223,7 @@ func _paint_person() -> void:
 	if scene.get("bust", true):
 		ComicArt._bust(ink, Transform2D.IDENTITY, scene.actor, at + Vector2(0, breath * 3.5), Vector2(large * side, large), mood)
 		return
+	var look: FigureLook = Cast.get_look(scene.actor)
 	var pose: PackedFloat32Array = Pose.make(scene.get("pose", {}))
 	pose[Pose.HIP_DROP] += breath * 1.2
 	pose[Pose.ARM_F] += breath * 0.025
@@ -230,8 +231,13 @@ func _paint_person() -> void:
 	pose[Pose.HEAD] += sin(_time * 1.1) * 0.03
 	if _act != &"":
 		pose = IdleArt.apply(pose, _act, _act_age / IdleArt.TIMES[_act])
+	var weapon: StringName = scene.get("weapon", &"")
+	if WeaponGrip.is_long(weapon):
+		GunPose.carry(pose, look.bulk, weapon, true, breath * 0.6)
+	if not _act in PlayerVisual.HANDY_ACTS:
+		WeaponGrip.attach(pose, look.bulk, weapon)
 	ink.draw_colored_polygon(FigureArt._oval(at, Vector2(58, 13) * large), Color(InkArt.INK, 0.45))
-	FigureArt.draw(ink, Transform2D(0.0, Vector2(side * large, large), 0.0, at), Cast.get_look(scene.actor), pose, scene.get("weapon", &""), 0.0, mood)
+	FigureArt.draw(ink, Transform2D(0.0, Vector2(side * large, large), 0.0, at), look, pose, weapon, 0.0, mood, &"knife" if weapon == &"knives" else &"")
 
 
 func _paint_panel() -> void:

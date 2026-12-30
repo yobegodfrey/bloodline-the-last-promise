@@ -176,6 +176,17 @@ A new enemy type or boss normally needs only a new resource, not code.
 - Finishing earns one star. Meeting 2 of the 5 goals earns two stars, and 4 of 5 earns three. The numbers need playtesting.
 - "New game" erases the campaign. Level selection replays a level and keeps everything earned.
 
+## Hands and weapons
+
+`WeaponGrip` is the only place that knows where a weapon is held, where the other hand goes, and where barrel, ejection port and magazine well are. Everything else reads it:
+
+- `WeaponArt` and `GunArt` draw the weapon with the gripping hand at the origin. `HandArt` draws the hand that fits it, and the fingers of the other hand in front of it.
+- `FigureArt.reach()` bends an arm so that its hand lands on a point. `WeaponGrip.attach()` uses it to put the second hand on the weapon. Both visuals call it last, after poses have been blended, so the hand stays there while the body moves.
+- `GunPose` holds the shared poses for carrying, aiming and loading. The barrel is laid on the line of the shot, and `GunPose.get_muzzle()` returns its end for the same line, so flash, bullet and drawing agree.
+- What a shot hits is still decided at `Gun.SHOT_HEIGHT` and `EnemyProjectile.FLIGHT_HEIGHT`. The drawing follows the rules, never the other way round.
+
+A new weapon needs an entry in `WeaponGrip.GRIPS`, a drawing, and for a gun a flash in `ShotEffect.FLASHES`. `suite_grips` checks all of it.
+
 ## Menus
 
 Every screen extends `MenuScreen`. `add_submenu()` stacks one on another: the one behind is hidden, B closes only the

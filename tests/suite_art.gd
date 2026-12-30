@@ -123,7 +123,7 @@ func _test_cast() -> void:
 	var worst: float = 0.0
 	for turn: int in 24:
 		var pose: PackedFloat32Array = Pose.make({"weapon": turn * 0.26 - 3.0, "arm_f": PI * 0.5 - (turn * 0.26 - 3.0), "elbow_f": 0.5})
-		FigureArt.hold_with_both(pose, bulk, -13.0)
+		FigureArt.support(pose, bulk, WeaponGrip.get_support(&"katana"))
 		check(is_finite(pose[Pose.ARM_B]) and is_finite(pose[Pose.ELBOW_B]), "swing %d: the far arm can reach" % turn)
 		worst = maxf(worst, absf(pose[Pose.ARM_B] - pose[Pose.ARM_F]))
 	check(worst < PI + 1.0, "the far arm never swings the long way round, %.2f" % worst)

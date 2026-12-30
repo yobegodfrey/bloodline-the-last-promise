@@ -77,4 +77,4 @@ cooldown = 2.3
 aim_scale = 0.9
 wits = 0.3
 temper = &"cautious"
-weapon = &"rifle"
+weapon = &"battle_rifle"

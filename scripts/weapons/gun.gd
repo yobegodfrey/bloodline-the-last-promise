@@ -7,13 +7,13 @@ signal landed(target: Hurtbox, hit: HitData, result: Hurtbox.Result)
 
 ## Height used to decide what a shot can hit. Low enough to strike barrels.
 const SHOT_HEIGHT: float = 128.0
-## Height the flash and trails are drawn at, level with the gun in his hand.
-const MUZZLE_HEIGHT: float = 178.0
 
 const WORLD_LAYER: int = 1
 
 @export var shooter: CharacterBody2D
 @export var loadout: WeaponLoadout
+## Knows where the end of the barrel is.
+@export var visual: PlayerVisual
 
 ## Set to 0 by tests for repeatable shots.
 var spread_scale: float = 1.0
@@ -47,10 +47,16 @@ func fire(direction: Vector2) -> bool:
 	for i: int in weapon.pellets:
 		var aim: Vector2 = direction.rotated(randf_range(-spread, spread))
 		ends.append(_trace(aim, weapon, damage_by_target))
-	var lift: Vector2 = Vector2(0.0, -MUZZLE_HEIGHT - shooter.height)
+	# Trails leave the barrel as it is drawn, a little above the line that decides what is hit.
+	var muzzle: Vector2 = visual.get_muzzle(direction)
+	var forward: float = maxf((muzzle.x - shooter.global_position.x) / direction.x, 0.0) if absf(direction.x) > 0.05 else 0.0
+	var lift: Vector2 = muzzle - direction * forward - shooter.global_position
 	for i: int in ends.size():
 		ends[i] += lift
-	fired.emit(weapon, shooter.global_position + direction * weapon.muzzle_forward + lift, ends)
+		# Someone closer than the end of the barrel.
+		if (ends[i] - muzzle).dot(direction) < 16.0:
+			ends[i] = muzzle + direction * 16.0
+	fired.emit(weapon, muzzle, ends)
 	var swing_id: int = HitData.next_swing_id()
 	for target: Hurtbox in damage_by_target:
 		_deliver(target, damage_by_target[target], direction, weapon, swing_id)
