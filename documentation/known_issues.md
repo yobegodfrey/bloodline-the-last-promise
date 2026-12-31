@@ -1,4 +1,4 @@
-# Known issues, version 0.16.1
+# Known issues, version 0.17.0
 
 No critical or high-severity bug is known. These are limits and open questions.
 
@@ -13,10 +13,10 @@ No critical or high-severity bug is known. These are limits and open questions.
 
 ## Differences from the design document
 - Length: the bot needs 12 to 15 minutes for each level on Medium. The owner took 1.6 and 2.3 times as long as the bot in the two levels that were measured, which makes 20 to 35 minutes, without story scenes. **No person has timed the new stages.** On Easy the bot needs 10 to 12 minutes, so a quick player may stay a little under 20.
-- English only. There is no language setting.
+- English only, spoken and written. There is no language setting.
+- Found notes are papers, not dialogue, so they are not read aloud.
 - Not built: optional rescue objectives, cosmetic unlocks, a high-contrast option, manual saving.
 - Characters are drawn from one side only.
-- No voices. The design makes them optional.
 
 ## Balance, to be checked by playing
 - The new combat, the enemy strings, the new fighters and the objects have only been played by a bot. Health, damage, juggling, knockdowns and boss strength were tuned with it.
@@ -28,6 +28,8 @@ No critical or high-severity bug is known. These are limits and open questions.
 - The first section of Level 10 on Hard is a gamble: the bot gave up there in 2 of 8 runs, and needed up to 14 retries in others.
 
 ## Small things
+- Voices are synthetic. A speech recogniser understood 1,159 of the 1,181 recordings as written; the other 22 are nearly all single words and cries such as "Whee!". No person has judged the performances yet.
+- The Butcher and the Warden speak behind steel, so their mouths cannot be seen to move.
 - The app is about 30 MB larger, almost all of it music.
 - Goals for time and damage were raised for the longer stages. Stars earned before stay.
 - One save slot. New game erases it after a warning.

@@ -33,6 +33,8 @@ func show_title(title: String, subtitle: String = "", seconds: float = 2.0) -> v
 	_title_total = maxf(seconds, 0.1)
 	_portrait = &""
 	_headline = ""
+	if not VoiceBank.get_line(VoiceBank.get_headline_id(subtitle)).is_empty():
+		AudioManager.say(VoiceBank.get_headline_id(subtitle), 0.1)
 
 
 ## He is down, or something went wrong. The page tears, and somebody calls him back.

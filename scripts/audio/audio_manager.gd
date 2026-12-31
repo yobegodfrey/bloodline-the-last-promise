@@ -2,7 +2,7 @@ extends Node
 ## Autoload "AudioManager". Everything that can be heard goes through here: music in layers, the sound of places, and the
 ## voices of the fight. Every sound is original and made by the tools in tools/audio.
 ##
-## Three groups can be set apart by the player: music, effects and surroundings. In a big fight the voices are shared out
+## Four groups can be set apart by the player: music, effects, surroundings and voices. In a big fight the voices are shared out
 ## by rank, so a parry is never lost under footsteps, and the same sound never piles up on itself.
 
 const MUSIC_FOLDER: String = "res://assets/music/"
@@ -14,6 +14,9 @@ const PLACED_VOICES: int = 18
 const SILENT_DB: float = -60.0
 const DUCKED_DB: float = -9.0
 const FADE_SPEED: float = 0.9
+## A line that is cut off fades this fast, in seconds, so it does not click.
+const HUSH_TIME: float = 0.07
+const CRIES: int = 6
 const INTENSITY_SPEED: float = 1.1
 const MOST_TAKES: int = 6
 ## No two blows are equally loud, in decibels.
@@ -74,13 +77,21 @@ var _next_bed: StringName = &""
 var _bed_volume: float = 0.0
 var _bed_level: float = 0.0
 var _fight_dip: float = 0.0
+## Whoever speaks a line. One at a time, so nobody talks over anybody else.
+var _speech: AudioStreamPlayer = AudioStreamPlayer.new()
+var _speech_line: Dictionary = {}
+var _speech_wait: float = 0.0
+var _hush: float = 0.0
+## Shouts and taunts of a fight: one entry for each voice, as above, with a "speaker".
+var _cries: Array[Dictionary] = []
+var _recordings: Dictionary = {}
 ## Effects still to be read, a few in every frame, so that none has to be read in the middle of a fight.
 var _to_warm: Array[StringName] = []
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for bus: StringName in [&"Music", &"SFX", &"Ambience"]:
+	for bus: StringName in [&"Music", &"SFX", &"Ambience", &"Voice"]:
 		AudioServer.add_bus()
 		AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
 	_add_mastering()
@@ -96,6 +107,16 @@ func _ready() -> void:
 		player.panning_strength = PANNING
 		add_child(player)
 		_placed.append({"player": player, "sound": &"", "rank": 0, "since": -1.0})
+	_speech.bus = &"Voice"
+	add_child(_speech)
+	for i: int in CRIES:
+		var crier: AudioStreamPlayer2D = AudioStreamPlayer2D.new()
+		crier.bus = &"Voice"
+		crier.max_distance = HEARING
+		crier.attenuation = 0.8
+		crier.panning_strength = PANNING * 0.7
+		add_child(crier)
+		_cries.append({"player": crier, "speaker": 0, "rank": 0, "since": -1.0})
 	_ambience.bus = &"Ambience"
 	add_child(_ambience)
 	_bed.bus = &"Ambience"
@@ -110,7 +131,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	for player: Node in _decks + [_ambience, _bed, _far] + (_voices + _placed).map(func(voice: Dictionary) -> Node: return voice.player):
+	for player: Node in _decks + [_ambience, _bed, _far, _speech] + (_voices + _placed + _cries).map(func(voice: Dictionary) -> Node: return voice.player):
 		player.stop()
 		player.stream = null
 
@@ -126,6 +147,7 @@ func _process(delta: float) -> void:
 		if _levels[i] <= 0.0 and _decks[i].playing:
 			_decks[i].stop()
 	_update_bed(delta)
+	_update_speech(delta)
 	_shown_intensity = move_toward(_shown_intensity, intensity, delta * INTENSITY_SPEED)
 	_duck = move_toward(_duck, 1.0 if _is_ducked else 0.0, delta * 4.0)
 	_fight_dip = move_toward(_fight_dip, float(is_fighting), delta * 1.2)
@@ -287,6 +309,139 @@ func _pick_take(sound: StringName) -> AudioStream:
 	return takes[take]
 
 
+# --- Voices
+
+## Speaks a line from VoiceBank, after `wait` seconds. Whoever is still speaking stops. Returns false when nobody says it.
+func say(id: String, wait: float = 0.0) -> bool:
+	var line: Dictionary = VoiceBank.get_line(id)
+	if line.is_empty():
+		hush()
+		return false
+	_speech_line = line
+	_speech_wait = maxf(wait, HUSH_TIME if _speech.playing else 0.0)
+	_hush = HUSH_TIME if _speech.playing else 0.0
+	prepare_line(id)
+	return true
+
+
+## Reads a line on another thread, so that it is there when its turn comes.
+func prepare_line(id: String) -> void:
+	var line: Dictionary = VoiceBank.get_line(id)
+	if not line.is_empty():
+		var path: String = VoiceBank.get_file_path(line.file)
+		if not ResourceLoader.has_cached(path) and ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+			ResourceLoader.load_threaded_request(path)
+
+
+## Whoever speaks stops at once, without a click.
+func hush() -> void:
+	_speech_line = {}
+	_speech_wait = 0.0
+	if _speech.playing:
+		_hush = HUSH_TIME
+
+
+## True from the moment a line is asked for until its last word.
+func is_speaking() -> bool:
+	return not _speech_line.is_empty()
+
+
+## Seconds until the present line is over.
+func get_speech_left() -> float:
+	if _speech_line.is_empty():
+		return 0.0
+	return float(_speech_line.seconds) + maxf(_speech_wait, 0.0) - (_speech.get_playback_position() if _is_line_on() else 0.0)
+
+
+## The line that is being spoken, or empty, and how wide the speaker's mouth is open.
+func get_speech() -> Dictionary:
+	return _speech_line
+
+
+func get_mouth() -> float:
+	return VoiceBank.get_mouth(_speech_line, _speech.get_playback_position() + AudioServer.get_time_since_last_mix()) if _is_line_on() else 0.0
+
+
+func _is_line_on() -> bool:
+	return not _speech_line.is_empty() and _speech_wait <= 0.0 and _speech.playing
+
+
+func _update_speech(delta: float) -> void:
+	if _hush > 0.0:
+		_hush -= delta
+		_speech.volume_db = linear_to_db(maxf(_hush / HUSH_TIME, 0.001))
+		if _hush <= 0.0:
+			_speech.stop()
+	if _speech_line.is_empty():
+		return
+	if _speech_wait > 0.0 or not _speech.playing:
+		if _speech_wait < 0.0:
+			# It has been spoken to the end.
+			_speech_line = {}
+			_speech_wait = 0.0
+			return
+		_speech_wait -= delta
+		if _speech_wait <= 0.0:
+			_speech.stop()
+			_speech.stream = load(VoiceBank.get_file_path(_speech_line.file))
+			_speech.volume_db = 0.0
+			_hush = 0.0
+			_speech.play()
+			_speech_wait = -1.0
+
+
+## A cry in a fight, from its place. `speaker` is an instance id: one mouth makes one sound at a time. A higher rank may
+## interrupt a lower one. Returns false when there is no room for it.
+func cry(file: String, at: Vector2, speaker: int, rank: int, volume_db: float = 0.0) -> bool:
+	var chosen: Dictionary = {}
+	for voice: Dictionary in _cries:
+		if voice.player.playing and voice.speaker == speaker:
+			if voice.rank > rank:
+				return false
+			chosen = voice
+			break
+		if not voice.player.playing:
+			chosen = voice
+		elif chosen.is_empty() or chosen.player.playing and voice.rank < chosen.rank:
+			chosen = voice
+	if chosen.player.playing and chosen.speaker != speaker and chosen.rank >= rank:
+		return false
+	if not _recordings.has(file):
+		_recordings[file] = load(VoiceBank.get_file_path(file))
+	chosen.speaker = speaker
+	chosen.rank = rank
+	chosen.since = _clock
+	var player: AudioStreamPlayer2D = chosen.player
+	player.global_position = at
+	player.stream = _recordings[file]
+	player.volume_db = volume_db + randf_range(-LOUDNESS_DRIFT, LOUDNESS_DRIFT)
+	# Enough to make two cries differ, too little to make somebody else of him.
+	player.pitch_scale = randf_range(0.965, 1.035)
+	player.play()
+	return true
+
+
+func is_crying(speaker: int) -> bool:
+	return _cries.any(func(voice: Dictionary) -> bool: return voice.player.playing and voice.speaker == speaker)
+
+
+## Forgets the recordings of people who are not here any more.
+func clear_cries() -> void:
+	for voice: Dictionary in _cries:
+		voice.player.stop()
+		voice.player.stream = null
+	_recordings.clear()
+
+
+## Reads what somebody may shout before he has to.
+func prepare_cries(speaker: StringName) -> void:
+	for occasion: String in VoiceBank.get_occasions(speaker):
+		for take: Array in VoiceBank.get_takes(speaker, occasion):
+			var path: String = VoiceBank.get_file_path(take[0])
+			if not _recordings.has(take[0]) and ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+				ResourceLoader.load_threaded_request(path)
+
+
 # --- Places
 
 ## Something in the distance, among the surroundings.
@@ -344,7 +499,16 @@ func _add_mastering() -> void:
 	dip.attack_us = 3000.0
 	dip.release_ms = 180.0
 	AudioServer.add_bus_effect(AudioServer.get_bus_index(&"Music"), dip)
-	for row: Array in [[&"Music", -2.0, 60.0], [&"SFX", -1.5, 45.0], [&"Master", -0.6, 80.0]]:
+	# Words push the music, and a little of the fight, further back, so they are understood without being loud.
+	for row: Array in [[&"Music", -23.0, 1.75], [&"SFX", -20.0, 1.35], [&"Ambience", -26.0, 1.7]]:
+		var room: AudioEffectCompressor = AudioEffectCompressor.new()
+		room.sidechain = &"Voice"
+		room.threshold = row[1]
+		room.ratio = row[2]
+		room.attack_us = 8000.0
+		room.release_ms = 260.0
+		AudioServer.add_bus_effect(AudioServer.get_bus_index(row[0]), room)
+	for row: Array in [[&"Music", -2.0, 60.0], [&"SFX", -1.5, 45.0], [&"Voice", -1.0, 80.0], [&"Master", -0.6, 80.0]]:
 		var limiter: AudioEffectHardLimiter = AudioEffectHardLimiter.new()
 		limiter.ceiling_db = row[1]
 		limiter.release = row[2] / 1000.0
@@ -359,7 +523,7 @@ func _add_player(bus: StringName) -> AudioStreamPlayer:
 
 
 func _apply_volumes() -> void:
-	for pair: Array in [[&"Music", &"music_volume"], [&"SFX", &"sfx_volume"], [&"Ambience", &"ambience_volume"]]:
+	for pair: Array in [[&"Music", &"music_volume"], [&"SFX", &"sfx_volume"], [&"Ambience", &"ambience_volume"], [&"Voice", &"voice_volume"]]:
 		var bus: int = AudioServer.get_bus_index(pair[0])
 		var volume: float = SettingsManager.get_value(pair[1])
 		AudioServer.set_bus_mute(bus, volume <= 0.0)

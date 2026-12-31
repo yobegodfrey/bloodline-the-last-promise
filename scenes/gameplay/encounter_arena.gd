@@ -31,6 +31,10 @@ func _ready() -> void:
 	var callouts: CombatCallouts = CombatCallouts.new()
 	$Actors.add_child(callouts)
 	callouts.watch(player, director)
+	var voices: CombatVoices = CombatVoices.new()
+	add_child(voices)
+	voices.watch(player, director)
+	voices.spoke.connect(callouts.quote)
 	director.wave_started.connect(func(number: int, total: int) -> void:
 		if total > 1:
 			_hud.show_title("Wave %d of %d" % [number, total], "", 1.4))

@@ -35,8 +35,8 @@ func _test_controls_menu_by_pad() -> void:
 			break
 		reached.append(_focus())
 		await tap_button(JOY_BUTTON_DPAD_DOWN)
-	# 12 sliders, 11 toggles, the way to move, the layout editor, the device switch, 11 pad bindings and defaults.
-	check(reached.size() == 38, "every control is reachable by pad, reached %d" % reached.size())
+	# 13 sliders, 11 toggles, the way to move, the layout editor, the device switch, 11 pad bindings and defaults.
+	check(reached.size() == 39, "every control is reachable by pad, reached %d" % reached.size())
 
 	controls._back.grab_focus()
 	check(_focus() == controls._back, "Back can take the focus")

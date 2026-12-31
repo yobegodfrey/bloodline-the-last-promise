@@ -1,6 +1,6 @@
 class_name CombatSounds
 extends Node
-## Plays the sounds of Mabullet's fighting and footsteps. Other scripts can add to it with play().
+## Plays the sounds of Mabullet's fighting and footsteps. His voice is in CombatVoices. Other scripts can add to it with play().
 
 @export var player: Player
 
@@ -101,8 +101,6 @@ func _on_swing(attack: AttackData) -> void:
 		play(StringName("swing_%s" % id))
 	else:
 		get_tree().create_timer(wait, false, true).timeout.connect(play.bind(StringName("swing_%s" % id)))
-	if attack.kind != HitData.Kind.LIGHT or randf() < EFFORT_CHANCE:
-		play(&"effort")
 
 
 static func get_swing_delay(id: String, startup: float) -> float:
@@ -125,7 +123,6 @@ func _on_evaded(result: Hurtbox.Result, hit: HitData) -> void:
 
 func _on_hurt(hit: HitData, _amount: float) -> void:
 	play(EnemySounds.get_impact(hit))
-	play(&"hurt")
 
 
 ## Every tier strikes a higher chord.

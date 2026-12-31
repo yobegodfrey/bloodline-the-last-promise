@@ -139,7 +139,10 @@ func spawn(data: EnemyData, at: Vector2, outfit: StringName = &"") -> Enemy:
 	_spawned += 1
 	enemies.append(enemy)
 	enemy.defeated.connect(_on_defeated)
-	enemy.sounded.connect(func(sound: StringName) -> void: sounded.emit(sound, enemy.global_position))
+	enemy.sounded.connect(func(sound: StringName) -> void:
+		# Those with a voice of their own do not borrow the common one: see CombatVoices.
+		if not (sound in CombatVoices.REPLACED and VoiceBank.can_fight(data.id)):
+			sounded.emit(sound, enemy.global_position))
 	actors.add_child(enemy)
 	enemy_spawned.emit(enemy)
 	return enemy

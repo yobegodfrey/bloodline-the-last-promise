@@ -12,7 +12,7 @@ Ticked items were checked on the 0.9.0 release build on the emulator.
 - [ ] Release keystore created, backed up and held only by the owner.
 - [x] Android build template installed and Gradle build enabled.
 - [x] Target SDK 36. The AAB needs Android 10 (29); the APK installs from Android 7 (24) but was only run on Android 17. Confirm the store's requirement on the day of upload.
-- [x] Version code 15, version name 0.16.1.
+- [x] Version code 16, version name 0.17.0.
 - [ ] APK signed with the owner's key installs and launches. Done with a test key on the emulator.
 - [ ] AAB accepted by the store's internal test track.
 - [x] No development stage reachable in release builds. Practice arenas are a feature.
@@ -28,6 +28,7 @@ Ticked items were checked on the 0.9.0 release build on the emulator.
 - [ ] No asset marked missing, placeholder or in review. The new characters, music and sound still are.
 - [x] No third-party assets. Every third-party asset would be listed with its licence, and attributions shown in the credits.
 - [x] Godot's licence and third-party notices included.
+- [ ] Stores ask whether content was made with AI. The voices are synthetic, and art, music and code were made with an AI model: answer yes, and describe it.
 
 ## Handover
 - [x] Source, documentation, test report, known issues and release notes.

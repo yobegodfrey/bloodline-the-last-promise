@@ -4,7 +4,7 @@ Third-party assets are listed in `LICENSES/third_party_assets.csv`, one row each
 committed. An asset with an unclear licence is not used.
 
 **Current state:** the game contains no third-party assets. All art and audio is original and made by code written
-with Claude (AI) for this project; nothing was sampled or copied. Text uses Godot's built-in font.
+with Claude (AI) for this project; nothing was sampled or copied. The voices are the exception in how they were made: two open speech models performed them, see the table. Text uses Godot's built-in font.
 
 ## Rules
 
@@ -34,6 +34,7 @@ design of the art on 29 December 2026, then asked for bolder characters and stro
 | Combo counter, interaction balloon, combat words, things to throw and smash, hanging things, machines | `combo_display.gd`, `interact_prompt.gd`, `combat_callouts.gd`, `object_art.gd`, `breakable_art.gd` | in review | |
 | 36 pictures for the notes: papers and crayon drawings | `note_art.gd`, `data/missions/notes.json` | in review | |
 | 21 pieces of music, 14 of them in three layers | `assets/music/`, made by `tools/audio/music.js` | in review | Synthesised guitars, bass, drums, brass and whistle. Made without hearing them: only measured |
+| 1,509 voice recordings of 51 characters, 37 minutes | `assets/voice/`, made by `tools/voice` | in review | Synthetic. Performed on the developer's computer by Kokoro-82M (Apache 2.0) and Chatterbox (MIT) in voices blended for this game. No actor recorded or imitated. See [voices.md](voices.md) |
 | 216 sound effects and 27 ambiences, most effects in three to six takes | `assets/sound_effects/`, made by `tools/audio/effects.js` | in review | As above |
 | Lettering | Godot's built-in Open Sans, slanted and thickened by code | approved | Licence notice is in Credits |
 | Movement test stage | `movement_test.tscn` | development only | Reachable from Practice in debug builds only |

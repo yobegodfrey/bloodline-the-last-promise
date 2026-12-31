@@ -8,6 +8,8 @@ extends Control
 const PAGE: Shader = preload("res://assets/shaders/comic_page.gdshader")
 const PANEL: Color = Color(0.105, 0.085, 0.165)
 const SLIDE_TIME: float = 0.24
+## Milliseconds before a sentence is spoken again.
+const SAY_AGAIN: int = 45000
 const BUBBLE_DELAY: float = 0.24
 ## People move twenty times a second, twelve in performance mode, like a hand-drawn film.
 const FRAME: float = 1.0 / 20.0
@@ -26,6 +28,8 @@ var _still: Control = Control.new()
 var _person: Control = Control.new()
 var _panel: Control = Control.new()
 var _bubble: Control = Control.new()
+## Sentence -> when it may be heard again, in milliseconds. Shared by all menus.
+static var _said: Dictionary = {}
 var _blinker: Blinker = Blinker.new()
 var _age: float = 9.0
 var _time: float = 0.0
@@ -92,6 +96,17 @@ func enter() -> void:
 	_bubble.queue_redraw()
 
 
+## Says what is in the balloon. Whoever flips through the menus hears each sentence once in a while, not every time.
+func _speak() -> void:
+	var id: String = VoiceBank.get_headline_id(scene.bubble)
+	var now: int = Time.get_ticks_msec()
+	if VoiceBank.get_line(id).is_empty() or SettingsManager.get_value(&"voice_volume") <= 0.0 or now < int(_said.get(id, 0)):
+		AudioManager.play(scene.get("voice", &"bubble"), 0.0, 0.05)
+		return
+	_said[id] = now + SAY_AGAIN
+	AudioManager.say(id)
+
+
 func say(words: String, mood: StringName = &"") -> void:
 	scene.bubble = words
 	if mood != &"":
@@ -111,7 +126,7 @@ func _process(delta: float) -> void:
 			_bubble.queue_redraw()
 			if not _has_spoken:
 				_has_spoken = true
-				AudioManager.play(scene.get("voice", &"bubble"), 0.0, 0.05)
+				_speak()
 	if not scene.has("actor"):
 		return
 	_blinker.update(delta)

@@ -530,6 +530,27 @@ Both were also looked at in pictures from the running game, before and after. Th
 **On a physical phone, 31 December 2026:** the owner tested the latest build and reported success. This is the first test on a real phone. Not noted: the version shown on the phone, its model and Android version, frame rate, heat, battery and the time for a stage. The
 newest phone build in `builds/` at that time was 0.16.0; 0.16.1 had not been exported there.
 
+## Version 0.17.0: voices, 31 December 2026
+
+New suite `suite_voice`, about 7,100 checks:
+
+| Test | Result |
+|---|---|
+| Every line in story files, districts, boss data, headlines, defeat and menus has one recording, with the same words and the right speaker, and no recording is left without a line | Pass, 556 lines |
+| Every recording can be played, is as long as listed, and moves the mouth | Pass, 1,509 |
+| Everybody who fights has cries, wounds, falls, taunts and laughs of their own, in more than one take | Pass |
+| A scene from start to end: the voice starts with the panel, all words are there when it ends, only the player turns the page | Pass |
+| Turning pages, skipping, rushing and interruption leave nobody talking | Pass |
+| No take twice in a row; 40 seconds of fighting: 82 cries from 42 recordings, 11 with words | Pass |
+
+**Words.** Whisper base.en listened to each of the 1,181 takes: 1,072 were understood perfectly, 87 nearly, 22 are single words or cries it writes differently.
+
+**The mix, measured in the running game.** Loudest moments of each group: in dialogue the voice is at -14 dB and the music at -28 dB. In a full fight voices are at -16 dB, effects at -18 dB and the music between -10 and -14 dB. The sum peaks at -0.7 dB, so nothing clips.
+
+The bot also played Levels 1, 5, 9 and 12 with keys, controller and touch, the whole campaign on Medium, and all rule suites passed. The debug APK grew from 96 to 118 MB and holds all 1,509 recordings; it was not started on Android.
+
+**Not tested:** how the voices are heard by a person, and on a phone.
+
 ## Bug tracker
 
 

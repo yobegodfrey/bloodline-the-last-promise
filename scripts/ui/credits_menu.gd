@@ -19,6 +19,7 @@ func _get_scene() -> Dictionary:
 func _build() -> void:
 	_add_paragraph("BLOODLINE: THE LAST PROMISE\nAn original game. All characters, places and organisations are invented.")
 	_add_paragraph("Art, music and sound effects were generated for this game by its own code, written with Claude, an AI model by Anthropic.")
+	_add_paragraph("The voices are synthetic. No actor was recorded or imitated. They were invented for these characters and spoken by two open models: Kokoro-82M (Apache 2.0) and Chatterbox by Resemble AI (MIT).")
 	_add_paragraph("This game is open source under the MIT licence.")
 	_add_paragraph("Made with Godot Engine %s" % Engine.get_version_info().string)
 	_add_text(Engine.get_license_text())

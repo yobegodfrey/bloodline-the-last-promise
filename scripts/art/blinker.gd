@@ -11,6 +11,8 @@ const SHUT: float = 0.07
 const TWICE: float = 0.16
 const HALF_MARK: String = "_half"
 const SHUT_MARK: String = "_shut"
+## Mouths of people who speak, from nearly closed to wide open.
+const TALK_MARKS: Array[String] = ["", "_say1", "_say2", "_say3"]
 ## Eyes that are wide with shock stay open, and laughing ones are closed already.
 const STARING: Array[StringName] = [&"shocked", &"laughing"]
 
@@ -54,11 +56,22 @@ static func get_name(mood: StringName, mark: String) -> StringName:
 	return _names[key]
 
 
-## Splits a drawn mood into the expression and how far the eyes are open.
+## A mood with the mouth open by a share from 0 to 1. Few steps, so that drawn heads can be reused.
+static func talk(mood: StringName, open: float) -> StringName:
+	return get_name(mood, TALK_MARKS[clampi(ceili(open * 3.0 - 0.15), 0, 3)])
+
+
+## Splits a drawn mood into the expression, how far the eyes are open, and how far the mouth is, or -1 when nobody speaks.
 static func read(mood: StringName) -> Array:
 	var text: String = mood
+	var open: float = 1.0
 	if text.ends_with(SHUT_MARK):
-		return [StringName(text.trim_suffix(SHUT_MARK)), 0.0]
-	if text.ends_with(HALF_MARK):
-		return [StringName(text.trim_suffix(HALF_MARK)), 0.45]
-	return [mood, 1.0]
+		text = text.trim_suffix(SHUT_MARK)
+		open = 0.0
+	elif text.ends_with(HALF_MARK):
+		text = text.trim_suffix(HALF_MARK)
+		open = 0.45
+	for i: int in range(1, TALK_MARKS.size()):
+		if text.ends_with(TALK_MARKS[i]):
+			return [StringName(text.trim_suffix(TALK_MARKS[i])), open, i / 3.0]
+	return [StringName(text) if open < 1.0 else mood, open, -1.0]

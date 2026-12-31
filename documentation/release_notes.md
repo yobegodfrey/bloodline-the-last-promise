@@ -1,5 +1,13 @@
 # Release notes
 
+## 0.17.0, 31 December 2026
+
+- Everybody speaks. All 556 lines of dialogue have a voice: the story, the districts, what bosses shout and say last, headlines in fights, the call after a defeat, and the balloons in the menus. Mabullet reads the captions.
+- 51 characters, 51 voices. Mabullet is calm, deep and dry; Nia is quick and bright; every boss, captain and kind of enemy has a pitch, a pace and a temper of their own, and some a rough throat, a mask, a loudspeaker or an echoing hall.
+- Fights are full of voices: 953 shouts, groans, laughs and taunts. Gunmen warn, ringleaders call the others, the knifer giggles, and Mabullet has a word for a good parry. What is said in words also appears in a small balloon.
+- Words are typed at the pace of the voice, mouths move with it and heads lean into it. The first press shows all words, the second goes on, and skipping ends the voice at once.
+- "Voices volume" is new in Settings. Music, effects and surroundings step back a little for words.
+
 ## 0.16.1, 31 December 2026
 
 - The acrobat with the turquoise hair rolls properly: he ducks, goes over shoulder and back along the ground, and comes up in a crouch, to the left and to the right. He used to turn about his own feet, sometimes on the spot and half under the street.

@@ -5,7 +5,7 @@ extends SceneTree
 
 const SUITES: Array[String] = [
 	"input", "player", "ui", "combat", "weapons", "enemies", "boss", "groups", "brawl", "arsenal", "tactics", "figures", "places", "touch", "menus", "grips", "gore",
-	"stages", "story", "progress", "campaign", "art", "audio", "performance", "chain", "chain_easy", "chain_hard", "fuzz",
+	"stages", "story", "progress", "campaign", "art", "audio", "voice", "performance", "chain", "chain_easy", "chain_hard", "fuzz",
 ]
 ## One playthrough for every level on every difficulty is added to these: level_01_easy to level_12_hard.
 const LEVELS: int = 12

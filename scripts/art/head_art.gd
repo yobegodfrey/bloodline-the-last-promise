@@ -52,7 +52,7 @@ static func paint(canvas: InkBatch, look: FigureLook, mood: StringName, flash: f
 		_mask(canvas, look, flash)
 	_eyes(canvas, look, skin, mood, flash, seen[1])
 	if not look.mask:
-		_nose_and_mouth(canvas, look, skin, mood)
+		_nose_and_mouth(canvas, look, skin, mood, seen[2])
 	_front_hair(canvas, look, hair, flash)
 	_extras(canvas, look, flash)
 
@@ -154,8 +154,11 @@ static func _eyes(canvas: InkBatch, look: FigureLook, skin: Color, mood: StringN
 		canvas.draw_line(Vector2(-0.14, -0.1), Vector2(-0.74, -0.16), InkArt.INK, LINE * 0.7)
 
 
-static func _nose_and_mouth(canvas: InkBatch, look: FigureLook, skin: Color, mood: StringName) -> void:
+## `talk` is how far the mouth is open while he speaks, or -1.
+static func _nose_and_mouth(canvas: InkBatch, look: FigureLook, skin: Color, mood: StringName, talk: float = -1.0) -> void:
 	var face: Array = MOODS.get(mood, MOODS[&"neutral"])
+	if talk >= 0.0:
+		face = [face[0], face[1], face[2], 0.05 + 0.24 * talk]
 	if look.soft:
 		canvas.draw_polyline(PackedVector2Array([Vector2(0.4, 0.04), Vector2(0.5, 0.24), Vector2(0.36, 0.28)]), FigureArt.deep(skin), LINE)
 	else:

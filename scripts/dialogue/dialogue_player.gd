@@ -2,6 +2,9 @@ class_name DialoguePlayer
 extends Control
 ## Plays a story scene as comic panels: a picture, a portrait and a balloon with typed text.
 ## It pauses the game. A scene that was seen before can be skipped.
+##
+## Each line is spoken as it appears, and its words are typed at the pace of the voice. Turning the page, skipping or leaving
+## ends the voice with it. Captions are read by Mabullet.
 
 signal finished
 
@@ -12,11 +15,20 @@ const CAPTION: Color = Color(1.0, 0.86, 0.45)
 const PORTRAIT_WIDTH: float = 250.0
 ## A panel stays at least this long, so one press cannot rush through two.
 const SHORTEST_PANEL: float = 0.15
+## Before the first word, and after a noise that belongs to the panel, such as a knock.
+const BREATH: float = 0.12
+const AFTER_NOISE: float = 0.5
+## Somebody who is still speaking when a scene opens may finish, for this long at most.
+const MOST_PATIENCE: float = 1.4
+## The words arrive a little ahead of the voice, so that nobody waits for them.
+const TYPING_LEAD: float = 1.12
 
 ## All scenes of the level: id -> Array of lines.
 var scenes: Dictionary = {}
 ## Keeps scenes with the same name in different levels apart in the list of seen scenes.
 var seen_prefix: String = ""
+## Level of these scenes, as in the list of voices.
+var level_id: String = ""
 
 var ink: InkBatch = InkBatch.new()
 
@@ -27,6 +39,12 @@ var _age: float = 0.0
 var _time: float = 0.0
 var _blip: float = 0.0
 var _can_skip: bool = false
+var _scene: String = ""
+## Characters in a second for the present line, and seconds before it starts.
+var _pace: float = CHARACTERS_PER_SECOND
+var _pause: float = 0.0
+var _is_voiced: bool = false
+var _nod: float = 0.0
 var _blinker: Blinker = Blinker.new()
 var _text: Label = Label.new()
 var _skip: Button = Button.new()
@@ -53,6 +71,7 @@ func _ready() -> void:
 func load_scenes(path: String) -> void:
 	var file: JSON = load(path) as JSON
 	scenes = file.data if file != null and file.data is Dictionary else {}
+	level_id = path.get_file().get_basename()
 
 
 ## Shows a scene and returns when it ends: await dialogue.play("opening")
@@ -61,6 +80,7 @@ func play(id: String) -> void:
 		push_error("No story scene called %s" % id)
 		return
 	_lines = scenes[id]
+	_scene = id
 	_index = -1
 	_can_skip = SaveManager.has_seen(seen_prefix + id)
 	SaveManager.mark_seen(seen_prefix + id)
@@ -86,11 +106,13 @@ func _process(delta: float) -> void:
 	_time += delta
 	_age += delta
 	_blinker.update(delta)
-	if not _is_complete():
-		_shown += delta * CHARACTERS_PER_SECOND * SettingsManager.get_value(&"dialogue_speed")
+	var mouth: float = AudioManager.get_mouth() if _is_voiced else 0.0
+	_nod = lerpf(_nod, mouth, 1.0 - exp(-delta * 9.0))
+	if not _is_complete() and _age >= _pause:
+		_shown += delta * _pace * maxf(SettingsManager.get_value(&"dialogue_speed"), 1.0 if _is_voiced else 0.0)
 		_text.visible_characters = int(_shown)
 		_blip -= delta
-		if _blip <= 0.0 and _line().has("speaker"):
+		if _blip <= 0.0 and _line().has("speaker") and not _is_voiced:
 			_blip = 0.07
 			AudioManager.play(&"blip", 0.0, 0.18)
 	_layout()
@@ -148,12 +170,34 @@ func _advance() -> void:
 	_text.visible_characters = 0
 	_shown = 0.0
 	_age = 0.0
+	var patience: float = clampf(AudioManager.get_speech_left(), 0.0, MOST_PATIENCE) if _index == 0 else 0.0
 	AudioManager.play(StringName(line.get("sound", "page")))
+	_speak(patience + (AFTER_NOISE if line.has("sound") else BREATH))
 	_layout()
 	queue_redraw()
 
 
+## The voice of this line, and the pace of the words that goes with it. Without a voice the words tick as they used to.
+func _speak(wait: float) -> void:
+	var voice: Dictionary = VoiceBank.get_line(get_voice_id(_index))
+	_is_voiced = not voice.is_empty() and voice.text == _line().text and SettingsManager.get_value(&"voice_volume") > 0.0
+	_pause = wait if _is_voiced else 0.0
+	_pace = CHARACTERS_PER_SECOND
+	if not _is_voiced:
+		AudioManager.hush()
+		return
+	_pace = maxf(_text.text.length() / maxf(float(voice.seconds), 0.3) * TYPING_LEAD, 12.0)
+	AudioManager.say(get_voice_id(_index), wait)
+	if _index + 1 < _lines.size():
+		AudioManager.prepare_line(get_voice_id(_index + 1))
+
+
+func get_voice_id(index: int) -> String:
+	return "%s/%s/%d" % [level_id, _scene, index]
+
+
 func _end() -> void:
+	AudioManager.hush()
 	hide()
 	get_tree().paused = false
 	AudioManager.duck(false)
@@ -207,7 +251,8 @@ func _paint() -> void:
 	else:
 		InkArt.box(ink, Rect2(box.position + Vector2(10, 10), box.size), InkArt.INK, 0.0)
 		InkArt.box(ink, box, CAPTION, 6.0)
-	if _is_complete() and fmod(_time, 0.9) < 0.6:
+	# The page may be turned at any time, but it only asks for it when everything has been said.
+	if _is_complete() and not (_is_voiced and AudioManager.is_speaking()) and fmod(_time, 0.9) < 0.6:
 		var at: Vector2 = box.end - Vector2(48, 40)
 		InkArt.shape(ink, PackedVector2Array([at, at + Vector2(26, 0), at + Vector2(13, 18)]), Color(0.85, 0.2, 0.2), 3.0)
 
@@ -239,7 +284,17 @@ func _draw_balloon(box: Rect2, line: Dictionary) -> void:
 	ink.draw_rect(portrait, look.top.lerp(Color(0.95, 0.85, 0.6), 0.45))
 	var radius: float = minf(portrait.size.y * 0.33, 78.0)
 	var centre: Vector2 = Vector2(portrait.get_center().x - 4.0, portrait.end.y - radius * 1.12)
-	FigureArt.draw_head(ink, Transform2D(0.0, Vector2(radius, radius), 0.0, centre), look, _blinker.apply(StringName(line.get("mood", "neutral"))))
+	var mood: StringName = StringName(line.get("mood", "neutral"))
+	var is_talking: bool = _is_voiced and AudioManager.is_speaking()
+	# He leans into what he says: the louder, the further. Angry people more than sad ones.
+	var force: float = {&"angry": 1.5, &"shocked": 1.4, &"laughing": 1.7, &"sad": 0.5, &"tender": 0.6}.get(mood, 1.0)
+	if SettingsManager.get_value(&"reduced_effects"):
+		force *= 0.3
+	var tilt: float = (sin(_time * 2.1) * 0.022 + _nod * 0.06) * force if is_talking else 0.0
+	centre += Vector2(_nod * 3.0, -_nod * 7.0) * force
+	if is_talking:
+		mood = Blinker.talk(mood, AudioManager.get_mouth())
+	FigureArt.draw_head(ink, Transform2D(tilt, Vector2(radius, radius), 0.0, centre), look, _blinker.apply(mood))
 	ink.draw_set_transform_matrix(Transform2D.IDENTITY)
 	ink.draw_rect(portrait, InkArt.INK, false, 6.0)
 	var speaker: String = Cast.NAMES.get(id, String(id).capitalize())

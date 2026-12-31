@@ -633,7 +633,7 @@ func _test_blinking() -> void:
 	for mood: StringName in HeadArt.MOODS:
 		var read: Array = Blinker.read(Blinker.get_shut(mood))
 		check(read[0] == mood and read[1] == 0.0, "%s: the expression stays" % mood)
-	check(Blinker.read(&"angry") == [&"angry", 1.0], "open eyes are open")
+	check(Blinker.read(&"angry") == [&"angry", 1.0, -1.0] and Blinker.read(Blinker.talk(&"angry", 1.0)) == [&"angry", 1.0, 1.0], "open eyes are open, and mouths only when somebody speaks")
 
 
 # --- 7. Notes
