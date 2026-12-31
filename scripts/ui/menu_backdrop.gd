@@ -79,11 +79,17 @@ func fit(view: Vector2, safe: Rect2) -> Rect2:
 		var width: float = minf(safe.size.x - 150.0, scene.get("width", 1700.0))
 		result = Rect2(safe.get_center().x - width * 0.5, safe.position.y + 34.0, width, safe.size.y - 62.0)
 	else:
-		split = safe.position.x + minf(safe.size.x - 1170.0, safe.size.x * 0.42)
+		# `share` of the width is for the picture, unless the panel would become too narrow.
+		split = safe.position.x + minf(safe.size.x - scene.get("panel", 1170.0), safe.size.x * scene.get("share", 0.42))
 		result = Rect2(split + INSET, safe.position.y + 26.0, safe.end.x - split - INSET - 34.0, safe.size.y - 40.0)
 	for node: Control in [_still, _panel, _bubble]:
 		node.queue_redraw()
 	return result
+
+
+## Where a picture of its own may stand beside the panel.
+func get_picture_area() -> Rect2:
+	return Rect2(area.position, Vector2(split - area.position.x - 60.0, area.size.y))
 
 
 ## Plays the entrance: the panel slides in, then the person speaks.

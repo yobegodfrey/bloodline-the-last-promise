@@ -51,10 +51,6 @@ func is_ready_to_drop() -> bool:
 	return _left < 0.0 and _reset <= 0.0
 
 
-func get_lever_position() -> Vector2:
-	return _lever.global_position
-
-
 func pull() -> void:
 	if not is_ready_to_drop():
 		return

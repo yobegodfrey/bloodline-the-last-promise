@@ -6,6 +6,8 @@ const MENU: String = "res://scenes/main_menu/main_menu.tscn"
 
 @export var stage_width: float = 5400.0
 
+var _weapons_menu: WeaponsMenu
+
 @onready var player: Player = $Actors/Player
 @onready var pause_menu: PauseMenu = $Menus/PauseMenu
 @onready var camera: GameCamera = $GameCamera
@@ -17,16 +19,22 @@ func _ready() -> void:
 	camera.snap()
 	pause_menu.quit_requested.connect(_quit)
 	pause_menu.closed.connect(_on_resumed)
-	var weapons: WeaponsMenu = WeaponsMenu.new()
-	weapons.loadout = player.combat.loadout
-	pause_menu.add_submenu(weapons)
-	pause_menu.weapons_requested.connect(weapons.open)
+	pause_menu.weapons_requested.connect(_open_weapons)
 	InputManager.controller_disconnected.connect(_on_controller_disconnected)
 	player.combat.fury.changed.connect(func(_value: float) -> void: _show_fury())
 	_show_fury()
 	player.input.interact_changed.connect(touch.set_can_interact)
 	touch.set_can_interact(player.input.can_interact)
 	print("Stage ready: %s on %s, viewport %s" % [name, OS.get_name(), get_viewport_rect().size])
+
+
+## The page with the weapons is made when it is asked for the first time.
+func _open_weapons() -> void:
+	if _weapons_menu == null:
+		_weapons_menu = WeaponsMenu.new()
+		_weapons_menu.loadout = player.combat.loadout
+		pause_menu.add_submenu(_weapons_menu)
+	_weapons_menu.open()
 
 
 func _show_fury() -> void:

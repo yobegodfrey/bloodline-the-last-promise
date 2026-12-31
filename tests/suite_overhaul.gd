@@ -460,7 +460,7 @@ func _test_chains() -> void:
 				GameSession.set_difficulty(level)
 				boss._set_phase(mini(1, boss.get_phases().size() - 1))
 				boss.change_state(Enemy.State.ENGAGE)
-				for attempt: int in 4:
+				for attempt: int in 12 if group[0] == "boss" else 4:
 					player.combat._safe_time = INF
 					boss.velocity = Vector2.ZERO
 					boss.position = player.position + Vector2(140, 0)

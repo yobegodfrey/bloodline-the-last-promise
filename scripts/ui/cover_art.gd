@@ -139,7 +139,6 @@ func _paint_name() -> void:
 	var from: Vector2 = area.position + Vector2(52, 34)
 	var tall: float = _get_letter_height()
 	var word: String = "BLOODLINE"
-	var width: float = InkLetters.get_width(word, tall)
 	var age: float = _age - NAME_AGE
 	for layer: int in 4:
 		var x: float = from.x

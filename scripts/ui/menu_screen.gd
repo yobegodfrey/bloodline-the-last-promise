@@ -44,10 +44,22 @@ func _ready() -> void:
 	restore_focus()
 
 
+## A page that nobody has opened may never have put its parts together. Then they have no parent to go with.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_PREDELETE:
+		return
+	for part: Variant in [_margin, _column, _header, _scroll, content, title]:
+		if is_instance_valid(part) and part.get_parent() == null:
+			part.free()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if is_visible_in_tree() and not has_open_submenu() and event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_cancel()
+	elif is_visible_in_tree() and not has_open_submenu() and InputRemapper.is_pad_event(event) and event.is_action_pressed(&"pause"):
+		get_viewport().set_input_as_handled()
+		_press_menu()
 
 
 ## Lets a second finger press buttons while the first still rests on the screen, for example on the stick.
@@ -156,8 +168,9 @@ func restore_focus() -> void:
 
 ## Adds a screen that opens on top of this one. Focus returns here when it closes.
 func add_submenu(menu: MenuScreen) -> void:
-	add_child(menu)
+	# Hidden first, or it would take the focus while it is being built.
 	menu.hide()
+	add_child(menu)
 	menu.closed.connect(restore_focus)
 
 
@@ -243,6 +256,16 @@ func add_grid(columns: int) -> GridContainer:
 	return grid
 
 
+## Left and right change the value of a button that has one, as they do for a slider. `change` gets -1 or 1.
+func add_ways(button: Button, change: Callable) -> void:
+	button.gui_input.connect(func(event: InputEvent) -> void:
+		for step: int in [-1, 1]:
+			if event.is_action_pressed(&"ui_left" if step < 0 else &"ui_right"):
+				button.accept_event()
+				AudioManager.play(&"ui_move")
+				change.call(step))
+
+
 ## Override to add rows to `content`.
 func _build() -> void:
 	pass
@@ -252,6 +275,11 @@ func _build() -> void:
 func _cancel() -> void:
 	AudioManager.play(&"menu_back", 0.0, 0.04)
 	close()
+
+
+## What the Menu button of a controller does here: it leaves the page.
+func _press_menu() -> void:
+	_cancel()
 
 
 func _title() -> String:

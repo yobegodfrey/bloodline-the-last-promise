@@ -20,8 +20,10 @@ signal finisher_struck(weapon: StringName, target: Enemy, beat: Array, is_last: 
 const SWITCH_STATES: Array[StringName] = [&"Ground", &"Jump", &"Land", &"Dodge", &"Shoot"]
 ## Dropped while he carries no weapons.
 const ARMED_ACTIONS: Array[StringName] = [
-	&"attack_light", &"attack_heavy", &"shoot", &"ghost_fury", &"parry", &"reload", &"switch_melee", &"switch_ranged",
+	&"attack_light", &"attack_heavy", &"shoot", &"ghost_fury", &"parry", &"reload", &"switch_melee", &"switch_melee_back", &"switch_ranged",
+	&"blade_1", &"blade_2", &"blade_3", &"blade_4",
 ]
+const BLADES: Array[StringName] = [&"blade_1", &"blade_2", &"blade_3", &"blade_4"]
 const COUNTER_WINDOW: float = 0.7
 const COUNTER_BONUS: float = 1.5
 ## A bullet dodged this soon after the start of a roll was dodged perfectly. That opens a longer counter.
@@ -131,17 +133,32 @@ func update(delta: float) -> void:
 	if not player.is_invulnerable:
 		_dodge_rewarded = false
 	if can_switch():
-		if player.input.consume(&"switch_melee"):
-			switch_melee()
+		var blade: int = read_blade_choice()
+		if blade >= 0:
+			switch_melee(blade)
 		if player.input.consume(&"switch_ranged"):
 			switch_ranged()
 	if not health.is_dead() and player.input.consume(&"lock_on"):
 		targeting.toggle_lock()
 
 
+## Place of the blade the player has just asked for, or -1. Asking for the one in his hand, or for one he does not carry, is
+## not a change.
+func read_blade_choice() -> int:
+	var wanted: int = -1
+	if player.input.consume(&"switch_melee"):
+		wanted = loadout.get_melee_index(1)
+	if player.input.consume(&"switch_melee_back"):
+		wanted = loadout.get_melee_index(-1)
+	for i: int in BLADES.size():
+		if player.input.consume(BLADES[i]) and i < loadout.melee_weapons.size():
+			wanted = i
+	return wanted if wanted != loadout.get_melee_index() else -1
+
+
 ## Changes the blade. In the middle of a combo the next blow uses the change.
-func switch_melee() -> void:
-	loadout.cycle_melee()
+func switch_melee(index: int) -> void:
+	loadout.choose_melee(index)
 	open_transition()
 
 

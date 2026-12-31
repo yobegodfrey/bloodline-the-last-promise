@@ -138,6 +138,8 @@ func _intercept(hit: HitData) -> Hurtbox.Result:
 
 func _check_crash() -> void:
 	for box: Hurtbox in get_tree().get_nodes_in_group(Hurtbox.GROUP):
+		if box.team != Hurtbox.Team.ENEMY:
+			continue
 		var enemy: Enemy = box.get_parent() as Enemy
 		if enemy == null or not enemy.state in [Enemy.State.KNOCKDOWN, Enemy.State.LAUNCHED] or absf(enemy.velocity.x) < CRASH_SPEED:
 			continue

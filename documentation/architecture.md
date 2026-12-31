@@ -38,6 +38,8 @@ Prompts come from `InputPrompts.for_action(action)`.
 ## Player
 
 - `Player` owns position, height, facing and movement. States decide what happens.
+- `InputRemapper` keeps keys, mouse buttons and pad inputs of an action apart (`Device`), and changes, saves and resets each kind by itself. A new kind of controller needs only a row in `FAMILY_HINTS` and its names in `InputPrompts`.
+- `BindingsMenu` is the page for one device: rows on the right, a `DeviceArt` on the left (`PadArt`, `KeyboardArt`, `MouseArt`).
 - `PlayerInput` buffers presses and resolves chords. States take a press with `consume(action)`.
 - States are nodes under `StateMachine`: Ground (idle and run; there is no walking), Jump, Land, Dodge. Each returns the
   name of the next state. Combat adds Attack, Shoot, Reload, Parry, Fury, Hurt, Knockdown, Dead, Victory.
@@ -205,6 +207,8 @@ A new enemy type or boss normally needs only a new resource, not code.
 A new weapon needs an entry in `WeaponGrip.GRIPS`, a drawing, and for a gun a flash in `ShotEffect.FLASHES`. `suite_grips` checks all of it.
 
 ## Menus
+
+Pages inside a menu are made when they are opened for the first time: see the getters in `main_menu.gd` and `controls_menu.gd`. Building all of them at once cost every level start 12 to 25 milliseconds.
 
 Every screen extends `MenuScreen`. `add_submenu()` stacks one on another: the one behind is hidden, B closes only the
 top one, and focus returns to the button that opened it. `add_back()` puts the way back into `_header`, above the `ScrollContainer`; never add it to `content`. `suite_progress` walks through all of them with a D-pad.

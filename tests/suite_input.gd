@@ -4,9 +4,9 @@ extends TestSuite
 const ON_BOTH: Array[StringName] = [
 	&"move_left", &"move_right", &"move_up", &"move_down", &"jump",
 	&"attack_light", &"attack_heavy", &"dodge", &"shoot", &"aim",
-	&"switch_melee", &"switch_ranged", &"lock_on", &"pause", &"objectives",
+	&"switch_melee", &"switch_melee_back", &"lock_on", &"pause", &"objectives",
 ]
-const KEYBOARD_ONLY: Array[StringName] = [&"ghost_fury", &"reload", &"parry", &"interact"]
+const KEYBOARD_ONLY: Array[StringName] = [&"ghost_fury", &"reload", &"parry", &"interact", &"switch_ranged", &"blade_1", &"blade_2", &"blade_3", &"blade_4"]
 const PAD_ONLY: Array[StringName] = [&"aim_left", &"aim_right", &"aim_up", &"aim_down"]
 const MENU: Array[StringName] = [
 	&"ui_accept", &"ui_cancel", &"ui_left", &"ui_right", &"ui_up", &"ui_down",
@@ -33,7 +33,8 @@ func _test_project() -> void:
 
 func _test_bindings() -> void:
 	for action: StringName in ON_BOTH + KEYBOARD_ONLY:
-		check(InputRemapper.get_event(action, false) != null, "%s has a key" % action)
+		if action != &"switch_melee_back":
+			check(InputRemapper.get_event(action, false) != null, "%s has a key" % action)
 	for action: StringName in ON_BOTH + PAD_ONLY + MENU:
 		check(InputRemapper.get_event(action, true) != null, "%s has a pad binding" % action)
 	_check_no_duplicates("defaults")

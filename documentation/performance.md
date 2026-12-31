@@ -27,6 +27,22 @@ Same casino fight on Hard, on the Android emulator (debug build). One frame at 6
 **What made the difference:** heads, bodies, limbs and weapons are stored once drawn and then only moved (`InkBatch.stamp`); the HUD goes out as one mesh with
 its text on top, every second picture; enemies outside the view are not redrawn; impact and shot effects are reused.
 
+## Version 0.19.0, on the PC, without graphics
+
+| | 0.18.0 | 0.19.0 |
+|---|---|---|
+| Building the main menu | 36 ms | 2 ms |
+| Building the pause menu | 11 ms | 1 ms |
+| Opening Level 2 and Level 5 | 27 ms | 16 to 18 ms |
+| One frame: boss of Level 12 | 1.24 ms | 1.10 ms |
+| One frame: slot hall of Level 9 | 1.07 ms | 1.04 ms |
+| One frame: yard of Level 3 | 1.18 ms | 1.16 ms |
+
+The frame times compare the same code before and after the optimisation, three runs each. Most of a frame is drawing the figures, and that was already stored and only moved. Storing the
+names of body parts as well was tried and left out: 0.3 of 2.4 microseconds.
+
+**Proof that nothing changed:** `run_tests.gd -- trace_12_hard_boss` plays with fixed luck and prints a fingerprint of all positions, health and states. Run it on two versions and compare.
+
 ## Memory and loading, on the emulator
 
 | | Result |

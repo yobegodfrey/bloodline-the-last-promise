@@ -50,7 +50,8 @@ func _get_scene() -> Dictionary:
 func _build() -> void:
 	_result = add_caption()
 	_result.hide()
-	_difficulty = add_button("", _cycle_difficulty)
+	_difficulty = add_button("", _change_difficulty.bind(1))
+	add_ways(_difficulty, _change_difficulty)
 	_refresh()
 	var fights: GridContainer = add_grid(2)
 	for encounter: EncounterData in ENCOUNTERS:
@@ -62,8 +63,8 @@ func _build() -> void:
 	add_button("Quit to menu", left.emit)
 
 
-func _cycle_difficulty() -> void:
-	GameSession.set_difficulty((GameSession.difficulty.level + 1) % GameSession.DIFFICULTIES.size())
+func _change_difficulty(step: int) -> void:
+	GameSession.set_difficulty(posmod(GameSession.difficulty.level + step, GameSession.DIFFICULTIES.size()))
 	_refresh()
 
 

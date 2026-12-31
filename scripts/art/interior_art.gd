@@ -20,18 +20,8 @@ func _paint() -> void:
 
 func paint_front(front: InkBatch) -> void:
 	super(front)
-	if has_method("_front_" + theme):
-		call("_front_" + theme, front)
 	if is_burning:
 		_fire(front)
-
-
-## Stands a row of pieces along the wall. Each entry is [kind, share of the width, options].
-func _furnish(front: InkBatch, rows: Array) -> void:
-	for row: Array in rows:
-		var x: float = width * float(row[1])
-		if is_free(x, 60.0):
-			set_piece(front, row[0], x, row[2] if row.size() > 2 else {"y": 640.0})
 
 
 func _put(kind: String, x: float, y: float, options: Dictionary = {}) -> void:
@@ -709,7 +699,7 @@ func _garage_door(x: float) -> void:
 func _front_garage(front: InkBatch) -> void:
 	_furnish(front, [["hanging_lamp", 0.25, {"length": 90.0, "y": 640.0}], ["hanging_lamp", 0.75, {"length": 90.0, "y": 640.0}]])
 	_taken.clear()
-	super.paint_front(front)
+	_paint_props(front)
 	_furnish(front, [["car_lift" if variant % 3 == 1 else "tyres", 0.36, {"y": 676.0, "seed": variant}], ["tyres", 0.6, {"y": 664.0}], ["bike" if variant % 2 == 0 else "cart", 0.9, {"y": 690.0}]])
 
 

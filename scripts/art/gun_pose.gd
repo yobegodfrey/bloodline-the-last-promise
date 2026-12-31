@@ -3,8 +3,6 @@ extends RefCounted
 ## How people hold, raise, fire and load a gun. Arms are bent so that the hands meet the points in WeaponGrip, and the
 ## barrel always lies on the line the shot takes. Mabullet and his enemies share this.
 
-## Drop of the relaxed stance, which the height of the barrel is measured from.
-const STANCE: float = 6.0
 ## Where a weapon waits when it is not in the hand: the hip, or the back.
 const STOWED: Dictionary = {
 	&"hip": {"arm_f": -0.35, "elbow_f": 0.75, "weapon": 1.75},

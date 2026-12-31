@@ -274,13 +274,6 @@ func place_guards(guards: Array, outfit: StringName) -> void:
 		director.spawn(data, Vector2(entry[1], Ledge.PLANE_Y), outfit).facing = 1 if player.position.x > entry[1] else -1
 
 
-## Returns when nobody is left to fight.
-func clear_guards() -> void:
-	while not director.enemies.is_empty():
-		goal = director.enemies[0].position
-		await ticked
-
-
 ## Moves him elsewhere behind a closed curtain.
 func cut_to(place: Vector2, area: Vector2) -> void:
 	await SceneRouter.cover()

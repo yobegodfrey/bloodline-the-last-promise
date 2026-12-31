@@ -11,12 +11,6 @@ func _paint() -> void:
 	call("_paint_" + theme)
 
 
-func paint_front(front: InkBatch) -> void:
-	super(front)
-	if has_method("_front_" + theme):
-		call("_front_" + theme, front)
-
-
 ## Puts pieces from a list wherever there is still room.
 func _scatter(front: InkBatch, kinds: Array, count: int, from: float = 664.0, to: float = 704.0, options: Dictionary = {}) -> void:
 	var first: int = _rng.randi() % kinds.size()

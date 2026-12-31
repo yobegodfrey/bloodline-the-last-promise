@@ -43,7 +43,8 @@ var _has_landed: bool = false
 ## Something was there, even if it was blocked. Otherwise the swing counts as a miss.
 var _has_connected: bool = false
 var _is_transition: bool = false
-var _wants_switch: bool = false
+## The blade he changes to before the next move, or -1.
+var _next_blade: int = -1
 var _target: Hurtbox
 ## The one an ender has hit, until when he can go after him, and whether he is on his way.
 var _sent_away: Hurtbox
@@ -57,7 +58,7 @@ func enter() -> void:
 	_heavy_step = 0
 	_ground_hits = 0
 	_chain_done = false
-	_wants_switch = false
+	_next_blade = -1
 	_is_chasing = false
 	_had_run_up = _has_run_up()
 	if not player.combat.hitbox.landed.is_connected(_on_landed):
@@ -104,9 +105,9 @@ func physics_update(delta: float) -> StringName:
 func _continue(airborne: bool) -> StringName:
 	var combat: PlayerCombat = player.combat
 	if airborne:
-		if _wants_switch:
-			_wants_switch = false
-			combat.switch_melee()
+		if _next_blade >= 0:
+			combat.switch_melee(_next_blade)
+			_next_blade = -1
 			# A fresh blade is good for one more blow up here.
 			combat.air_steps = maxi(combat.air_steps - 1, 0)
 			combat.combo.tag("SWITCH")
@@ -119,9 +120,9 @@ func _continue(airborne: bool) -> StringName:
 		_queued = &""
 		_start(_choose(air_request))
 		return &""
-	if _wants_switch:
-		_wants_switch = false
-		combat.switch_melee()
+	if _next_blade >= 0:
+		combat.switch_melee(_next_blade)
+		_next_blade = -1
 	if player.input.consume(&"switch_ranged"):
 		combat.switch_ranged()
 	if _queued == &"heavy" and combat.find_finishable() != null:
@@ -265,8 +266,9 @@ func _on_landed(target: Hurtbox, _hit: HitData, result: Hurtbox.Result) -> void:
 
 ## Presses during startup and active time are remembered until recovery begins.
 func _read_queue() -> void:
-	if player.input.consume(&"switch_melee"):
-		_wants_switch = true
+	var blade: int = player.combat.read_blade_choice()
+	if blade >= 0:
+		_next_blade = blade
 	if player.input.consume(&"attack_light"):
 		_queued = &"light"
 	if player.input.consume(&"attack_heavy"):

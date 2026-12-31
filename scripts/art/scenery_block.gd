@@ -110,12 +110,29 @@ func _paint() -> void:
 
 ## Subclasses add what stands in front of the wall. The level's own pieces from scenery.json come first.
 func paint_front(front: InkBatch) -> void:
+	_paint_props(front)
+	# A kit may have something of its own for this place.
+	var own: String = "_front_%s" % get(&"theme")
+	if has_method(own):
+		call(own, front)
+
+
+## The pieces that the style of the level puts here.
+func _paint_props(front: InkBatch) -> void:
 	for row: Array in style.props:
 		var x: float = float(row[1]) - global_position.x
 		if x < 0.0 or x >= width:
 			continue
 		var options: Dictionary = row[2] if row.size() > 2 else {}
 		set_piece(front, row[0], x, options)
+
+
+## Stands a row of pieces along the wall. Each entry is [kind, share of the width, options].
+func _furnish(front: InkBatch, rows: Array) -> void:
+	for row: Array in rows:
+		var x: float = width * float(row[1])
+		if is_free(x, 60.0):
+			set_piece(front, row[0], x, row[2] if row.size() > 2 else {"y": 640.0})
 
 
 ## Puts one thing on the pavement, at the kerb, or wherever its options say.
@@ -237,10 +254,3 @@ func _sign(at: Vector2, words: String, size: int, color: Color, back: Color = Co
 	var length: float = ThemeDB.fallback_font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 50.0
 	InkArt.box(ink, Rect2(at.x - length * 0.5, at.y - size, length, size + 26.0), back, 5.0)
 	InkArt.text(ink, at + Vector2(0, 6), words, size, color, 0, length)
-
-
-func _poster(at: Vector2, color: Color) -> void:
-	InkArt.box(ink, Rect2(at, Vector2(84, 116)), color, 4.0)
-	ink.draw_circle(at + Vector2(42, 42), 20.0, color.darkened(0.4))
-	ink.draw_rect(Rect2(at + Vector2(12, 78), Vector2(60, 8)), color.lightened(0.4))
-	ink.draw_rect(Rect2(at + Vector2(20, 94), Vector2(44, 6)), color.lightened(0.3))

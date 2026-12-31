@@ -6,7 +6,7 @@ extends RefCounted
 const BY_TEXT: Dictionary = {
 	"save battery": &"", "continue": &"play", "resume": &"play", "next level": &"play", "new game": &"burst", "level selection": &"map", "weapons": &"attack_light", "collection": &"note", "settings": &"gear",
 	"practice": &"target", "credits": &"heart", "exit": &"door", "quit": &"door", "return": &"door", "back": &"back", "cancel": &"back", "restart": &"again", "play again": &"again", "restore": &"again",
-	"reset": &"again", "save": &"check", "carry": &"hand", "carried": &"check", "enemies": &"fist", "movement": &"boot", "difficulty": &"skull", "touch controls": &"hand", "music": &"speaker",
+	"reset": &"again", "save": &"check", "carry": &"hand", "carried": &"check", "enemies": &"fist", "movement": &"boot", "difficulty": &"skull", "touch controls": &"hand", "music": &"speaker", "replace": &"again", "test": &"burst",
 	"show notices": &"note", "bindings": &"pad", "try it": &"hand", "graphics": &"eye",
 }
 
@@ -82,6 +82,16 @@ static func draw(ink: InkBatch, place: Transform2D, id: StringName, color: Color
 			ink.draw_line(Vector2(-0.6, -0.1), Vector2(-0.2, -0.1), Color(InkArt.INK, color.a), 0.13)
 			ink.draw_line(Vector2(-0.4, -0.3), Vector2(-0.4, 0.1), Color(InkArt.INK, color.a), 0.13)
 			ink.draw_circle(Vector2(0.4, -0.1), 0.13, Color(InkArt.INK, color.a))
+		&"keyboard":
+			ink.draw_colored_polygon(PackedVector2Array([Vector2(-1.0, -0.5), Vector2(1.0, -0.5), Vector2(1.0, 0.55), Vector2(-1.0, 0.55)]), color)
+			for i: int in 10:
+				ink.draw_rect(Rect2(-0.84 + (i % 5) * 0.35, -0.36 + int(i / 5.0) * 0.28, 0.24, 0.18), Color(InkArt.INK, color.a))
+			ink.draw_rect(Rect2(-0.5, 0.22, 1.0, 0.18), Color(InkArt.INK, color.a))
+		&"mouse":
+			ink.draw_colored_polygon(InkArt.smooth(PackedVector2Array([Vector2(-0.45, -0.9), Vector2(0.45, -0.9), Vector2(0.62, 0.0), Vector2(0.4, 0.9), Vector2(-0.4, 0.9), Vector2(-0.62, 0.0)])), color)
+			ink.draw_line(Vector2(0, -0.95), Vector2(0, -0.15), Color(InkArt.INK, color.a), 0.1)
+			ink.draw_line(Vector2(-0.6, -0.12), Vector2(0.6, -0.12), Color(InkArt.INK, color.a), 0.1)
+			ink.draw_line(Vector2(0, -0.66), Vector2(0, -0.4), Color(InkArt.INK, color.a), 0.24)
 		&"eye":
 			ink.draw_colored_polygon(PackedVector2Array([Vector2(-1, 0), Vector2(-0.45, -0.52), Vector2(0.45, -0.52), Vector2(1, 0), Vector2(0.45, 0.52), Vector2(-0.45, 0.52)]), color)
 			ink.draw_circle(Vector2.ZERO, 0.3, Color(InkArt.INK, color.a))

@@ -4,7 +4,7 @@ extends LevelBot
 
 const BUTTONS: Dictionary = {
 	KEY_J: &"attack_light", KEY_K: &"attack_heavy", KEY_L: &"dodge", KEY_SPACE: &"jump", KEY_E: &"interact", KEY_F: &"parry", KEY_Q: &"ghost_fury",
-	KEY_I: &"shoot", KEY_1: &"switch_melee", KEY_2: &"switch_ranged",
+	KEY_I: &"shoot", KEY_X: &"switch_melee", KEY_Z: &"switch_ranged",
 }
 const DIRECTIONS: Dictionary = {KEY_A: Vector2.LEFT, KEY_D: Vector2.RIGHT, KEY_W: Vector2.UP, KEY_S: Vector2.DOWN}
 const STORY_FINGER: int = 9

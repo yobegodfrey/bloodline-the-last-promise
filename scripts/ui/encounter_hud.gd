@@ -18,6 +18,7 @@ var _title_total: float = 1.0
 var _portrait: StringName = &""
 ## Set while the page of a defeat is shown.
 var _headline: String = ""
+var _was_empty: bool = false
 
 
 func _ready() -> void:
@@ -47,7 +48,10 @@ func _process(delta: float) -> void:
 	_title_left = maxf(_title_left - delta, 0.0)
 	# Every other frame is enough for bars and text.
 	if Engine.get_process_frames() % 2 == 1:
-		queue_redraw()
+		var is_empty: bool = _title_left <= 0.0 and director.enemies.is_empty() and not is_instance_valid(_boss)
+		if not is_empty or not _was_empty:
+			queue_redraw()
+		_was_empty = is_empty
 
 
 func _on_enemy_spawned(enemy: Enemy) -> void:

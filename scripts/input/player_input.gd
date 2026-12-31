@@ -7,11 +7,17 @@ signal interact_changed(can_interact: bool)
 
 const BUFFERED_ACTIONS: Array[StringName] = [
 	&"jump", &"dodge", &"attack_light", &"attack_heavy", &"shoot", &"switch_melee", &"switch_ranged",
-	&"ghost_fury", &"reload", &"parry", &"interact", &"lock_on",
+	&"ghost_fury", &"reload", &"parry", &"interact", &"lock_on", &"switch_melee_back", &"blade_1", &"blade_2", &"blade_3", &"blade_4",
 ]
 
 ## How far a stick has to be pushed before he runs.
 const RUN_PUSH: float = 0.28
+
+## A mouse used this recently, in seconds, takes over the aim. One that lies still on the desk does not.
+const MOUSE_MEMORY: float = 3.0
+## Where the gun is held, above his feet, and the smallest distance at which the pointer has a direction.
+const GUN_HEIGHT: float = 130.0
+const CLOSEST_POINT: float = 40.0
 
 ## Seconds a press stays valid while the player is busy with something else.
 var buffer_time: float = 0.15
@@ -25,6 +31,8 @@ var can_interact: bool = false:
 
 var _buffer: Dictionary = {}
 var _axis_held: Dictionary = {}
+## True while the pointer says where the gun points. It stays so until he lowers it.
+var _aims_with_mouse: bool = false
 
 
 func _physics_process(delta: float) -> void:
@@ -32,6 +40,10 @@ func _physics_process(delta: float) -> void:
 		_buffer[action] -= delta
 		if _buffer[action] <= 0.0:
 			_buffer.erase(action)
+	if InputManager.device_kind != InputManager.DeviceKind.KEYBOARD or not Input.is_action_pressed(&"aim"):
+		_aims_with_mouse = false
+	elif InputManager.get_mouse_age() < MOUSE_MEMORY:
+		_aims_with_mouse = true
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -48,10 +60,19 @@ func get_move() -> Vector2:
 
 
 func get_aim() -> Vector2:
+	if _aims_with_mouse:
+		return _get_pointer_direction()
 	var aim: Vector2 = _scale_stick(Input.get_vector(&"aim_left", &"aim_right", &"aim_up", &"aim_down"))
 	if InputManager.device_kind == InputManager.DeviceKind.GAMEPAD and SettingsManager.get_value(&"invert_aim_y"):
 		aim.y = -aim.y
 	return aim
+
+
+## From his gun to the pointer of the mouse.
+func _get_pointer_direction() -> Vector2:
+	var player: Player = get_parent() as Player
+	var way: Vector2 = player.get_global_mouse_position() - player.global_position + Vector2(0.0, player.height + GUN_HEIGHT)
+	return way.normalized() if way.length() > CLOSEST_POINT else Vector2.ZERO
 
 
 ## The way he runs: fully left, fully right, or not at all. There is no walking, so a stick that is only half pushed runs
@@ -90,8 +111,7 @@ func _scale_stick(value: Vector2) -> Vector2:
 
 
 func _resolve(event: InputEvent, action: StringName) -> StringName:
-	if InputRemapper.is_pad_event(event) and InputPrompts.CHORDS.has(action) \
-			and Input.is_action_pressed(&"aim"):
+	if InputRemapper.is_pad_event(event) and InputPrompts.CHORDS.has(action) and Input.is_action_pressed(&"aim"):
 		return InputPrompts.CHORDS[action]
 	# The keyboard and the touch screen have an interact button of their own, so there the attack button always attacks.
 	if action == &"attack_light" and can_interact and InputRemapper.is_pad_event(event):

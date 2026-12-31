@@ -1,5 +1,24 @@
 # Release notes
 
+## 0.19.0, 31 December 2026
+
+**Controls**
+- A page for the controller, with a drawing of an Xbox Series X|S pad: every button says what it does, lights up when it is pressed or chosen, and can be changed. The page shows what is connected, and has sticks, vibration and a test for it.
+- Pages for keyboard and mouse, each with its picture. A key that is in use is only given away after a question, and everything is kept.
+- The mouse works in fights: left light, right heavy, middle interact, side buttons next blade and next gun, wheel through the blades. While aim is held, the gun follows the pointer.
+- **Changed:** 1 to 4 take a primary weapon directly: katana, axe, knives, fists. The next blade is on X and the next gun on Z. On a controller LB and RB go back and forth through the blades, and LT with LB changes the gun.
+- Second keys beside WASD for whoever holds a mouse: V dodges, G fires, Ctrl aims. All other keys stay.
+- Controllers may come and go at any time. Nothing stays pressed, and the game waits.
+- Menus: a held direction goes on, left and right change values, the Menu button goes back.
+
+**Credits**
+- New, with panels that roll by. Created by Godfrey Mkandawire. AI development assistance: Claude.
+
+**Under the hood**
+- The main menu is built in 2 instead of 36 milliseconds, the pause menu in 1 instead of 11, and levels open about a third faster, because pages are made when they are first opened.
+- Displays are only drawn again when something on them has changed, and things that nobody can reach stop looking for enemies: 2 to 11% less work for the processor in each frame.
+- Unused code and doubled functions are gone. Fights are the same as in 0.18.0, frame by frame.
+
 ## 0.18.0, 31 December 2026
 
 **Fighting**

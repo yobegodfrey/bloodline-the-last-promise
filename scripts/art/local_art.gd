@@ -10,19 +10,6 @@ func _paint() -> void:
 	_near_shade()
 
 
-func paint_front(front: InkBatch) -> void:
-	super(front)
-	if has_method("_front_" + theme):
-		call("_front_" + theme, front)
-
-
-func _put(front: InkBatch, rows: Array) -> void:
-	for row: Array in rows:
-		var x: float = width * float(row[1])
-		if is_free(x, 60.0):
-			set_piece(front, row[0], x, row[2] if row.size() > 2 else {"y": 640.0})
-
-
 ## Tiles in rows, some of them gone.
 func _tiles(area: Rect2, size: Vector2, color: Color, missing: float) -> void:
 	for y: int in int(area.size.y / size.y) + 1:
@@ -82,7 +69,7 @@ func _paint_tunnel() -> void:
 func _front_tunnel(front: InkBatch) -> void:
 	for i: int in 3:
 		life.append(["lamp", Vector2(width * (i + 0.5) / 3.0, 96), Color(0.8, 0.95, 0.85), i == variant % 3])
-	_put(front, [["bench", 0.16, {"y": 668.0}], ["vending", 0.42, {"y": 662.0}], ["bin", 0.56, {"y": 668.0}], ["newspaper", 0.7, {"y": 666.0}], ["bags", 0.86, {"y": 672.0}]] if variant % 2 == 0 else [["phone_booth", 0.12, {"y": 662.0}], ["barrier", 0.4, {"y": 668.0}], ["shrine", 0.62, {"y": 668.0}], ["bench", 0.84, {"y": 668.0}]])
+	_furnish(front, [["bench", 0.16, {"y": 668.0}], ["vending", 0.42, {"y": 662.0}], ["bin", 0.56, {"y": 668.0}], ["newspaper", 0.7, {"y": 666.0}], ["bags", 0.86, {"y": 672.0}]] if variant % 2 == 0 else [["phone_booth", 0.12, {"y": 662.0}], ["barrier", 0.4, {"y": 668.0}], ["shrine", 0.62, {"y": 668.0}], ["bench", 0.84, {"y": 668.0}]])
 
 
 func _finish(strength: float = 0.8) -> void:
@@ -128,7 +115,7 @@ func _front_kitchen(front: InkBatch) -> void:
 				life.append(["steam", Vector2(x - 108 + k * 106, 446), 0.5])
 		life.append(["fire", Vector2(x - 2, 516), 0.35, true])
 		_taken.append(Vector2(x - 180, x + 180))
-	_put(front, [["meat", 0.52, {"y": 640.0}], ["boxes", 0.06, {"y": 664.0}], ["shelf", 0.94, {"y": 640.0}]])
+	_furnish(front, [["meat", 0.52, {"y": 640.0}], ["boxes", 0.06, {"y": 664.0}], ["shelf", 0.94, {"y": 640.0}]])
 	life.append(["lamp", Vector2(width * 0.5, 80), Color(1.0, 0.9, 0.7), false])
 
 
@@ -163,7 +150,7 @@ func _front_arcade(front: InkBatch) -> void:
 	for i: int in 6:
 		var x: float = width * (i + 0.5) / 6.0
 		if (i + variant) % 5 == 4:
-			_put(front, [["roulette" if variant % 2 == 0 else "speakers", (i + 0.5) / 6.0, {"y": 650.0}]])
+			_furnish(front, [["roulette" if variant % 2 == 0 else "speakers", (i + 0.5) / 6.0, {"y": 650.0}]])
 			continue
 		BreakableArt.paint_cabinet(front, Vector2(x, 652), i + variant, 1.35)
 		life.append(["tv", Rect2(x - 52, 430, 94, 74), float(i)])
@@ -196,7 +183,7 @@ func _paint_clinic() -> void:
 
 
 func _front_clinic(front: InkBatch) -> void:
-	_put(front, [["gurney", 0.2, {"y": 660.0}], ["sink", 0.4, {"y": 640.0}], ["gurney", 0.62, {"y": 660.0, "flip": true}], ["cooler", 0.78, {"y": 640.0}], ["chair", 0.88, {"y": 648.0}], ["papers", 0.5, {"y": 716.0}]])
+	_furnish(front, [["gurney", 0.2, {"y": 660.0}], ["sink", 0.4, {"y": 640.0}], ["gurney", 0.62, {"y": 660.0, "flip": true}], ["cooler", 0.78, {"y": 640.0}], ["chair", 0.88, {"y": 648.0}], ["papers", 0.5, {"y": 716.0}]])
 	for i: int in 2:
 		life.append(["lamp", Vector2(width * (0.25 + i * 0.5), 60), Color(0.88, 1.0, 1.0), i == variant % 2 and style.decay > 0.2])
 
@@ -244,7 +231,7 @@ func _front_chapel(front: InkBatch) -> void:
 			InkArt.box(front, Rect2(top.x - 5, top.y, 10, 572 - top.y), Color(0.95, 0.92, 0.82), 2.5)
 			life.append(["candle", top + Vector2(0, -6)])
 		_taken.append(Vector2(x - 70, x + 70))
-	_put(front, [["banner", 0.33, {"y": 150.0}], ["bookcase", 0.94, {"y": 640.0}], ["shrine", 0.04, {"y": 668.0}]])
+	_furnish(front, [["banner", 0.33, {"y": 150.0}], ["bookcase", 0.94, {"y": 640.0}], ["shrine", 0.04, {"y": 668.0}]])
 
 
 # --- Steam and other people's sheets
@@ -273,7 +260,7 @@ func _front_laundry(front: InkBatch) -> void:
 	_taken.append(Vector2(0, width * 0.6))
 	life.append(["steam", Vector2(width * 0.16, 480), 0.9])
 	life.append(["steam", Vector2(width * 0.72, 470), 1.2])
-	_put(front, [["press", 0.76, {"y": 646.0}], ["clothes_rack", 0.92, {"y": 664.0}]])
+	_furnish(front, [["press", 0.76, {"y": 646.0}], ["clothes_rack", 0.92, {"y": 664.0}]])
 	for i: int in 2:
 		life.append(["lamp", Vector2(width * (0.25 + i * 0.5), 60), Color(0.95, 0.98, 0.9), false])
 
@@ -352,7 +339,7 @@ func _plant(at: Vector2, tall: float, seed_: int) -> void:
 
 
 func _front_greenhouse(front: InkBatch) -> void:
-	_put(front, [["planter", 0.1, {"y": 672.0}], ["planter", 0.3, {"y": 672.0}], ["statue", 0.5, {"y": 648.0, "scale": 0.9}], ["planter", 0.7, {"y": 672.0}], ["bench", 0.88, {"y": 668.0}]])
+	_furnish(front, [["planter", 0.1, {"y": 672.0}], ["planter", 0.3, {"y": 672.0}], ["statue", 0.5, {"y": 648.0, "scale": 0.9}], ["planter", 0.7, {"y": 672.0}], ["bench", 0.88, {"y": 668.0}]])
 	life.append(["steam", Vector2(width * 0.4, 600), 0.8])
 	life.append(["lamp", Vector2(width * 0.25, 130), Color(1.0, 0.85, 0.95), false])
 	life.append(["lamp", Vector2(width * 0.75, 130), Color(1.0, 0.85, 0.95), false])
@@ -383,6 +370,6 @@ func _paint_backstage() -> void:
 
 
 func _front_backstage(front: InkBatch) -> void:
-	_put(front, [["clothes_rack", 0.12, {"y": 664.0}], ["speakers", 0.32, {"y": 650.0}], ["ladder", 0.5, {"y": 664.0}], ["boxes", 0.66, {"y": 668.0}], ["piano", 0.86, {"y": 652.0}]])
+	_furnish(front, [["clothes_rack", 0.12, {"y": 664.0}], ["speakers", 0.32, {"y": 650.0}], ["ladder", 0.5, {"y": 664.0}], ["boxes", 0.66, {"y": 668.0}], ["piano", 0.86, {"y": 652.0}]])
 	for i: int in 3:
 		life.append(["lamp", Vector2(width * (i + 0.5) / 3.0, 90), Color(1.0, 0.78, 0.5), i == 1])

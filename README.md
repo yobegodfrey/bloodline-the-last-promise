@@ -3,9 +3,13 @@
 A 2D side-scrolling action-adventure for Android, made with Godot 4.8 and GDScript. Mabullet, a
 former gangster, fights through the criminal underworld to bring his daughter home.
 
-**Status:** step 13, 0.18.0, a combat overhaul with bare fists, attacks out of a run and boss chains, every line of dialogue spoken by 51 voices, stages twice as long with 60 new districts, twelve captains, all new sound effects and music, and no more walking. Read the [test report](documentation/test_report.md) and [known issues](documentation/known_issues.md). No placeholder art or sound is left. All twelve levels are playable from the first scene to the epilogue, each with its
+**Status:** step 14, 0.19.0, full mouse and controller support with pages to change every button, new credits, faster menus and loading, a combat overhaul with bare fists, attacks out of a run and boss chains, every line of dialogue spoken by 51 voices, stages twice as long with 60 new districts, twelve captains, all new sound effects and music, and no more walking. Read the [test report](documentation/test_report.md) and [known issues](documentation/known_issues.md). No placeholder art or sound is left. All twelve levels are playable from the first scene to the epilogue, each with its
 own place, rules, boss, story and music. Only a bot has played Levels 4 to 12. It has run on
 an Android emulator and, tested by the owner, on a physical phone. The new characters and audio await the owner's approval.
+
+## Credits
+
+Created by **Godfrey Mkandawire**. AI development assistance: Claude, an AI model by Anthropic. Third-party parts are listed in the credits of the game.
 
 ## Requirements
 
@@ -26,7 +30,7 @@ Run these from the project folder in PowerShell.
 ```
 
 Add `-- input`, `-- player`, `-- ui`, `-- combat`, `-- weapons`,
-`-- enemies`, `-- boss`, `-- groups`, `-- brawl`, `-- arsenal`, `-- tactics`, `-- places`, `-- story`, `-- progress`, `-- campaign`, `-- art`, `-- gore`, `-- stages`, `-- audio`, `-- touch`, `-- menus`, `-- grips`, `-- performance`, `-- chain`, `-- fuzz`, or a level and difficulty such as `-- level_05_hard`, to run one suite. Suites can run at the
+`-- enemies`, `-- boss`, `-- groups`, `-- brawl`, `-- arsenal`, `-- tactics`, `-- places`, `-- story`, `-- progress`, `-- campaign`, `-- art`, `-- gore`, `-- stages`, `-- audio`, `-- touch`, `-- menus`, `-- grips`, `-- performance`, `-- controls`, `-- displays`, `-- chain`, `-- fuzz`, or a level and difficulty such as `-- level_05_hard`, to run one suite. Suites can run at the
 same time, which is much faster than running everything in one go.
 
 ```powershell

@@ -35,6 +35,18 @@ static func head(id: StringName, mood: StringName, back: Color) -> Callable:
 		ink.clip_since(mark, place, box)
 
 
+## A controller, a keyboard or a mouse on a coloured page.
+static func device(icon: StringName, back: Color) -> Callable:
+	return func(ink: InkBatch, place: Transform2D, box: Rect2, heat: float, time: float) -> void:
+		ink.draw_set_transform_matrix(place)
+		ink.draw_rect(box, back.lightened(0.12 * heat))
+		_dots(ink, box, back)
+		var large: float = minf(box.size.x * 0.32, box.size.y * 0.42) * (1.0 + 0.06 * heat)
+		var at: Vector2 = box.get_center() + Vector2(0, sin(time * 5.0) * 3.0 * heat)
+		MenuIcons.draw(ink, place * Transform2D(-0.08, Vector2.ONE * large, 0.0, at + Vector2(7, 9)), icon, Color(InkArt.INK, 0.8))
+		MenuIcons.draw(ink, place * Transform2D(-0.08, Vector2.ONE * large, 0.0, at), icon, ComicButton.PAPER)
+
+
 static func weapon(id: StringName, tint: Color) -> Callable:
 	return func(ink: InkBatch, place: Transform2D, box: Rect2, heat: float, time: float) -> void:
 		ink.draw_set_transform_matrix(place)

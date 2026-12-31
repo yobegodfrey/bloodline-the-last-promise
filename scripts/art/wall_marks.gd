@@ -137,14 +137,6 @@ static func cable(ink: InkBatch, from: Vector2, to: Vector2, sag: float, width: 
 	ink.draw_polyline(line, InkArt.INK, width)
 
 
-static func meter_box(ink: InkBatch, at: Vector2) -> void:
-	InkArt.box(ink, Rect2(at, Vector2(40, 54)), Color(0.42, 0.45, 0.48), 4.0)
-	ink.draw_circle(at + Vector2(20, 20), 10.0, Color(0.85, 0.86, 0.8))
-	ink.draw_line(at + Vector2(20, 20), at + Vector2(26, 13), InkArt.INK, 2.5)
-	ink.draw_line(at + Vector2(8, 42), at + Vector2(32, 42), InkArt.INK, 3.0)
-	ink.draw_line(at + Vector2(20, 54), at + Vector2(20, 90), InkArt.INK, 5.0)
-
-
 static func vent(ink: InkBatch, rect: Rect2, color: Color) -> void:
 	InkArt.box(ink, rect, color, 4.0)
 	var y: float = rect.position.y + 9.0

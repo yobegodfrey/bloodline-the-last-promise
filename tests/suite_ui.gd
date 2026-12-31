@@ -27,7 +27,7 @@ func _test_controls_menu_by_pad() -> void:
 	await tap_button(JOY_BUTTON_A)
 	var controls: ControlsMenu = menu.get_node("Controls")
 	check(controls.visible, "A opens Settings")
-	check(_focus() is HSlider, "focus moves into the opened menu")
+	check(_focus() is Button and _focus().text == "Controller", "focus moves into the opened menu")
 
 	var reached: Array[Control] = []
 	for i: int in 40:
@@ -35,8 +35,8 @@ func _test_controls_menu_by_pad() -> void:
 			break
 		reached.append(_focus())
 		await tap_button(JOY_BUTTON_DPAD_DOWN)
-	# 13 sliders, 11 toggles, the way to move, the layout editor, the device switch, 11 pad bindings and defaults.
-	check(reached.size() == 39, "every control is reachable by pad, reached %d" % reached.size())
+	# One of the three pages for devices, 11 sliders, 10 toggles, the way to move, the layout editor and defaults.
+	check(reached.size() == 23, "every control is reachable by pad, reached %d" % reached.size())
 
 	controls._back.grab_focus()
 	check(_focus() == controls._back, "Back can take the focus")
@@ -46,18 +46,26 @@ func _test_controls_menu_by_pad() -> void:
 	await tap_button(JOY_BUTTON_DPAD_DOWN)
 	check(controls.content.is_ancestor_of(_focus()), "from where the way leads down again")
 
-	controls._binding_buttons[&"jump"].grab_focus()
+	var page: ControllerMenu = controls._controller
+	page.open()
+	await frames(12)
+	page.get_row(&"jump").grab_focus()
 	await tap_button(JOY_BUTTON_A)
-	check(controls.is_listening(), "A starts listening")
+	check(page.is_listening(), "A starts listening")
 	await tap_button(JOY_BUTTON_B)
-	check(not controls.is_listening() and controls.visible, "B is captured instead of going back")
+	check(not page.is_listening() and page.visible, "B is captured instead of going back")
+	page._question._yes.grab_focus()
+	await tap_button(JOY_BUTTON_A)
 	check(InputRemapper.get_event(&"jump", true).button_index == JOY_BUTTON_B, "jump is now B")
 	check(InputRemapper.get_event(&"dodge", true).button_index == JOY_BUTTON_A, "dodge took A")
 	check(is_instance_valid(_focus()), "focus survives remapping")
 	await tap_button(JOY_BUTTON_A)
-	check(controls.is_listening(), "A still confirms in menus after remapping")
+	check(page.is_listening(), "A still confirms in menus after remapping")
 	await frames(320)
-	check(not controls.is_listening(), "listening times out, so it cannot trap the player")
+	check(not page.is_listening(), "listening times out, so it cannot trap the player")
+	await tap_button(JOY_BUTTON_B)
+	await frames(12)
+	check(not page.visible and controls.visible, "B leads back to Settings")
 
 	await tap_button(JOY_BUTTON_B)
 	check(not controls.visible and menu.visible, "B closes Settings")
@@ -75,7 +83,7 @@ func _test_slider_by_keyboard() -> void:
 	await tap_key(KEY_DOWN)
 	controls.open()
 	await frames(2)
-	var slider: HSlider = controls._find_focusable(controls.content)
+	var slider: HSlider = controls.content.find_children("*", "HSlider", true, false)[0]
 	var before: float = slider.value
 	slider.grab_focus()
 	await tap_key(KEY_RIGHT)

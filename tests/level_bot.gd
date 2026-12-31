@@ -19,7 +19,7 @@ func _physics_process(delta: float) -> void:
 	_frame += 1
 	if not is_instance_valid(level):
 		return
-	for key: Key in [KEY_E, KEY_I, KEY_1, KEY_2]:
+	for key: Key in [KEY_E, KEY_I, KEY_X, KEY_Z]:
 		_hold(key, false)
 	var talking: bool = level.is_reading()
 	scenes_read += int(talking and not _was_talking)
@@ -130,9 +130,9 @@ func _fight() -> void:
 		return
 	weapons_used[level.player.combat.loadout.melee.id] = true
 	if _frame % 400 == 0:
-		_hold(KEY_1, true)
+		_hold(KEY_X, true)
 	if _frame % 700 == 0:
-		_hold(KEY_2, true)
+		_hold(KEY_Z, true)
 	for enemy: Enemy in director.enemies:
 		var offset: Vector2 = enemy.global_position - level.player.global_position
 		if enemy.is_finishable() or level.player.is_airborne():

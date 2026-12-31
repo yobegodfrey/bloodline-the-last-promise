@@ -28,9 +28,8 @@ func _get_scene() -> Dictionary:
 
 func _build() -> void:
 	_status = add_caption()
-	_difficulty_button = add_button("", func() -> void:
-		_difficulty = (_difficulty + 1) % DIFFICULTY_NAMES.size()
-		_refresh())
+	_difficulty_button = add_button("", _change_difficulty.bind(1))
+	add_ways(_difficulty_button, _change_difficulty)
 	var act: String = ""
 	var grid: GridContainer
 	for i: int in Campaign.get_levels().size():
@@ -42,6 +41,11 @@ func _build() -> void:
 		_buttons.append(add_card("", _choose.bind(i), CardArt.level(level, func() -> bool: return Campaign.is_unlocked(i)), 270.0, grid))
 	_difficulty_button.focus_neighbor_bottom = _difficulty_button.get_path_to(_buttons[0])
 	add_back()
+
+
+func _change_difficulty(step: int) -> void:
+	_difficulty = posmod(_difficulty + step, DIFFICULTY_NAMES.size())
+	_refresh()
 
 
 func _refresh() -> void:

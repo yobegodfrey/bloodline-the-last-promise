@@ -64,12 +64,23 @@ func select(id: StringName) -> void:
 			_emit_ammo()
 
 
-func cycle_melee() -> void:
-	melee = melee_weapons[(melee_weapons.find(melee) + 1) % melee_weapons.size()]
+func cycle_melee(step: int = 1) -> void:
+	choose_melee(get_melee_index(step))
+
+
+## Place of the blade that is `step` further in the row, which has no end.
+func get_melee_index(step: int = 0) -> int:
+	return posmod(melee_weapons.find(melee) + step, melee_weapons.size())
+
+
+func choose_melee(index: int) -> void:
+	melee = melee_weapons[index]
 	melee_changed.emit(melee)
 
 
 func cycle_ranged() -> void:
+	if ranged_weapons.size() < 2:
+		return
 	ranged = ranged_weapons[(ranged_weapons.find(ranged) + 1) % ranged_weapons.size()]
 	ranged_changed.emit(ranged)
 	_emit_ammo()

@@ -32,6 +32,7 @@ var _time: float = 0.0
 var _objective_age: float = 9.0
 var _hint_age: float = 9.0
 var _notice_age: float = 9.0
+var _was_empty: bool = false
 
 
 func _ready() -> void:
@@ -106,7 +107,15 @@ func _process(delta: float) -> void:
 	_notice_left = maxf(_notice_left - delta, 0.0)
 	# Every other frame is enough for bars and text.
 	if Engine.get_process_frames() % 2 == 1:
-		queue_redraw()
+		var is_empty: bool = _is_empty()
+		if not is_empty or not _was_empty:
+			queue_redraw()
+		_was_empty = is_empty
+
+
+## Nothing to show. It is wiped once and then left alone.
+func _is_empty() -> bool:
+	return _objective_left <= 0.0 and _hint_left <= 0.0 and _notice_left <= 0.0 and timer <= 0.0 and direction == 0 and _task.is_empty() and (chase == null or not chase.is_running)
 
 
 func _unhandled_input(event: InputEvent) -> void:

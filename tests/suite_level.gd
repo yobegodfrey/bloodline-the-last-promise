@@ -1,6 +1,6 @@
 extends LevelSuite
 ## The bot plays one whole level on one difficulty. The runner makes one of these for each combination,
-## named after it: level_05_hard, or level_05_medium_pad and level_05_medium_touch for one kind of input only. "arrows" is touch with the two arrows in place of the stick.
+## named after it: level_05_hard, or level_05_medium_pad, _touch and _mouse for one kind of input only. "arrows" is touch with the two arrows in place of the stick.
 
 const SKILLS: Array[float] = [0.7, 0.8, 0.9]
 const NAMES: Array[String] = ["easy", "medium", "hard"]
@@ -12,7 +12,7 @@ func run() -> void:
 	var input: String = parts[3] if parts.size() > 3 else "keys"
 	level_id = "level_%s" % parts[1]
 	SettingsManager.set_value(&"hit_stop", false)
-	var player_bot: LevelBot = PadBot.new() if input == "pad" else (TouchBot.new() if input in ["touch", "arrows"] else LevelBot.new())
+	var player_bot: LevelBot = _create_bot(input)
 	SettingsManager.set_value(&"touch_arrows", input == "arrows")
 	if input in ["touch", "arrows"]:
 		# Touching the screen once makes touch the active device, as on a phone.
@@ -32,3 +32,14 @@ func run() -> void:
 	await check_playthrough(result, "%s on %s by %s" % [level_id, parts[2], input])
 	if input != "keys":
 		check(kinds.is_empty(), "%s: no other device was ever needed" % suite_name)
+
+
+func _create_bot(input: String) -> LevelBot:
+	match input:
+		"pad":
+			return PadBot.new()
+		"touch", "arrows":
+			return TouchBot.new()
+		"mouse":
+			return MouseBot.new()
+	return LevelBot.new()

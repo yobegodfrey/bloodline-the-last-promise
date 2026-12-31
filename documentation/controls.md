@@ -3,8 +3,8 @@
 Game code reads InputMap actions only. Default bindings live in `project.godot`, device tracking in
 `scripts/input/input_manager.gd`, remapping in `input_remapper.gd` and chords in `player_input.gd`.
 
-**Status:** touch, keyboard and controller input, chords, remapping, dead zones and prompts are built
-and tested. Every action works.
+**Status:** touch, keyboard, mouse and controller input, chords, remapping, dead zones and prompts are built
+and tested with simulated events. No physical controller or five-button mouse has been tried yet.
 
 ## One line
 
@@ -12,40 +12,47 @@ Up and down never move Mabullet into or out of the screen. They choose attacks, 
 
 ## Default bindings
 
-| Action | Keyboard | Xbox | PlayStation |
-|---|---|---|---|
-| `move_left/right/up/down` | WASD or arrows | Left stick, D-pad | Left stick, D-pad |
-| `jump` | Space | A | Cross |
-| `attack_light` | J | X | Square |
-| `attack_heavy` | K | Y | Triangle |
-| `dodge` | L | B | Circle |
-| `shoot` | I | RT | R2 |
-| `aim` (hold) | U | LT | L2 |
-| `aim_left/right/up/down` | none | Right stick | Right stick |
-| `switch_melee` | 1 | RB | R1 |
-| `switch_ranged` | 2 | LB | L1 |
-| `lock_on` | C | R3 | R3 |
-| `ghost_fury` | Q | LT + Y | L2 + Triangle |
-| `reload` | R | LT + X | L2 + Square |
-| `parry` | F | LT + B | L2 + Circle |
-| `interact` | E | X near a prompt | Square near a prompt |
-| `pause` | Esc | Menu | Options |
-| `objectives` | Tab | View | Create / Share |
+| Action | Keyboard | Mouse | Xbox | PlayStation |
+|---|---|---|---|---|
+| `move_left/right/up/down` | WASD or arrows | | Left stick, D-pad | Left stick, D-pad |
+| `jump` | Space | | A | Cross |
+| `attack_light` | J | Left | X | Square |
+| `attack_heavy` | K | Right | Y | Triangle |
+| `dodge` | L or V | | B | Circle |
+| `shoot` | I or G | | RT | R2 |
+| `aim` (hold) | U or left Ctrl | then the pointer aims | LT | L2 |
+| `aim_left/right/up/down` | | | Right stick | Right stick |
+| `blade_1` to `blade_4` | 1 to 4 | | | |
+| `switch_melee` | X | Side 3, wheel down | RB | R1 |
+| `switch_melee_back` | | Wheel up | LB | L1 |
+| `switch_ranged` | Z | Side 4 | LT + LB | L2 + L1 |
+| `lock_on` | C | | R3 | R3 |
+| `ghost_fury` | Q | | LT + Y | L2 + Triangle |
+| `reload` | R | | LT + X | L2 + Square |
+| `parry` | F | | LT + B | L2 + Circle |
+| `interact` | E | Middle | X near a prompt | Square near a prompt |
+| `pause` | Esc | | Menu | Options |
+| `objectives` | Tab | | View | Create / Share |
 
-## Decision: actions the GDD mapping leaves out
+**Primary weapons** are the four blades, **secondary weapons** the three guns; all of them are always carried. 1 is the katana, 2 the axe, 3 the knives, 4 the fists. Choosing the one in
+his hand does nothing, and is not a "switch attack". The blade keys never touch the gun, and the other way round.
 
-GDD section 22.1 uses every standard button but gives none to Ghost Fury, reload, parry or
-interact. The proposal is to treat the aim button (LT) as a modifier, because light, heavy and
-dodge are not needed while aiming. It works on pads without L3/R3 and leaves the GDD's own
-mappings unchanged. `PlayerInput` resolves these chords, and they follow the
-remapped buttons. Built as proposed; the owner can still change it.
+**Second keys** (V, G, Ctrl) lie beside WASD, for a hand that is not on J, K and L because the other one holds a mouse.
 
-An empty magazine will also reload automatically, so manual reload is never mandatory.
+**L3** is free: there is no sprint, since he always runs. It can be given to any action. The game has no map, so View shows the objective.
+
+## Decision: chords
+
+The GDD gives no button to Ghost Fury, reload, parry or interact, and LB now belongs to the blades. So the aim button (LT) works as a modifier: `InputPrompts.CHORDS`. Chords follow the
+remapped buttons, and end when an action gets a button of its own. An empty magazine also reloads by itself, so manual reload is never mandatory.
 
 ## Mouse
 
-Mouse buttons are deliberately unbound. Godot emulates a mouse click from each touch, so binding
-`shoot` to the left mouse button would fire the gun on every tap.
+- Godot makes mouse clicks out of touches. Those come from `DEVICE_ID_EMULATION`, real ones from `DEVICE_ID_MOUSE`, and only the latter are bound. A tap never strikes.
+- Systems number side buttons differently. Whatever button is pressed on the Mouse page is what is stored, so any number works. Windows reports the usual two as 8 and 9, the defaults.
+- Extra buttons of gaming mice are mostly sent as keys by their driver. Those are set on the Keyboard page.
+- While aim is held and the mouse was used within three seconds, the gun follows the pointer until it is lowered. With keys alone it aims ahead, as before.
+- On Android, some systems turn the side button "back" into the Back gesture before the game sees it.
 
 ## Touch layout
 
@@ -138,8 +145,11 @@ hurt or falls, when he swings at nothing twice in a row, and when he reloads.
 
 ## Menus
 
-D-pad or left stick moves, A accepts, B goes back one screen. The Back button beside the heading does the same and never scrolls away; it is reached by going up from the first row. Every control in every menu can be reached this way.
-The touch layout can be changed by pad as well: pick a control with < and >, then "Move with arrows".
+- D-pad or left stick moves, and goes on while it is held. A accepts, B goes back one page. The Back button beside the heading does the same and never scrolls away; it is reached by going up from the first row.
+- Left and right change sliders, switches and the difficulty.
+- The Menu button goes back like B, closes the pause menu, and on the cover presses what is chosen.
+- Every control of every page can be reached this way: `suite_controls` walks through all of them.
+- The touch layout can be changed by pad as well: pick a control with < and >, then "Move with arrows".
 
 ## Reading enemy attacks
 
@@ -159,14 +169,20 @@ Use heavy attacks, explosions, an attack from behind, or wait until the enemy st
 
 ## Remapping
 
-- Assigning an input that another action uses swaps the two, so no action loses its binding.
-- Menu confirm and back always stay on A and B, so remapping can never lock the player out.
-- Listening for a button ends after five seconds. Esc or a tap cancels sooner.
-- Sticks and D-pad keep movement and aiming.
+Settings has a page each for controller, keyboard and mouse. A picture of the device shows what every button does; the button of the chosen row lights up, and so does any button that is held.
+
+- Choose a row, then press the new button. If it is in use, the game says by what and asks: Replace or Cancel. The other action then gets the old button, or loses it if there was none.
+- On the mouse, and for actions that are chords on a controller, pressing the button it already has takes it away.
+- Changes are saved at once. Each page can be reset by itself.
+- Menu confirm and back always stay on A and B, Enter and Esc, so remapping can never lock the player out. Sticks and D-pad keep movement and aiming.
+- Listening ends after five seconds. Esc or a tap cancels sooner.
+- Settings of 0.18.0 and before are understood. Keys 1 and 2 and the button LB get their new meaning unless the player had changed them, and an action whose key is taken gets a free one.
 
 ## Device rules
 
-- The device that last sent input is active, and prompts follow it.
+- The device that last sent input is active, and prompts follow it. Keyboard and mouse are one device; its prompts show mouse buttons after a click and keys after a key that does the same.
+- A mouse has to travel 90 pixels to take over from a controller. The pointer is hidden while a controller is used.
+- Pads are known by name, then by the maker's number: Xbox, PlayStation, Nintendo (letters swapped), others.
 - A stick must pass 50% travel to take over, so drift cannot steal control.
 - A second controller becomes active only when it is used.
 - If the active controller disconnects, its held inputs are released, the game pauses, and touch becomes

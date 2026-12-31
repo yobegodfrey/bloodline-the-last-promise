@@ -126,10 +126,16 @@ func _test_reload() -> void:
 	await tap_key(KEY_I)
 	check(clicks.size() == 1 and lost(boss) == 0.0, "no ammunition at all just clicks")
 	await wait_for(&"Ground")
+	send_axis(JOY_AXIS_TRIGGER_LEFT, 1.0)
+	await frames(2)
 	await tap_button(JOY_BUTTON_LEFT_SHOULDER)
-	check(loadout.ranged.id == &"rifle" and loadout.get_magazine() == 30, "LB switches gun, each with its own ammunition")
+	send_axis(JOY_AXIS_TRIGGER_LEFT, 0.0)
+	await wait_for(&"Ground")
+	check(loadout.ranged.id == &"rifle" and loadout.get_magazine() == 30 and loadout.melee.id == &"katana", "LT and LB switch the gun, each with its own ammunition")
 	await tap_button(JOY_BUTTON_RIGHT_SHOULDER)
-	check(loadout.melee.id == &"axe", "RB switches melee weapon")
+	check(loadout.melee.id == &"axe" and loadout.ranged.id == &"rifle", "RB takes the next blade")
+	await tap_button(JOY_BUTTON_LEFT_SHOULDER)
+	check(loadout.melee.id == &"katana" and loadout.ranged.id == &"rifle", "LB the one before")
 
 
 func _test_aiming() -> void:

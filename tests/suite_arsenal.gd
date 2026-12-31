@@ -131,7 +131,7 @@ func _test_switching() -> void:
 		var before: MeleeWeaponData = loadout.melee
 		await tap_key(KEY_J)
 		await frames(3)
-		await tap_key(KEY_1)
+		await tap_key(KEY_X)
 		await tap_key(KEY_J)
 		await _until(func() -> bool: return _swings.size() >= 2, 60)
 		check(loadout.melee != before, "%s: the blade changes in the middle of a string" % before.id)
@@ -148,7 +148,7 @@ func _test_switching() -> void:
 	# Without a string there is nothing to carry on.
 	loadout.select(&"katana")
 	await _dummy()
-	await tap_key(KEY_1)
+	await tap_key(KEY_X)
 	await tap_key(KEY_J)
 	await _until(func() -> bool: return not _swings.is_empty(), 60)
 	check(_swings[0] == loadout.melee.light_combo[0], "a change before the fight is only a change")

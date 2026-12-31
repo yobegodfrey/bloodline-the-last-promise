@@ -19,6 +19,8 @@ const KINDS: Dictionary = {
 	&"trolley": {"size": Vector2(116, 104), "damage": 30.0, "stagger": 120.0, "hits": 6, "throws": 3, "rolls": true, "fixed": true},
 }
 const SPEED: float = 1250.0
+## Things further away than this need not ask whether he may lift them. His reach is much shorter.
+const LIFT_RANGE: float = 520.0
 const GRAVITY: float = 1700.0
 const KNOCKBACK: float = 460.0
 ## Wood throws splinters, gas a fireball.
@@ -150,6 +152,11 @@ func _get_sound() -> StringName:
 
 func _rest() -> void:
 	var player: Player = _combat.player
+	if absf(player.position.x - position.x) > LIFT_RANGE:
+		# Far out of his reach. Looking for enemies around him would be for nothing.
+		if _handle.monitorable:
+			_handle.monitorable = false
+		return
 	var is_wanted: bool = _combat.is_armed and not KINDS[kind].get("fixed", false) and absf(player.height - altitude) < 60.0 and not _is_fight_near(player)
 	if _handle.monitorable != is_wanted:
 		_handle.monitorable = is_wanted

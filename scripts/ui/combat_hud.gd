@@ -3,6 +3,8 @@ extends Control
 ## Health, Ghost Fury, weapons, ammunition and combo.
 
 const BAR_WIDTH: float = 460.0
+## Below this share the heart beats.
+const LOW_HEALTH: float = 0.3
 const READY_COLOR: Color = Color(0.45, 0.9, 1.0)
 
 var ink: InkBatch = InkBatch.new()
@@ -15,6 +17,8 @@ var _denied: float = 0.0
 var _shown_health: float = 1.0
 var _combo: ComboDisplay
 var _place: Transform2D = Transform2D.IDENTITY
+## Everything that was shown the last time, as one number. 0 after something that moves.
+var _drawn: int = 0
 
 
 func _ready() -> void:
@@ -30,8 +34,27 @@ func _process(delta: float) -> void:
 	_combo.update(delta)
 	_shown_health = move_toward(_shown_health, player.combat.health.current / player.combat.health.maximum, delta * 0.35)
 	# Every other frame is enough for bars and text.
-	if Engine.get_process_frames() % 2 == 0:
+	if Engine.get_process_frames() % 2 == 0 and _has_news():
 		queue_redraw()
+
+
+## False while everything on it is as it was drawn last, which is most of the time between fights.
+func _has_news() -> bool:
+	var combat: PlayerCombat = player.combat
+	var share: float = combat.health.current / combat.health.maximum
+	var fury: float = combat.fury.gauge / GhostFury.MAXIMUM
+	if share <= LOW_HEALTH or _shown_health > share or fury >= 0.5 or _denied > 0.0 or combat.combo.count > 0 or _combo.is_ending() or is_instance_valid(combat.targeting.locked):
+		# Something beats, runs down or moves.
+		_drawn = 0
+		return true
+	var now: int = hash([
+		combat.health.current, combat.health.maximum, fury, combat.is_armed, combat.can_switch(), combat.has_counter(), combat.loadout.melee.id, combat.loadout.ranged.id, combat.loadout.get_magazine(),
+		combat.loadout.get_reserve(), SettingsManager.get_value(&"hud_scale"), SafeArea.get_rect(get_viewport()),
+	])
+	if now == _drawn:
+		return false
+	_drawn = now
+	return true
 
 
 func _draw() -> void:
@@ -52,7 +75,7 @@ func _paint() -> void:
 
 func _draw_status(combat: PlayerCombat, origin: Vector2) -> void:
 	var health: float = combat.health.current / combat.health.maximum
-	var is_low: bool = health <= 0.3
+	var is_low: bool = health <= LOW_HEALTH
 	_shown_health = maxf(_shown_health, health)
 	var beat: float = 1.0 + (0.16 * maxf(sin(_time * 9.0), 0.0) if is_low else 0.0)
 	_draw_bar(origin + Vector2(34, 0), 34.0, health, Color(1.0, 0.45, 0.1) if is_low else Color(0.85, 0.2, 0.2), _shown_health)

@@ -574,7 +574,6 @@ func _get_warning_color() -> Color:
 func _draw_ground_warning() -> void:
 	var move: EnemyMove = enemy.attack.move
 	var progress: float = enemy.attack.get_warning_progress()
-	var color: Color = _get_warning_color()
 	if move.kind == EnemyMove.Kind.LOB:
 		return
 	if move.kind == EnemyMove.Kind.SHOT:

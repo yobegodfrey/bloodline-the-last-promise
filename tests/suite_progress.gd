@@ -346,7 +346,7 @@ func _test_every_menu_by_pad() -> void:
 	main._credits._show_notices()
 	var text: String = ""
 	for label: Control in _get_focusable(main._credits.content):
-		text += label.text
+		text += str(label.data) if label is CreditPanel else label.text
 	check("Permission is hereby granted" in text and "FreeType" in text, "the licence notices are complete")
 	check("open source under the MIT licence" in text, "the credits name the licence of the game")
 	main.queue_free()
@@ -379,8 +379,7 @@ func _test_pause_weapons() -> void:
 	check(level.player.combat.loadout.melee.id == &"knives", "changing weapon takes effect in play")
 	check(is_equal_approx(level.player.combat.loadout.melee.damage, WEAPONS[2].damage * 1.1), "and so does an upgrade")
 	await tap_button(JOY_BUTTON_START)
-	check(get_tree().paused and weapons.visible, "Start cannot unpause from inside a sub-menu")
-	await tap_button(JOY_BUTTON_B)
+	check(get_tree().paused and weapons.visible and not weapons._details.visible, "Start steps back like B, and cannot unpause from inside a sub-menu")
 	await tap_button(JOY_BUTTON_B)
 	check(level.pause_menu.visible and not weapons.visible, "B steps back to the pause menu")
 	await _crawl(level.pause_menu, "Pause menu")

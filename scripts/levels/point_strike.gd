@@ -95,7 +95,6 @@ func _draw() -> void:
 func _paint() -> void:
 	var warning: float = KINDS[kind].warning
 	var share: float = clampf(_age / warning, 0.0, 1.0)
-	var red: Color = EnemyVisual.DANGER_COLOR
 	if not _has_struck:
 		WarningArt.paint_blast(ink, Vector2.ZERO, radius, share, _age)
 		if kind != &"sniper":

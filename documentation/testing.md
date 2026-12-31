@@ -583,6 +583,36 @@ The debug APK exports with version code 17, is 118 MB and passes its signature c
 
 New moves, warnings, the mounted gun and ten characters from both sides were looked at in pictures from the running game. **Not tested:** a person playing it, and a phone.
 
+## Version 0.19.0: controller, keyboard and mouse, credits, faster drawing, 31 December 2026
+
+New suites `suite_controls` (897 checks) and `suite_displays` (27), and a bot that plays with the mouse:
+
+| Test | Result |
+|---|---|
+| Rebinding, the question when a key is taken, replace and cancel, reset for one device, saved and loaded again, settings of 0.18.0 carried over | Pass |
+| Controllers plugged in and pulled out, kinds recognised, prompts that follow the device in use and do not flicker | Pass, simulated |
+| Every menu with controller, keyboard and mouse: focus is never lost, one press does one thing | Pass |
+| Every display shows a change at once although it is now drawn only when something changed | Pass, 16 of 16 runs; a mistake put in on purpose is found |
+| A whole level with controller only, touch only, arrow keys, and mouse only | Pass in Levels 1, 4, 7 and 10 |
+
+**Nothing changed in a fight.** `run_tests.gd -- trace_04_hard_round_one` plays a fight and prints a fingerprint of every tick. Eight fights gave the same fingerprint in 0.18.0 and now, and all 76 scenery blocks are drawn alike. One recording differed once while the computer was busy; seven repeats, 0.18.0 among them, were identical.
+
+**Full run on the final code:** 84 suites, 43,890 checks, 0 failed. The bot finished every level each time:
+
+| Difficulty | Playthroughs | Minutes | Restarts |
+|---|---|---|---|
+| Easy | 24 | 9 to 12 | none |
+| Medium, 16 of them with controller, touch, arrow keys or mouse | 40 | 11 to 15 | 1 in all |
+| Hard | 24 | 13 to 25 | 80 in all, 7 at most in one level |
+
+The longest was Level 6 on Hard, where the bot spent ten minutes in the evidence room.
+
+**The full run before it had 12 failed checks, from three causes.** Menus that are now built when first opened left their unused parts in memory each time a level loaded: fixed. The test of the displays sometimes met a story scene, and the test of boss chains compared too few samples: both tests were corrected, the game was not.
+
+The debug APK exports with version code 18, is 118 MB and passes its signature check. It was not started on Android.
+
+**Not tested:** a physical controller, by cable or Bluetooth, and its vibration; a real mouse with side buttons; a person playing it; a phone.
+
 ## Bug tracker
 
 
