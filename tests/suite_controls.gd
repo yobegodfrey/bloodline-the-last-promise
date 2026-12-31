@@ -30,6 +30,7 @@ func run() -> void:
 	await _test_keyboard_page()
 	await _test_controller_page()
 	await _test_mouse_page()
+	await _test_window_mode()
 	await _test_credits()
 	await _test_shapes()
 
@@ -642,6 +643,56 @@ func _test_mouse_page() -> void:
 	InputRemapper.restore_defaults()
 	SettingsManager.save_file()
 	opened[0].queue_free()
+	await frames(2)
+
+
+## Window or full screen: the setting, both keys, and what is remembered. What the window then does needs a real screen.
+func _test_window_mode() -> void:
+	var menu: ControlsMenu = ControlsMenu.new()
+	add_child(menu)
+	await tap_key(KEY_DOWN)
+	menu.open()
+	await frames(3)
+	var choices: Array[Button] = []
+	for button: Button in menu.content.find_children("*", "Button", true, false):
+		if button.text in ["Window", "Full screen"]:
+			choices.append(button)
+	check(choices.size() == 2, "Settings offers window and full screen on a computer")
+	check(not SettingsManager.get_value(&"full_screen"), "it starts in a window")
+	choices[1].pressed.emit()
+	check(SettingsManager.get_value(&"full_screen"), "Full screen can be chosen")
+	choices[0].pressed.emit()
+	check(not SettingsManager.get_value(&"full_screen"), "and the window again")
+	await tap_key(KEY_F11)
+	check(SettingsManager.get_value(&"full_screen"), "F11 changes it, once for each press")
+	check((choices[1] as ComicButton).symbol == &"check" and (choices[0] as ComicButton).symbol == &"ring", "and the open page shows it")
+	SettingsManager.load_file()
+	check(SettingsManager.get_value(&"full_screen"), "it is remembered at once")
+	# On a chosen button, Alt and Enter must not press it as well.
+	choices[1].grab_focus()
+	var enter: InputEventKey = InputEventKey.new()
+	enter.keycode = KEY_ENTER
+	enter.physical_keycode = KEY_ENTER
+	enter.alt_pressed = true
+	for pressed: bool in [true, false]:
+		enter = enter.duplicate()
+		enter.pressed = pressed
+		Input.parse_input_event(enter)
+		await frames(2)
+	check(not SettingsManager.get_value(&"full_screen"), "Alt and Enter change it back, without pressing the chosen button")
+	var key: InputEventKey = InputEventKey.new()
+	key.physical_keycode = KEY_F11
+	key.keycode = KEY_F11
+	key.pressed = true
+	check(GraphicsManager.is_window_key(key), "F11 is free at first")
+	InputRemapper.rebind(&"parry", key)
+	check(not GraphicsManager.is_window_key(key), "a player who gives F11 to an action keeps it for that")
+	InputRemapper.restore_defaults()
+	SettingsManager.set_value(&"full_screen", true)
+	menu._restore_defaults()
+	check(not SettingsManager.get_value(&"full_screen") and (choices[0] as ComicButton).symbol == &"check", "Restore all defaults goes back to the window")
+	SettingsManager.save_file()
+	menu.queue_free()
 	await frames(2)
 
 

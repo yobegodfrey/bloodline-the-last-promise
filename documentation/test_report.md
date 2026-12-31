@@ -1,17 +1,16 @@
 # Test report, version 0.9.0, 29 December 2026
 
-Tested on one Windows 11 PC and one Android 17 emulator (x86_64, 2400 x 1080). **No physical phone, no physical controller and no person other
-than the owner, who has finished Levels 1 and 2 and begun Level 3 on the PC, has been part of testing.**
+This is the report for the first complete version, tested on my Windows 11 PC and an Android 17 emulator. At that point I had finished Levels 1 and 2 myself and started Level 3; everything else was played by the test bot, and no real phone or controller had been used.
 
-**Since then:** the owner used a physical phone, approved everything in 0.19.0 on 31 December 2026 and reported that all tests passed. The devices were not noted. Results of later versions are in [testing.md](testing.md).
+Since then I have run the game on my phone, and on 31 December 2026 I approved version 0.19.0 after its tests passed. The table is updated where that changed something. Results of later versions are in [testing.md](testing.md).
 
 ## Acceptance criteria (GDD section 48)
 
 | # | Criterion | State | Evidence |
 |---|---|---|---|
 | 1 | Twelve levels playable from beginning to end | Pass | Bot finishes each on every difficulty, and the whole campaign in one save (`chain`) |
-| 2 | About 30 minutes per level, playtested | **Not met** | Level 1 took the owner 9:40 and Level 2 took 6:28. Estimated 5 to 13 minutes each. Levels 4 to 12 were never played by a person |
-| 3 | Easy, Medium and Hard as specified | Pass | `enemies`, `groups`, playthroughs. The numbers are not playtested |
+| 2 | About 30 minutes per level, playtested | **Not met** | Level 1 took me 9:40 and Level 2 took 6:28. The stages are more than twice as long since 0.16.0, but I haven't timed them again |
+| 3 | Easy, Medium and Hard as specified | Pass | `enemies`, `groups`, playthroughs. The numbers were tuned with the bot |
 | 4 | Three melee categories | Pass | `combat`, `art` |
 | 5 | Three ranged categories | Pass | `weapons` |
 | 6 | Weapon statistics matter | Pass | `combat`, `weapons`, `progress` |
@@ -21,20 +20,20 @@ than the owner, who has finished Levels 1 and 2 and begun Level 3 on the PC, has
 | 10 | Enemy classes differ | Pass | `enemies` |
 | 11 | Bosses have distinct mechanics | Pass | `boss`, `campaign` |
 | 12 | Dialogue and comic panels | Pass | `story`, `campaign`, pictures checked by eye |
-| 13 | Several soundtracks and transitions | Pass | `story`, `campaign`, `art`. Approved by the owner on 31 December 2026 |
-| 14 | Touch controls | Pass on the emulator | All twelve levels finished with touch events only. Two real thumbs not tested |
-| 15 | Bluetooth controllers | **To be noted** | The owner reported that all tests passed, without naming a controller |
-| 16 | USB controllers | **To be noted** | As above |
+| 13 | Several soundtracks and transitions | Pass | `story`, `campaign`, `art`. I approved the sound on 31 December 2026 |
+| 14 | Touch controls | Pass on the emulator | All twelve levels finished with touch events only. Also used on my phone |
+| 15 | Bluetooth controllers | **Open** | My tests passed, but I didn't note the controller |
+| 16 | USB controllers | **Open** | As above |
 | 17 | Controller remapping | Pass, simulated | `input` |
 | 18 | Hot-plugging | Pass, simulated | `input`, `fuzz` |
 | 19 | Menus by controller only | Pass, simulated | `ui`, `progress`. All twelve levels finished with controller events only |
 | 20 | Save and load across restarts | Pass | `story`, `chain`, and killed and reopened on the emulator |
 | 21 | Checkpoints restore the right state | Pass | `story`, `campaign`: every section of every level |
 | 22 | Android builds install and launch | Pass on the emulator | Release build with the optimised engine, signed with a test key |
-| 23 | Measured on actual devices | **Not met** | Emulator only. See [performance.md](performance.md) |
+| 23 | Measured on actual devices | **Not met** | Runs on my phone, but only the emulator was measured. See [performance.md](performance.md) |
 | 24 | No critical or blocking defects open | Pass, as far as tested | [Known issues](known_issues.md) |
 
-**20 of 24 pass. Two are not met (2, 23), and two wait for the controller and connection to be noted (15, 16).**
+**20 of 24 pass.** Length (2) and measurements on real devices (23) aren't met yet. For the controllers (15, 16) I still have to write down which ones I used.
 
 ## What was run
 
@@ -60,4 +59,5 @@ than the owner, who has finished Levels 1 and 2 and begun Level 3 on the PC, has
 | Low | Hazards could connect to a level that was closing |
 
 ## Final run
-77 suites started at the same version: 14 rule suites, 60 single-level playthroughs and three whole campaigns. **6097 checks, no failures.**
+
+77 suites on the same version: 14 rule suites, 60 playthroughs of single levels and three whole campaigns. 6,097 checks, no failures.

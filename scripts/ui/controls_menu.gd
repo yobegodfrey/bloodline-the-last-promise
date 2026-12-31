@@ -15,6 +15,7 @@ const SECTIONS: Array = [
 		[&"touch_always_visible", "Always show touch controls"],
 	]],
 	["Picture and impact", [
+		WINDOW,
 		[&"camera_shake", "Camera shake"], [&"hit_stop", "Freeze on impact"], [&"screen_flash", "Screen flashes"], [&"blood", "Blood"],
 		[&"dismemberment", "Severed limbs, needs blood"], [&"reduced_effects", "Reduced effects"], [&"performance_mode", "Graphics", "Quality", "Performance"],
 		[&"battery_saver", "Save battery, 30 frames per second"], [&"show_fps", "Show frame rate"],
@@ -23,6 +24,8 @@ const SECTIONS: Array = [
 ## Rows with a shape of their own.
 const MOVEMENT: StringName = &"movement"
 const LAYOUT: StringName = &"layout"
+## Left out on phones.
+const WINDOW: StringName = &"window"
 
 # Each page is made when it is opened for the first time.
 var _controller: ControllerMenu:
@@ -92,14 +95,24 @@ func _build() -> void:
 		for row: Variant in section[1]:
 			if row is StringName and row == MOVEMENT:
 				add_options(&"touch_arrows", "Movement control mode", ["Analog Joystick", "Left/Right Buttons"])
+			elif row is StringName and row == WINDOW:
+				if GraphicsManager.has_window():
+					add_options(&"full_screen", "Window mode (F11)", ["Window", "Full screen"])
 			elif row is StringName:
 				add_button("Touch controls: place, size, opacity", func() -> void: _layout_editor.open())
 			elif SettingsManager.RANGES.has(row[0]):
 				add_slider(row[0], row[1])
 			else:
 				add_toggle.callv(row)
+	# F11 works while this page is open.
+	SettingsManager.changed.connect(_on_setting_changed)
 	_status = add_caption()
 	add_button("Restore all defaults", _restore_defaults)
+
+
+func _on_setting_changed(key: StringName) -> void:
+	if key == &"full_screen" and _refreshers.has(key):
+		_refreshers[key].call()
 
 
 func _restore_defaults() -> void:

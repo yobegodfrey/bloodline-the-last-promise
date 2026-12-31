@@ -1,34 +1,39 @@
 # Release checklist
 
-Ticked items were checked on the 0.9.0 release build on the emulator.
+What has to be true before the game goes to a store. Most ticked items were checked with the 0.9.0 release build on the emulator.
 
-## Decisions for the owner
-- [x] Final package name: `com.bloodline.thelastpromise`, confirmed by the owner on 29 December 2026.
-- [x] Project licence (MIT) and credits.
-- [ ] Reference device for the 60 FPS target.
+## My decisions
+
+- [x] Package name: `com.bloodline.thelastpromise`. Decided on 29 December 2026, and final.
+- [x] Licence (MIT) and credits.
+- [ ] Which phone is the reference for 60 frames per second?
 - [ ] Age rating questionnaire.
 
 ## Build
-- [ ] Release keystore created, backed up and held only by the owner.
-- [x] Android build template installed and Gradle build enabled.
-- [x] Target SDK 36. The AAB needs Android 10 (29); the APK installs from Android 7 (24) but was only run on Android 17. Confirm the store's requirement on the day of upload.
-- [x] Version code 18, version name 0.19.0.
-- [ ] APK signed with the owner's key installs and launches. Done with a test key on the emulator, last with 0.19.0.
-- [ ] AAB accepted by the store's internal test track.
-- [x] No development stage reachable in release builds. Practice arenas are a feature.
+
+- [ ] Create my signing key, back it up twice, and keep it to myself.
+- [ ] Install and start an APK signed with that key. So far only the test key was used, most recently for 0.19.0 on the emulator.
+- [ ] Get the AAB through the store's internal test track.
+- [x] Android build template installed, Gradle build switched on.
+- [x] Target SDK 36. The AAB needs Android 10; the APK installs from Android 7 on, but was only tried on newer versions. Check what the store asks for on the day of the upload.
+- [x] Version 0.19.1, version code 19.
+- [x] No development stage can be reached in a release build. The practice arenas are meant to be there.
 - [x] Final app icon, adaptive icon and loading picture.
 
 ## Quality
-- [ ] All 24 acceptance criteria in GDD section 48 pass. 20 do; see test_report.md.
-- [x] No open critical or high-severity bugs.
-- [ ] Performance measured on physical phones and recorded.
-- [ ] Physical controllers tested over Bluetooth and USB. The owner reported that all tests passed; tick this once controller and connection are noted in controls.md.
+
+- [x] No serious bug open.
+- [ ] All 24 acceptance criteria from section 48 of the GDD. 20 pass; the [test report](test_report.md) lists the others.
+- [ ] Measure speed, heat and battery on real phones.
+- [ ] Write down which controllers work over USB and Bluetooth. My tests passed, but I didn't note the devices.
 
 ## Content and legal
-- [x] No asset marked missing, placeholder or in review. The owner approved all of them on 31 December 2026.
-- [x] No third-party assets. Every third-party asset would be listed with its licence, and attributions shown in the credits.
-- [x] Godot's licence and third-party notices included.
-- [ ] Stores ask whether content was made with AI. The voices are synthetic, and art, music and code were made with an AI model: answer yes, and describe it.
+
+- [x] All art, music, sound and voices approved on 31 December 2026.
+- [x] No third-party art, music or sound in the game. If that changes, it gets a line in `LICENSES/third_party_assets.csv` and in the credits.
+- [x] Godot's licence and the notices of the software inside it are in the credits.
+- [ ] Stores ask whether AI was used. The answer is yes: the voices are synthetic, and code, art and music were made with the help of an AI model.
 
 ## Handover
+
 - [x] Source, documentation, test report, known issues and release notes.

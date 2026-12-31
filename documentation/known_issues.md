@@ -1,41 +1,39 @@
-# Known issues, version 0.19.0
+# Known issues, version 0.19.1
 
-No critical or high-severity bug is known. These are limits and open questions.
+I don't know of any serious bug right now. This page lists the limits of the game and the things I still want to settle.
 
-## Must be settled before publishing
-- The owner tested the latest build on a physical phone on 31 December 2026, successfully. Phone model, frame rate, heat and battery were not noted, so speed is still unmeasured.
-- The owner reported on 31 December 2026 that all tests of 0.19.0 passed. Which controller, connection, mouse and phone were used was not noted, so the compatibility log in [controls.md](controls.md) is still empty.
-- Touch was tested in detail only on the emulator, with several fingers. The owner's phone test named no problems. Android's back swipe can still take a touch that starts at the very edge; the controls then let go.
-- No AAB with the owner's key exists yet, and none has been uploaded to a store.
+## Before I publish
 
-- Dismemberment may raise the age rating (IARC, PEGI, ESRB). Answer the questionnaire with it in mind. Players can turn it off with "Severed limbs" or "Blood" in Settings.
+- **Speed on phones hasn't been measured.** I played the build of 31 December 2026 on my own phone and it worked, but I didn't write down the model, the frame rate, the heat or the battery.
+- **Controllers.** My tests of 0.19.0 passed, but I didn't note which controller, cable, mouse or phone I used. Until I do, the compatibility log in [controls.md](controls.md) has no real entries.
+- **No store build yet.** I still have to create my own signing key, and nothing has been uploaded.
+- **Age rating.** Severed limbs may push the rating up, so the IARC questionnaire has to be answered with that in mind. Players can turn off "Severed limbs" or "Blood" in Settings.
+- **The Windows installer isn't signed,** so Windows may warn about an unknown publisher.
+- **Android's back swipe** can steal a touch that starts at the very edge of the screen. The controls let go when that happens, so nothing gets stuck.
 
-- The Windows installer is not signed, so Windows may warn of an unknown publisher. On a PC the game opens in a window that can be made larger; there is no full screen setting.
+## Different from the design document
 
-## Differences from the design document
-- Length: the bot needs 12 to 15 minutes for each level on Medium. The owner took 1.6 and 2.3 times as long as the bot in the two levels that were measured, which makes 20 to 35 minutes, without story scenes. **No person has timed the new stages.** On Easy the bot needs 10 to 12 minutes, so a quick player may stay a little under 20.
-- English only, spoken and written. There is no language setting.
-- Found notes are papers, not dialogue, so they are not read aloud.
-- Not built: optional rescue objectives, cosmetic unlocks, a high-contrast option, manual saving.
-- Characters are drawn from two sides, left and right, never from the front or back. Poses are shared by both; light, hands, badges, patches, armour and carried weapons are painted for each.
+- **Length.** A level was meant to take about 30 minutes. The test bot needs 11 to 15 minutes on Medium. In the two levels I timed myself I took 1.6 and 2.3 times as long as the bot, which would make 20 to 35 minutes. That is an estimate: I haven't timed the longer stages. On Easy, a quick player may finish in under 20.
+- English only, for text and voices.
+- The notes you find aren't read aloud.
+- Optional rescues, cosmetic unlocks, a high-contrast mode and manual saving were planned but not built.
+- Characters are only seen from the left and the right, never from the front or back.
 
-## Balance, to be checked by playing
-- The new combat, the enemy strings, the new fighters and the objects were tuned with a bot: health, damage, juggling, knockdowns and boss strength. The owner approved them on 31 December 2026.
-- Parts are generous: a bot could buy all 18 upgrades during one campaign.
-- The owner had 250 unspent parts and no upgrades in Level 3, so the Weapons menu may be too easy to miss.
-- Three stars are common: the bot earned them on most levels, even on Hard.
-- Boss difficulty was tuned with a bot, not with people. So were the twelve captains.
-- Strongboxes and dares pay parts on top of what enemies leave, so upgrades come even faster than before.
-- The first section of Level 10 on Hard is a gamble: the bot gave up there in 2 of 8 runs, and needed up to 14 retries in others.
+## Balance
+
+Health, damage, juggling and boss strength were tuned with a bot, not with a group of players. I'm happy with how it plays, but these are the spots to watch:
+
+- Parts are generous. The bot could buy all 18 upgrades in one campaign, and strongboxes and dares add even more.
+- By Level 3 I had 250 unspent parts and not a single upgrade, so the Weapons menu may be too easy to miss.
+- The bot earned three stars on most levels, even on Hard.
+- Hard is demanding. The worst spot is the first section of Level 10: the bot gave up there in 2 of 8 runs and needed up to 14 tries in others.
 
 ## Small things
-- Voices are synthetic. A speech recogniser understood 1,159 of the 1,181 recordings as written; the other 22 are nearly all single words and cries such as "Whee!". The owner approved them on 31 December 2026.
-- The Butcher and the Warden speak behind steel, so their mouths cannot be seen to move.
-- The app is about 30 MB larger, almost all of it music.
-- Goals for time and damage were raised for the longer stages. Stars earned before stay.
-- One save slot. New game erases it after a warning.
-- Uninstalling the app deletes the save, and Android does not back it up.
-- Hard is demanding: see the numbers in the test report. The bot uses none of the objects on purpose.
-- A swipe up or down that starts on a slider changes the slider instead of scrolling. Start on the words or a button.
-- Scenery is drawn by code in one style. It is far richer than before, but it is not hand-painted art.
-- The people on the pavement are simple figures and cannot be spoken to or hurt.
+
+- There is one save slot. New game erases it, after a warning.
+- Uninstalling the Android app deletes the save, and Android doesn't back it up. On Windows the save stays.
+- The voices are synthetic. A speech recogniser understood 1,159 of the 1,181 takes word for word; nearly all of the rest are single words or cries like "Whee!".
+- The Butcher and the Warden talk from behind steel, so you can't see their mouths move.
+- Goals for time and damage were raised when the stages got longer. Stars you already had are kept.
+- A swipe that starts on a slider moves the slider instead of the page. Start on the words or on a button.
+- The people on the pavement are only there for the mood. You can't talk to them or hurt them.

@@ -1,11 +1,8 @@
 # Technical architecture
 
-Engine: Godot 4.8 stable, typed GDScript, Mobile renderer. Base canvas 1920×1080, stretch mode
-`canvas_items`, aspect `expand`, sensor landscape.
+How the code fits together, and the rules that keep it that way. If you are new here, read the principles and the autoloads first, then jump to the part you want to change.
 
-Input, settings, movement, combat, the camera and the test scenes exist today, as do enemies, bosses, difficulty, audio, dialogue, saving,
-menus, progression and Level 1. Later levels are the agreed design for later steps and are marked
-**planned**.
+The game uses Godot 4.8 stable with typed GDScript and the Mobile renderer. The canvas is 1920×1080, stretched with `canvas_items` and aspect `expand`, in landscape.
 
 ## Principles
 
@@ -17,15 +14,15 @@ menus, progression and Level 1. Later levels are the agreed design for later ste
 
 ## Autoloads
 
-| Autoload | Owns | Status |
-|---|---|---|
-| `InputManager` | Active device, pad family, button prompts | Built |
-| `GameSession` | Chosen difficulty | Built; saving comes in step 8 |
-| `SettingsManager` | Player settings and changed bindings | Built for controls; audio, video and accessibility come in phase 7 |
-| `SaveManager` | Reading, validating, migrating and writing saves | Planned, phase 7 |
-| `AudioManager` | Music with calm and driving layers, crossfades, ducking, ambience, effect voices | Built |
-| `SceneRouter` | Scene changes behind a fade | Built |
-| `SaveManager` | The campaign save | Built, one slot |
+| Autoload | What it looks after |
+|---|---|
+| `SettingsManager` | Player settings, changed bindings and the touch layout, in a file of their own |
+| `InputManager` | The device in use, the kind of controller, and vibration |
+| `GameSession` | The chosen difficulty |
+| `SaveManager` | The campaign save: reading, checking, updating old versions and writing. One slot |
+| `AudioManager` | Music in layers, effects, surroundings and voices |
+| `SceneRouter` | Changing scenes and turning menu pages |
+| `GraphicsManager` | The graphics profile, the frame limit, and the window or full screen on a computer |
 
 ### InputManager interface
 
@@ -34,6 +31,10 @@ menus, progression and Level 1. Later levels are the agreed design for later ste
 - `rumble(weak, strong, seconds)`, `release_all_actions()`
 
 Prompts come from `InputPrompts.for_action(action)`.
+
+### Window and full screen
+
+The setting `full_screen` is the only truth. F11, Alt+Enter and the Settings page all change it, and `GraphicsManager.apply_window()` makes the window follow. It remembers whether the window was maximised before, so leaving full screen puts it back. None of this happens on a phone: `has_window()` is false there, and the Settings page leaves the row out. If the player gives F11 to an action, the action wins.
 
 ## Player
 
@@ -59,7 +60,7 @@ into or out of the screen.
 - A hit lands when the volumes overlap along the line and in height.
 - Things in the background, such as doors and people, are used from the line in front of them.
 
-## Planned scene ownership
+## Who owns what in a scene
 
 ```text
 Level (Node2D)
@@ -187,8 +188,8 @@ A new enemy type or boss normally needs only a new resource, not code.
 
 - `WeaponProgress.build()` returns a copy of a weapon with mastery and upgrades applied. Weapon files never change.
 - `ProgressTracker` awards mastery and parts, in story levels only. One swing or shot counts once.
-- `Campaign` reads `data/missions/campaign.json`: the twelve levels, their goals, notes and optional objectives..
-- Finishing earns one star. Meeting 2 of the 5 goals earns two stars, and 4 of 5 earns three. The numbers need playtesting.
+- `Campaign` reads `data/missions/campaign.json`: the twelve levels, their goals, notes and optional objectives.
+- Finishing earns one star. Meeting 2 of the 5 goals earns two stars, and 4 of 5 earns three.
 - "New game" erases the campaign. Level selection replays a level and keeps everything earned.
 
 ## Hands and weapons
@@ -236,7 +237,6 @@ mesh. Draw with `ink.draw_...()`, never directly on the node: separate polygons 
 
 ## Combat data
 
-
 | Resource | Where | Status |
 |---|---|---|
 | `MeleeWeaponData`, `RangedWeaponData` | `resources/weapons/` | Built. Hold the GDD's 0–100 scores; `get_` functions convert them to real units |
@@ -260,12 +260,11 @@ notes, and scenes already seen. Fields missing from an older save get their defa
 
 ## Main risks
 
-| Risk | Response |
+| Risk | What we do about it |
 |---|---|
-| Final hand-drawn animation is far beyond what code can generate | Decide the art source before phase 6; mark all placeholders |
-| Texture memory for large hand-drawn sprites on phones | Agree sprite size after a memory test on a real phone |
-| Six hours of varied content | Prove the 10–15 minute slice first and measure how long it took |
-| Controller differences on Android | Position prompts, remapping and a physical test log |
+| Phones may be slower than the PC and the emulator suggest | A Performance profile, a battery saver, and measuring on a real phone before release |
+| Controllers behave differently on Android | Prompts by position for unknown pads, full remapping, and a log of tested controllers |
+| A change in one place quietly breaks a fight somewhere else | Tests for every rule, a bot that finishes all levels, and recorded fights to compare |
 
 ## Naming
 
@@ -337,8 +336,6 @@ A piece adds light or movement by appending an entry such as `["neon", rect, col
 | Breath after | off | 5 blows | 8 blows |
 | Safety after a blow | 100% | 80% | 65% |
 
-
-
 ## Using things
 
 `Interactable` owns an `InteractPrompt`, a balloon drawn in the world. It places itself over the thing but above Mabullet's head, and shrinks to the key when an
@@ -370,7 +367,7 @@ A district is a section with a checkpoint like any other; old saves keep working
 
 ## Audio
 
-- `AudioManager` owns four buses: Music, SFX and Ambience, each with its own setting, below Master. Music and SFX have limiters, and blows dip the music.
+- `AudioManager` owns the buses for music, effects, surroundings and voices, each with its own setting, below Master. Music and SFX have limiters, and blows dip the music.
 - `play()` is for Mabullet and the page, `play_at()` for anything with a place: it is quieter with distance and comes from its side. `play_far()` belongs to the surroundings.
 - Voices are limited. The same sound within 35 ms is one sound; `FEW_ALIKE` says how many of a kind may ring; `RANKS` says who may push out whom.
 - Music has up to three layers of equal length. `intensity` brings in the second up to 0.55 and the third above 0.7.

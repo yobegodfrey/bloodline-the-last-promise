@@ -1,6 +1,6 @@
 # Performance
 
-**Target:** 60 frames per second on an agreed reference phone. **The game runs on the owner's phone (31 December 2026), but no frame rate was noted and no reference phone is agreed, so the target is not confirmed.**
+The goal is 60 frames per second on a normal phone. The game runs on mine, but I haven't measured the frame rate there yet, or picked a reference phone, so I can't say the goal is met. All numbers below come from the PC and the emulator.
 
 ## Profiles (Settings, "Graphics")
 
@@ -11,12 +11,11 @@
 | Resolution | The screen's own | At most 1080 lines |
 | Enemy poses redrawn | Every picture | Every second picture. Movement stays smooth |
 
-A phone reporting less than 3 GB of memory starts with Performance. "Save battery" limits either profile to 30 pictures a second. On screens faster
-than 75 Hz the limit is 60, because the game advances 60 times a second. "Show frame rate" displays the average and the slowest frame.
+Phones with less than 3 GB of memory start with Performance. "Save battery" caps both profiles at 30 frames per second. Fast screens are capped at 60, because the game itself only moves 60 times a second and anything more would just drain the battery. "Show frame rate" shows the average and the slowest frame.
 
 ## Processor time per frame
 
-Same casino fight on Hard, on the Android emulator (debug build). One frame at 60 per second may take 16.7 ms.
+The same casino fight on Hard, in a debug build on the Android emulator. At 60 frames per second, one frame has 16.7 ms.
 
 | Build | Processor | Graphics |
 |---|---|---|
@@ -24,8 +23,7 @@ Same casino fight on Hard, on the Android emulator (debug build). One frame at 6
 | Step 11, Quality | 4.6 to 5.1 ms | 5 to 7 ms with 4x smoothing, since lowered to 2x and not measured again |
 | Step 11, Performance | 3.0 to 4.3 ms | 1 to 2 ms |
 
-**What made the difference:** heads, bodies, limbs and weapons are stored once drawn and then only moved (`InkBatch.stamp`); the HUD goes out as one mesh with
-its text on top, every second picture; enemies outside the view are not redrawn; impact and shot effects are reused.
+What helped most: heads, bodies, limbs and weapons are drawn once, kept, and then only moved around (`InkBatch.stamp`). The HUD goes out as one mesh with its text on top. Enemies outside the view aren't redrawn, and hit and shot effects are reused instead of created again.
 
 ## Version 0.19.0, on the PC, without graphics
 
@@ -38,10 +36,9 @@ its text on top, every second picture; enemies outside the view are not redrawn;
 | One frame: slot hall of Level 9 | 1.07 ms | 1.04 ms |
 | One frame: yard of Level 3 | 1.18 ms | 1.16 ms |
 
-The frame times compare the same code before and after the optimisation, three runs each. Most of a frame is drawing the figures, and that was already stored and only moved. Storing the
-names of body parts as well was tried and left out: 0.3 of 2.4 microseconds.
+The menu and loading times compare the two versions. The frame times compare 0.19.0 before and after the optimisation, three runs each. The gain per frame is small because most of the time goes into drawing the figures, and that was already optimised. Caching the names of body parts was tried too, but it saved next to nothing, so it was dropped.
 
-**Proof that nothing changed:** `run_tests.gd -- trace_12_hard_boss` plays with fixed luck and prints a fingerprint of all positions, health and states. Run it on two versions and compare.
+To make sure an optimisation doesn't change the fights, run `run_tests.gd -- trace_12_hard_boss` on both versions. It plays the same fight with the same luck and prints a fingerprint of every position, health bar and state. The two have to match.
 
 ## Memory and loading, on the emulator
 
@@ -55,14 +52,13 @@ names of body parts as well was tried and left out: 0.3 of 2.4 microseconds.
 
 Levels load on another thread behind the ink wipe.
 
-## Frame rate on the emulator is not a reliable measure
+## Don't trust the emulator's frame rate
 
-The same build and scene gave 30 or 58 fps on different launches, and exactly 30 even when paused with nothing on screen. After hours of
-use the emulator fell from 55 to 24 fps in one scene, for this build and step 10's alike. Compare processor time instead, and judge frame rate on phones only.
+The same build and scene ran at 30 fps on one launch and 58 on the next, and sat at exactly 30 even when paused with nothing on screen. After a few hours it dropped from 55 to 24 fps in one scene, with an older build as well. Compare processor time instead, and judge the frame rate only on a real phone.
 
-## Phone measurements, still to do
+## Still to do on a real phone
 
-1. Agree a reference phone and note model, Android version and memory.
+1. Pick a reference phone and note its model, Android version and memory.
 2. Turn on "Show frame rate" and play Levels 2, 9 and 12 in both profiles.
-3. Play for 20 minutes and note whether it gets hot or slower.
-4. Record the results here.
+3. Play for 20 minutes and see whether it gets hot or slows down.
+4. Write the results here.

@@ -1,6 +1,6 @@
 # Level design
 
-One entry per level. Encounters are in `resources/encounters/level_XX/`, story in `data/dialogue/level_XX.json`,
+This page shows what each level is about and how to add to it. Encounters are in `resources/encounters/level_XX/`, story in `data/dialogue/level_XX.json`,
 layout in `scenes/levels/level_XX.tscn`, and the order of events in `scripts/levels/level_XX.gd`. Every section begins
 with a checkpoint.
 
@@ -114,16 +114,13 @@ Hazards that used to be avoided by stepping aside are now jumped (cars, cargo, f
 
 ## Pacing
 
-Each level alternates walking, a rule to learn, a fight that uses it, and a story beat. Difficulty changes who
-appears in a wave, how fast they act and how much is picked up. Medium and Hard also raise enemy health; Easy does not.
+Each level moves between exploring, a rule to learn, a fight that uses it, and a piece of story. Difficulty changes who appears in a wave, how fast they act and how much there is to pick up. Medium and Hard also raise enemy health; Easy doesn't.
 
-**Length.** Measured with the test bot, which reads no text, looks for no secrets and takes no dares, on Medium: 12 to 15 minutes for each level, against 4 to 6 before 0.16.0. The owner once took 2.3 and 1.6 times as long as the bot for
-Levels 1 and 2. If that still holds, a level lasts 20 to 35 minutes and the campaign four and a half to six hours. Nobody but the bot has timed it yet. The numbers for each level are in [testing.md](testing.md).
+**Length.** On Medium the test bot needs 11 to 15 minutes per level; before 0.16.0 it was 4 to 6. The bot reads nothing, looks for no secrets and takes no dares. When I timed Levels 1 and 2, I took 2.3 and 1.6 times as long. If that still holds, a level lasts 20 to 35 minutes and the whole campaign four and a half to six hours, but I haven't timed the longer stages myself. The numbers for each level are in [testing.md](testing.md).
 
 ## Playtest notes
 
-The owner had played Levels 1 to 4 and reached the boss of Level 5 before version 0.10. Boss fights were tuned until it won most attempts on Medium and some on Hard.
-The owner approved the game as it is in 0.19.0 on 31 December 2026. No notes on single levels were given.
+Before version 0.10 I had played Levels 1 to 4 and got to the boss of Level 5. Boss fights are tuned so that the bot wins most of them on Medium and some on Hard. I approved the game as it is in 0.19.0, without notes on single levels. If you playtest a level, this is the place to write down what felt unfair, slow or unclear.
 
 ## What each place tells
 

@@ -10,6 +10,8 @@ const DEFAULTS: Dictionary = {
 	&"voice_volume": 1.0,
 	&"dialogue_speed": 1.0,
 	&"subtitle_scale": 1.0,
+	## Only on a computer. A phone always fills its screen.
+	&"full_screen": false,
 	&"reduced_effects": false,
 	&"performance_mode": false,
 	&"battery_saver": false,

@@ -1,23 +1,35 @@
 # Release notes
 
+## 0.19.1, 31 December 2026
+
+**Full screen on Windows**
+- The game can now fill the whole screen. Go to Settings and set "Window mode" to Window or Full screen, or press F11 or Alt+Enter at any time, even in the middle of a fight.
+- Your choice is remembered for the next start. When you leave full screen, the window goes back to the size it had.
+- If you would rather use F11 for a move, you can still give it one on the Keyboard page.
+- The game still starts in a window until you change it. Phones aren't affected, so there is no new Android version.
+
+**Also new**
+- There is a proper Windows installer, with a Start menu entry and an uninstaller. Updating keeps your saves.
+- The documentation has been rewritten so that it is easier to read.
+
 ## 0.19.0, 31 December 2026
 
 **Controls**
-- A page for the controller, with a drawing of an Xbox Series X|S pad: every button says what it does, lights up when it is pressed or chosen, and can be changed. The page shows what is connected, and has sticks, vibration and a test for it.
-- Pages for keyboard and mouse, each with its picture. A key that is in use is only given away after a question, and everything is kept.
-- The mouse works in fights: left light, right heavy, middle interact, side buttons next blade and next gun, wheel through the blades. While aim is held, the gun follows the pointer.
+- The controller has its own page now, with a drawing of an Xbox Series X|S pad. Every button says what it does, lights up when you press it, and can be changed. You can also see what is connected, set up the sticks, and try the vibration.
+- Keyboard and mouse have pages like it. If a key is already taken, the game asks before giving it away. All changes are saved.
+- You can fight with the mouse: left for light attacks, right for heavy ones, the middle button to interact, the side buttons for the next blade and gun, and the wheel to go through the blades. Hold aim, and the gun follows the pointer.
 - **Changed:** 1 to 4 take a primary weapon directly: katana, axe, knives, fists. The next blade is on X and the next gun on Z. On a controller LB and RB go back and forth through the blades, and LT with LB changes the gun.
-- Second keys beside WASD for whoever holds a mouse: V dodges, G fires, Ctrl aims. All other keys stay.
-- Controllers may come and go at any time. Nothing stays pressed, and the game waits.
-- Menus: a held direction goes on, left and right change values, the Menu button goes back.
+- With a hand on the mouse you can reach a few more keys next to WASD: V dodges, G fires, Ctrl aims. All other keys are where they were.
+- Plug a controller in or pull it out whenever you like. The game pauses, and no button gets stuck.
+- In menus, holding a direction keeps moving, left and right change values, and the Menu button goes back.
 
 **Credits**
-- New, with panels that roll by. Created by Godfrey Mkandawire. AI development assistance: Claude.
+- New credits, as comic panels that roll by. Created by Godfrey Mkandawire, with AI development assistance from Claude.
 
 **Under the hood**
-- The main menu is built in 2 instead of 36 milliseconds, the pause menu in 1 instead of 11, and levels open about a third faster, because pages are made when they are first opened.
-- Displays are only drawn again when something on them has changed, and things that nobody can reach stop looking for enemies: 2 to 11% less work for the processor in each frame.
-- Unused code and doubled functions are gone. Fights are the same as in 0.18.0, frame by frame.
+- Menus open faster, and the levels measured load about a third quicker, because a page is only built when you first open it.
+- The game does 2 to 11% less work per frame. Health bars and other displays are only redrawn when something on them changes.
+- Unused and duplicate code is gone. Fights play exactly as they did in 0.18.0.
 
 ## 0.18.0, 31 December 2026
 

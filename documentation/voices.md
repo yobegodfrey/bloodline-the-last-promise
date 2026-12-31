@@ -1,6 +1,6 @@
 # Voices
 
-Every line of dialogue is spoken, and everybody who fights is heard. This page says who sounds how, where everything is, and how to record a line again.
+Every line of dialogue in the game is spoken, and nobody fights in silence. This page covers how the voices were made, who sounds like what, and how to record a line again after changing it.
 
 ## How a line gets its voice
 
@@ -13,8 +13,7 @@ Every line of dialogue is spoken, and everybody who fights is heard. This page s
 | 5. The finish: silence cut, the voice brought back to its own pitch, rough throats, masks, radio, hall, one loudness for all, and the movement of the mouth | `finish.js` |
 | 6. The packing: `assets/voice/<speaker>/`, listed in `data/voice/voices.json` | `build.js`, `tools/pack_voice.gd` |
 
-The models are not part of the game or the repository. They run on the computer that makes the voices, and no text leaves it. The voices are synthetic: no actor
-was recorded, and none is imitated.
+The voices are synthetic. No actor was recorded, and none is imitated. The speech models aren't part of the game or this repository; they run on the computer that makes the voices, and no text leaves it.
 
 ## Names
 

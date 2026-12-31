@@ -1,67 +1,80 @@
 # Build and installation guide
 
-## Install the game
-Copy `releases/bloodline-0.19.0.apk` to an Android phone (64-bit), open it, and allow installing from that source.
-Or with a cable and USB debugging on: `adb install -r releases/bloodline-0.19.0.apk`.
+## Installing on Android
 
-It is the optimised release build, signed with Godot's test key like every build before it, so it installs over them and keeps the save. It is not for a store: that needs
-your own key, see below. A phone will not install a version with your key over this one; the game has to be removed first, and its save goes with it.
+Copy `releases/bloodline-0.19.0.apk` to a 64-bit Android phone, open it, and allow installing from that source when Android asks. With a cable and USB debugging switched on, this does the same:
 
-The file is kept in Git LFS, because GitHub takes no normal file above 100 MB. After a clone without LFS, run `git lfs pull`.
+```powershell
+adb install -r releases/bloodline-0.19.0.apk
+```
+
+The APK is signed with Godot's test key, like every build before it. That means it installs over them and keeps your save. It also means it can't go to a store, which needs my own key (see below). Once there is a version with that key, phones will refuse to install it over this one: the game has to be removed first, and the save goes with it.
 
 SHA-256: `1ffab5eeb3ab0741b826edf478773ca22063bbf731e65fd7d66d92026f4b02a6`
 
-## Install on Windows
-Open `releases/bloodline-0.19.0-setup.exe` (Windows 10 or 11, 64-bit). It installs for one user without administrator rights, adds the Start menu entry and, if wished, one on the desktop.
-A newer installer updates the game in place. Uninstall it in Windows Settings under Apps. Saves are in `%APPDATA%\Godot\app_userdata` and stay, also after uninstalling.
+## Installing on Windows
 
-The installer has no code signature, so Windows may warn of an unknown publisher: "More info", then "Run anyway". Only a bought certificate changes that.
+Open `releases/bloodline-0.19.1-setup.exe` on Windows 10 or 11 (64-bit) and follow the steps. It doesn't need administrator rights. You get a Start menu entry and, if you like, a desktop shortcut.
 
-SHA-256: `61ba9f9a256dc5b35545ddced211829aba9c16cecca6acb4778730a01406455b`
+Windows may warn about an unknown publisher, because the installer isn't signed. Click "More info", then "Run anyway". Only a paid certificate would make the warning go away.
 
-## Tools
-Godot 4.8 stable with export templates, JDK 17, and an Android SDK with platform 36 and build-tools 36.1.0. Set both paths in Godot under
-Editor Settings > Export > Android. After a fresh clone, run Godot once with `--headless --path . --import`.
+To update, just run the newer installer. To remove the game, use Windows Settings > Apps. Saves live in `%APPDATA%\Godot\app_userdata` and stay there either way.
 
-## Your signing key
-Create it once, outside the project folder. Only you should ever have it or its password.
+The game starts in a window. For full screen, press F11 or Alt+Enter, or go to Settings > Window mode. It remembers what you chose.
 
-```powershell
-& "$env:APPDATA\Godot\java-sdk-17\bin\keytool.exe" -genkeypair -v -keystore "$env:USERPROFILE\Documents\bloodline-release.keystore" -alias bloodline -keyalg RSA -keysize 4096 -validity 10000
-```
+SHA-256: `d9f09ab5b18d8c80a2f674c35c577d8410fdba9bfa462e7a5f8aadbeef43eaa4`
 
-Keep two backups in different places. If you lose it, you may no longer be able to update the game.
+## If you cloned the repository
 
-## Before the first release
-1. The package name is final: `com.bloodline.thelastpromise`, in all three presets of `export_presets.cfg`. Do not change it, or stores and phones will treat the game as a different app.
-2. Raise `version/code` in all presets for every upload, and `config/version` in `project.godot` for every version people see.
+The files in `releases` are stored with Git LFS, since GitHub doesn't accept normal files over 100 MB. If you only see tiny text files there, install Git LFS and run `git lfs pull`.
 
-## Signed APK and AAB
+## What you need to build
 
-```powershell
-powershell -ExecutionPolicy Bypass -File tools\build_release.ps1
-```
+- Godot 4.8 stable with its export templates.
+- For Android: JDK 17 and an Android SDK with platform 36 and build-tools 36.1.0. Set both paths in Godot under Editor Settings > Export > Android.
+- For the Windows installer: Inno Setup 6, which is free.
 
-It asks for the keystore and its password, uses them for that run only, and writes `builds/bloodline-release.apk`. It also writes
-`builds/bloodline.aab`. This needs the Android build template, which is installed in `android/` on this PC and is not in Git. After a fresh clone, install it
-again in the Godot editor: Project > Install Android Build Template. The build tools are downloaded once: Gradle 8.14.5 (138 MB) from
-services.gradle.org and Android libraries from Google and Maven Central.
+After a fresh clone, run Godot once with `--headless --path . --import`.
 
-| Preset | Makes | For |
+| Export preset | Makes | Used for |
 |---|---|---|
-| Android | APK, 64-bit ARM | Phones, direct installation |
-| Android Emulator | APK, x86_64 | Emulator on a PC |
-| Android Store | AAB, needs the build template | Google Play |
+| Android | APK, 64-bit ARM | Phones |
+| Android Emulator | APK, x86_64 | The emulator on a PC |
+| Android Store | AAB | Google Play |
 | Windows | 64-bit program | The installer |
 
-## Windows installer
+## Raising the version
+
+1. `config/version` in `project.godot`: the number players see.
+2. `version/code` in all three Android presets: one higher for every upload.
+3. `application/file_version` and `application/product_version` in the Windows preset. The build script stops if you forget this one.
+
+Never change the package name, `com.bloodline.thelastpromise`. Stores and phones would treat the game as a different app.
+
+## Building the Windows installer
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\build_windows.ps1
 ```
 
-It exports the "Windows" preset and packs it with Inno Setup 6 (`winget install JRSoftware.InnoSetup`, free) into `builds/`. The script for the installer is `tools/windows/installer.iss`.
-For a new version, raise `application/file_version` and `application/product_version` of the preset too; the script stops if they were forgotten.
+This exports the game and packs it into `builds/bloodline-<version>-setup.exe`. If Inno Setup is missing, get it with `winget install JRSoftware.InnoSetup`. What the installer does is written in `tools/windows/installer.iss`.
 
-## Tests
-`Godot --headless --fixed-fps 60 --path . --script res://tests/run_tests.gd -- <suite>`. Suites are listed in `tests/run_tests.gd` and can run at the same time.
+## Creating the signing key
+
+This has to be done once, before the first store release. Keep the key outside the project folder, and don't share the file or its password with anyone.
+
+```powershell
+& "$env:APPDATA\Godot\java-sdk-17\bin\keytool.exe" -genkeypair -v -keystore "$env:USERPROFILE\Documents\bloodline-release.keystore" -alias bloodline -keyalg RSA -keysize 4096 -validity 10000
+```
+
+Keep two backups in different places. If the key is lost, the game may never get another update.
+
+## Building for the store
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\build_release.ps1
+```
+
+The script asks for the key and its password, uses them for that one run and doesn't write them down. You get `builds/bloodline-release.apk` and `builds/bloodline.aab`.
+
+The AAB needs Android's build template. It lives in `android/`, which isn't in Git, so after a fresh clone install it again in the Godot editor: Project > Install Android Build Template. The first build downloads Gradle (138 MB) and some Android libraries.

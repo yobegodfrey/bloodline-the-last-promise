@@ -1,6 +1,6 @@
-# Story Bible
+# Story bible
 
-**Status: approved by the owner on 31 December 2026,** the names and backstory added to the GDD included. The campaign uses them, so a change means editing `scripts/art/cast.gd` and the files in `data/`.
+Who these people are, what really happened, and how they talk. Everything here is final as of 31 December 2026. To change a name, edit `scripts/art/cast.gd` and the files in `data/`; to change a spoken line, see [voices.md](voices.md) as well.
 
 ## Premise
 

@@ -1,22 +1,21 @@
 # Asset register
 
-Third-party assets are listed in `LICENSES/third_party_assets.csv`, one row each, before they are
-committed. An asset with an unclear licence is not used.
+Where everything you see and hear in the game comes from.
 
-**Current state:** the game contains no third-party assets. All art and audio is original and made by code written
-with Claude (AI) for this project; nothing was sampled or copied. The voices are the exception in how they were made: two open speech models performed them, see the table. Text uses Godot's built-in font.
+There is no third-party art, music or sound in it. The art, music and effects are original. They are made by code that was written for this game with the help of Claude, an AI model by Anthropic, and nothing was sampled or copied. The voices are synthetic: two open speech models performed them, as described below. The text uses the font that comes with Godot.
+
+If something from outside is ever added, it goes into `LICENSES/third_party_assets.csv` first. If its licence isn't clear, it stays out.
 
 ## Rules
 
-- Accept: original work, CC0, CC BY, or licences that clearly allow commercial use and modification.
-- Reject: non-commercial, no-derivatives, "personal use", or unknown origin.
-- Record how AI-generated art or audio was made, and check the tool's commercial terms.
-- Status is one of `missing`, `placeholder`, `in review` or `approved`. Only `approved` can ship.
+- Fine: original work, CC0, CC BY, and other licences that clearly allow commercial use and changes.
+- Not fine: non-commercial, no-derivatives, "personal use", or anything whose origin nobody knows.
+- If AI made it, write down how, and check that the tool allows commercial use.
+- Every asset is `missing`, `placeholder`, `in review` or `approved`. Only approved ones ship.
 
 ## Current assets
 
-Everything here was made for this game by its own code, written with Claude (Anthropic). No third-party asset is used. The owner approved the first
-design of the art on 29 December 2026, then asked for bolder characters and stronger sound. On 31 December 2026, with version 0.19.0, the owner approved everything. New assets start as "in review", which means finished but not yet approved. Nothing that players see is a placeholder any more.
+I approved the first design of the art on 29 December 2026 and then asked for bolder characters and stronger sound. On 31 December, with version 0.19.0, I approved all of it. New assets start as "in review": finished, but not approved yet. There are no placeholders left in the game.
 
 | Asset | File | Status | Notes |
 |---|---|---|---|
@@ -33,8 +32,8 @@ design of the art on 29 December 2026, then asked for bolder characters and stro
 | Comic menus: cover, pages, lettering, cards, symbols, loading picture | `cover_art.gd`, `menu_backdrop.gd`, `ink_letters.gd`, `card_art.gd`, `menu_icons.gd`, `comic_page.gdshader` | approved | |
 | Combo counter, interaction balloon, combat words, things to throw and smash, hanging things, machines | `combo_display.gd`, `interact_prompt.gd`, `combat_callouts.gd`, `object_art.gd`, `breakable_art.gd` | approved | |
 | 36 pictures for the notes: papers and crayon drawings | `note_art.gd`, `data/missions/notes.json` | approved | |
-| 21 pieces of music, 14 of them in three layers | `assets/music/`, made by `tools/audio/music.js` | approved | Synthesised guitars, bass, drums, brass and whistle. Made without hearing them: only measured |
-| 1,509 voice recordings of 51 characters, 37 minutes | `assets/voice/`, made by `tools/voice` | approved | Synthetic. Performed on the developer's computer by Kokoro-82M (Apache 2.0) and Chatterbox (MIT) in voices blended for this game. No actor recorded or imitated. See [voices.md](voices.md) |
+| 21 pieces of music, 14 of them in three layers | `assets/music/`, made by `tools/audio/music.js` | approved | Synthesised guitars, bass, drums, brass and whistle. Tuned by measurement, approved by ear |
+| 1,509 voice recordings of 51 characters, 37 minutes | `assets/voice/`, made by `tools/voice` | approved | Synthetic. Performed on my own computer by Kokoro-82M (Apache 2.0) and Chatterbox (MIT) in voices blended for this game. No actor recorded or imitated. See [voices.md](voices.md) |
 | 216 sound effects and 27 ambiences, most effects in three to six takes | `assets/sound_effects/`, made by `tools/audio/effects.js` | approved | As above |
 | Lettering | Godot's built-in Open Sans, slanted and thickened by code | approved | Licence notice is in Credits |
 | Pictures of controller, keyboard and mouse, credit panels | `device_art.gd`, `pad_art.gd`, `keyboard_art.gd`, `mouse_art.gd`, `credit_panel.gd` | approved | Drawn by code. Shapes and button letters only, no maker's logo |
@@ -60,7 +59,4 @@ Godot --path . res://tools/render_art.tscn
 
 ## Influences
 
-The owner asked for the energy of the video game *Shank 2* as an inspiration. Only general qualities of its genre were taken: heavy, uneven ink,
-large shadows, angular bodies with broad shoulders, muted colour with one strong accent, a mix with deep bass, and drums that stand out. No character,
-picture, melody, recording or name was copied, and no file from it was used. Mabullet has no headband and wears no red apart from the bracelet,
-to stay clearly apart from its hero. All melodies are written in `tools/audio/music.js`.
+I wanted the energy of *Shank 2*. What the game shares with it is what the genre shares: heavy, uneven ink, big shadows, angular bodies with broad shoulders, muted colours with one strong accent, deep bass and drums that hit. No character, picture, melody, recording or name was copied, and no file from it was used. To keep Mabullet clearly apart from its hero, he has no headband and wears nothing red except Nia's bracelet. All melodies are written in `tools/audio/music.js`.

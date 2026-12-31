@@ -1,75 +1,59 @@
 # BLOODLINE: THE LAST PROMISE
 
-A 2D side-scrolling action-adventure for Android, made with Godot 4.8 and GDScript. Mabullet, a
-former gangster, fights through the criminal underworld to bring his daughter home.
+A 2D side-scrolling beat-'em-up for Android and Windows, made in Godot 4.8 with GDScript.
 
-**Status:** step 14, 0.19.0, full mouse and controller support with pages to change every button, new credits, faster menus and loading, a combat overhaul with bare fists, attacks out of a run and boss chains, every line of dialogue spoken by 51 voices, stages twice as long with 60 new districts, twelve captains, all new sound effects and music, and no more walking. Read the [test report](documentation/test_report.md) and [known issues](documentation/known_issues.md). No placeholder art or sound is left. All twelve levels are playable from the first scene to the epilogue, each with its
-own place, rules, boss, story and music. It has run on
-an Android emulator and, tested by the owner, on a physical phone. On 31 December 2026 the owner approved everything in 0.19.0, characters, art, voices, music and sound included, and reported that all tests passed.
+Mabullet walked away from a life of crime to raise his daughter, Nia. On the night of her birthday his old bosses take her, and he goes back in to bring her home.
+
+All twelve levels can be played from the opening scene to the epilogue. Each has its own part of the city, its own rules, a captain, a boss and its own music. You fight with four melee styles and three guns, on Easy, Medium or Hard, using touch, a controller, or keyboard and mouse. Every line of dialogue is spoken.
+
+The current version is **0.19.1**. The [release notes](documentation/release_notes.md) say what is new, and the [known issues](documentation/known_issues.md) say what isn't perfect yet.
 
 ## Download
 
-- [bloodline-0.19.0.apk](releases/bloodline-0.19.0.apk) for 64-bit Android phones, 116 MB. How to install it: [build guide](documentation/build_guide.md).
-- [bloodline-0.19.0-setup.exe](releases/bloodline-0.19.0-setup.exe) installs the game on Windows 10 and 11, 64-bit, 117 MB.
+- **Windows 10 and 11, 64-bit:** [bloodline-0.19.1-setup.exe](releases/bloodline-0.19.1-setup.exe), 117 MB
+- **Android, 64-bit phones:** [bloodline-0.19.0.apk](releases/bloodline-0.19.0.apk), 116 MB. Version 0.19.1 only changed the Windows game, so there is no newer APK.
+
+The [build and installation guide](documentation/build_guide.md) explains how to install both.
 
 ## Credits
 
-Created by **Godfrey Mkandawire**. AI development assistance: Claude, an AI model by Anthropic. Third-party parts are listed in the credits of the game.
+Created by **Godfrey Mkandawire**, with AI development assistance from Claude, a model by Anthropic. Everything made by others is listed in the game's credits.
 
-## Requirements
+## Working on the game
 
-- Godot 4.8 stable with matching export templates
-- For Android: JDK 17, plus an Android SDK with platform 36 and build-tools 36.1.0, both set in
-  Godot under Editor Settings > Export > Android
+You need Godot 4.8 stable with its export templates. Android builds also need JDK 17 and an Android SDK with platform 36 and build-tools 36.1.0; set both paths in Godot under Editor Settings > Export > Android.
 
-## Commands
+After a fresh clone, let Godot import everything once:
 
-Run these from the project folder in PowerShell.
+```powershell
+& "C:\Program Files\Godot\Godot.exe" --headless --path . --import
+```
+
+Start the game:
 
 ```powershell
 & "C:\Program Files\Godot\Godot.exe" --path .
 ```
 
+Run all the tests, or add `-- combat` or another suite's name to run just that one:
+
 ```powershell
 & "C:\Program Files\Godot\Godot.exe" --headless --fixed-fps 60 --path . --script res://tests/run_tests.gd
 ```
 
-Add `-- input`, `-- player`, `-- ui`, `-- combat`, `-- weapons`,
-`-- enemies`, `-- boss`, `-- groups`, `-- brawl`, `-- arsenal`, `-- tactics`, `-- places`, `-- story`, `-- progress`, `-- campaign`, `-- art`, `-- gore`, `-- stages`, `-- audio`, `-- touch`, `-- menus`, `-- grips`, `-- performance`, `-- controls`, `-- displays`, `-- chain`, `-- fuzz`, or a level and difficulty such as `-- level_05_hard`, to run one suite. Suites can run at the
-same time, which is much faster than running everything in one go.
+The names are at the top of `tests/run_tests.gd`. `level_05_hard` plays one level on one difficulty. Suites don't depend on each other, so running several at once saves a lot of time.
+
+Make a debug APK:
 
 ```powershell
 & "C:\Program Files\Godot\Godot.exe" --headless --path . --export-debug "Android" builds/bloodline-debug.apk
 ```
 
-After a fresh clone, run Godot once with `--headless --path . --import` before the tests.
+Release builds and the Windows installer are covered in the [build guide](documentation/build_guide.md).
 
-| Export preset | CPU | Use |
-|---|---|---|
-| Android | arm64 | Phones and tablets |
-| Android Emulator | x86_64 | Android Studio emulator on a PC |
+### Changing the sound
 
-## Documentation
-
-- [Game design document](documentation/GDD.md)
-- [Story bible](documentation/story_bible.md)
-- [Level design](documentation/level_design.md)
-- [Performance](documentation/performance.md)
-- [Architecture](documentation/architecture.md)
-- [Controls](documentation/controls.md)
-- [Asset register](documentation/asset_register.md)
-- [Testing](documentation/testing.md)
-- [Test report](documentation/test_report.md), [known issues](documentation/known_issues.md), [release notes](documentation/release_notes.md)
-- [Build and installation guide](documentation/build_guide.md)
-- [Release checklist](documentation/release_checklist.md)
-
-## Voices
-
-How the voices were made, who sounds how, and how to record a changed line: [voices.md](documentation/voices.md).
-
-## Making the audio again
-
-All music and sound effects are calculated by scripts in `tools/audio`. They need Node.js 18 or newer and no packages. The last command packs the result for the game:
+The music and sound effects are calculated by scripts in `tools/audio`. They need Node.js 18 or newer and no extra packages. The last command packs the result for the game:
 
 ```
 node tools/audio/build.js builds/audio effects
@@ -77,8 +61,24 @@ node tools/audio/build.js builds/audio music
 Godot --headless --path . --script res://tools/pack_audio.gd -- builds/audio
 ```
 
-Names at the end of the first two commands build only those, for example `music street boss`. `node tools/audio/inspect.js builds/audio sheet.png pistol parry` shows sounds as numbers and pictures.
+To rebuild only a few, put their names at the end, for example `music street boss`. If you want to look at a sound, `node tools/audio/inspect.js builds/audio sheet.png pistol parry` turns it into numbers and a picture.
+
+Voices work differently: see [voices.md](documentation/voices.md).
+
+## Documentation
+
+| Read this | For |
+|---|---|
+| [Game design document](documentation/GDD.md) | The original plan for the whole game |
+| [Story bible](documentation/story_bible.md) | Characters, plot and how people talk |
+| [Level design](documentation/level_design.md) | What happens where, and how to add a district |
+| [Controls](documentation/controls.md) | Every button on every device, and all moves |
+| [Architecture](documentation/architecture.md) | How the code fits together |
+| [Testing](documentation/testing.md) and [test report](documentation/test_report.md) | What was tested, and the bug list |
+| [Performance](documentation/performance.md) | Measurements, and what still has to be measured |
+| [Asset register](documentation/asset_register.md) and [voices](documentation/voices.md) | Where art, sound and voices come from |
+| [Build and installation guide](documentation/build_guide.md) and [release checklist](documentation/release_checklist.md) | Getting the game out |
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE). Godot Engine has its own notices, shown in the credits of the game.
+MIT, see [LICENSE](LICENSE). Godot Engine has its own notices, which are shown in the game's credits.

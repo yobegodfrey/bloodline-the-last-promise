@@ -1,12 +1,16 @@
 # Testing
 
-## Strategy
+How the game is tested, and what came out of it for every version. The newest results are near the end, just before the list of bugs.
 
-- **Automated:** `tests/run_tests.gd` runs headless and exits with code 1 on failure. Run it before every
-  commit. Every rule in the GDD that can be stated as a fact gets a test.
-- **Emulator:** install, launch, touch, virtual controller, suspend and resume, at every milestone.
-- **Physical devices:** the only valid source for performance, heat, battery and controller claims.
-- **Human playtest:** combat feel, pacing, difficulty and story. Automation cannot judge these.
+## How we test
+
+- **Automated tests** cover every rule that can be stated as a fact. `tests/run_tests.gd` runs them without a window. Run them before every commit.
+- **The bot** plays whole levels by pressing real buttons. It shows that a level can be finished, not that it is fun.
+- **The emulator** is for installing, starting, touch, and leaving and returning to the app.
+- **Real phones and controllers** are the only way to judge speed, heat, battery and hardware.
+- **People** have to judge how it feels: combat, pacing, difficulty and story.
+
+The entries below are a diary. Each one says what was true on its day, so an old "not tested" may have been settled since.
 
 Commands are in the [README](../README.md).
 
@@ -114,7 +118,7 @@ so a person will find the fight harder and longer. Four fights per cell, 32 to 4
 | Anything on Android, including speed, memory and heat | **Not tested** |
 | Real controllers by USB and Bluetooth | **Not tested** |
 | How the music and effects sound | **Never listened to.** Only loudness, length and loop seams were measured |
-| Length for a person | 9 min 40 s of play on Medium in one playthrough by the owner, story scenes not counted |
+| Length for a person | 9 min 40 s of play on Medium when I played it, story scenes not counted |
 
 Draw calls reach about 1,500 in busy streets. That is harmless on a PC but may be slow on a phone, so measure it first.
 
@@ -264,7 +268,7 @@ Drawing nine figures takes 0.28 ms on the PC, as against 0.26 ms before. The new
 Full run: 78 suites, about 7,980 checks. One check failed, because a boss's slam no longer set off barrels. That was corrected, and the three suites
 it touches passed afterwards. The run includes 60 playthroughs and three whole campaigns.
 
-`suite_brawl` covers what the owner asked to have verified:
+`suite_brawl` checks what I wanted to be sure of:
 
 | Rule | Result |
 |---|---|
@@ -301,7 +305,7 @@ against Victor Cross in Level 11. That first exceeded the five minutes a section
 
 ## Combos, objects and tougher fights (0.11.0), 30 December 2026
 
-`suite_arsenal` covers what the owner asked to have verified:
+`suite_arsenal` checks what I wanted to be sure of:
 
 | Rule | Result |
 |---|---|
@@ -497,7 +501,7 @@ sometimes sets off late; the test now waits for him and passed six times in a ro
 | Times 1.6 | 22 | 20 | 21 | 21 | 22 | 22 | 22 | 22 | 22 | 23 | 21 | 23 |
 | Times 2.3 | 31 | 28 | 30 | 31 | 32 | 31 | 32 | 31 | 32 | 33 | 30 | 32 |
 
-1.6 and 2.3 are how much longer than the bot the owner took in the two levels that were ever timed. **These are estimates. Nobody has played the new stages with a clock.** Easy takes the bot 10 to 12 minutes, Hard 15 to 23.
+1.6 and 2.3 are how much longer than the bot I took in the two levels I timed. **These are estimates; I haven't played the new stages with a clock.** The bot needs 10 to 12 minutes on Easy and 15 to 23 on Hard.
 
 | Test | Result |
 |---|---|
@@ -527,7 +531,7 @@ New suite `suite_figures`, about 200 checks:
 
 Both were also looked at in pictures from the running game, before and after. The sections of Levels 4, 7, 9, 10 and 12 with acrobats, Doctor Stitch or darkness were played by the bot.
 
-**On a physical phone, 31 December 2026:** the owner tested the latest build and reported success. This is the first test on a real phone. Not noted: the version shown on the phone, its model and Android version, frame rate, heat, battery and the time for a stage. The
+**On a physical phone, 31 December 2026:** I tested the latest build on my phone, and it worked. That was the first test on a real phone. Not noted: the version shown on the phone, its model and Android version, frame rate, heat, battery and the time for a stage. The
 newest phone build in `builds/` at that time was 0.16.0; 0.16.1 had not been exported there.
 
 ## Version 0.17.0: voices, 31 December 2026
@@ -595,7 +599,7 @@ New suites `suite_controls` (897 checks) and `suite_displays` (27), and a bot th
 | Every display shows a change at once although it is now drawn only when something changed | Pass, 16 of 16 runs; a mistake put in on purpose is found |
 | A whole level with controller only, touch only, arrow keys, and mouse only | Pass in Levels 1, 4, 7 and 10 |
 
-**Nothing changed in a fight.** `run_tests.gd -- trace_04_hard_round_one` plays a fight and prints a fingerprint of every tick. Eight fights gave the same fingerprint in 0.18.0 and now, and all 76 scenery blocks are drawn alike. One recording differed once while the computer was busy; seven repeats, 0.18.0 among them, were identical.
+**The fights didn't change.** `run_tests.gd -- trace_04_hard_round_one` plays a fight and prints a fingerprint of every tick. Eight fights gave the same fingerprint in 0.18.0 and 0.19.0, and all 76 scenery blocks are drawn the same. One recording came out different once while the PC was busy. Seven repeats, including one of 0.18.0, matched.
 
 **Full run on the final code:** 84 suites, 43,890 checks, 0 failed. The bot finished every level each time:
 
@@ -607,29 +611,41 @@ New suites `suite_controls` (897 checks) and `suite_displays` (27), and a bot th
 
 The longest was Level 6 on Hard, where the bot spent ten minutes in the evidence room.
 
-**The full run before it had 12 failed checks, from three causes.** Menus that are now built when first opened left their unused parts in memory each time a level loaded: fixed. The test of the displays sometimes met a story scene, and the test of boss chains compared too few samples: both tests were corrected, the game was not.
+**The full run before that had 12 failed checks, with three causes.** One was a real bug: menus that hadn't been opened yet left parts behind in memory every time a level loaded. That is fixed. The other two were bad tests. The display test sometimes ran into a story scene, and the boss chain test compared too few samples. Those tests were corrected; the game stayed as it was.
 
 The debug APK exports with version code 18, is 118 MB and passes its signature check.
 
-**Release build, 31 December 2026:** `releases/bloodline-0.19.0.apk`, 116 MB, 64-bit ARM, signed with the test key. The same build for the emulator (x86_64) was installed over 0.16.0, kept its save, and showed cover, credits, settings and Level 1 without an error in the log. In the first session Settings was once seen scrolled down and the Back key did not close it; four repeats of the same steps, three from a fresh start, were right. The ARM file itself was not started here.
+**Release build, 31 December 2026:** `releases/bloodline-0.19.0.apk`, 116 MB, 64-bit ARM, signed with the test key. The same build for the emulator (x86_64) was installed over 0.16.0, kept its save, and showed cover, credits, settings and Level 1 without an error in the log. In the first session, Settings once appeared scrolled down and the Back key didn't close it. The cause is unknown, and it didn't happen again in four more tries. The phone version of the file wasn't started here.
 
 **Windows installer, 31 December 2026:** `releases/bloodline-0.19.0-setup.exe`, 117 MB. Installed, installed again as an update, started and uninstalled on this PC: files, Start menu and desktop entries and the entry in Windows' list of apps came and went as they should, and the save stayed the same. Not tried: another PC, installing for all users, Windows 10.
 
 **Not covered by these automated tests:** a physical controller, by cable or Bluetooth, and its vibration; a real mouse with side buttons; a person playing it; a phone.
 
-**Approval, 31 December 2026:** the owner approved everything and reported that all tests passed. Not noted: which controller, connection, mouse and phone were used, frame rate, heat, battery and the time for a stage.
+**Approval, 31 December 2026:** all tests passed and I approved everything. I didn't note which controller, connection, mouse and phone were used, nor the frame rate, heat, battery and time for a stage.
+
+## Version 0.19.1: window and full screen, 31 December 2026
+
+| Test | Result |
+|---|---|
+| The setting, F11 and Alt+Enter all switch once per press, and an open Settings page shows the change | Pass |
+| The choice is saved at once; "Restore all defaults" goes back to the window | Pass |
+| A player who gives F11 to an action keeps it for that action | Pass |
+| On a real 2560 x 1440 screen: window to full screen and back, also from a maximised window | Pass, size and place come back |
+| The installed game: F11, close, start again in full screen, F11 back to the window | Pass |
+| The installer: install, install again as an update, start, uninstall | Pass, and the save stayed the same |
+
+**Full run:** 41 suites with 43,428 checks, none failed. That is every rule suite, plus the bot playing all twelve levels on Medium with keys: 12.5 to 15.2 minutes each, one restart in all. Easy, Hard and the whole campaign weren't repeated, because nothing in the fights changed.
+
+**Not tested:** more than one monitor, Windows 10, another PC, and Android, where the setting doesn't exist.
 
 ## Bug tracker
 
-
-
-
-Severity: critical, high, medium or low.
+Severity is critical, high, medium or low.
 
 | ID | Severity | Summary | Steps, expected and actual | Status |
 |---|---|---|---|---|
 | 1 | High | Controller could not confirm or cancel in menus | Press A or B in a menu. Expected: accept or cancel. Actual: nothing, because Godot 4.8 binds no pad button to `ui_accept` or `ui_cancel` | Fixed, tested |
-| 2 | Medium | Old export path contained a colon | Export on Windows. Expected: an APK. Actual: a 0-byte `BLOODLINE` file with the APK hidden in an alternate stream | Fixed; old file awaits the owner's decision |
+| 2 | Medium | Old export path contained a colon | Export on Windows. Expected: an APK. Actual: a 0-byte `BLOODLINE` file with the APK hidden in an alternate stream | Fixed; the old file still has to be deleted or kept |
 | 3 | Low | Android's "Viewing full screen" notice blocks the first touches | First launch only. This is system behaviour | Accepted; the first screen must not need quick input |
 | 4 | High | Lunges carried Mabullet past his target | Axe: light, light, heavy. Expected: the finisher hits. Actual: he had slid past the enemy and swung at nothing | Fixed, tested |
 | 5 | Low | Muzzle flash drawn below the gun | Fire any gun | Fixed, checked by test run only |
@@ -654,16 +670,16 @@ Severity: critical, high, medium or low.
 | 24 | High | Menus did the same | Pause with a thumb on the stick, tap Resume | Fixed, tested |
 | 25 | Medium | No vibration permission on Android | Use a controller on a phone | Fixed; needs a real controller to confirm |
 | 26 | Low | Development stage reachable from Practice | Open Practice | Fixed |
-| 27 | High | Level 5: the moving road slid across the depot and Rico's wreck, then jumped back every 2 seconds. Reported by the owner | Stand still in either place | Fixed, tested |
+| 27 | High | Level 5: the moving road slid across the depot and Rico's wreck, then jumped back every 2 seconds. Found while I was playing | Stand still in either place | Fixed, tested |
 | 28 | Medium | Level 5: the skyline behind the lorry changed at every restart of the road | Stand still on the lorry | Fixed, tested |
 | 29 | Medium | Scenery missing behind a story scene that starts on arrival | Finish the lorry in Level 5 | Fixed for all levels, tested |
 | 30 | High | Barrels stood on the fighting line and quick swings set them off beside Mabullet | Fight next to a barrel | Fixed: only heavy blows, shots, blasts and boss slams light them |
 | 31 | Medium | The turret yard and the lorry were unfair on Hard once nobody could step aside | Levels 5 and 10 on Hard | Eased, tested |
-| 32 | Medium | The roll wheeled Mabullet round his own feet, partly below the ground. Reported by the owner | Dodge | Replaced, tested |
-| 33 | Medium | The knives launched with a backflip kick. Reported by the owner | Knives, up and heavy | Replaced with an uppercut, tested |
+| 32 | Medium | The roll wheeled Mabullet round his own feet, partly below the ground. Found while I was playing | Dodge | Replaced, tested |
+| 33 | Medium | The knives launched with a backflip kick. Found while I was playing | Knives, up and heavy | Replaced with an uppercut, tested |
 | 34 | High | Rounding could leave a boss a hair above the next phase, which wasted a blow | Boss on Medium, strike him past a phase | Fixed, tested for every boss and difficulty |
 | 35 | Medium | Enemy grenades set off gas canisters beside Mabullet | Rico on Hard | Fixed: only Mabullet can set them off |
-| 36 | High | Pressing Interact on the left of a touch screen moved Mabullet instead. Reported by the owner | Stand at a thing on the left, press the balloon | Fixed in the input handling, tested, also on the emulator |
+| 36 | High | Pressing Interact on the left of a touch screen moved Mabullet instead. Found while I was playing | Stand at a thing on the left, press the balloon | Fixed in the input handling, tested, also on the emulator |
 | 37 | Low | The first hint named "Move Left" and "Move Right" buttons on a touch screen | Start Level 1 by touch after using a key | Fixed, tested |
 | 38 | Medium | A swipe that started on a button did not scroll the menu | Settings on a touch screen, swipe over the buttons | Fixed, checked on the emulator |
 | 39 | High | In the new districts nobody could fall into a gap | Stand over a gap in Level 2 | Fixed before release, tested |
@@ -672,5 +688,5 @@ Severity: critical, high, medium or low.
 | 42 | Low | The camera looked past the end of a train | Level 2, the night train | Fixed, tested |
 | 43 | High | The acrobat turned about his feet instead of rolling, partly on the spot and below the street | Fight him in Level 4 or 7 | Fixed, tested |
 | 44 | High | Glowing eyes stood at a fixed height above the feet and left the face with every movement | Doctor Stitch, Level 4, when the light goes out | Fixed, tested |
-| 45 | High | Mabullet was hurt behind a boss, inside the warning and even outside it. Reported by the owner | Stand behind any boss when he strikes | Fixed, tested |
-| 46 | Medium | Mabullet's hands did not touch the mounted gun, and his weapon vanished. Reported by the owner | Man a gun | Fixed, tested |
+| 45 | High | Mabullet was hurt behind a boss, inside the warning and even outside it. Found while I was playing | Stand behind any boss when he strikes | Fixed, tested |
+| 46 | Medium | Mabullet's hands did not touch the mounted gun, and his weapon vanished. Found while I was playing | Man a gun | Fixed, tested |

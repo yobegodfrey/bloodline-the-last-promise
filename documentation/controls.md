@@ -1,10 +1,10 @@
 # Controls
 
-Game code reads InputMap actions only. Default bindings live in `project.godot`, device tracking in
-`scripts/input/input_manager.gd`, remapping in `input_remapper.gd` and chords in `player_input.gd`.
+Every button on every device, all the moves, and the rules behind them.
 
-**Status:** touch, keyboard, mouse and controller input, chords, remapping, dead zones and prompts are built
-and tested with simulated events. The owner approved them on 31 December 2026 and reported that all tests passed; the devices used were not noted.
+In the code, the game only ever asks for InputMap actions. The defaults are in `project.godot`, `scripts/input/input_manager.gd` keeps track of the device in use, `input_remapper.gd` handles changed buttons and `player_input.gd` the chords.
+
+All of it is covered by tests that send simulated events. I approved the controls on 31 December 2026 after the tests passed, but didn't note which controller and mouse were used.
 
 ## One line
 
@@ -34,23 +34,24 @@ Up and down never move Mabullet into or out of the screen. They choose attacks, 
 | `pause` | Esc | | Menu | Options |
 | `objectives` | Tab | | View | Create / Share |
 
+On a computer, F11 or Alt+Enter switches between the window and full screen. F11 can still be given to an action; it then does only that.
+
 **Primary weapons** are the four blades, **secondary weapons** the three guns; all of them are always carried. 1 is the katana, 2 the axe, 3 the knives, 4 the fists. Choosing the one in
 his hand does nothing, and is not a "switch attack". The blade keys never touch the gun, and the other way round.
 
-**Second keys** (V, G, Ctrl) lie beside WASD, for a hand that is not on J, K and L because the other one holds a mouse.
+**The second keys** (V, G and Ctrl) are there for people who play with a mouse and only have one hand on the keyboard.
 
-**L3** is free: there is no sprint, since he always runs. It can be given to any action. The game has no map, so View shows the objective.
+**L3** does nothing by default. Mabullet always runs, so there is no sprint to put on it, but you can give it any action. The game has no map either, so View shows the objective.
 
-## Decision: chords
+## Why there are chords
 
-The GDD gives no button to Ghost Fury, reload, parry or interact, and LB now belongs to the blades. So the aim button (LT) works as a modifier: `InputPrompts.CHORDS`. Chords follow the
-remapped buttons, and end when an action gets a button of its own. An empty magazine also reloads by itself, so manual reload is never mandatory.
+A controller doesn't have enough buttons for everything. The design document doesn't say where Ghost Fury, reload and parry should go, and LB is needed for the blades. So holding LT turns other buttons into those moves. The list is `InputPrompts.CHORDS`. Chords follow remapped buttons, and a chord disappears once its action gets a button of its own. You never have to reload by hand, since an empty gun does it by itself.
 
 ## Mouse
 
-- Godot makes mouse clicks out of touches. Those come from `DEVICE_ID_EMULATION`, real ones from `DEVICE_ID_MOUSE`, and only the latter are bound. A tap never strikes.
-- Systems number side buttons differently. Whatever button is pressed on the Mouse page is what is stored, so any number works. Windows reports the usual two as 8 and 9, the defaults.
-- Extra buttons of gaming mice are mostly sent as keys by their driver. Those are set on the Keyboard page.
+- Godot turns touches into mouse clicks. Those come from `DEVICE_ID_EMULATION` and real clicks from `DEVICE_ID_MOUSE`. Only real ones are bound, so tapping the screen never makes him strike.
+- Side buttons don't have the same number on every system. The Mouse page stores whatever button you press, so any number works. On Windows the usual two are 8 and 9, which are the defaults.
+- The extra buttons on gaming mice usually act as keyboard keys. Set those on the Keyboard page.
 - While aim is held and the mouse was used within three seconds, the gun follows the pointer until it is lowered. With keys alone it aims ahead, as before.
 - On Android, some systems turn the side button "back" into the Back gesture before the game sees it.
 
@@ -193,8 +194,8 @@ Settings has a page each for controller, keyboard and mouse. A picture of the de
 
 ## Compatibility log
 
-Record only physical tests here.
+Only tests with real hardware belong here. If you try one, add the model, how it was connected, and what happened.
 
 | Controller | Connection | Device and OS | Result | Date |
 |---|---|---|---|---|
-| Not noted | Not noted | Not noted | The owner reported that all tests passed | 31 December 2026 |
+| Not noted | Not noted | Not noted | My tests of 0.19.0 passed | 31 December 2026 |

@@ -3,6 +3,8 @@ extends CanvasLayer
 ##
 ## Quality: smooth edges, glows, rain and air, full screen resolution.
 ## Performance: none of these, and never more than 1080 lines, however sharp the screen is.
+##
+## On a computer it also looks after the window. F11 and Alt+Enter do the same as the setting.
 
 ## The game advances 60 times a second, so more pictures than that would only cost battery.
 const FULL_RATE: int = 60
@@ -18,6 +20,8 @@ var _label: Label = Label.new()
 var _time: float = 0.0
 var _frames: int = 0
 var _worst: float = 0.0
+## What the window goes back to after full screen: as it was, or maximised.
+var _window_before: DisplayServer.WindowMode = DisplayServer.WINDOW_MODE_WINDOWED
 
 
 func _ready() -> void:
@@ -32,9 +36,46 @@ func _ready() -> void:
 		SettingsManager.set_value(&"performance_mode", true)
 	SettingsManager.changed.connect(func(key: StringName) -> void:
 		if key in [&"performance_mode", &"battery_saver", &"show_fps"]:
-			apply())
+			apply()
+		elif key == &"full_screen":
+			apply_window())
 	get_tree().root.size_changed.connect(apply)
 	apply()
+	apply_window()
+
+
+## Runs before buttons see the key, so Alt+Enter never presses the chosen one.
+func _input(event: InputEvent) -> void:
+	if has_window() and is_window_key(event):
+		get_viewport().set_input_as_handled()
+		SettingsManager.set_value(&"full_screen", not SettingsManager.get_value(&"full_screen"))
+		SettingsManager.save_file()
+
+
+## Whether there is a window whose size the player can choose.
+static func has_window() -> bool:
+	return OS.has_feature("pc")
+
+
+## F11, unless the player gave that key to an action, or Alt+Enter.
+static func is_window_key(event: InputEvent) -> bool:
+	if not event is InputEventKey or not event.pressed or event.echo:
+		return false
+	if event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+		return event.alt_pressed
+	return event.keycode == KEY_F11 and not InputMap.get_actions().any(func(action: StringName) -> bool: return not action.begins_with("ui_") and InputMap.event_is_action(event, action))
+
+
+func apply_window() -> void:
+	if not has_window():
+		return
+	var now: DisplayServer.WindowMode = DisplayServer.window_get_mode()
+	var is_full: bool = now in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
+	if is_full == SettingsManager.get_value(&"full_screen"):
+		return
+	if not is_full:
+		_window_before = now if now == DisplayServer.WINDOW_MODE_MAXIMIZED else DisplayServer.WINDOW_MODE_WINDOWED
+	DisplayServer.window_set_mode(_window_before if is_full else DisplayServer.WINDOW_MODE_FULLSCREEN)
 
 
 ## `memory` is in bytes. Unknown amounts count as strong.
