@@ -1,8 +1,15 @@
 # Build and installation guide
 
-## Install a test build
-Copy `builds/bloodline-debug.apk` to an Android phone (Android 10 or newer, 64-bit), open it, and allow installing from that source.
-Or with a cable and USB debugging on: `adb install -r builds/bloodline-debug.apk`.
+## Install the game
+Copy `releases/bloodline-0.19.0.apk` to an Android phone (64-bit), open it, and allow installing from that source.
+Or with a cable and USB debugging on: `adb install -r releases/bloodline-0.19.0.apk`.
+
+It is the optimised release build, signed with Godot's test key like every build before it, so it installs over them and keeps the save. It is not for a store: that needs
+your own key, see below. A phone will not install a version with your key over this one; the game has to be removed first, and its save goes with it.
+
+The file is kept in Git LFS, because GitHub takes no normal file above 100 MB. After a clone without LFS, run `git lfs pull`.
+
+SHA-256: `1ffab5eeb3ab0741b826edf478773ca22063bbf731e65fd7d66d92026f4b02a6`
 
 ## Tools
 Godot 4.8 stable with export templates, JDK 17, and an Android SDK with platform 36 and build-tools 36.1.0. Set both paths in Godot under

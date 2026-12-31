@@ -13,7 +13,7 @@ Ticked items were checked on the 0.9.0 release build on the emulator.
 - [x] Android build template installed and Gradle build enabled.
 - [x] Target SDK 36. The AAB needs Android 10 (29); the APK installs from Android 7 (24) but was only run on Android 17. Confirm the store's requirement on the day of upload.
 - [x] Version code 18, version name 0.19.0.
-- [ ] APK signed with the owner's key installs and launches. Done with a test key on the emulator.
+- [ ] APK signed with the owner's key installs and launches. Done with a test key on the emulator, last with 0.19.0.
 - [ ] AAB accepted by the store's internal test track.
 - [x] No development stage reachable in release builds. Practice arenas are a feature.
 - [x] Final app icon, adaptive icon and loading picture.

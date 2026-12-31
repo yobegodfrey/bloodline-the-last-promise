@@ -6,6 +6,8 @@
 /builds/*
 !/builds/.gdignore
 *.apk
+# Finished versions are kept, in Git LFS
+!/releases/*.apk
 *.aab
 *.idsig
 /BLOODLINE

@@ -609,7 +609,9 @@ The longest was Level 6 on Hard, where the bot spent ten minutes in the evidence
 
 **The full run before it had 12 failed checks, from three causes.** Menus that are now built when first opened left their unused parts in memory each time a level loaded: fixed. The test of the displays sometimes met a story scene, and the test of boss chains compared too few samples: both tests were corrected, the game was not.
 
-The debug APK exports with version code 18, is 118 MB and passes its signature check. It was not started on Android.
+The debug APK exports with version code 18, is 118 MB and passes its signature check.
+
+**Release build, 31 December 2026:** `releases/bloodline-0.19.0.apk`, 116 MB, 64-bit ARM, signed with the test key. The same build for the emulator (x86_64) was installed over 0.16.0, kept its save, and showed cover, credits, settings and Level 1 without an error in the log. In the first session Settings was once seen scrolled down and the Back key did not close it; four repeats of the same steps, three from a fresh start, were right. The ARM file itself was not started here.
 
 **Not covered by these automated tests:** a physical controller, by cable or Bluetooth, and its vibration; a real mouse with side buttons; a person playing it; a phone.
 

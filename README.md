@@ -7,6 +7,10 @@ former gangster, fights through the criminal underworld to bring his daughter ho
 own place, rules, boss, story and music. It has run on
 an Android emulator and, tested by the owner, on a physical phone. On 31 December 2026 the owner approved everything in 0.19.0, characters, art, voices, music and sound included, and reported that all tests passed.
 
+## Download
+
+[bloodline-0.19.0.apk](releases/bloodline-0.19.0.apk) for 64-bit Android phones, 116 MB. How to install it: [build guide](documentation/build_guide.md).
+
 ## Credits
 
 Created by **Godfrey Mkandawire**. AI development assistance: Claude, an AI model by Anthropic. Third-party parts are listed in the credits of the game.
