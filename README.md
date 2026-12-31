@@ -9,7 +9,8 @@ an Android emulator and, tested by the owner, on a physical phone. On 31 Decembe
 
 ## Download
 
-[bloodline-0.19.0.apk](releases/bloodline-0.19.0.apk) for 64-bit Android phones, 116 MB. How to install it: [build guide](documentation/build_guide.md).
+- [bloodline-0.19.0.apk](releases/bloodline-0.19.0.apk) for 64-bit Android phones, 116 MB. How to install it: [build guide](documentation/build_guide.md).
+- [bloodline-0.19.0-setup.exe](releases/bloodline-0.19.0-setup.exe) installs the game on Windows 10 and 11, 64-bit, 117 MB.
 
 ## Credits
 

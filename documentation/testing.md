@@ -613,6 +613,8 @@ The debug APK exports with version code 18, is 118 MB and passes its signature c
 
 **Release build, 31 December 2026:** `releases/bloodline-0.19.0.apk`, 116 MB, 64-bit ARM, signed with the test key. The same build for the emulator (x86_64) was installed over 0.16.0, kept its save, and showed cover, credits, settings and Level 1 without an error in the log. In the first session Settings was once seen scrolled down and the Back key did not close it; four repeats of the same steps, three from a fresh start, were right. The ARM file itself was not started here.
 
+**Windows installer, 31 December 2026:** `releases/bloodline-0.19.0-setup.exe`, 117 MB. Installed, installed again as an update, started and uninstalled on this PC: files, Start menu and desktop entries and the entry in Windows' list of apps came and went as they should, and the save stayed the same. Not tried: another PC, installing for all users, Windows 10.
+
 **Not covered by these automated tests:** a physical controller, by cable or Bluetooth, and its vibration; a real mouse with side buttons; a person playing it; a phone.
 
 **Approval, 31 December 2026:** the owner approved everything and reported that all tests passed. Not noted: which controller, connection, mouse and phone were used, frame rate, heat, battery and the time for a stage.

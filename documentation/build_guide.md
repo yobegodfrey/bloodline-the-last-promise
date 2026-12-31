@@ -11,6 +11,14 @@ The file is kept in Git LFS, because GitHub takes no normal file above 100 MB. A
 
 SHA-256: `1ffab5eeb3ab0741b826edf478773ca22063bbf731e65fd7d66d92026f4b02a6`
 
+## Install on Windows
+Open `releases/bloodline-0.19.0-setup.exe` (Windows 10 or 11, 64-bit). It installs for one user without administrator rights, adds the Start menu entry and, if wished, one on the desktop.
+A newer installer updates the game in place. Uninstall it in Windows Settings under Apps. Saves are in `%APPDATA%\Godot\app_userdata` and stay, also after uninstalling.
+
+The installer has no code signature, so Windows may warn of an unknown publisher: "More info", then "Run anyway". Only a bought certificate changes that.
+
+SHA-256: `61ba9f9a256dc5b35545ddced211829aba9c16cecca6acb4778730a01406455b`
+
 ## Tools
 Godot 4.8 stable with export templates, JDK 17, and an Android SDK with platform 36 and build-tools 36.1.0. Set both paths in Godot under
 Editor Settings > Export > Android. After a fresh clone, run Godot once with `--headless --path . --import`.
@@ -44,6 +52,16 @@ services.gradle.org and Android libraries from Google and Maven Central.
 | Android | APK, 64-bit ARM | Phones, direct installation |
 | Android Emulator | APK, x86_64 | Emulator on a PC |
 | Android Store | AAB, needs the build template | Google Play |
+| Windows | 64-bit program | The installer |
+
+## Windows installer
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\build_windows.ps1
+```
+
+It exports the "Windows" preset and packs it with Inno Setup 6 (`winget install JRSoftware.InnoSetup`, free) into `builds/`. The script for the installer is `tools/windows/installer.iss`.
+For a new version, raise `application/file_version` and `application/product_version` of the preset too; the script stops if they were forgotten.
 
 ## Tests
 `Godot --headless --fixed-fps 60 --path . --script res://tests/run_tests.gd -- <suite>`. Suites are listed in `tests/run_tests.gd` and can run at the same time.

@@ -10,6 +10,8 @@ No critical or high-severity bug is known. These are limits and open questions.
 
 - Dismemberment may raise the age rating (IARC, PEGI, ESRB). Answer the questionnaire with it in mind. Players can turn it off with "Severed limbs" or "Blood" in Settings.
 
+- The Windows installer is not signed, so Windows may warn of an unknown publisher. On a PC the game opens in a window that can be made larger; there is no full screen setting.
+
 ## Differences from the design document
 - Length: the bot needs 12 to 15 minutes for each level on Medium. The owner took 1.6 and 2.3 times as long as the bot in the two levels that were measured, which makes 20 to 35 minutes, without story scenes. **No person has timed the new stages.** On Easy the bot needs 10 to 12 minutes, so a quick player may stay a little under 20.
 - English only, spoken and written. There is no language setting.
