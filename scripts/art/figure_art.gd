@@ -3,6 +3,10 @@ extends RefCounted
 ## Draws any character from a FigureLook and a Pose. The figure stands on (0, 0), faces right and is
 ## about 215 pixels tall at scale 1. The body is cut in hard planes: ink that is thicker on the dark side,
 ## one deep shadow and a thin edge of light. Heads are drawn by HeadArt.
+##
+## Nobody is simply mirrored. Poses are written for somebody who faces right, but everything is painted once for each
+## direction: `faces_left` is set while a figure is drawn, and light, hands, badges, scars, patches, armour and what hangs
+## from the belt ask for it. Light always comes from the same side of the street, and what is worn on the left stays there.
 
 const HIP_HEIGHT: float = 104.0
 const THIGH: float = 50.0
@@ -19,10 +23,15 @@ const FAR_SHOULDER: Vector2 = Vector2(14, 3)
 enum Part { HEAD = 1, BODY = 2, NEAR_ARM = 4, NEAR_HAND = 8, FAR_ARM = 16, FAR_HAND = 32, NEAR_THIGH = 64, NEAR_SHIN = 128, FAR_THIGH = 256, FAR_SHIN = 512 }
 
 const WHOLE: int = 1023
+## Of the shadow that falls away from the light, this much is left when he turns and shows the light his back.
+const TURNED_SHADE: float = -0.38
 const LEGS: int = Part.NEAR_THIGH | Part.NEAR_SHIN | Part.FAR_THIGH | Part.FAR_SHIN
 const FLESH: Color = Color(0.72, 0.09, 0.1)
 const FLESH_DARK: Color = Color(0.36, 0.02, 0.05)
 const BONE: Color = Color(0.93, 0.88, 0.76)
+
+## True while somebody who faces left is painted. Part of the key of every stored drawing.
+static var faces_left: bool = false
 
 ## Outlines along a limb, from its joint at the origin toward +x. Negative y is the front.
 const UPPER_ARM_SHAPE: Array[Vector2] = [
@@ -54,6 +63,7 @@ const BOOT: Array[Vector2] = [
 ##   has_plate           armour on the chest
 ##   is_mirrored         the node that draws him is turned round, which cannot be seen from `base`
 ##   near, far           how empty hands are held: fist, open or splayed
+##   stowed              weapons he carries on him, on the back, at the belt or on the thigh: see StowedArt
 ##   parts               which parts to draw, as a sum of Part. Where a neighbour is missing, the cut is drawn
 static func draw(
 	canvas: InkBatch, base: Transform2D, look: FigureLook, pose: PackedFloat32Array, weapon: StringName = &"",
@@ -61,9 +71,11 @@ static func draw(
 ) -> void:
 	# Hands look different from the left and from the right: see HandArt.
 	var is_left: bool = (base.determinant() < 0.0) != bool(detail.get("is_mirrored", false))
+	faces_left = is_left
 	# Few steps of brightness, so stored parts can be reused.
 	flash = snappedf(flash, 0.125)
 	var parts: int = detail.get("parts", WHOLE)
+	var stowed: Array = detail.get("stowed", [])
 	base = base * Transform2D(pose[Pose.ROOT], Vector2(0.0, pose[Pose.ROOT_Y]))
 	var hip: Vector2 = Vector2(0.0, -HIP_HEIGHT + pose[Pose.HIP_DROP])
 	var up: Vector2 = Vector2.UP.rotated(pose[Pose.LEAN])
@@ -99,6 +111,8 @@ static func draw(
 		_part(canvas, base * Transform2D(1.05 - sway * 0.6, shoulder + up * 8.0 + Vector2(-8, 0)), look, &"scarf", flash, func() -> void: _scarf_end(canvas, look, flash))
 	var place: Transform2D = base * Transform2D(pose[Pose.LEAN], hip)
 	if has_body:
+		for id: StringName in stowed:
+			StowedArt.draw(canvas, id, place, base * Transform2D((_down(pose[Pose.LEG_F])).angle(), hip + Vector2(-6, 0)), StowedArt.Layer.BEHIND if not StowedArt.is_front(id) else StowedArt.Layer.HIDDEN)
 		if parts & LEGS == 0:
 			_stump(canvas, place * Transform2D(PI * 0.5, Vector2(0, 7)), look, 17.0 * look.bulk)
 		_part(canvas, place, look, &"torso", flash, func() -> void: TorsoArt.paint(canvas, Transform2D.IDENTITY, look, flash))
@@ -106,6 +120,9 @@ static func draw(
 		# What is left below the belt.
 		_part(canvas, base * Transform2D(0.0, hip), look, &"pelvis", flash, func() -> void: _pelvis(canvas, look, flash))
 		_stump(canvas, base * Transform2D(-PI * 0.5 - 0.22, hip + Vector2(0, -13)), look, 18.0 * look.bulk)
+	for id: StringName in stowed:
+		if StowedArt.is_front(id):
+			StowedArt.draw(canvas, id, place, base * Transform2D((_down(pose[Pose.LEG_F])).angle(), hip + Vector2(-6, 0)), StowedArt.Layer.FRONT)
 	if detail.get("has_plate", false):
 		# Armour over the chest, behind whatever he holds in front of it.
 		_part(canvas, place, look, &"plate", 0.0, func() -> void: _plate(canvas))
@@ -142,6 +159,7 @@ static func draw(
 	elif is_helping:
 		HandArt.draw(canvas, base, look, far_hand, 0.0, grip.over, pose[Pose.WEAPON], true, is_left, flash)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+	faces_left = false
 
 
 ## Where draw() puts the head: a head of radius 1 around the origin, turned, sized and moved into place. Anything that has
@@ -244,6 +262,8 @@ static func _rest(hand: Vector2, hip: Vector2) -> StringName:
 
 ## A cut-out plane: ink around it, a shadow on the side `dark` points to, and a thin light on the other side.
 static func solid(canvas: InkBatch, points: PackedVector2Array, color: Color, dark: Vector2, ink: float = 3.2, light: float = 0.22) -> void:
+	if faces_left:
+		dark.x *= TURNED_SHADE
 	if ink > 0.0:
 		var line: PackedVector2Array = _grow(points, ink)
 		canvas.draw_colored_polygon(Transform2D(0.0, dark.normalized() * ink * 0.42) * line, Color(InkArt.INK, color.a))
@@ -293,7 +313,7 @@ static func _fill(canvas: InkBatch, points: PackedVector2Array, color: Color) ->
 
 ## Draws a part of a figure once and moves the stored copy afterwards.
 static func _part(canvas: InkBatch, place: Transform2D, look: FigureLook, part: StringName, flash: float, painter: Callable) -> void:
-	var key: int = hash([part, look.get_instance_id(), flash])
+	var key: int = hash([part, look.get_instance_id(), flash, faces_left])
 	if not canvas.reuse(key, place):
 		canvas.stamp(key, place, painter)
 
@@ -427,7 +447,8 @@ static func _upper_arm(canvas: InkBatch, look: FigureLook, is_far: bool, is_rais
 		stroke(canvas, Vector2(38, 5 * b), Vector2(26, 3), 3.5)
 	if FigureLook.has_color(look.stripe):
 		canvas.draw_line(Vector2(-6, -2), Vector2(39, -1), _tone(look.stripe, is_far, flash), 5.0)
-	if FigureLook.has_color(look.pauldron) and not is_far:
+	# One shoulder is armoured, the same one whichever way he looks.
+	if FigureLook.has_color(look.pauldron) and is_far == faces_left:
 		solid(canvas, PackedVector2Array([Vector2(-15, -4 * b), Vector2(-8, -20 * b), Vector2(9, -22 * b), Vector2(23, -13 * b), Vector2(24, 9 * b), Vector2(8, 18 * b), Vector2(-10, 13 * b)]), lit(look.pauldron, flash), Vector2(0, 13 * b))
 		for at: Vector2 in [Vector2(12, -12), Vector2(17, 1), Vector2(10, 10)]:
 			stroke(canvas, at * Vector2(1, b), at * Vector2(1, b) + Vector2(11, 0), 7.0, lit(Color(0.85, 0.86, 0.9), flash))
@@ -461,6 +482,13 @@ static func _forearm(canvas: InkBatch, look: FigureLook, is_far: bool, is_raised
 
 static func _tattoo(canvas: InkBatch, length: float, half: float) -> void:
 	var color: Color = Color(0.07, 0.08, 0.15, 0.82)
+	if faces_left:
+		# The outside of the arm: two bands and a thorn, where the inside has chevrons.
+		for at: float in [0.26, 0.42]:
+			canvas.draw_colored_polygon(PackedVector2Array([Vector2(length * at, -half), Vector2(length * (at + 0.09), -half * 0.96), Vector2(length * (at + 0.07), half * 0.7), Vector2(length * (at - 0.02), half * 0.74)]), color)
+		stroke(canvas, Vector2(length * 0.58, -half * 0.5), Vector2(length * 0.98, half * 0.25), 6.0, color)
+		stroke(canvas, Vector2(length * 0.62, half * 0.45), Vector2(length * 0.86, -half * 0.1), 4.0, color)
+		return
 	canvas.draw_colored_polygon(PackedVector2Array([Vector2(length * 0.2, -half), Vector2(length * 0.34, -half), Vector2(length * 0.48, 0), Vector2(length * 0.34, half * 0.7), Vector2(length * 0.2, half * 0.7), Vector2(length * 0.33, 0)]), color)
 	canvas.draw_colored_polygon(PackedVector2Array([Vector2(length * 0.5, -half * 0.9), Vector2(length * 0.62, -half * 0.8), Vector2(length * 0.8, 0), Vector2(length * 0.62, half * 0.6), Vector2(length * 0.5, half * 0.6), Vector2(length * 0.65, 0)]), color)
 	stroke(canvas, Vector2(length * 0.78, 0), Vector2(length, -half * 0.3), 4.0, color)

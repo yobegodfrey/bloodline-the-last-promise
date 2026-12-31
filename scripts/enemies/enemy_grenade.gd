@@ -43,10 +43,7 @@ func _draw() -> void:
 func _paint() -> void:
 	var progress: float = clampf(_age / flight_time, 0.0, 1.0)
 	# Flat on the ground, as wide as the blast.
-	ink.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.16))
-	ink.draw_circle(Vector2.ZERO, radius, Color(EnemyVisual.DANGER_COLOR, 0.14 + 0.16 * progress))
-	ink.draw_arc(Vector2.ZERO, radius, 0.0, TAU, 40, Color(EnemyVisual.DANGER_COLOR, 0.8), 5.0)
-	ink.draw_arc(Vector2.ZERO, radius * (1.0 - progress), 0.0, TAU, 32, Color.WHITE, 4.0)
+	WarningArt.paint_blast(ink, Vector2.ZERO, radius, progress, _age)
 	ink.draw_set_transform(Vector2.ZERO)
 	var at: Vector2 = (from - position).lerp(Vector2.ZERO, progress) + Vector2(0, -120.0 * (1.0 - progress) - sin(progress * PI) * 260.0)
 	ink.draw_circle(at, 17.0, InkArt.INK)

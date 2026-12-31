@@ -551,6 +551,38 @@ The bot also played Levels 1, 5, 9 and 12 with keys, controller and touch, the w
 
 **Not tested:** how the voices are heard by a person, and on a phone.
 
+## Version 0.18.0: the combat overhaul, 31 December 2026
+
+New suite `suite_overhaul`, about 2,800 checks:
+
+| Test | Result |
+|---|---|
+| Every kind of one-sided blow of every enemy, captain and boss, facing both ways, against somebody 6, 50 and 110 pixels behind him: 1,176 blows | None hurts |
+| The same blows in front: up to the end of the marked ground they hurt, 12 pixels beyond it they do not | Pass |
+| Four bosses against the bot on Hard: every blow that landed was inside the ground marked for it | Pass, 27 blows |
+| Mounted gun, both directions, four weapons: his weapon is stowed first, both hands stay within 3 pixels of the grips while it fires, and he has his weapon back afterwards | Pass |
+| Every weapon he carries is in his hand or on his body | Pass |
+| Attacks out of a run; the chase, which one press starts and which hits him in his flight; fists in all older suites for weapons | Pass |
+| Chains, average blows on Easy, Medium and Hard: bosses 1.9, 3.2, 3.4, captains 1.3, 2.4, 2.8 | Pass with six different seeds, never above 5 |
+
+**Pace.** `run_tests.gd -- pace` lets the bot fight eleven kinds of enemy with the old and the new health: together they fall 6% sooner on Medium and 9% on Hard. Single kinds vary by chance.
+
+**Bosses on Hard, against 0.17.0.** The first chains were too much: the bot could not finish Level 12 on Hard within its 720 seconds for the boss, twice, after 16 and 17 retries. They are shorter now, added blows are weaker, and a chain with added blows is followed by a planned one. Then the bot fought all twelve bosses three times each in both versions: 142 seconds and 1.5 retries on average in 0.17.0, 144 seconds and 1.3 retries now. Three fights say little about a single boss.
+
+**Full run:** 78 suites, 42,143 checks, 0 failed. The bot finished every level each time:
+
+| Difficulty | Playthroughs | Minutes | Restarts |
+|---|---|---|---|
+| Easy | 24 | 9 to 11 | none |
+| Medium, 12 of them with controller, touch or arrow keys | 36 | 12 to 16 | 2 in all |
+| Hard | 24 | 14 to 32 | 3.7 on average; most in Level 10, 15 in one run and 3 in the other |
+
+The full run before it had two failures. In Level 2 a crate that broke before its first tick caused a script error and gave nothing: fixed, with a test. In Level 10 on Easy the bot stood on a platform above a lever and did not know how to climb down. The same happens in 0.17.0; a player presses down and jump, and now the bot does too.
+
+The debug APK exports with version code 17, is 118 MB and passes its signature check. It was not started on Android.
+
+New moves, warnings, the mounted gun and ten characters from both sides were looked at in pictures from the running game. **Not tested:** a person playing it, and a phone.
+
 ## Bug tracker
 
 
@@ -604,3 +636,5 @@ Severity: critical, high, medium or low.
 | 42 | Low | The camera looked past the end of a train | Level 2, the night train | Fixed, tested |
 | 43 | High | The acrobat turned about his feet instead of rolling, partly on the spot and below the street | Fight him in Level 4 or 7 | Fixed, tested |
 | 44 | High | Glowing eyes stood at a fixed height above the feet and left the face with every movement | Doctor Stitch, Level 4, when the light goes out | Fixed, tested |
+| 45 | High | Mabullet was hurt behind a boss, inside the warning and even outside it. Reported by the owner | Stand behind any boss when he strikes | Fixed, tested |
+| 46 | Medium | Mabullet's hands did not touch the mounted gun, and his weapon vanished. Reported by the owner | Man a gun | Fixed, tested |

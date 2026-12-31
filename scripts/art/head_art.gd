@@ -59,18 +59,19 @@ static func paint(canvas: InkBatch, look: FigureLook, mood: StringName, flash: f
 
 ## Eyes that shine in the dark, drawn over the eyes of a head in `place`. They turn, grow and blink with it.
 static func paint_glow(canvas: InkBatch, place: Transform2D, look: FigureLook, color: Color, openness: float) -> void:
-	for eye: Vector2 in get_eyes(look):
+	for eye: Vector2 in get_eyes(look, place.determinant() < 0.0):
 		canvas.draw_set_transform_matrix(place * Transform2D(0.0, Vector2(1.0, openness), 0.0, eye))
 		canvas.draw_circle(Vector2.ZERO, GLOW, Color(color, color.a * 0.25))
 		canvas.draw_circle(Vector2.ZERO, GLOW_CORE, color)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
-## The eyes that can be seen: a patch covers the far one.
-static func get_eyes(look: FigureLook) -> Array[Vector2]:
+## The eyes that can be seen. A patch is always on his left eye: the far one when he looks right, the near one when he looks
+## left.
+static func get_eyes(look: FigureLook, is_left: bool = false) -> Array[Vector2]:
 	if FigureLook.has_color(look.visor):
 		return VISOR_EYES
-	return [EYES[0]] if look.eyepatch else EYES
+	return [EYES[1 if is_left else 0]] if look.eyepatch else EYES
 
 
 static func _beard(canvas: InkBatch, hair: Color) -> void:
@@ -113,7 +114,11 @@ static func _eyes(canvas: InkBatch, look: FigureLook, skin: Color, mood: StringN
 		var inner: float = 1.0 if is_near else -1.0
 		var width: float = (0.17 if is_near else 0.14) * lerpf(1.0, eye_size, 0.4)
 		var height: float = face[1] * eye_size
-		if look.eyepatch and not is_near:
+		if look.eyepatch and is_near and FigureArt.faces_left:
+			canvas.draw_line(Vector2(-0.8, -0.02), Vector2(0.8, -0.5), InkArt.INK, 0.1)
+			canvas.draw_colored_polygon(PackedVector2Array([Vector2(-0.16, -0.24), Vector2(0.32, -0.32), Vector2(0.32, 0.08), Vector2(0.1, 0.2), Vector2(-0.12, 0.08)]), InkArt.INK)
+			continue
+		if look.eyepatch and not is_near and not FigureArt.faces_left:
 			canvas.draw_line(Vector2(-0.8, -0.5), Vector2(0.8, -0.16), InkArt.INK, 0.1)
 			canvas.draw_colored_polygon(PackedVector2Array([Vector2(0.36, -0.3), Vector2(0.78, -0.26), Vector2(0.74, 0.1), Vector2(0.52, 0.18), Vector2(0.36, 0.02)]), InkArt.INK)
 			continue
@@ -143,7 +148,11 @@ static func _eyes(canvas: InkBatch, look: FigureLook, skin: Color, mood: StringN
 			var middle: Vector2 = brow + Vector2(0.22 * inner, face[0])
 			canvas.draw_colored_polygon(PackedVector2Array([outer, middle + Vector2(0, -0.13), middle + Vector2(0, 0.06), outer + Vector2(0.02 * inner, 0.07)]), look.hair_color.darkened(0.5) if look.hair_color.v > 0.7 else InkArt.INK)
 	if look.brow_scar:
-		FigureArt.stroke(canvas, Vector2(0.7, -0.62), Vector2(0.5, 0.16), 0.1, skin.lightened(0.42))
+		# Through his left brow, so it is close to us when he looks left.
+		if FigureArt.faces_left:
+			FigureArt.stroke(canvas, Vector2(0.24, -0.64), Vector2(0.0, 0.18), 0.12, skin.lightened(0.42))
+		else:
+			FigureArt.stroke(canvas, Vector2(0.7, -0.62), Vector2(0.5, 0.16), 0.1, skin.lightened(0.42))
 	if look.glasses:
 		for x: float in [0.09, 0.57]:
 			if not look.soft and look.suit:

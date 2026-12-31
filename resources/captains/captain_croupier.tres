@@ -70,6 +70,7 @@ damage = 14.0
 reach = 185.0
 distance = Vector2(0, 165)
 can_parry = false
+style = &"overhead"
 
 [sub_resource type="Resource" id="Resource_u0nuv"]
 script = ExtResource("1_xn4s7")
@@ -78,6 +79,7 @@ damage = 9.0
 reach = 185.0
 distance = Vector2(0, 160)
 weight = 2.0
+style = &"thrust"
 follow_up = SubResource("Resource_2h0nb")
 follow_up_level = 1
 
@@ -170,6 +172,7 @@ damage = 14.0
 reach = 185.0
 distance = Vector2(0, 165)
 can_parry = false
+style = &"overhead"
 
 [sub_resource type="Resource" id="Resource_j6olj"]
 script = ExtResource("1_xn4s7")
@@ -178,6 +181,7 @@ damage = 9.0
 reach = 185.0
 distance = Vector2(0, 160)
 weight = 2.0
+style = &"thrust"
 follow_up = SubResource("Resource_p0tmf")
 follow_up_level = 1
 
@@ -215,6 +219,7 @@ script = ExtResource("5_8fira")
 phases = Array[ExtResource("2_1m5e1")]([SubResource("Resource_kgc4o"), SubResource("Resource_toe25")])
 subtitle = "You never see the card he keeps"
 defeat_line = "House... always..."
+chain = 1
 id = &"captain_croupier"
 display_name = "The Croupier"
 scene = ExtResource("4_3m2v7")

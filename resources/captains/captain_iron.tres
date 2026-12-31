@@ -292,6 +292,7 @@ script = ExtResource("5_u8m6x")
 phases = Array[ExtResource("2_kaug5")]([SubResource("Resource_eh2bf"), SubResource("Resource_ss2l2")])
 subtitle = "He presses more than shirts"
 defeat_line = "Mind... the steam..."
+chain = 1
 id = &"captain_iron"
 display_name = "Big Iron Bram"
 scene = ExtResource("4_otbb4")

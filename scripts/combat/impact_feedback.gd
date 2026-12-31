@@ -9,6 +9,9 @@ const FURY_SLOW_TIME: float = 0.35
 ## A perfectly dodged bullet slows the world for a moment, but not again for a while.
 const PERFECT_SLOW: float = 0.22
 const PERFECT_PAUSE: float = 4.0
+## The strongest blows of a hot combo get a frame of their own: white, with lines rushing at the place where it lands. Never
+## two of them within this time, or nothing could be seen for light.
+const IMPACT_PAUSE: float = 0.9
 ## Per hit kind: freeze seconds, shake strength, burst colour, burst radius.
 const STYLES: Dictionary = {
 	HitData.Kind.LIGHT: [0.035, 0.12, Color(1.0, 0.95, 0.8), 46.0],
@@ -23,6 +26,7 @@ const STYLES: Dictionary = {
 var _freeze_left: float = 0.0
 var _slow_left: float = 0.0
 var _perfect_wait: float = 0.0
+var _impact_wait: float = 0.0
 var _flash: ColorRect = ColorRect.new()
 var _lines: SpeedLines = SpeedLines.new()
 
@@ -59,6 +63,7 @@ func _physics_process(delta: float) -> void:
 	var real_delta: float = delta / Engine.time_scale
 	_freeze_left = maxf(_freeze_left - real_delta, 0.0)
 	_perfect_wait = maxf(_perfect_wait - real_delta, 0.0)
+	_impact_wait = maxf(_impact_wait - real_delta, 0.0)
 	if _freeze_left <= 0.0:
 		_slow_left = maxf(_slow_left - real_delta, 0.0)
 	Engine.time_scale = FROZEN if _freeze_left > 0.0 else (SLOW if _slow_left > 0.0 else 1.0)
@@ -143,6 +148,8 @@ func _on_hit_landed(target: Hurtbox, hit: HitData, result: Hurtbox.Result) -> vo
 		var is_cut: bool = enemy != null and enemy.cut != &"" and target.health.is_dead()
 		if not is_cut:
 			_play(hit.kind, target.global_position + chest, look, is_big, angle)
+		if is_big and not is_cut and player.combat.combo.get_tier() >= 1:
+			_show_impact(target.get_global_transform_with_canvas().origin + chest)
 		if is_cut:
 			_show_cut(enemy, hit, target.global_position + chest)
 		elif is_big and target.health.is_dead():
@@ -153,6 +160,16 @@ func _on_hit_landed(target: Hurtbox, hit: HitData, result: Hurtbox.Result) -> vo
 	elif result == Hurtbox.Result.BLOCKED:
 		var guard: Vector2 = target.global_position.lerp(player.global_position, 0.3) + Vector2(0.0, -130.0 - target.elevation)
 		ImpactEffect.spawn(player.get_parent(), guard, ImpactEffect.Style.GUARD, Color(0.6, 0.75, 0.95), 46.0, PI if player.facing > 0 else 0.0)
+
+
+func _show_impact(at: Vector2) -> void:
+	if _impact_wait > 0.0 or SettingsManager.get_value(&"reduced_effects"):
+		return
+	_impact_wait = IMPACT_PAUSE
+	freeze(0.12)
+	flash(Color(1.0, 0.98, 0.92), 0.34)
+	_lines.burst(at, InkArt.INK)
+	camera.shake(0.55)
 
 
 ## In the tick in which the part comes off. The katana draws a line and lets the world hold its breath; the axe stops

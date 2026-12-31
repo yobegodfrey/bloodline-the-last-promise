@@ -21,6 +21,13 @@ const SEEN_BEFORE: int = 3
 const BREAK_FREE_RANGE: float = 230.0
 const BREAK_FREE_PAUSE: float = 7.0
 
+## Blows in one chain at most, for captains and for bosses, on Medium and on Hard. A boss adds one in his later
+## phases on Hard.
+const CHAIN_LENGTH: Array = [[3, 3], [4, 4]]
+const CHAIN_CHANCE: Array = [[0.2, 0.25], [0.45, 0.6]]
+## A blow that went past him makes a boss go after him.
+const MISSED_CHANCE: float = 0.12
+
 var phase_index: int = 0
 ## Where he takes cover during a phase that uses it.
 var cover_spot: Vector2 = Vector2.ZERO
@@ -36,6 +43,10 @@ var _seen: Array[StringName] = []
 var _seen_swing: int = -1
 var _seen_scale: float = 1.0
 var _shove: EnemyMove
+## Blows of the present chain.
+var _chain: Array[EnemyMove] = []
+var _has_improvised: bool = false
+var _needs_rest: bool = false
 
 
 func _ready() -> void:
@@ -158,18 +169,69 @@ func _break_free() -> bool:
 	return true
 
 
+## The next blow of a chain that nobody planned, or null when he has had enough. It depends on where Mabullet is now, so a
+## boss flows from one attack into another instead of standing still between them. On Easy he never does this.
+func improvise(strikes: int, has_hit: bool) -> EnemyMove:
+	var kind: BossData = data as BossData
+	var level: int = GameSession.difficulty.level
+	if kind.chain == 0 or level == 0 or _needs_rest or get_phase().holds_cover or player.combat.health.is_dead():
+		return null
+	var is_late: bool = phase_index > 0
+	var most: int = CHAIN_LENGTH[kind.chain - 1][level - 1] + int(is_late and level == 2 and kind.chain == 2)
+	var chance: float = CHAIN_CHANCE[kind.chain - 1][level - 1] + (0.0 if has_hit or kind.chain == 1 else MISSED_CHANCE)
+	if strikes >= most or randf() >= chance:
+		return null
+	var gap: float = absf(player.global_position.x - global_position.x)
+	var options: Array[EnemyMove] = []
+	for move: EnemyMove in get_moves():
+		var is_near: bool = gap >= move.distance.x and gap <= move.distance.y + move.attack.lunge * move.attack.active + 40.0
+		# No gun in the middle of a brawl, nothing twice in a row, and never two shocks of the ground in one chain.
+		if move.kind in [EnemyMove.Kind.SHOT, EnemyMove.Kind.LOB] or not is_near or move == attack.move or move in _chain and move.kind == EnemyMove.Kind.SLAM:
+			continue
+		# After a blow that cannot be parried comes one that can, except on Hard.
+		if level < 2 and not move.can_parry and not attack.move.can_parry:
+			continue
+		options.append(move)
+	if options.is_empty():
+		return null
+	var chosen: EnemyMove = options[0]
+	if kind.chain == 1:
+		# A captain goes through what he knows in order.
+		for move: EnemyMove in options:
+			if get_moves().find(move) > get_moves().find(attack.move):
+				chosen = move
+				break
+	else:
+		var fresh: Array[EnemyMove] = options.filter(func(move: EnemyMove) -> bool: return not move in _chain)
+		chosen = (fresh if not fresh.is_empty() else options).pick_random()
+	_has_improvised = true
+	return chosen
+
+
+## Called for every blow, so that a chain does not repeat itself.
+func note_blow(move: EnemyMove, strikes: int) -> void:
+	if strikes <= 1:
+		_chain.clear()
+		# Whoever has just given everything keeps to what he had planned the next time.
+		_needs_rest = _has_improvised
+		_has_improvised = false
+	_chain.append(move)
+	if strikes > 1:
+		sounded.emit(StringName("chain_%s" % ["low", "mid", "high"][mini(strikes - 2, 2)]))
+
+
 static func _make_shove() -> EnemyMove:
 	var blow: AttackData = AttackData.new()
 	blow.startup = 0.55
 	blow.active = 0.1
 	blow.recovery = 0.6
 	blow.knockback = 640.0
-	blow.both_sides = true
 	blow.lunge = 0.0
 	var move: EnemyMove = EnemyMove.new()
 	move.attack = blow
 	move.damage = 6.0
 	move.reach = 200.0
+	move.style = &"shield_bash"
 	return move
 
 

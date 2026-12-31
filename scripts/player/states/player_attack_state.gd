@@ -15,6 +15,16 @@ const AIR_GRAVITY: float = 0.32
 const FOLLOW_SPEED: float = 1060.0
 ## Share of the startup in which a dodge still gets him out.
 const REGRET: float = 0.6
+## He has to be this fast for an attack out of a run, and this far from whoever is in front of him.
+const RUN_UP: float = 430.0
+const RUN_GAP: float = 135.0
+## After an ender he can go after the one he sent away, if he is within this distance. Once for every ender, and only in a
+## combo that has reached the first tier.
+const CHASE: Vector2 = Vector2(120.0, 720.0)
+const CHASE_TIME: float = 0.16
+## Seconds in which light still goes after him, also when he already stands again.
+const CHASE_WINDOW: float = 0.6
+const FASTEST_CHASE: float = 5200.0
 
 var attack: AttackData
 
@@ -35,6 +45,11 @@ var _has_connected: bool = false
 var _is_transition: bool = false
 var _wants_switch: bool = false
 var _target: Hurtbox
+## The one an ender has hit, until when he can go after him, and whether he is on his way.
+var _sent_away: Hurtbox
+var _sent_until: float = 0.0
+var _is_chasing: bool = false
+var _had_run_up: bool = false
 
 
 func enter() -> void:
@@ -43,8 +58,13 @@ func enter() -> void:
 	_ground_hits = 0
 	_chain_done = false
 	_wants_switch = false
+	_is_chasing = false
+	_had_run_up = _has_run_up()
 	if not player.combat.hitbox.landed.is_connected(_on_landed):
 		player.combat.hitbox.landed.connect(_on_landed)
+	if player.combat.attack_request == &"light" and _can_chase():
+		_chase()
+		return
 	_start(_choose(player.combat.attack_request))
 
 
@@ -112,6 +132,13 @@ func _continue(airborne: bool) -> StringName:
 		_queued = &""
 		_follow_up()
 		return &""
+	if _queued == &"light" and _chain_done and _is_still_close():
+		# Pressed early: it is kept until the other one is on his way. He can still get out of here.
+		return check_evasion()
+	if _queued == &"light" and _can_chase():
+		_queued = &""
+		_chase()
+		return &""
 	var next_attack: AttackData = _choose(_queued)
 	_queued = &""
 	if next_attack != null:
@@ -138,6 +165,7 @@ func _start(next: AttackData) -> void:
 	_has_connected = false
 	_scale = weapon.get_time_scale()
 	_is_air = attack in weapon.air_combo or attack == weapon.air_heavy
+	_is_chasing = false
 	if attack == weapon.back_attack:
 		player.facing = -player.facing
 	else:
@@ -152,6 +180,48 @@ func _settle() -> void:
 		player.combat.combo.miss()
 		player.combat.left_open.emit()
 	_opened = false
+
+
+## True when he comes out of a run with room in front of him, and still wants to go that way.
+func _has_run_up() -> bool:
+	var way: float = player.input.get_move().x
+	if player.is_airborne() or absf(player.velocity.x) < RUN_UP or way * player.velocity.x <= 0.0:
+		return false
+	var nearest: float = INF
+	for enemy: Enemy in player.combat._get_enemies():
+		var gap: float = (enemy.global_position.x - player.global_position.x) * signf(way)
+		if gap > -20.0:
+			nearest = minf(nearest, gap)
+	return nearest > RUN_GAP
+
+
+func _can_chase() -> bool:
+	if not is_instance_valid(_sent_away) or _sent_away.health.is_dead() or player.combat.combo.get_tier() < 1 or player.combat.clock > _sent_until or player.is_airborne():
+		return false
+	var gap: float = absf(_sent_away.global_position.x - player.global_position.x)
+	return gap > CHASE.x and gap < CHASE.y
+
+
+func _is_still_close() -> bool:
+	return is_instance_valid(_sent_away) and not _sent_away.health.is_dead() and player.combat.combo.get_tier() >= 1 and absf(_sent_away.global_position.x - player.global_position.x) <= CHASE.x
+
+
+## A blur, and he is there before the other one has landed. The chain goes on from here.
+func _chase() -> void:
+	var target: Hurtbox = _sent_away
+	_sent_away = null
+	_chain_done = false
+	_light_step = 1
+	_heavy_step = 0
+	var gap: float = target.global_position.x - player.global_position.x
+	_start(player.combat.loadout.melee.run_attack)
+	player.face_towards(signf(gap))
+	_target = target
+	_is_chasing = true
+	_elapsed = -CHASE_TIME + attack.startup * _scale
+	player.make_chase(CHASE_TIME)
+	player.combat.combo.hold(1.2)
+	player.combat.combo.tag("CHASE")
 
 
 ## Jumps after someone he has just launched and strikes at once.
@@ -181,6 +251,14 @@ func _on_landed(target: Hurtbox, _hit: HitData, result: Hurtbox.Result) -> void:
 	if player.state_machine.current != self or result != Hurtbox.Result.HIT or target.team != Hurtbox.Team.ENEMY:
 		return
 	_has_landed = true
+	if _chain_done and attack.launch <= 0.0:
+		_sent_away = target
+		_sent_until = player.combat.clock + CHASE_WINDOW
+	var enemy: Enemy = target.get_parent() as Enemy
+	if attack.launch > 0.0 and enemy != null and enemy.state == Enemy.State.LAUNCHED:
+		player.combat.combo.tag("LAUNCH")
+	elif _is_air:
+		player.combat.combo.tag("SLAM" if attack.slams else "AERIAL")
 	if _is_air and attack.air_lift > 0.0:
 		player.vertical_speed = maxf(player.vertical_speed, attack.air_lift)
 
@@ -221,6 +299,11 @@ func _drift_to_target(delta: float) -> void:
 
 
 func _get_lunge() -> float:
+	if _is_chasing and not _opened and is_instance_valid(_target):
+		# The other one is still flying, so he aims at where he is now, and arrives with the blow.
+		var left: float = maxf(attack.startup * _scale - _elapsed, 1.0 / 60.0)
+		var way: float = (_target.global_position.x - player.global_position.x) * player.facing - CONTACT_DISTANCE
+		return clampf(way / left, 0.0, FASTEST_CHASE)
 	if is_instance_valid(_target):
 		var gap: float = (_target.global_position.x - player.global_position.x) * player.facing
 		if gap < CONTACT_DISTANCE:
@@ -260,6 +343,12 @@ func _choose(request: StringName) -> AttackData:
 		return weapon.ground_attack
 	if is_low:
 		return weapon.low_attack
+	if _had_run_up and _light_step == 0 and _heavy_step == 0:
+		# The run is part of the chain: what follows is its second blow.
+		_had_run_up = false
+		_light_step = int(request == &"light")
+		_heavy_step = int(request == &"heavy")
+		return weapon.run_attack if request == &"light" else weapon.run_heavy
 	if _light_step == 0 and _heavy_step == 0 and combat.is_only_behind(BACK_RANGE):
 		return weapon.back_attack
 	return _choose_light(weapon) if request == &"light" else _choose_heavy(weapon)

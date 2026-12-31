@@ -99,6 +99,11 @@ func _flee_up(me: Vector2) -> bool:
 func _rise_to(x: float, height: float) -> void:
 	var gap: float = x - level.player.position.x
 	_move(Vector2(signf(gap) if absf(gap) > 24.0 else 0.0, 0.0))
+	if level.player.height > height + 40.0 and level.player.floor_height > height + 40.0 and absf(gap) < 190.0:
+		# It is below him: down through the platform he stands on.
+		_move(Vector2(0.0, 1.0))
+		_hold(KEY_SPACE, _frame % 20 < 3)
+		return
 	_climb(signf(gap))
 	if height > level.player.height + 40.0 and absf(gap) < 190.0 and _frame % 34 < 3:
 		_hold(KEY_SPACE, true)

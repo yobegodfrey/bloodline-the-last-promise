@@ -265,7 +265,7 @@ func _get_drift(enemy: Enemy) -> float:
 	var visual: EnemyVisual = enemy.get_node(^"Visual")
 	var head: Vector2 = visual.get_global_transform_with_canvas() * _drawn
 	var worst: float = 0.0
-	for eye: Vector2 in HeadArt.get_eyes(visual.get_look()):
+	for eye: Vector2 in HeadArt.get_eyes(visual.get_look(), visual.get_face().determinant() < 0.0):
 		worst = maxf(worst, (visual.get_face() * eye).distance_to(head))
 	return worst
 
@@ -304,7 +304,7 @@ func _test_eyes() -> void:
 			doctor.attack.cancel()
 			doctor.height = 0.0
 			doctor.position.x = SPOT.x + 420.0 * side
-		var eyes: Array[Vector2] = HeadArt.get_eyes(visual.get_look())
+		var eyes: Array[Vector2] = HeadArt.get_eyes(visual.get_look(), visual.get_face().determinant() < 0.0)
 		var across: Vector2 = visual.get_face() * eyes[1] - visual.get_face() * eyes[0]
 		check(eyes.size() == 2 and signf(across.x) == doctor.facing, "side %d: they look the way he faces" % side)
 	check(moved.max() - moved.min() > 60.0, "and go up and down with the head, by %.0f" % (moved.max() - moved.min()))

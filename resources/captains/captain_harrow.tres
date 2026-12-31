@@ -33,6 +33,7 @@ damage = 11.0
 reach = 185.0
 distance = Vector2(0, 165)
 can_parry = false
+style = &"overhead"
 
 [sub_resource type="Resource" id="Resource_ql7ld"]
 script = ExtResource("1_k1ad4")
@@ -41,6 +42,7 @@ damage = 7.0
 reach = 185.0
 distance = Vector2(0, 160)
 weight = 2.0
+style = &"side_swing"
 follow_up = SubResource("Resource_os300")
 follow_up_level = 1
 
@@ -51,6 +53,7 @@ damage = 7.0
 reach = 185.0
 distance = Vector2(0, 160)
 weight = 2.0
+style = &"thrust"
 follow_up = SubResource("Resource_ql7ld")
 
 [sub_resource type="Resource" id="Resource_wli7k"]
@@ -85,7 +88,6 @@ recovery = 1.0
 knockback = 420.0
 knocks_down = true
 depth_reach = 38.0
-both_sides = true
 lunge = 0.0
 
 [sub_resource type="Resource" id="Resource_tysci"]
@@ -95,6 +97,7 @@ damage = 11.0
 reach = 204.0
 distance = Vector2(0, 170)
 can_parry = false
+style = &"uppercut"
 
 [sub_resource type="Resource" id="Resource_hxb8j"]
 script = ExtResource("3_ufxrb")
@@ -123,6 +126,7 @@ damage = 11.0
 reach = 185.0
 distance = Vector2(0, 165)
 can_parry = false
+style = &"overhead"
 
 [sub_resource type="Resource" id="Resource_nb0jk"]
 script = ExtResource("1_k1ad4")
@@ -131,6 +135,7 @@ damage = 7.0
 reach = 185.0
 distance = Vector2(0, 160)
 weight = 2.0
+style = &"side_swing"
 follow_up = SubResource("Resource_fugoi")
 follow_up_level = 1
 
@@ -141,6 +146,7 @@ damage = 7.0
 reach = 185.0
 distance = Vector2(0, 160)
 weight = 2.0
+style = &"thrust"
 follow_up = SubResource("Resource_nb0jk")
 
 [sub_resource type="Resource" id="Resource_o41ej"]
@@ -197,6 +203,7 @@ script = ExtResource("5_2c058")
 phases = Array[ExtResource("2_bms12")]([SubResource("Resource_yxt76"), SubResource("Resource_6j0uj")])
 subtitle = "Thirty years in the service of the house"
 defeat_line = "Dinner... is served..."
+chain = 1
 id = &"captain_harrow"
 display_name = "Mr. Harrow"
 scene = ExtResource("4_70ax7")

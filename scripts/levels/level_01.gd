@@ -103,7 +103,7 @@ func _play_street(is_loading: bool) -> void:
 	await _fight("welcome")
 	hud.show_hint("A red mark means he is finished: {attack_heavy} or {shoot} beside him ends it", 11.0)
 	await reach(STREET_START + 3700.0)
-	hud.show_hint("Yellow circle: {parry} parries. Red triangle: dodge or step away", 12.0)
+	hud.show_hint("Yellow shield: {parry} parries. Red star: dodge, or get behind him", 12.0)
 	await _fight("corner")
 	await reach(CHASE_START - 100.0)
 

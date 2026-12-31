@@ -1,7 +1,7 @@
 extends EncounterSuite
 ## The brawl itself: long chains, directions, launching, juggling, knockdowns, finishers, blood, bullets and ledges.
 
-const BLADES: Array[StringName] = [&"katana", &"axe", &"knives"]
+const BLADES: Array[StringName] = [&"katana", &"axe", &"knives", &"fists"]
 const GUNS: Array[StringName] = [&"pistol", &"rifle", &"shotgun"]
 
 var _swings: Array[AttackData] = []

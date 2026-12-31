@@ -154,6 +154,10 @@ as kind, place and seconds until a new one comes. Their damage grows with enemy 
 
 A new enemy type or boss normally needs only a new resource, not code.
 
+**Where a blow lands:** `AttackRegion` is the only place that knows. `Hitbox` asks it whether Mabullet is hit, and `WarningArt` paints exactly that ground. A blow goes forward from the middle of the attacker; only slams and spins are `both_sides`, and `suite_overhaul` fails if anything else is.
+
+**Chains:** strings planned in the data come first. When one ends, `Boss.improvise()` may add a blow that suits where Mabullet stands. `BossData.chain` says how: 1 for captains, who go through their moves in order and can be learnt, 2 for bosses, who choose. It adds nothing beyond the third blow of a captain or the fourth of a boss, one more in a boss's later phases on Hard, and nothing at all on Easy; strings planned in the data may be longer. Added blows do 75% of their damage, and after a chain with added blows the next one keeps to the plan. Each is announced in full, red ones for at least 0.48 seconds, and the pause at the end grows by 22% for every blow. `tools/style_bosses.gd` gives each blow a movement.
+
 **Fairness rules, all covered by tests**
 
 - An enemy attacks only while holding a slot. Melee and ranged slots are limited, and turns are spaced in time.
@@ -191,6 +195,9 @@ A new enemy type or boss normally needs only a new resource, not code.
 
 - `WeaponArt` and `GunArt` draw the weapon with the gripping hand at the origin. `HandArt` draws the hand that fits it, and the fingers of the other hand in front of it.
 - `HandArt.LEFT` and `HandArt.RIGHT` hold the grips for the two directions. Neither is the mirror image of the other: facing left the hand is in front of the weapon without a thumb, facing right it is behind it, with the thumb and fingertips in front. `FigureArt.draw()` reads the direction from its transform; a node that is turned round itself passes `is_mirrored`.
+- `FigureArt.faces_left` is set while somebody who faces left is painted, and is part of the key of every stored drawing. Ask for it for anything that sits on one side of a body.
+- `StowedArt` draws what he carries and does not hold: on the back, at the belt, on the thigh. `PlayerVisual.get_stowed()` decides what that is.
+- A mounted gun is drawn as a weapon in his hands, on the tripod that `MountedGun` draws. Its numbers are in `WeaponGrip` like those of every other gun.
 - `FigureArt.reach()` bends an arm so that its hand lands on a point. `WeaponGrip.attach()` uses it to put the second hand on the weapon. Both visuals call it last, after poses have been blended, so the hand stays there while the body moves.
 - `GunPose` holds the shared poses for carrying, aiming and loading. The barrel is laid on the line of the shot, and `GunPose.get_muzzle()` returns its end for the same line, so flash, bullet and drawing agree.
 - What a shot hits is still decided at `Gun.SHOT_HEIGHT` and `EnemyProjectile.FLIGHT_HEIGHT`. The drawing follows the rules, never the other way round.

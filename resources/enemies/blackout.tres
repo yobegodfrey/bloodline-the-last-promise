@@ -33,6 +33,7 @@ damage = 14.0
 reach = 185.0
 distance = Vector2(0, 165)
 can_parry = false
+style = &"overhead"
 
 [sub_resource type="Resource" id="Resource_n0p7m"]
 script = ExtResource("1_myghw")
@@ -41,6 +42,7 @@ damage = 10.0
 reach = 175.0
 distance = Vector2(0, 150)
 weight = 2.0
+style = &"backhand"
 follow_up = SubResource("Resource_38d8h")
 follow_up_level = 1
 
@@ -94,6 +96,7 @@ damage = 10.0
 reach = 175.0
 distance = Vector2(0, 150)
 weight = 2.0
+style = &"knee"
 follow_up = SubResource("Resource_38d8h")
 
 [sub_resource type="Resource" id="Resource_jnacr"]
@@ -103,6 +106,7 @@ damage = 10.0
 reach = 175.0
 distance = Vector2(0, 150)
 weight = 2.0
+style = &"thrust"
 
 [sub_resource type="Resource" id="Resource_auhj5"]
 script = ExtResource("1_myghw")
@@ -152,6 +156,7 @@ damage = 10.0
 reach = 175.0
 distance = Vector2(0, 150)
 weight = 2.0
+style = &"knee"
 follow_up = SubResource("Resource_38d8h")
 
 [sub_resource type="Resource" id="Resource_gfquj"]
@@ -161,6 +166,7 @@ damage = 10.0
 reach = 175.0
 distance = Vector2(0, 150)
 weight = 2.0
+style = &"backhand"
 follow_up = SubResource("Resource_o372p")
 
 [sub_resource type="Resource" id="Resource_o0gbp"]
@@ -192,7 +198,6 @@ recovery = 1.0
 knockback = 420.0
 knocks_down = true
 depth_reach = 38.0
-both_sides = true
 lunge = 0.0
 
 [sub_resource type="Resource" id="Resource_31alv"]
@@ -202,6 +207,7 @@ damage = 11.0
 reach = 210.0
 distance = Vector2(0, 175)
 can_parry = false
+style = &"uppercut"
 
 [sub_resource type="Resource" id="Resource_cm0md"]
 script = ExtResource("3_cm0md")
@@ -250,6 +256,7 @@ script = ExtResource("5_ca1rf")
 phases = Array[ExtResource("2_31alv")]([SubResource("Resource_67bf5"), SubResource("Resource_t82ne"), SubResource("Resource_dcenx"), SubResource("Resource_cp1mi")])
 subtitle = "You will hear it first"
 defeat_line = "The lights come back on."
+chain = 2
 id = &"blackout"
 display_name = "Blackout"
 scene = ExtResource("4_7ljir")

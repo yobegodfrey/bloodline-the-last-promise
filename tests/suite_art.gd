@@ -164,9 +164,12 @@ func _test_effects() -> void:
 	get_tree().paused = false
 	var actors: Node = arena.get_node("Actors")
 	for style: int in ImpactEffect.Style.values():
+		ImpactEffect._next_word = 0
 		var effect: ImpactEffect = ImpactEffect.spawn(actors, SPOT, style, Color.WHITE, 60.0, 0.0, true)
 		check(ImpactEffect.LIFETIMES.has(style), "effect %d ends by itself" % style)
 		check(ImpactEffect.WORDS.has(style) == not effect.word.is_empty(), "effect %d speaks only when it should" % style)
+		if ImpactEffect.WORDS.has(style):
+			check(ImpactEffect.spawn(actors, SPOT, style, Color.WHITE, 60.0, 0.0, true).word.is_empty(), "effect %d: never two words at once" % style)
 	for weapon: StringName in ShotEffect.FLASHES:
 		ShotEffect.spawn(actors, SPOT, PackedVector2Array([SPOT + Vector2(400, 0)]), weapon)
 	await frames(60)

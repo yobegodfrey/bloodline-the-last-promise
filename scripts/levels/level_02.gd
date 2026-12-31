@@ -56,6 +56,7 @@ func _play_ambush(is_loading: bool) -> void:
 	await use($Actors/AskWitness)
 	await talk("witness")
 	hud.set_objective("Go to Moreau Loans")
+	hud.show_hint("Strike out of a run: {attack_light} goes right through, {attack_heavy} comes down from above", 10.0)
 	await use($Actors/ShopDoor)
 	AudioManager.play(&"door")
 

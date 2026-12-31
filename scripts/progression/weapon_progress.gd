@@ -23,6 +23,12 @@ const MELEE_UPGRADES: Dictionary = {
 	"balance": ["Balanced grip", "Faster swings", 60],
 	"weight": ["Weighted head", "25% more stagger and armour damage", 80],
 }
+## The same three for his bare hands.
+const FIST_UPGRADES: Dictionary = {
+	"edge": ["Knuckle plates", "10% more damage", 40],
+	"balance": ["Footwork", "Faster blows", 60],
+	"weight": ["Heavy wraps", "25% more stagger and armour damage", 80],
+}
 const RANGED_UPGRADES: Dictionary = {
 	"barrel": ["Better barrel", "10% more damage", 40],
 	"magazine": ["Bigger magazine", "30% more rounds per magazine", 60],
@@ -39,6 +45,8 @@ static func get_stage(xp: int) -> int:
 
 
 static func get_upgrades(weapon: Resource) -> Dictionary:
+	if weapon.id == &"fists":
+		return FIST_UPGRADES
 	return MELEE_UPGRADES if weapon is MeleeWeaponData else RANGED_UPGRADES
 
 

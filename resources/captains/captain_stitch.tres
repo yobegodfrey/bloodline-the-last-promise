@@ -227,7 +227,6 @@ recovery = 1.0
 knockback = 420.0
 knocks_down = true
 depth_reach = 38.0
-both_sides = true
 lunge = 0.0
 
 [sub_resource type="Resource" id="Resource_frbw0"]
@@ -237,6 +236,7 @@ damage = 11.0
 reach = 204.0
 distance = Vector2(0, 170)
 can_parry = false
+style = &"uppercut"
 
 [sub_resource type="Resource" id="Resource_tht4u"]
 script = ExtResource("3_qr45b")
@@ -405,6 +405,7 @@ script = ExtResource("5_w8rte")
 phases = Array[ExtResource("2_s86ju")]([SubResource("Resource_cuqib"), SubResource("Resource_evs0k")])
 subtitle = "He never lost a patient he wanted"
 defeat_line = "I need... a second opinion..."
+chain = 1
 id = &"captain_stitch"
 display_name = "Doctor Stitch"
 scene = ExtResource("4_xxc62")

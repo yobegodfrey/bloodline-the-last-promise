@@ -1,10 +1,11 @@
 class_name WeaponsMenu
 extends MenuScreen
-## Lists the six weapons. Choosing one opens its details, mastery and upgrades.
+## Lists the seven weapons. Choosing one opens its details, mastery and upgrades.
 
 ## Every weapon resource, in the order the switch buttons follow.
 const WEAPONS: Array[Resource] = [
 	preload("res://resources/weapons/katana.tres"), preload("res://resources/weapons/axe.tres"), preload("res://resources/weapons/knives.tres"),
+	preload("res://resources/weapons/fists.tres"),
 	preload("res://resources/weapons/pistol.tres"), preload("res://resources/weapons/rifle.tres"), preload("res://resources/weapons/shotgun.tres"),
 ]
 

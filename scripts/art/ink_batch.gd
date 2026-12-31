@@ -56,6 +56,14 @@ func fade_since(mark: int, alpha: float) -> void:
 		_colors[i].a *= alpha
 
 
+## Pulls everything collected after `mark` toward one colour, and makes it transparent. For ghosts and echoes.
+func tint_since(mark: int, color: Color, share: float, alpha: float) -> void:
+	for i: int in range(mark, _colors.size()):
+		var tinted: Color = _colors[i].lerp(color, share)
+		tinted.a = _colors[i].a * alpha
+		_colors[i] = tinted
+
+
 ## Cuts everything collected after `mark` to a box in the space of `place`. Only for pictures inside a frame.
 func clip_since(mark: int, place: Transform2D, box: Rect2) -> void:
 	var back: Transform2D = place.affine_inverse()

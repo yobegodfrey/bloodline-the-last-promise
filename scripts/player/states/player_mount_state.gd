@@ -4,13 +4,16 @@ extends PlayerState
 ## A heavy blow throws him off.
 
 const FIRES: Array[StringName] = [&"shoot", &"attack_light", &"attack_heavy"]
-const DISTANCE: float = 62.0
+## Behind the tripod, so that the grip is where his hand is: see WeaponGrip.
+const DISTANCE: float = 106.0
+## Time to put his own weapon away before he can fire.
+const TAKE_TIME: float = 0.26
 
 var _wait: float = 0.0
 
 
 func enter() -> void:
-	_wait = 0.2
+	_wait = TAKE_TIME
 	var gun: MountedGun = player.combat.mounted
 	player.velocity = Vector2.ZERO
 	player.input.clear()

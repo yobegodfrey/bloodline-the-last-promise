@@ -172,6 +172,7 @@ script = ExtResource("5_28wox")
 phases = Array[ExtResource("2_ndgn0")]([SubResource("Resource_82je5"), SubResource("Resource_n68xw")])
 subtitle = "He pours what others cast"
 defeat_line = "Cooling... down..."
+chain = 1
 id = &"captain_crucible"
 display_name = "Crucible"
 scene = ExtResource("4_627q6")

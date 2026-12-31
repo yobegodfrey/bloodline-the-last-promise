@@ -97,13 +97,10 @@ func _paint() -> void:
 	var share: float = clampf(_age / warning, 0.0, 1.0)
 	var red: Color = EnemyVisual.DANGER_COLOR
 	if not _has_struck:
-		var ring: PackedVector2Array = FigureArt._oval(Vector2.ZERO, Vector2(radius, 24.0))
-		ink.draw_colored_polygon(ring, Color(red, 0.12 + share * 0.2))
-		ink.draw_colored_polygon(FigureArt._oval(Vector2.ZERO, Vector2(radius, 24.0) * share), Color(red, 0.35))
-		ring.append(ring[0])
-		ink.draw_polyline(ring, Color(red, 0.9), 5.0)
+		WarningArt.paint_blast(ink, Vector2.ZERO, radius, share, _age)
 		if kind != &"sniper":
-			InkArt.text(ink, Vector2(0, -250), "!", 62, red, 12, 80.0)
+			WarningArt.paint_sign(ink, Vector2(0, -262), 1, true, false, false, share, _age, false)
+			ink.draw_set_transform_matrix(Transform2D.IDENTITY)
 	match kind:
 		&"sniper":
 			_paint_sight(share)

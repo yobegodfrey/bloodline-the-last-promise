@@ -5,9 +5,14 @@ extends Node
 
 ## However fast the difficulty, a warning is never shorter than this.
 const SHORTEST_WARNING: float = 0.35
+## A boss gives at least this much for a blow that cannot be parried.
+const SHORTEST_RED: float = 0.48
 ## Share of the warning during which he still turns to follow the player.
 const TRACKING: float = 0.6
 const FOLLOW_UP_HURRY: float = 0.6
+const IMPROVISED_HURRY: float = 0.8
+## Blows added in the heat of the fight have less weight behind them.
+const IMPROVISED_STRENGTH: float = 0.75
 const MAX_AIM_ANGLE: float = deg_to_rad(30.0)
 const CRASH_TIME: float = 1.5
 ## Lunges stop here instead of sliding through the player.
@@ -39,6 +44,7 @@ var strikes: int = 0
 var _shots_left: int = 0
 var _next_shot: float = 0.0
 var _has_hit: bool = false
+var _strength: float = 1.0
 
 
 func _ready() -> void:
@@ -48,11 +54,16 @@ func _ready() -> void:
 
 func start(new_move: EnemyMove, hurry: float = 1.0) -> void:
 	strikes = strikes + 1 if move != null else 1
+	if strikes == 1:
+		_strength = 1.0
 	move = new_move
 	starts += 1
 	_has_hit = false
 	enemy.face_player()
 	enemy.director.note_strike(enemy)
+	if enemy is Boss:
+		enemy.note_blow(move, strikes)
+	var shortest: float = SHORTEST_RED if enemy is Boss and not move.can_parry else SHORTEST_WARNING
 	var difficulty: DifficultyData = GameSession.difficulty
 	var wanted: float = move.attack.startup * difficulty.warning_scale * hurry
 	is_locked = false
@@ -60,7 +71,7 @@ func start(new_move: EnemyMove, hurry: float = 1.0) -> void:
 		warning_time = maxf(wanted * difficulty.aim_scale * enemy.data.aim_scale, SHORTEST_AIM)
 		enemy.sounded.emit(&"aim_raise")
 	else:
-		warning_time = maxf(wanted, SHORTEST_WARNING)
+		warning_time = maxf(wanted, shortest)
 		enemy.sounded.emit(&"warning")
 		# The marking on the ground fills more slowly too, so watching beats guessing.
 		if strikes == 1 and hurry >= 1.0 and randf() < _get_delay_chance():
@@ -145,7 +156,7 @@ func _strike() -> void:
 		_next_shot = 0.0
 		return
 	hitbox.facing = enemy.facing
-	hitbox.open(move.attack, move.damage * GameSession.difficulty.enemy_damage, move.reach, move.stagger, 0.0)
+	hitbox.open(move.attack, move.damage * GameSession.difficulty.enemy_damage * _strength, move.reach, move.stagger, 0.0)
 	hitbox.can_parry = move.can_parry
 	enemy.sounded.emit(&"slam" if move.kind == EnemyMove.Kind.SLAM else enemy.get_swing_sound())
 	if randf() < 0.45:
@@ -198,8 +209,15 @@ func _finish_strike() -> void:
 	hitbox.close()
 	var next: EnemyMove = _get_next()
 	if next != null:
-		start(next, FOLLOW_UP_HURRY)
+		start(next, FOLLOW_UP_HURRY if next.can_parry or not enemy is Boss else IMPROVISED_HURRY)
 		return
+	if enemy is Boss:
+		next = enemy.improvise(strikes, _has_hit)
+		if next != null:
+			# What cannot be parried is given more time.
+			start(next, IMPROVISED_HURRY if next.can_parry else 1.0)
+			_strength = IMPROVISED_STRENGTH
+			return
 	enemy.change_state(Enemy.State.RECOVER)
 	enemy.director.pass_turn(enemy)
 

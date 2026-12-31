@@ -58,7 +58,7 @@ func play_through(difficulty: int, skill: float, seed_value: int, player_bot: Le
 			await open_level()
 			_follow()
 	if not level.is_finished:
-		print("STOPPED at %s, goal %s, state %s, enemies %d" % [level.player.position, level.goal, level.player.state_machine.current.name, level.director.enemies.size()])
+		print("STOPPED at %s, goal %s, state %s, enemies %d, height %.0f, rise %.0f, fighting %s, left %d, away %s, paused %s, speech %s, can use %s, in reach %s" % [level.player.position, level.goal, level.player.state_machine.current.name, level.director.enemies.size(), level.player.height, level.goal_rise, level.is_fighting, level.director.count_left(), level.is_away, get_tree().paused, level.is_reading(), level.player.input.can_interact, level.player._nearby.map(func(item: Interactable) -> String: return "%s of %s at %s" % [item.verb, item.get_parent().name, item.global_position])])
 		print("  away %s, visiting %s, in %s, fury %s, step %d" % [level.is_away, level.is_visiting, level.stage.current.get("id", "none"), level.player.combat.fury.gauge, SaveManager.data.run.step])
 		for enemy: Enemy in level.director.enemies:
 			print("  enemy %s at %s, %s, health %.0f" % [enemy.data.id, enemy.position, Enemy.State.keys()[enemy.state], enemy.health.current])

@@ -271,6 +271,33 @@ low = -20.0
 high = 110.0
 lunge = 160.0
 
+[sub_resource type="Resource" id="Resource_4ek2u"]
+script = ExtResource("1_hu602")
+animation = &"k_dash"
+startup = 0.05
+active = 0.16
+damage = 1.35
+stagger = 1.6
+knockback = 180.0
+hits_downed = true
+reach = 1.1
+low = -20.0
+lunge = 1250.0
+
+[sub_resource type="Resource" id="Resource_xnhtg"]
+script = ExtResource("1_hu602")
+animation = &"k_leap"
+kind = 1
+startup = 0.17
+active = 0.09
+recovery = 0.26
+damage = 2.3
+stagger = 2.2
+knockback = 320.0
+knocks_down = true
+reach = 1.1
+lunge = 900.0
+
 [sub_resource type="Resource" id="Resource_d27xp"]
 script = ExtResource("1_hu602")
 animation = &"s_katana"
@@ -307,4 +334,6 @@ ground_attack = SubResource("Resource_571va")
 back_attack = SubResource("Resource_i8jhd")
 air_combo = Array[ExtResource("1_hu602")]([SubResource("Resource_hu602"), SubResource("Resource_inmxu"), SubResource("Resource_mjtey")])
 switch_attack = SubResource("Resource_d27xp")
+run_attack = SubResource("Resource_4ek2u")
+run_heavy = SubResource("Resource_xnhtg")
 armour_damage = 15.0

@@ -4,7 +4,7 @@ extends ArenaSuite
 
 func run() -> void:
 	await load_arena()
-	for id: StringName in [&"katana", &"axe", &"knives"]:
+	for id: StringName in [&"katana", &"axe", &"knives", &"fists"]:
 		await _test_melee_weapon(id)
 	await _test_hit_volumes()
 	await _test_interruption()
@@ -315,7 +315,7 @@ func _test_fury_gauge() -> void:
 
 func _test_fury_attack() -> void:
 	var fury: GhostFury = combat.fury
-	for id: StringName in [&"katana", &"axe", &"knives"]:
+	for id: StringName in [&"katana", &"axe", &"knives", &"fists"]:
 		equip_melee(id)
 		await setup(boss, 300, 100)
 		fury.add(100.0)

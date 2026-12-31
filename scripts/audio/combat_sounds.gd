@@ -19,7 +19,7 @@ const LEDGES: Dictionary = {
 	&"balcony": &"step", &"beam": &"step_metal", &"pipes": &"step_metal", &"vent": &"step_metal", &"dumpster": &"step_metal", &"bus_stop": &"step_metal",
 }
 ## Seconds from the start of a swing's sound to its loudest moment. It is begun so that this falls on the frame of the blow.
-const PEAKS: Dictionary = {"katana": 0.055, "katana_heavy": 0.11, "axe": 0.1, "axe_heavy": 0.16, "knives": 0.035, "knives_heavy": 0.045}
+const PEAKS: Dictionary = {"katana": 0.055, "katana_heavy": 0.11, "axe": 0.1, "axe_heavy": 0.16, "knives": 0.035, "knives_heavy": 0.045, "fists": 0.055, "fists_heavy": 0.08}
 const EFFORT_CHANCE: float = 0.22
 
 ## Quiet while weapons are handed to him at the start.

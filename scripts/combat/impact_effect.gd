@@ -11,6 +11,7 @@ const LIFETIMES: Dictionary = {
 }
 const WEAPON_STYLES: Dictionary = {&"katana": Style.SLASH, &"axe": Style.CHOP, &"knives": Style.STAB}
 const WORDS: Dictionary = {
+	Style.STRIKE: ["POW!", "WHAM!", "BAM!", "THOK!"],
 	Style.SLASH: ["SHING!", "SLASH!"], Style.CHOP: ["KRAK!", "WHUMP!"], Style.STAB: ["SNIKT!", "THWIP!"], Style.BLAST: ["BOOM!", "KA-BOOM!"], Style.CUT: ["SHIIING!", "SLICE!", "SWISH!"], Style.HACK: ["CHOP!", "KRUNCH!", "THUNK!"],
 }
 
@@ -27,6 +28,10 @@ var word: String = ""
 var _time: float = 0.0
 var _seed: int = randi() % 1000
 
+## Milliseconds between two words, so that they never cover each other.
+const WORD_PAUSE: int = 420
+static var _next_word: int = 0
+
 ## Hidden effects ready for use. They stay under their parent and leave with it.
 static var _idle: Array[ImpactEffect] = []
 
@@ -42,7 +47,9 @@ static func spawn(
 	effect.word = ""
 	effect._time = 0.0
 	effect._seed = randi() % 1000
-	if with_word and WORDS.has(new_style) and not SettingsManager.get_value(&"reduced_effects"):
+	var now: int = Time.get_ticks_msec()
+	if with_word and WORDS.has(new_style) and now >= _next_word and not SettingsManager.get_value(&"reduced_effects"):
+		_next_word = now + WORD_PAUSE
 		effect.word = WORDS[new_style].pick_random()
 	effect.z_index = 0 if new_style == Style.DUST else 50
 	effect.global_position = at

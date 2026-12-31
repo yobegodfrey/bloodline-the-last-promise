@@ -33,6 +33,7 @@ attack = SubResource("Resource_6i1lj")
 damage = 12.0
 reach = 205.0
 distance = Vector2(0, 180)
+style = &"side_swing"
 
 [sub_resource type="Resource" id="Resource_1kekg"]
 script = ExtResource("1_831bt")
@@ -41,6 +42,7 @@ damage = 14.0
 reach = 215.0
 distance = Vector2(0, 185)
 weight = 2.0
+style = &"overhead"
 follow_up = SubResource("Resource_8kp3y")
 follow_up_level = 2
 
@@ -78,7 +80,6 @@ recovery = 1.0
 knockback = 420.0
 knocks_down = true
 depth_reach = 38.0
-both_sides = true
 lunge = 0.0
 
 [sub_resource type="Resource" id="Resource_ew1d3"]
@@ -88,6 +89,7 @@ damage = 11.0
 reach = 204.0
 distance = Vector2(0, 170)
 can_parry = false
+style = &"uppercut"
 
 [sub_resource type="Resource" id="Resource_brxnv"]
 script = ExtResource("3_gi28m")
@@ -116,6 +118,7 @@ attack = SubResource("Resource_pn7h0")
 damage = 12.0
 reach = 205.0
 distance = Vector2(0, 180)
+style = &"side_swing"
 
 [sub_resource type="Resource" id="Resource_pf3mt"]
 script = ExtResource("1_831bt")
@@ -124,6 +127,7 @@ damage = 14.0
 reach = 215.0
 distance = Vector2(0, 185)
 weight = 2.0
+style = &"overhead"
 follow_up = SubResource("Resource_cbm8t")
 follow_up_level = 2
 
@@ -183,6 +187,7 @@ script = ExtResource("5_naja6")
 phases = Array[ExtResource("2_7yw45")]([SubResource("Resource_tamiq"), SubResource("Resource_cw3eh")])
 subtitle = "Nothing gets off his hook"
 defeat_line = "Throw me back..."
+chain = 1
 id = &"captain_harpoon"
 display_name = "Old Harpoon"
 scene = ExtResource("4_k3ulk")

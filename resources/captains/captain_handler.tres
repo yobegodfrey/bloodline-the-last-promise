@@ -37,6 +37,7 @@ damage = 14.0
 reach = 185.0
 distance = Vector2(0, 165)
 can_parry = false
+style = &"overhead"
 
 [sub_resource type="Resource" id="Resource_fqg55"]
 script = ExtResource("1_s63ie")
@@ -45,6 +46,7 @@ damage = 10.0
 reach = 175.0
 distance = Vector2(0, 150)
 weight = 2.0
+style = &"backhand"
 follow_up = SubResource("Resource_53l62")
 follow_up_level = 1
 
@@ -168,6 +170,7 @@ damage = 14.0
 reach = 185.0
 distance = Vector2(0, 165)
 can_parry = false
+style = &"overhead"
 
 [sub_resource type="Resource" id="Resource_18bpl"]
 script = ExtResource("1_s63ie")
@@ -176,6 +179,7 @@ damage = 10.0
 reach = 175.0
 distance = Vector2(0, 150)
 weight = 2.0
+style = &"backhand"
 follow_up = SubResource("Resource_6h08x")
 follow_up_level = 1
 
@@ -246,6 +250,7 @@ script = ExtResource("9_r06ue")
 phases = Array[ExtResource("2_caqa5")]([SubResource("Resource_8wit2"), SubResource("Resource_niv08")])
 subtitle = "He gives them numbers"
 defeat_line = "Zero... seven..."
+chain = 1
 id = &"captain_handler"
 display_name = "Handler Brandt"
 scene = ExtResource("8_1cgqr")

@@ -1,0 +1,377 @@
+[gd_resource type="Resource" script_class="MeleeWeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1_biwaf"]
+[ext_resource type="Script" path="res://scripts/weapons/melee_weapon_data.gd" id="2_0qmq2"]
+
+[sub_resource type="Resource" id="Resource_xiqnw"]
+script = ExtResource("1_biwaf")
+animation = &"f_air1"
+startup = 0.03
+active = 0.06
+recovery = 0.06
+damage = 0.85
+knockback = 90.0
+low = -90.0
+high = 230.0
+lunge = 0.0
+air_lift = 190.0
+
+[sub_resource type="Resource" id="Resource_uoljb"]
+script = ExtResource("1_biwaf")
+animation = &"f_air2"
+startup = 0.03
+active = 0.06
+recovery = 0.06
+damage = 0.9
+knockback = 90.0
+low = -90.0
+high = 230.0
+lunge = 0.0
+air_lift = 190.0
+
+[sub_resource type="Resource" id="Resource_8ou7s"]
+script = ExtResource("1_biwaf")
+animation = &"f_air3"
+startup = 0.04
+active = 0.18
+recovery = 0.07
+damage = 0.8
+knockback = 60.0
+max_hits_per_target = 2
+hit_interval = 0.09
+low = -90.0
+high = 230.0
+lunge = 0.0
+air_lift = 210.0
+
+[sub_resource type="Resource" id="Resource_gqr1c"]
+script = ExtResource("1_biwaf")
+animation = &"f_air4"
+startup = 0.04
+active = 0.16
+recovery = 0.1
+damage = 1.1
+knockback = 120.0
+reach = 1.2
+low = -90.0
+high = 230.0
+both_sides = true
+lunge = 0.0
+air_lift = 200.0
+
+[sub_resource type="Resource" id="Resource_ofxai"]
+script = ExtResource("1_biwaf")
+animation = &"f_slam"
+kind = 1
+active = 0.4
+recovery = 0.1
+damage = 1.9
+stagger = 1.8
+knockback = 380.0
+knocks_down = true
+slams = true
+hits_downed = true
+reach = 1.15
+low = -120.0
+high = 220.0
+plunge_speed = 1500.0
+
+[sub_resource type="Resource" id="Resource_e4upy"]
+script = ExtResource("1_biwaf")
+animation = &"f_back"
+startup = 0.035
+active = 0.07
+recovery = 0.12
+damage = 1.2
+stagger = 1.9
+knockback = 180.0
+reach = 1.15
+
+[sub_resource type="Resource" id="Resource_w5rnp"]
+script = ExtResource("1_biwaf")
+animation = &"f_flurry"
+startup = 0.05
+active = 0.44
+recovery = 0.1
+damage = 0.42
+knockback = 20.0
+max_hits_per_target = 7
+hit_interval = 0.06
+lunge = 130.0
+
+[sub_resource type="Resource" id="Resource_wk5xl"]
+script = ExtResource("1_biwaf")
+animation = &"spin"
+startup = 0.05
+active = 0.18
+recovery = 0.14
+damage = 0.85
+stagger = 1.4
+knockback = 200.0
+max_hits_per_target = 2
+reach = 1.25
+both_sides = true
+
+[sub_resource type="Resource" id="Resource_jf136"]
+script = ExtResource("1_biwaf")
+animation = &"finish_fists"
+kind = 1
+startup = 0.1
+active = 0.2
+recovery = 0.24
+damage = 1.5
+stagger = 1.9
+knockback = 460.0
+knocks_down = true
+max_hits_per_target = 2
+reach = 1.35
+both_sides = true
+
+[sub_resource type="Resource" id="Resource_0fkm4"]
+script = ExtResource("1_biwaf")
+animation = &"s_fists"
+startup = 0.04
+recovery = 0.14
+damage = 1.5
+stagger = 1.5
+knockback = 180.0
+lunge = 820.0
+
+[sub_resource type="Resource" id="Resource_fv7sb"]
+script = ExtResource("1_biwaf")
+animation = &"f_double"
+kind = 1
+startup = 0.11
+recovery = 0.24
+damage = 2.6
+stagger = 2.8
+knockback = 860.0
+knocks_down = true
+reach = 1.2
+lunge = 420.0
+
+[sub_resource type="Resource" id="Resource_drujp"]
+script = ExtResource("1_biwaf")
+animation = &"f_dragon"
+kind = 1
+startup = 0.1
+active = 0.12
+recovery = 0.26
+damage = 2.3
+stagger = 2.6
+knockback = 90.0
+launch = 1190.0
+high = 280.0
+
+[sub_resource type="Resource" id="Resource_klrs6"]
+script = ExtResource("1_biwaf")
+animation = &"fury"
+kind = 1
+startup = 0.22
+active = 0.8
+recovery = 0.3
+damage = 2.0
+stagger = 3.0
+knockback = 40.0
+max_hits_per_target = 10
+hit_interval = 0.07
+reach = 2.7
+depth_reach = 240.0
+low = 0.0
+high = 320.0
+both_sides = true
+lunge = 0.0
+
+[sub_resource type="Resource" id="Resource_2nop6"]
+script = ExtResource("1_biwaf")
+animation = &"f_stomp"
+kind = 1
+startup = 0.09
+active = 0.07
+damage = 1.7
+stagger = 1.8
+knockback = 20.0
+hits_downed = true
+low = -20.0
+high = 90.0
+lunge = 300.0
+
+[sub_resource type="Resource" id="Resource_o5q0t"]
+script = ExtResource("1_biwaf")
+animation = &"f_over"
+kind = 1
+startup = 0.12
+active = 0.07
+recovery = 0.2
+damage = 2.1
+stagger = 2.2
+knockback = 260.0
+lunge = 420.0
+
+[sub_resource type="Resource" id="Resource_8w21w"]
+script = ExtResource("1_biwaf")
+animation = &"f_side"
+kind = 1
+startup = 0.1
+active = 0.09
+recovery = 0.22
+damage = 2.0
+stagger = 2.6
+knockback = 620.0
+knocks_down = true
+reach = 1.4
+lunge = 520.0
+
+[sub_resource type="Resource" id="Resource_xjsnd"]
+script = ExtResource("1_biwaf")
+animation = &"f_rise"
+kind = 1
+startup = 0.12
+recovery = 0.22
+damage = 1.35
+stagger = 2.6
+knockback = 80.0
+launch = 1160.0
+high = 260.0
+
+[sub_resource type="Resource" id="Resource_npy3i"]
+script = ExtResource("1_biwaf")
+animation = &"f_jab"
+startup = 0.035
+active = 0.05
+recovery = 0.07
+damage = 0.8
+knockback = 60.0
+lunge = 240.0
+
+[sub_resource type="Resource" id="Resource_hxbmi"]
+script = ExtResource("1_biwaf")
+animation = &"f_cross"
+startup = 0.04
+active = 0.05
+recovery = 0.08
+damage = 0.95
+knockback = 70.0
+lunge = 260.0
+
+[sub_resource type="Resource" id="Resource_yvfst"]
+script = ExtResource("1_biwaf")
+animation = &"f_body"
+startup = 0.045
+active = 0.06
+recovery = 0.09
+damage = 0.95
+stagger = 1.3
+knockback = 50.0
+
+[sub_resource type="Resource" id="Resource_k5ff8"]
+script = ExtResource("1_biwaf")
+animation = &"f_hook"
+startup = 0.05
+active = 0.06
+recovery = 0.1
+damage = 1.1
+stagger = 1.3
+knockback = 100.0
+
+[sub_resource type="Resource" id="Resource_g75kh"]
+script = ExtResource("1_biwaf")
+animation = &"f_knee"
+startup = 0.05
+active = 0.06
+recovery = 0.1
+damage = 1.15
+stagger = 1.7
+knockback = 90.0
+
+[sub_resource type="Resource" id="Resource_l3tj2"]
+script = ExtResource("1_biwaf")
+animation = &"f_round"
+startup = 0.07
+recovery = 0.15
+damage = 1.45
+stagger = 2.0
+knockback = 380.0
+reach = 1.3
+
+[sub_resource type="Resource" id="Resource_asv4v"]
+script = ExtResource("1_biwaf")
+animation = &"f_low"
+startup = 0.05
+recovery = 0.14
+damage = 0.95
+stagger = 1.9
+knockback = 130.0
+hits_downed = true
+reach = 1.35
+low = -20.0
+high = 100.0
+lunge = 420.0
+
+[sub_resource type="Resource" id="Resource_qva1j"]
+script = ExtResource("1_biwaf")
+animation = &"f_dash"
+startup = 0.05
+active = 0.14
+recovery = 0.14
+damage = 1.35
+stagger = 2.0
+knockback = 200.0
+hits_downed = true
+reach = 1.1
+low = -20.0
+lunge = 1150.0
+
+[sub_resource type="Resource" id="Resource_a4tks"]
+script = ExtResource("1_biwaf")
+animation = &"f_leap"
+kind = 1
+startup = 0.12
+active = 0.14
+recovery = 0.32
+damage = 2.5
+stagger = 3.0
+knockback = 900.0
+knocks_down = true
+reach = 1.4
+lunge = 1050.0
+
+[sub_resource type="Resource" id="Resource_h251h"]
+script = ExtResource("1_biwaf")
+animation = &"s_fists"
+startup = 0.05
+active = 0.09
+recovery = 0.13
+damage = 1.3
+stagger = 1.8
+knockback = 200.0
+reach = 1.2
+lunge = 860.0
+
+[resource]
+script = ExtResource("2_0qmq2")
+id = &"fists"
+display_name = "Fists"
+color = Color(1, 0.86, 0.62, 1)
+damage = 45.0
+attack_speed = 96.0
+attack_range = 28.0
+stagger = 58.0
+light_combo = Array[ExtResource("1_biwaf")]([SubResource("Resource_npy3i"), SubResource("Resource_hxbmi"), SubResource("Resource_yvfst"), SubResource("Resource_k5ff8"), SubResource("Resource_g75kh"), SubResource("Resource_l3tj2")])
+heavy_combo = Array[ExtResource("1_biwaf")]([SubResource("Resource_o5q0t"), SubResource("Resource_8w21w")])
+combo_finisher = SubResource("Resource_jf136")
+air_light = SubResource("Resource_xiqnw")
+air_heavy = SubResource("Resource_ofxai")
+dodge_attack = SubResource("Resource_0fkm4")
+fury_attack = SubResource("Resource_klrs6")
+combo_extensions = Array[ExtResource("1_biwaf")]([SubResource("Resource_w5rnp"), SubResource("Resource_wk5xl")])
+enders = Array[ExtResource("1_biwaf")]([SubResource("Resource_fv7sb"), SubResource("Resource_drujp")])
+launcher = SubResource("Resource_xjsnd")
+low_attack = SubResource("Resource_asv4v")
+ground_attack = SubResource("Resource_2nop6")
+back_attack = SubResource("Resource_e4upy")
+air_combo = Array[ExtResource("1_biwaf")]([SubResource("Resource_xiqnw"), SubResource("Resource_uoljb"), SubResource("Resource_8ou7s"), SubResource("Resource_gqr1c")])
+switch_attack = SubResource("Resource_h251h")
+run_attack = SubResource("Resource_qva1j")
+run_heavy = SubResource("Resource_a4tks")
+armour_damage = 11.0

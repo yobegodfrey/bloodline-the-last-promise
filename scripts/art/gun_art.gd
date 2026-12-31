@@ -36,6 +36,8 @@ static func paint(ink: InkBatch, id: StringName, action: float, is_loaded: bool)
 			_shotgun(ink, action)
 		&"machine_gun":
 			_machine_gun(ink)
+		&"mounted":
+			_mounted(ink)
 		&"mag_pistol":
 			_shape(ink, [-2, -22, 9, -22, 5, 4, -6, 4], DARK)
 			_shape(ink, [-9, 3, 6, 3, 5, 8, -10, 8], BLUED)
@@ -255,6 +257,34 @@ static func _machine_gun(ink: InkBatch) -> void:
 	ink.draw_polyline(PackedVector2Array([Vector2(20, -34), Vector2(24, -46), Vector2(48, -46), Vector2(50, -28)]), InkArt.INK, 8.0)
 	ink.draw_polyline(PackedVector2Array([Vector2(20, -34), Vector2(24, -46), Vector2(48, -46), Vector2(50, -28)]), DARK.lightened(0.15), 3.6)
 	_sight(ink, Vector2(90, -27), 8.0)
+
+
+## A heavy gun for a tripod. The pivot is 70 in front of the grip.
+static func _mounted(ink: InkBatch) -> void:
+	# Barrel, jacket with holes, and a muzzle like a trumpet.
+	_shape(ink, [120, -23, 206, -21, 206, -13, 120, -11], STEEL.darkened(0.35), LINE + 0.3)
+	_shape(ink, [112, -28, 172, -26, 172, -8, 112, -6], BLUED, LINE + 0.4, Vector2.ZERO, Vector2(0, 8))
+	for i: int in 5:
+		ink.draw_circle(Vector2(121 + i * 11, -17), 3.4, InkArt.INK)
+	_shape(ink, [200, -24, 217, -28, 217, -6, 200, -10], DARK, LINE)
+	# The housing, with the belt feeding in on this side.
+	_shape(ink, [8, -36, 114, -34, 114, -2, 88, 2, 20, 2, 8, -4], OLIVE.darkened(0.12), LINE + 0.8, Vector2.ZERO, Vector2(0, 13))
+	_shape(ink, [14, -44, 78, -43, 84, -34, 10, -35], OLIVE.lightened(0.08), LINE, Vector2.ZERO, Vector2(0, 4))
+	ink.draw_line(Vector2(18, -22), Vector2(106, -21), OLIVE.darkened(0.5), 2.2)
+	for x: float in [18.0, 104.0]:
+		ink.draw_circle(Vector2(x, -28), 2.6, InkArt.INK)
+	_sheen(ink, Vector2(22, -40), Vector2(66, -39.6), 2.0)
+	_shape(ink, [58, -26, 92, -26, 92, -6, 58, -6], DARK, 2.2)
+	for i: int in 5:
+		_shape(ink, [61 + i * 6, -24, 65 + i * 6, -24, 65 + i * 6, -8, 61 + i * 6, -8], BRASS, 1.4, Vector2.ZERO, Vector2.ZERO)
+	_sight(ink, Vector2(24, -44), 12.0)
+	_sight(ink, Vector2(166, -27), 9.0)
+	# Where the hands go: a slanted grip with its trigger, and a handle under the housing.
+	_shape(ink, [-12, -24, 10, -30, 10, -6, -8, -8], DARK, LINE)
+	_grip(ink, DARK.lightened(0.06))
+	_guard(ink, Vector2(6, -8), 13.0)
+	_shape(ink, [38, 0, 52, 0, 50, 26, 40, 26], DARK.lightened(0.06), LINE)
+	_ribs(ink, Vector2(41, 8), 3, 3.6, 12.0)
 
 
 static func _grip(ink: InkBatch, color: Color) -> void:

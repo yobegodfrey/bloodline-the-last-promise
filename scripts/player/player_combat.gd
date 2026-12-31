@@ -72,6 +72,9 @@ var memory: MoveMemory = MoveMemory.new()
 ## The most recent blow taken. Hurt states read it.
 var last_hit: HitData
 
+## Seconds of fighting time.
+var clock: float = 0.0
+
 var _safe_time: float = 0.0
 var _counter_time: float = 0.0
 var _dodge_rewarded: bool = false
@@ -111,6 +114,7 @@ func _ready() -> void:
 
 ## Called by the player before its state runs, so every state sees fresh values.
 func update(delta: float) -> void:
+	clock += delta
 	_safe_time = maxf(_safe_time - delta, 0.0)
 	_counter_time = maxf(_counter_time - delta, 0.0)
 	_transition_time = maxf(_transition_time - delta, 0.0)

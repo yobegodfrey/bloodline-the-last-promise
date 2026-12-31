@@ -13,7 +13,7 @@ const SNAP: float = 34.0
 const TRAIL_LENGTHS: Dictionary = {&"katana": 130.0, &"axe": 105.0, &"knives": 62.0}
 const GUN_ANIMATIONS: Array[StringName] = [&"aim", &"shoot", &"reload"]
 ## Both hands are busy with something else.
-const CARRYING: Array[StringName] = [&"lift", &"carry", &"throw", &"mount"]
+const CARRYING: Array[StringName] = [&"lift", &"carry", &"throw"]
 ## Pictures of the blade's way kept for the trail.
 const TRAIL_STEPS: int = 12
 const LANDINGS: Array[StringName] = [&"land", &"dodge"]
@@ -23,13 +23,25 @@ const BUSY_STEP: float = 92.0
 const IDLE_PAUSE: Vector2 = Vector2(3.0, 7.0)
 const GROUND_MOVES: Array[StringName] = [&"idle", &"run"]
 ## What he does with a free moment for changing weapons where it can be seen.
-const CALM: Array[StringName] = [&"idle", &"run", &"aim"]
+const CALM: Array[StringName] = [&"idle", &"run", &"aim", &"mount"]
 const SWAP_TIME: float = 0.24
 ## Share of the change at which one weapon is away and the other comes out.
 const SWAP_POINT: float = 0.4
 ## Small habits that need the other hand.
 const HANDY_ACTS: Array[StringName] = [&"wipe_blade", &"touch_wrist", &"stretch"]
 const LITTER_TIME: float = 1.1
+## What strikes in each blow without a weapon, for the streak behind it: [joint, whether it is on the far side].
+const LIMBS: Dictionary = {
+	&"f_jab": [&"hand", false], &"f_cross": [&"hand", true], &"f_body": [&"hand", false], &"f_hook": [&"hand", false], &"f_knee": [&"knee", true], &"f_round": [&"ankle", true], &"f_double": [&"hand", false],
+	&"f_over": [&"hand", false], &"f_side": [&"ankle", false], &"finish_fists": [&"ankle", true], &"f_dragon": [&"hand", false], &"f_rise": [&"hand", false], &"f_low": [&"ankle", false], &"f_stomp": [&"ankle", false],
+	&"f_back": [&"hand", false], &"s_fists": [&"hand", false], &"f_dash": [&"knee", false], &"f_leap": [&"ankle", false], &"f_air1": [&"hand", false], &"f_air2": [&"hand", true], &"f_air4": [&"ankle", true], &"f_slam": [&"hand", false],
+	&"master_fists": [&"hand", false], &"spin": [&"hand", false],
+}
+## Attacks that leave pictures of him behind, how many, and the time between two.
+const BLURRED: Array[StringName] = [&"k_dash", &"k_leap", &"x_dash", &"x_leap", &"n_dash", &"n_leap", &"f_dash", &"f_leap", &"k_iai", &"k_drag", &"f_dragon", &"f_double"]
+const MOST_ECHOES: int = 3
+const ECHO_STEP: float = 0.035
+const ECHO_LIFE: float = 0.16
 
 var ink: InkBatch = InkBatch.new()
 
@@ -76,6 +88,11 @@ var _detail: Dictionary = {}
 var _litter: Dictionary = {}
 ## The kick of a mounted gun in his arms.
 var _jolt: float = 0.0
+## Pictures of where he just was: [place in the world, pose, facing, age].
+var _echoes: Array[Array] = []
+var _echo_wait: float = 0.0
+## Seconds for which he is only a blur.
+var _blur: float = 0.0
 
 
 ## Starts an animation. Asking for the one already playing does nothing unless `restart` is set.
@@ -118,6 +135,9 @@ func _process(delta: float) -> void:
 	# Spins turn all the way round, so they are not eased.
 	var root: float = target[Pose.ROOT]
 	_pose = Pose.blend(_pose, target, 1.0 - exp(-speed * delta))
+	if is_on_gun():
+		# The gun stands still, so his hands do as well.
+		_pose = target
 	if animation == &"shoot":
 		# The flash is already there, so the gun has to be as well.
 		for joint: int in [Pose.LEAN, Pose.HIP_DROP, Pose.ARM_F, Pose.ELBOW_F, Pose.WEAPON]:
@@ -126,7 +146,36 @@ func _process(delta: float) -> void:
 		_pose[Pose.ROOT] = root
 	_update_support(delta)
 	_update_litter(delta)
+	_update_echoes(delta)
 	queue_redraw()
+
+
+## He moves too fast to be seen for a moment.
+func blur(seconds: float) -> void:
+	_blur = seconds
+
+
+func _update_echoes(delta: float) -> void:
+	_blur = maxf(_blur - delta, 0.0)
+	for echo: Array in _echoes:
+		echo[3] += delta
+	_echoes = _echoes.filter(func(echo: Array) -> bool: return echo[3] < ECHO_LIFE)
+	_echo_wait -= delta
+	var is_fast: bool = _blur > 0.0 or animation in BLURRED and _time < _duration * 0.6
+	if is_fast and _echo_wait <= 0.0 and not SettingsManager.get_value(&"reduced_effects"):
+		_echo_wait = ECHO_STEP
+		_echoes.append([global_position, _pose.duplicate(), signf(global_transform.x.x), 0.0])
+		if _echoes.size() > MOST_ECHOES:
+			_echoes.pop_front()
+
+
+func _draw_echoes() -> void:
+	var tint: Color = melee.color if melee != null else FURY_GLOW
+	for echo: Array in _echoes:
+		var mark: int = ink.get_mark()
+		var place: Transform2D = global_transform.affine_inverse() * Transform2D(0.0, Vector2(echo[2], 1.0), 0.0, echo[0])
+		FigureArt.draw(ink, place, _look, echo[1], &"", 0.625, &"angry", &"", NAN, {"is_mirrored": global_transform.determinant() < 0.0, "near": &"fist", "far": &"fist"})
+		ink.tint_since(mark, tint, 0.55, 0.42 * (1.0 - echo[3] / ECHO_LIFE))
 
 
 func shake_arms() -> void:
@@ -148,6 +197,8 @@ func _step_on(delta: float) -> void:
 func _get_weapon() -> StringName:
 	if animation == &"execute":
 		return get_parent().state_machine.get_node(^"Execute").weapon
+	if animation == &"mount":
+		return &"mounted"
 	if animation in GUN_ANIMATIONS:
 		return ranged.id if ranged != null else &""
 	return melee.id if shows_weapon and melee != null and not animation in CARRYING else &""
@@ -155,6 +206,25 @@ func _get_weapon() -> StringName:
 
 func _get_shown() -> StringName:
 	return _held_before if _swap < SWAP_POINT else _held
+
+
+## True once both hands are on the mounted gun, which is then drawn with him.
+func is_on_gun() -> bool:
+	return animation == &"mount" and _get_shown() == &"mounted"
+
+
+## Everything he carries and does not hold hangs on him: see StowedArt. The scabbard stays at his belt when the sword is out.
+func get_stowed() -> Array[StringName]:
+	var list: Array[StringName] = []
+	if not shows_weapon:
+		return list
+	var shown: StringName = _get_shown()
+	for weapon: Resource in [ranged, melee]:
+		if weapon != null and weapon.id != shown and not (weapon == melee and keeps_blade and animation in GUN_ANIMATIONS) and StowedArt.can_stow(weapon.id):
+			list.append(weapon.id)
+	if melee != null and melee.id == &"katana" and not &"katana" in list:
+		list.append(&"scabbard")
+	return list
 
 
 ## Changing weapons shows when he has a moment for it. In the middle of a fight the new one is simply there.
@@ -166,6 +236,9 @@ func _update_weapon(delta: float) -> void:
 	_held_before = _get_shown()
 	_held = wanted
 	_swap = 0.0 if animation in CALM and wanted != &"" and _held_before != &"" else 1.0
+	if _held_before == &"mounted" and _swap < 1.0:
+		# He cannot take that one along: his hand goes straight to his own.
+		_swap = SWAP_POINT
 	_support = 0.0
 
 
@@ -204,6 +277,8 @@ func _wants_both_hands() -> bool:
 			return not keeps_blade
 		&"pistol":
 			return animation in [&"aim", &"shoot"] and not keeps_blade
+		&"mounted":
+			return true
 	return false
 
 
@@ -313,6 +388,16 @@ func _apply_grip(pose: PackedFloat32Array) -> void:
 				pose[Pose.ELBOW_F] = 2.0
 				pose[Pose.WEAPON] = -2.3
 				pose[Pose.LEAN] -= 0.05
+		&"fists":
+			if is_resting:
+				# Up on his toes, hands before his face.
+				var bounce: float = absf(sin(_time * 4.4))
+				pose[Pose.HIP_DROP] += 12.0 - bounce * 7.0
+				pose[Pose.LEAN] += 0.12
+				pose[Pose.ARM_F] = 0.72 + bounce * 0.05
+				pose[Pose.ELBOW_F] = 1.95
+				pose[Pose.ARM_B] = 1.1 + bounce * 0.05
+				pose[Pose.ELBOW_B] = 1.6
 		&"knives":
 			if is_resting:
 				pose[Pose.HIP_DROP] += 11.0
@@ -346,7 +431,7 @@ func _get_body_pose(progress: float) -> PackedFloat32Array:
 		&"carry":
 			return _get_carry_pose()
 		&"mount":
-			return Pose.make({"lean": 0.34 - _jolt * 0.12, "drop": 26.0, "leg_f": 0.62, "knee_f": 0.8, "leg_b": -0.62, "knee_b": 0.3, "arm_f": 1.12 - _jolt * 0.1, "elbow_f": 0.5 + _jolt * 0.2, "arm_b": 1.2, "elbow_b": 0.42, "head": -0.1})
+			return _get_mount_pose()
 		&"throw":
 			if progress < 0.33:
 				return Pose.make({"lean": -0.4, "drop": 4.0, "head": 0.2, "leg_f": 0.6, "knee_f": 0.8, "leg_b": -0.4, "arm_f": 3.5, "elbow_f": 0.4, "arm_b": 3.3, "elbow_b": 0.4})
@@ -383,6 +468,17 @@ func _get_body_pose(progress: float) -> PackedFloat32Array:
 	if not shows_weapon:
 		return Pose.make({"drop": 1.0, "arm_f": 0.08, "elbow_f": 0.2 + breath * 0.03, "arm_b": -0.05, "elbow_b": 0.2, "leg_f": 0.1, "knee_f": 0.05, "leg_b": -0.12, "knee_b": 0.05, "lean": breath * 0.012})
 	return Pose.make({"drop": 6.0 + breath * 1.6 + tired * 12.0, "arm_f": 0.55 + breath * 0.05, "elbow_b": 1.3 + breath * 0.06, "lean": 0.06 + breath * 0.012 + tired * 0.2, "head": -look + breath * 0.02 + tired * 0.12})
+
+
+## Braced behind the gun: wide legs, weight on the front one, shoulders over the housing, his eye along the sights. Every
+## round pushes him back and he leans into the next.
+func _get_mount_pose() -> PackedFloat32Array:
+	var shake: float = sin(_time * 61.0) * _jolt
+	var pose: PackedFloat32Array = Pose.make({
+		"lean": 0.36 - _jolt * 0.07, "drop": 30.0 + shake * 1.2, "leg_f": 0.85, "knee_f": 1.05, "leg_b": -0.78, "knee_b": 0.42, "head": -0.02 - _jolt * 0.05, "arm_b": 1.2, "elbow_b": 0.5,
+	})
+	GunPose.aim(pose, _look.bulk, &"mounted", shake * 0.012, WeaponGrip.get_grip(&"mounted").line, _jolt)
+	return pose
 
 
 ## Arms up under the weight, short steps below.
@@ -456,8 +552,13 @@ func _paint() -> void:
 		_draw_fury()
 	elif String(animation).begins_with("master_"):
 		_draw_ghosts(2, 46.0, melee.color)
+	if not _echoes.is_empty():
+		_draw_echoes()
 	if SwingArt.has_move(animation):
-		_draw_trail()
+		if melee != null and melee.id == &"fists":
+			_draw_streak()
+		else:
+			_draw_trail()
 	var weapon: StringName = _get_shown()
 	var off_hand: StringName = &"knife" if weapon == &"knives" else &""
 	var off_angle: float = NAN
@@ -475,9 +576,12 @@ func _paint() -> void:
 	face = Blinker.get_shut(mood) if animation == &"dead" and _time > 0.8 else (face if animation == &"hurt" else _blinker.apply(face))
 	if animation in CARRYING:
 		_detail.merge({"near": &"splayed", "far": &"splayed"})
+	elif melee != null and _get_shown() == &"fists":
+		_detail.merge({"near": &"fist", "far": &"fist"})
 	elif animation == &"run":
 		_detail.far = &"fist"
 	_detail.is_mirrored = global_transform.determinant() < 0.0
+	_detail.stowed = get_stowed()
 	FigureArt.draw(ink, place, _look, pose, weapon, _flash, face, off_hand, off_angle, _detail)
 	_draw_litter()
 
@@ -513,6 +617,15 @@ func _draw_fury() -> void:
 				var share: float = fmod(_time * 2.4 + i / 3.0, 1.0)
 				ink.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.32))
 				ink.draw_arc(Vector2.ZERO, 60.0 + share * 260.0, 0.0, TAU, 32, Color(FURY_GLOW, 1.0 - share), 24.0 * (1.0 - share) + 3.0)
+		&"fists":
+			# A wall of fists, from everywhere at once.
+			for i: int in 14:
+				var beat: float = floorf(_time * 24.0)
+				var side: float = 1.0 if i % 2 == 0 else -1.0
+				var at: Vector2 = Vector2(side * (70.0 + 95.0 * absf(sin(i * 5.3 + beat * 2.1))), -120.0 + cos(i * 3.1 + beat) * 88.0)
+				ink.draw_line(at - Vector2(side * 74.0, 0), at, Color(FURY_GLOW, 0.5), 9.0)
+				ink.draw_circle(at, 13.0, Color(InkArt.INK, 0.8))
+				ink.draw_circle(at, 9.5, FURY_GLOW.lightened(0.45))
 		&"knives":
 			# A storm of thin cuts.
 			for i: int in 12:
@@ -530,6 +643,24 @@ func _draw_ghosts(count: int, spread: float, color: Color) -> void:
 			Vector2(-22, 0), Vector2(-30, -150), Vector2(-14, -212), Vector2(16, -212), Vector2(32, -150), Vector2(22, 0),
 		]), Color(color, 0.22))
 	ink.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## The wind behind a fist or a boot, from where it really was a moment ago.
+func _draw_streak() -> void:
+	var progress: float = clampf(_time / _duration, 0.0, 1.0)
+	if not LIMBS.has(animation) or progress > 0.72 or progress < 0.08:
+		return
+	var limb: Array = LIMBS[animation]
+	var window: float = 0.3
+	var last: Vector2 = Vector2.ZERO
+	for i: int in 9:
+		var share: float = maxf(progress - window * i / 9.0, 0.0)
+		var at: Vector2 = FigureArt.get_joint(SwingArt.get_pose(animation, share), _look.bulk, limb[0], limb[1]).origin
+		if i > 0 and at.distance_to(last) > 0.5:
+			var thin: float = 1.0 - i / 9.0
+			ink.draw_line(last, at, Color(melee.color.lerp(Color.WHITE, 0.4), 0.62 * thin * (1.0 - progress)), 26.0 * thin + 3.0)
+			ink.draw_line(last, at, Color(1, 1, 1, 0.7 * thin * (1.0 - progress)), 8.0 * thin + 1.0)
+		last = at
 
 
 ## The bright crescent a blade leaves behind, taken from where the hand really was a moment ago.

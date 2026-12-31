@@ -99,7 +99,7 @@ static func draw(
 
 
 static func _part(canvas: InkBatch, place: Transform2D, look: FigureLook, part: Array, flash: float, painter: Callable) -> void:
-	var key: int = hash([&"hand", part, look.get_instance_id(), flash])
+	var key: int = hash([&"hand", part, look.get_instance_id(), flash, FigureArt.faces_left])
 	if not canvas.reuse(key, place):
 		canvas.stamp(key, place, painter)
 

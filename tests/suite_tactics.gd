@@ -114,7 +114,7 @@ func _test_strings() -> void:
 		var counts: Array[int] = []
 		for level: int in 3:
 			var most: int = 0
-			for attempt: int in 3:
+			for attempt: int in 6:
 				var seen: Dictionary = await _watch_string(id, level)
 				most = maxi(most, seen.strikes)
 				check(seen.shortest >= EnemyAttack.SHORTEST_WARNING - 0.001, "%s, level %d: every blow is announced, %.2f s" % [id, level, seen.shortest])

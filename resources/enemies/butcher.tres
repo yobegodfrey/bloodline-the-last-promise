@@ -42,6 +42,7 @@ damage = 19.0
 reach = 205.0
 distance = Vector2(0, 175)
 can_parry = false
+style = &"overhead"
 
 [sub_resource type="Resource" id="Resource_sa7dr"]
 script = ExtResource("1_6vi21")
@@ -49,6 +50,7 @@ attack = SubResource("Resource_f2ta6")
 damage = 10.0
 reach = 185.0
 distance = Vector2(0, 160)
+style = &"backhand"
 follow_up = SubResource("Resource_y3g2a")
 follow_up_level = 1
 
@@ -58,6 +60,7 @@ attack = SubResource("Resource_p2cly")
 damage = 10.0
 reach = 180.0
 distance = Vector2(0, 155)
+style = &"slash_down"
 follow_up = SubResource("Resource_sa7dr")
 
 [sub_resource type="Resource" id="Resource_750dc"]
@@ -92,6 +95,7 @@ attack = SubResource("Resource_f2ta6")
 damage = 10.0
 reach = 185.0
 distance = Vector2(0, 160)
+style = &"slash_down"
 follow_up = SubResource("Resource_y3g2a")
 
 [sub_resource type="Resource" id="Resource_2yh81"]
@@ -100,6 +104,7 @@ attack = SubResource("Resource_p2cly")
 damage = 10.0
 reach = 180.0
 distance = Vector2(0, 155)
+style = &"slash_up"
 follow_up = SubResource("Resource_m05p2")
 
 [sub_resource type="Resource" id="Resource_x4fyc"]
@@ -140,6 +145,7 @@ attack = SubResource("Resource_p2cly")
 damage = 10.0
 reach = 180.0
 distance = Vector2(0, 155)
+style = &"slash_down"
 follow_up = SubResource("Resource_y3g2a")
 
 [sub_resource type="Resource" id="Resource_ghlty"]
@@ -148,6 +154,7 @@ attack = SubResource("Resource_f2ta6")
 damage = 10.0
 reach = 185.0
 distance = Vector2(0, 160)
+style = &"slash_up"
 follow_up = SubResource("Resource_3w41v")
 follow_up_level = 1
 
@@ -157,6 +164,7 @@ attack = SubResource("Resource_p2cly")
 damage = 10.0
 reach = 180.0
 distance = Vector2(0, 155)
+style = &"backhand"
 follow_up = SubResource("Resource_ghlty")
 
 [sub_resource type="Resource" id="Resource_masgu"]
@@ -187,7 +195,6 @@ recovery = 1.0
 knockback = 420.0
 knocks_down = true
 depth_reach = 38.0
-both_sides = true
 lunge = 0.0
 
 [sub_resource type="Resource" id="Resource_0mpx1"]
@@ -197,6 +204,7 @@ damage = 19.0
 reach = 246.0
 distance = Vector2(0, 205)
 can_parry = false
+style = &"side_swing"
 
 [sub_resource type="Resource" id="Resource_e6ybi"]
 script = ExtResource("3_e6ybi")
@@ -234,6 +242,7 @@ script = ExtResource("5_rikio")
 phases = Array[ExtResource("2_0mpx1")]([SubResource("Resource_htcke"), SubResource("Resource_y2wwu"), SubResource("Resource_bfj6w"), SubResource("Resource_rikio")])
 subtitle = "Undefeated. Nobody checks how"
 defeat_line = "The Pit goes quiet."
+chain = 2
 heavy_armour = true
 armour_return = 16.0
 id = &"butcher"

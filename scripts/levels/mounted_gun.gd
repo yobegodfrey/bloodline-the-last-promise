@@ -9,7 +9,9 @@ const INTERVAL: float = 0.085
 const DAMAGE: float = 17.0
 const STAGGER: float = 26.0
 const RANGE: float = 1900.0
-const BARREL: Vector2 = Vector2(96.0, -132.0)
+## End of the barrel, and the grip as seen from the middle of the tripod. They follow from WeaponGrip and the stance.
+const BARREL: Vector2 = Vector2(146.0, -137.0)
+const PIVOT: Vector2 = Vector2(70.0, -120.0)
 ## Bullets of this size go on through the first in line.
 const PIERCES: int = 2
 const SPREAD: float = 0.03
@@ -23,7 +25,6 @@ var is_manned: bool = false
 
 var _item: Interactable
 var _flash: float = 0.0
-var _kick: float = 0.0
 var _trail: float = 0.0
 
 
@@ -37,10 +38,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _flash <= 0.0 and _kick <= 0.0 and not is_manned:
+	if _flash <= 0.0 and not is_manned:
 		return
 	_flash = maxf(_flash - delta * 18.0, 0.0)
-	_kick = maxf(_kick - delta * 9.0, 0.0)
 	queue_redraw()
 
 
@@ -61,7 +61,6 @@ func set_manned(on: bool) -> void:
 func fire() -> void:
 	rounds -= 1
 	_flash = 1.0
-	_kick = 1.0
 	AudioManager.play_at(&"mounted_gun", global_position)
 	var from: float = global_position.x
 	var aim: Vector2 = Vector2(facing, randf_range(-SPREAD, SPREAD))
@@ -94,26 +93,37 @@ func fire() -> void:
 		emptied.emit()
 
 
+## The gun is part of the picture of whoever holds it, so that his hands can close round it. Here it is only drawn while
+## nobody does.
+func _is_held() -> bool:
+	return is_manned and player != null and player.visual.is_on_gun()
+
+
 func _draw() -> void:
 	ink.begin(self)
 	var steel: Color = Color(0.3, 0.33, 0.38) if rounds > 0 else Color(0.22, 0.22, 0.25)
 	for x: float in [-58.0, 4.0, 62.0]:
-		ink.draw_line(Vector2(0, -92), Vector2(x, 0), InkArt.INK, 15.0)
-		ink.draw_line(Vector2(0, -92), Vector2(x, 0), steel.lightened(0.15), 7.0)
-	ink.draw_set_transform_matrix(Transform2D(0.0, Vector2(facing, 1), 0.0, Vector2(-_kick * 9.0 * facing, 0)))
-	InkArt.box(ink, Rect2(-56, -152, 108, 40), steel, 6.0)
-	InkArt.box(ink, Rect2(50, -141, 96, 17), steel.darkened(0.2), 5.0)
-	for i: int in 4:
-		ink.draw_line(Vector2(64 + i * 18, -140), Vector2(64 + i * 18, -126), InkArt.INK, 4.0)
-	InkArt.box(ink, Rect2(-20, -112, 52, 44), Color(0.36, 0.4, 0.26), 5.0)
-	for i: int in mini(ceili(rounds / 15.0), 6):
-		ink.draw_line(Vector2(-14 + i * 8, -122), Vector2(-14 + i * 8, -108), Color(0.92, 0.74, 0.32), 5.0)
-	ink.draw_line(Vector2(-56, -140), Vector2(-82, -122), InkArt.INK, 11.0)
+		ink.draw_line(Vector2(0, -104), Vector2(x, 0), InkArt.INK, 15.0)
+		ink.draw_line(Vector2(0, -104), Vector2(x, 0), steel.lightened(0.15), 7.0)
+	InkArt.box(ink, Rect2(-13, -122, 26, 22), steel, 5.0)
+	ink.draw_set_transform_matrix(Transform2D(0.0, Vector2(facing, 1), 0.0, Vector2.ZERO))
+	if not _is_held():
+		WeaponArt.draw(ink, Transform2D(0.0, Vector2(facing, 1), 0.0, Vector2(PIVOT.x * -facing, PIVOT.y)), &"mounted")
+		ink.draw_set_transform_matrix(Transform2D(0.0, Vector2(facing, 1), 0.0, Vector2.ZERO))
+	# The belt box hangs on the tripod, and the belt climbs out of it.
+	InkArt.box(ink, Rect2(2, -112, 42, 40), Color(0.36, 0.4, 0.26), 5.0)
+	ink.draw_line(Vector2(6, -96), Vector2(40, -96), Color(0.24, 0.27, 0.17), 2.5)
+	for k: int in mini(ceili(rounds / 15.0), 6):
+		ink.draw_line(Vector2(6 + k * 6, -124), Vector2(6 + k * 6, -112), Color(0.92, 0.74, 0.32), 4.0)
 	if _flash > 0.0:
-		var size: float = 40.0 + 34.0 * _flash
-		InkArt.shape(ink, PackedVector2Array([Vector2(144, -133), Vector2(150 + size * 0.5, -133 - size * 0.5), Vector2(150 + size * 1.6, -133), Vector2(150 + size * 0.5, -133 + size * 0.5)]), Color(1.0, 0.86, 0.4), 4.0)
-		ink.draw_line(Vector2(170, -133), Vector2(maxf(_trail, 200.0), -133), Color(1.0, 0.92, 0.62, 0.75 * _flash), 6.0)
+		var size: float = snappedf(0.6 + 0.6 * _flash, 0.1)
+		var tip: Vector2 = Vector2(BARREL.x + 6.0, BARREL.y)
+		for layer: Array in [[1.18, InkArt.INK], [1.0, Color(1.0, 0.62, 0.2)], [0.6, Color(1.0, 0.96, 0.75)]]:
+			ink.draw_set_transform_matrix(Transform2D(0.0, Vector2(facing, 1) * size * layer[0], 0.0, Vector2(tip.x * facing, tip.y)))
+			ink.draw_colored_polygon(PackedVector2Array([Vector2(-6, 0), Vector2(14, -16), Vector2(26, -34), Vector2(34, -14), Vector2(78, 0), Vector2(34, 14), Vector2(26, 34), Vector2(14, 16)]), layer[1])
+		ink.draw_set_transform_matrix(Transform2D(0.0, Vector2(facing, 1), 0.0, Vector2.ZERO))
+		ink.draw_line(Vector2(tip.x + 60.0, tip.y), Vector2(maxf(_trail, 260.0), tip.y), Color(1.0, 0.92, 0.62, 0.75 * _flash), 6.0)
 	ink.draw_set_transform_matrix(Transform2D.IDENTITY)
 	if not is_manned and rounds > 0:
-		ObjectArt.paint_mark(ink, Vector2(0, -178), 0.0)
+		ObjectArt.paint_mark(ink, Vector2(0, -190), 0.0)
 	ink.flush()

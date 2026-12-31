@@ -1,5 +1,27 @@
 # Release notes
 
+## 0.18.0, 31 December 2026
+
+**Fighting**
+- Bare fists, a fourth way to fight: jabs, crosses, hooks, knees and kicks, an uppercut that lifts, four blows in the air, a push that sends people down the street, a finisher, mastery and upgrades of their own.
+- Every weapon strikes out of a run: light goes right through, heavy comes down from above.
+- The chase: when a finishing blow in a hot combo sends somebody flying, light goes after him, and the chain begins again.
+- The counter names launches, blows in the air, slams and chases. The strongest blows of a hot combo get a frame of their own.
+- Ordinary enemies fall a little sooner, on every difficulty. Heavy ones, captains and bosses stand as before.
+- Fixed: a crate that was blown up in the moment it appeared gave nothing and caused an error.
+
+**Bosses**
+- Fixed: Mabullet was hurt while standing behind a boss. A blow now lands exactly where it is marked, and only slams and real spins reach behind.
+- Bosses flow from one blow into the next, go after a miss, and finish with something big. Captains string fewer blows together, in an order that can be learnt. Every blow is announced, further ones by a rising sound, and the longer the chain, the longer the pause after it. Easy is as it was.
+- Every blow of every boss has a movement of its own.
+
+**Warnings**
+- Drawn like the sound effects of a comic. Red is a torn blade with a ragged star, yellow a countdown of arrow tiles with a shield. Both point the way, and an arrow up means that it can be jumped.
+
+**Pictures**
+- Mabullet holds the mounted gun with both hands, braced behind it, and it kicks. His own weapon goes to his back, belt or thigh first, and whatever he carries is now always seen on him.
+- Everybody is painted for both directions. The light no longer turns with them, and scars, patches, medals, armour and holsters stay on their side of the body.
+
 ## 0.17.0, 31 December 2026
 
 - Everybody speaks. All 556 lines of dialogue have a voice: the story, the districts, what bosses shout and say last, headlines in fights, the call after a defeat, and the balloons in the menus. Mabullet reads the captions.

@@ -23,6 +23,7 @@ attack = SubResource("Resource_dbqv8")
 damage = 11.0
 reach = 200.0
 distance = Vector2(0, 190)
+style = &"overhead"
 
 [sub_resource type="Resource" id="Resource_4rw1i"]
 script = ExtResource("3_wqgt2")
@@ -46,6 +47,7 @@ attack = SubResource("Resource_slvgb")
 damage = 6.0
 reach = 170.0
 distance = Vector2(0, 150)
+style = &"slash_up"
 
 [sub_resource type="Resource" id="Resource_jdj2j"]
 script = ExtResource("1_6mjqs")
@@ -53,6 +55,7 @@ attack = SubResource("Resource_4rw1i")
 damage = 6.0
 reach = 165.0
 distance = Vector2(0, 145)
+style = &"slash_down"
 follow_up = SubResource("Resource_afenm")
 
 [sub_resource type="Resource" id="Resource_g1kw5"]
@@ -84,6 +87,7 @@ attack = SubResource("Resource_4rw1i")
 damage = 6.0
 reach = 165.0
 distance = Vector2(0, 145)
+style = &"slash_up"
 
 [sub_resource type="Resource" id="Resource_bhyhl"]
 script = ExtResource("1_6mjqs")
@@ -91,6 +95,7 @@ attack = SubResource("Resource_slvgb")
 damage = 6.0
 reach = 170.0
 distance = Vector2(0, 150)
+style = &"slash_down"
 follow_up = SubResource("Resource_1om3w")
 follow_up_level = 1
 
@@ -100,6 +105,7 @@ attack = SubResource("Resource_4rw1i")
 damage = 6.0
 reach = 165.0
 distance = Vector2(0, 145)
+style = &"thrust"
 follow_up = SubResource("Resource_bhyhl")
 
 [sub_resource type="Resource" id="Resource_f7isk"]
@@ -129,6 +135,7 @@ attack = SubResource("Resource_slvgb")
 damage = 6.0
 reach = 170.0
 distance = Vector2(0, 150)
+style = &"slash_down"
 follow_up = SubResource("Resource_fggjw")
 
 [sub_resource type="Resource" id="Resource_35qhg"]
@@ -137,6 +144,7 @@ attack = SubResource("Resource_4rw1i")
 damage = 6.0
 reach = 165.0
 distance = Vector2(0, 145)
+style = &"thrust"
 follow_up = SubResource("Resource_dg4pr")
 
 [sub_resource type="Resource" id="Resource_chgu5"]
@@ -199,6 +207,7 @@ damage = 7.0
 reach = 198.0
 distance = Vector2(0, 165)
 can_parry = false
+style = &"spin"
 
 [sub_resource type="Resource" id="Resource_8wp11"]
 script = ExtResource("1_6mjqs")
@@ -226,6 +235,7 @@ script = ExtResource("5_qvmku")
 phases = Array[ExtResource("2_2u1fq")]([SubResource("Resource_7b6t5"), SubResource("Resource_dc22y"), SubResource("Resource_pd0gd"), SubResource("Resource_qvmku")])
 subtitle = "Swing twice and pay for it"
 defeat_line = "The roof belongs to the wind again."
+chain = 2
 id = &"razor"
 display_name = "Razor"
 scene = ExtResource("4_8wp11")

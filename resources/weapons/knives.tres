@@ -290,6 +290,33 @@ low = -20.0
 high = 100.0
 lunge = 560.0
 
+[sub_resource type="Resource" id="Resource_2t5gk"]
+script = ExtResource("1_a6k78")
+animation = &"n_dash"
+startup = 0.04
+active = 0.2
+recovery = 0.12
+damage = 0.9
+stagger = 1.6
+knockback = 90.0
+max_hits_per_target = 2
+hit_interval = 0.08
+hits_downed = true
+low = -20.0
+lunge = 1150.0
+
+[sub_resource type="Resource" id="Resource_gbwcd"]
+script = ExtResource("1_a6k78")
+animation = &"n_leap"
+kind = 1
+startup = 0.14
+recovery = 0.2
+damage = 2.3
+stagger = 2.4
+knocks_down = true
+reach = 1.1
+lunge = 1000.0
+
 [sub_resource type="Resource" id="Resource_ickxe"]
 script = ExtResource("1_a6k78")
 animation = &"s_knives"
@@ -326,4 +353,6 @@ ground_attack = SubResource("Resource_h8u5s")
 back_attack = SubResource("Resource_1wmov")
 air_combo = Array[ExtResource("1_a6k78")]([SubResource("Resource_a6k78"), SubResource("Resource_yyygk"), SubResource("Resource_vxhq8"), SubResource("Resource_1khd1")])
 switch_attack = SubResource("Resource_ickxe")
+run_attack = SubResource("Resource_2t5gk")
+run_heavy = SubResource("Resource_gbwcd")
 armour_damage = 8.0

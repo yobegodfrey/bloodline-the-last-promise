@@ -88,6 +88,12 @@ func can_dodge() -> bool:
 	return _dodge_cooldown <= 0.0
 
 
+## Too fast to be hit or seen for a moment, on the way to somebody he has sent flying.
+func make_chase(seconds: float) -> void:
+	combat.make_safe(seconds)
+	visual.blur(seconds + 0.05)
+
+
 func start_dodge_cooldown() -> void:
 	_dodge_cooldown = movement.dodge_cooldown
 

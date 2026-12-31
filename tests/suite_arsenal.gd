@@ -1,7 +1,8 @@
 extends EncounterSuite
 ## Combos across weapons, difficulty, ambushes, things to throw, bosses, blinking, notes, gun warnings and dodged bullets.
 
-const EASY_HEALTH: Dictionary = {"street_fighter": 112.0, "gunman": 80.0, "bruiser": 310.0, "elite_fighter": 195.0, "street_enforcer": 2550.0, "victor_cross": 2320.0, "don_alessandro": 2320.0}
+## Set for 0.18.0, when ordinary enemies became a little less sturdy on every difficulty.
+const EASY_HEALTH: Dictionary = {"street_fighter": 95.0, "gunman": 68.0, "bruiser": 310.0, "elite_fighter": 184.0, "street_enforcer": 2550.0, "victor_cross": 2320.0, "don_alessandro": 2320.0}
 const BOSSES: Array[String] = [
 	"street_enforcer", "gang_lieutenant", "warehouse_boss", "butcher", "rico", "commander_hayes", "razor", "dockmaster", "collector", "blackout", "victor_cross", "don_alessandro",
 ]
@@ -215,7 +216,7 @@ func _test_difficulty() -> void:
 		for level: int in 3:
 			var enemy: Enemy = await place(id, Vector2(300, 0), level)
 			found.append(enemy.health.maximum)
-		check(is_equal_approx(found[0], EASY_HEALTH[id]), "%s: unchanged on Easy, %.0f" % [id, found[0]])
+		check(is_equal_approx(found[0], EASY_HEALTH[id]), "%s: the plain value on Easy, %.0f" % [id, found[0]])
 		check(found[1] > found[0] * 1.15 and found[2] > found[1] * 1.1 and found[2] < found[0] * 2.3, "%s: tougher step by step, %s" % [id, found])
 	# How long someone who keeps swinging needs.
 	var hits: Array[int] = []

@@ -64,7 +64,7 @@ attack = SubResource("Resource_fiqx0")
 damage = 9.0
 reach = 160.0
 distance = Vector2(0, 150)
-style = &"flip_kick"
+style = &"high_kick"
 
 [sub_resource type="Resource" id="Resource_ofswr"]
 script = ExtResource("1_3viq8")
@@ -114,13 +114,13 @@ style = &"sweep"
 script = ExtResource("3_ax2yq")
 kind = 1
 startup = 0.65
-active = 0.34
+active = 0.4
 recovery = 0.85
 knockback = 340.0
 knocks_down = true
 depth_reach = 38.0
-high = 260.0
-lunge = 880.0
+high = 125.0
+lunge = 748.0
 
 [sub_resource type="Resource" id="Resource_k1pvd"]
 script = ExtResource("1_3viq8")
@@ -129,7 +129,7 @@ attack = SubResource("Resource_1bylv")
 damage = 9.0
 reach = 105.0
 distance = Vector2(190, 400)
-style = &"flip_kick"
+style = &"roll"
 
 [sub_resource type="Resource" id="Resource_v2dwy"]
 script = ExtResource("2_f0wx4")
@@ -158,6 +158,7 @@ attack = SubResource("Resource_xr4ah")
 damage = 6.0
 reach = 170.0
 distance = Vector2(0, 150)
+style = &"slash_up"
 
 [sub_resource type="Resource" id="Resource_rc20s"]
 script = ExtResource("1_3viq8")
@@ -165,6 +166,7 @@ attack = SubResource("Resource_16cqt")
 damage = 6.0
 reach = 165.0
 distance = Vector2(0, 145)
+style = &"slash_down"
 follow_up = SubResource("Resource_64fj3")
 
 [sub_resource type="Resource" id="Resource_1mbmg"]
@@ -225,7 +227,7 @@ attack = SubResource("Resource_r4xss")
 damage = 9.0
 reach = 160.0
 distance = Vector2(0, 150)
-style = &"flip_kick"
+style = &"high_kick"
 
 [sub_resource type="Resource" id="Resource_u4pkv"]
 script = ExtResource("1_3viq8")
@@ -253,13 +255,13 @@ follow_on = 2
 script = ExtResource("3_ax2yq")
 kind = 1
 startup = 0.65
-active = 0.34
+active = 0.4
 recovery = 0.85
 knockback = 340.0
 knocks_down = true
 depth_reach = 38.0
-high = 260.0
-lunge = 880.0
+high = 125.0
+lunge = 748.0
 
 [sub_resource type="Resource" id="Resource_ysk6c"]
 script = ExtResource("1_3viq8")
@@ -268,7 +270,7 @@ attack = SubResource("Resource_eyti3")
 damage = 9.0
 reach = 105.0
 distance = Vector2(190, 400)
-style = &"flip_kick"
+style = &"roll"
 
 [sub_resource type="Resource" id="Resource_t3ket"]
 script = ExtResource("3_ax2yq")
@@ -303,6 +305,7 @@ script = ExtResource("5_3j6ln")
 phases = Array[ExtResource("2_f0wx4")]([SubResource("Resource_v2dwy"), SubResource("Resource_otb75")])
 subtitle = "She has not touched the ground in years"
 defeat_line = "So this is... the street..."
+chain = 1
 id = &"captain_crow"
 display_name = "Crow"
 scene = ExtResource("4_wpxh0")

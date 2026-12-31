@@ -14,7 +14,7 @@ func run() -> void:
 
 
 func _test_data() -> void:
-	var melee: Dictionary = {&"katana": [75, 95, 85, 65], &"axe": [100, 40, 65, 100], &"knives": [50, 100, 35, 45]}
+	var melee: Dictionary = {&"katana": [75, 95, 85, 65], &"axe": [100, 40, 65, 100], &"knives": [50, 100, 35, 45], &"fists": [45, 96, 28, 58]}
 	var by_id: Dictionary = {}
 	for weapon: MeleeWeaponData in combat.loadout.melee_weapons:
 		by_id[weapon.id] = weapon
@@ -182,7 +182,7 @@ func _test_touch() -> void:
 	await _tap(&"attack_light")
 	await wait_for(&"Ground")
 	check(is_equal_approx(lost(boss), 15.0 * combat.loadout.melee.light_combo[0].damage), "touch: light attack hits")
-	for expected: StringName in [&"axe", &"knives", &"katana"]:
+	for expected: StringName in [&"axe", &"knives", &"fists", &"katana"]:
 		await _tap(&"switch_melee")
 		check(combat.loadout.melee.id == expected, "touch: switches to %s" % expected)
 	for expected: StringName in [&"rifle", &"shotgun", &"pistol"]:

@@ -48,6 +48,10 @@ const GRIPS: Dictionary = {
 	&"machine_gun": {
 		"hold": &"pistol", "support": Vector2(50, 1), "over": &"under", "steady": true, "muzzle": Vector2(119, -15), "eject": Vector2(14, -14), "line": 170.0, "out": 26.0, "push": 6.0, "climb": 0.05, "stow": &"back",
 	},
+	# A gun on a tripod. The grip is at its end, the other hand on the handle under the housing. See MountedGun.
+	&"mounted": {
+		"hold": &"pistol", "support": Vector2(44, 9), "over": &"upright", "steady": true, "muzzle": Vector2(216, -17), "eject": Vector2(52, -26), "line": 137.0, "out": 36.0, "push": 6.0, "climb": 0.018,
+	},
 }
 const NOTHING: Dictionary = {"hold": &""}
 ## How far the pump travels.

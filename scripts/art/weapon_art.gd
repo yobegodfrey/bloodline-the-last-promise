@@ -15,7 +15,11 @@ static func draw(canvas: InkBatch, place: Transform2D, id: StringName, action: f
 	action = snappedf(action, 0.25)
 	var key: int = hash(["weapon", id, action, is_loaded])
 	if not canvas.reuse(key, place):
+		# Steel has its own light, whoever holds it.
+		var before: bool = FigureArt.faces_left
+		FigureArt.faces_left = false
 		canvas.stamp(key, place, func() -> void: _paint(canvas, id, action, is_loaded))
+		FigureArt.faces_left = before
 
 
 ## The box a weapon fills in its own space, for pictures that show it as large as possible.
@@ -63,6 +67,15 @@ static func _paint(canvas: InkBatch, id: StringName, action: float, is_loaded: b
 			_bar(canvas, -15, 10, 5.0, Color(0.2, 0.35, 0.3))
 			InkArt.box(canvas, Rect2(9, -8, 4, 15), Color(0.7, 0.6, 0.35), 2.2)
 			canvas.draw_circle(Vector2(-15, 0), 4.5, Color(0.7, 0.6, 0.35))
+		&"fists":
+			# Only for icons: in the game these are his hands. A wrapped fist from the side.
+			FigureArt.solid(canvas, PackedVector2Array([Vector2(-34, -13), Vector2(-4, -15), Vector2(-4, 15), Vector2(-34, 13)]), Color(0.8, 0.74, 0.62), Vector2(0, 8), 3.0)
+			for i: int in 4:
+				canvas.draw_line(Vector2(-30 + i * 8, -13), Vector2(-34 + i * 8, 13), InkArt.INK, 2.0)
+			FigureArt.solid(canvas, PackedVector2Array([Vector2(-6, -17), Vector2(16, -20), Vector2(27, -14), Vector2(29, 12), Vector2(18, 19), Vector2(-5, 17)]), Color(0.45, 0.29, 0.2), Vector2(-3, 8), 3.2)
+			for i: int in 3:
+				canvas.draw_line(Vector2(15, -9 + i * 8), Vector2(28, -8 + i * 8), InkArt.INK, 2.4)
+			FigureArt.solid(canvas, PackedVector2Array([Vector2(-2, -6), Vector2(13, -9), Vector2(17, -2), Vector2(11, 4), Vector2(-2, 3)]), Color(0.52, 0.34, 0.24), Vector2(0, 4), 2.4)
 		&"pipe":
 			_bar(canvas, -14, 82, 5.0, Color(0.55, 0.57, 0.62))
 			_bar(canvas, 72, 86, 8.0, Color(0.45, 0.47, 0.52))

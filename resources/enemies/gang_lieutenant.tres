@@ -98,6 +98,7 @@ damage = 14.0
 reach = 185.0
 distance = Vector2(0, 165)
 can_parry = false
+style = &"kick"
 
 [sub_resource type="Resource" id="Resource_mqdb2"]
 script = ExtResource("1_ygwil")
@@ -106,6 +107,7 @@ damage = 10.0
 reach = 170.0
 distance = Vector2(0, 150)
 weight = 2.0
+style = &"elbow"
 follow_up = SubResource("Resource_38d8h")
 follow_up_level = 1
 
@@ -161,6 +163,7 @@ damage = 10.0
 reach = 170.0
 distance = Vector2(0, 150)
 weight = 2.0
+style = &"backhand"
 follow_up = SubResource("Resource_38d8h")
 
 [sub_resource type="Resource" id="Resource_ecbdf"]
@@ -196,7 +199,6 @@ recovery = 1.0
 knockback = 420.0
 knocks_down = true
 depth_reach = 38.0
-both_sides = true
 lunge = 0.0
 
 [sub_resource type="Resource" id="Resource_kcir2"]
@@ -206,6 +208,7 @@ damage = 11.0
 reach = 204.0
 distance = Vector2(0, 170)
 can_parry = false
+style = &"uppercut"
 
 [sub_resource type="Resource" id="Resource_7klg0"]
 script = ExtResource("3_7klg0")
@@ -254,6 +257,7 @@ script = ExtResource("9_lk0di")
 phases = Array[ExtResource("2_kcir2")]([SubResource("Resource_yd8ei"), SubResource("Resource_nhx6a"), SubResource("Resource_1gk07"), SubResource("Resource_5ulec")])
 subtitle = "Never fights alone"
 defeat_line = "He has run out of friends."
+chain = 2
 id = &"gang_lieutenant"
 display_name = "The Gang Lieutenant"
 scene = ExtResource("8_o86nf")

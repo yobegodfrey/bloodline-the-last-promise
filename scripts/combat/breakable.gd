@@ -153,6 +153,11 @@ func _check_crash() -> void:
 func _break(first: Hurtbox = null) -> void:
 	if is_broken:
 		return
+	# It can go to pieces before its first tick, right beside a blast.
+	if not is_instance_valid(_combat):
+		_combat = get_tree().get_first_node_in_group(&"player_combat")
+	if _combat == null:
+		return
 	is_broken = true
 	_age = 0.0
 	_box.remove_from_group(Hurtbox.GROUP)

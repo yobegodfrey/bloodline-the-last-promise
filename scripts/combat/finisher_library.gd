@@ -89,6 +89,22 @@ const MOVES: Dictionary = {
 		],
 		"enemy": [[0.0, 0.0, DAZED], [0.1, 0.0, {"lean": 0.3, "head": 0.2}], [0.16, 0.0, {"lean": -0.1}], [0.2, 0.0, {"lean": 0.34, "head": 0.2}], [0.26, 0.0, {"lean": -0.1}], [0.3, 0.0, {"lean": 0.4, "head": 0.1, "drop": 14.0}], [0.6, 0.0, {"lean": 0.25, "drop": 12.0, "arm_f": 0.6, "elbow_f": 1.8, "arm_b": 0.6, "elbow_b": 1.8}], [0.7, 0.0, {"lean": -0.35, "head": -0.7, "drop": 30.0, "leg_f": 0.7, "knee_f": 1.1, "arm_f": 0.0, "arm_b": -0.3}], [1.0, 0.0, KNEEL]],
 	},
+	# Two to the body, one to lift the chin, and a turning kick that ends the argument.
+	&"fists": {
+		"seconds": 1.2, "beats": [[0.12, &"hit_fists", 0.2], [0.23, &"hit_fists", 0.25], [0.38, &"hit_fists_heavy", 0.4], [0.66, &"finish_fists", 0.8]], "kick": 620.0,
+		"player": [
+			[0.0, -84.0, {"drop": 22.0, "lean": 0.2, "arm_f": 0.1, "elbow_f": 2.0, "arm_b": 1.0, "elbow_b": 1.8, "leg_f": 0.8, "knee_f": 0.9}],
+			[0.12, -72.0, {"drop": 30.0, "lean": 0.5, "arm_f": 1.2, "elbow_f": 0.5, "arm_b": 0.5, "elbow_b": 2.1, "leg_f": 1.0, "knee_f": 1.2}],
+			[0.23, -70.0, {"drop": 30.0, "lean": 0.5, "arm_f": 0.2, "elbow_f": 2.1, "arm_b": 1.25, "elbow_b": 0.4, "leg_f": 1.0, "knee_f": 1.2}],
+			[0.31, -74.0, {"drop": 44.0, "lean": 0.5, "arm_f": -0.6, "elbow_f": 1.4, "arm_b": 1.0, "elbow_b": 1.8, "leg_f": 1.1, "knee_f": 1.8}],
+			[0.38, -70.0, {"drop": -8.0, "root_y": -8.0, "lean": -0.2, "arm_f": 2.8, "elbow_f": 0.3, "arm_b": 0.1, "elbow_b": 1.7, "leg_f": 0.3, "leg_b": -0.4}],
+			[0.52, -96.0, {"drop": 26.0, "lean": 0.35, "arm_f": 0.6, "elbow_f": 1.4, "arm_b": -0.5, "elbow_b": 1.2, "leg_b": -0.9, "knee_b": 1.2, "leg_f": 0.6, "knee_f": 0.9}],
+			[0.66, -108.0, {"drop": -8.0, "root_y": -22.0, "lean": -0.85, "head": 0.4, "leg_b": 1.95, "knee_b": 0.0, "leg_f": 0.1, "knee_f": 0.6, "arm_f": -0.7, "elbow_f": 0.5, "arm_b": 1.2, "elbow_b": 0.6}],
+			[0.78, -110.0, {"drop": 20.0, "lean": 0.1, "leg_f": 0.9, "knee_f": 1.0, "leg_b": -0.7, "arm_f": 0.9, "elbow_f": 1.7, "arm_b": 0.8, "elbow_b": 1.8}],
+			[1.0, -112.0, {"drop": 10.0, "arm_f": 0.8, "elbow_f": 1.8, "arm_b": 0.9, "elbow_b": 1.8}],
+		],
+		"enemy": [[0.0, 0.0, DAZED], [0.13, 0.0, {"lean": 0.5, "head": 0.3, "drop": 14.0}], [0.19, 0.0, {"lean": 0.2}], [0.24, 0.0, {"lean": 0.55, "head": 0.35, "drop": 18.0}], [0.36, 0.0, {"lean": 0.4, "drop": 14.0}], [0.42, 26.0, {"lean": -0.5, "head": -0.7, "arm_f": 0.6, "arm_b": -0.6, "leg_f": 0.4, "leg_b": -0.3}], [0.56, 0.0, DAZED], [0.66, 0.0, DAZED], [1.0, 0.0, DAZED]],
+	},
 	# The knee, then the end of it, at arm's length.
 	&"pistol": {
 		"seconds": 1.15, "beats": [[0.24, &"pistol", 0.2], [0.66, &"finish_pistol", 0.6]], "kick": 150.0,

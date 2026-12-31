@@ -301,6 +301,7 @@ script = ExtResource("8_0sj5x")
 phases = Array[ExtResource("2_5wuit")]([SubResource("Resource_x1d1b"), SubResource("Resource_spq3t")])
 subtitle = "Eleven years below deck"
 defeat_line = "Let her... burn out..."
+chain = 1
 id = &"captain_stoker"
 display_name = "The Stoker"
 scene = ExtResource("7_77vdl")

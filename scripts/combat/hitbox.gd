@@ -6,7 +6,7 @@ extends Node
 
 signal landed(target: Hurtbox, hit: HitData, result: Hurtbox.Result)
 
-## How far behind the attacker's centre a one-sided attack still connects.
+## How far behind Mabullet's centre his one-sided attacks still connect. Enemies get nothing for free: see AttackRegion.
 const BACK_REACH: float = 30.0
 
 @export var team: Hurtbox.Team = Hurtbox.Team.ENEMY
@@ -71,9 +71,16 @@ func tick(delta: float) -> void:
 func overlaps(target: Hurtbox) -> bool:
 	var offset: Vector2 = target.global_position - attacker.global_position
 	var forward: float = offset.x * facing
+	if team == Hurtbox.Team.ENEMY:
+		var span: Vector2 = AttackRegion.get_span(attack, reach, target.half_width)
+		return forward >= span.x and forward <= span.y and _overlaps_height(target, offset)
 	var back: float = reach if attack.both_sides else BACK_REACH
 	if forward > reach + target.half_width or forward < -back - target.half_width:
 		return false
+	return _overlaps_height(target, offset)
+
+
+func _overlaps_height(target: Hurtbox, offset: Vector2) -> bool:
 	if absf(offset.y) > attack.depth_reach + target.half_depth:
 		return false
 	return elevation + attack.high >= target.elevation \

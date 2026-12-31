@@ -111,6 +111,13 @@ def('hit_fury', -12.5, 2, d => hall(d, d.mix([cut(d, { edge: 7000, wet: 0.2, wei
 // Fists, boots and whatever else they bring, on Mabullet.
 def('hit_fist', -15.5, 4, d => small(d, d.mix([smack(d, d.r.near(1050, 0.16), 22), 1.3], [thump(d, 0.085, d.r.near(210, 0.1), 72, 2), 1.2], [cloth(d, 0.08), 0.4]), 0.2));
 def('hit_kick', -13.5, 3, d => small(d, d.mix([smack(d, d.r.near(720, 0.14), 34), 1.2], [thump(d, 0.16, 165, 48, 2.4), 1.5], [cloth(d, 0.12), 0.5, 0.01]), 0.25));
+// Mabullet's bare hands: the same leather and bone as anybody's, with more weight behind it.
+def('swing_fists', -22.5, 4, d => d.mix([whoosh(d, d.r.near(0.13, 0.12), 300, d.r.near(1500, 0.14), { q: 1.2, peak: 0.42, body: 0.55, hiss: 0.18 }), 1], [cloth(d, 0.12), 0.55, 0.01]));
+def('swing_fists_heavy', -19.5, 3, d => d.mix([whoosh(d, d.r.near(0.2, 0.1), 190, d.r.near(980, 0.14), { q: 1.1, peak: 0.42, body: 0.8, hiss: 0.12 }), 1.1], [cloth(d, 0.2), 0.7, 0.01]));
+def('hit_fists', -14.5, 5, d => small(d, d.mix([smack(d, d.r.near(1250, 0.2), 20), 1.4], [thump(d, 0.1, d.r.near(225, 0.12), 66, 2.4), 1.4], [crack(d, 2, 1500, 0.03), 0.35, 0.004], [cloth(d, 0.08), 0.3]), 0.2));
+def('hit_fists_heavy', -12, 3, d => small(d, d.mix([smack(d, d.r.near(820, 0.14), 34), 1.4], [thump(d, 0.24, 175, 42, 3), 1.8], [crack(d, 4, 1100, 0.06), 0.6, 0.006]), 0.3));
+def('draw_fists', -21, 2, d => small(d, d.mix([crack(d, 5, 1700, 0.12), 1], [cloth(d, 0.16), 0.7, 0.06], [smack(d, 900, 16), 0.5, 0.17]), 0.25));
+def('finish_fists', -8.5, 1, d => hall(d, d.mix([smack(d, 620, 46), 1.4], [thump(d, 0.55, 150, 30, 3.4), 2], [crack(d, 8, 900, 0.1), 1, 0.01], [d.decay(d.low(d.noise(0.4), 600), 0.34), 0.6]), 0.4, 1.1));
 def('hit_blunt', -13.5, 3, d => small(d, d.mix([smack(d, 800, 26), 1], [d.modal(0.12, [[310, 1, 0.09], [690, 0.7, 0.06], [1240, 0.4, 0.04]], 0.1), 0.45], [thump(d, 0.17, 175, 52, 2.4), 1.4], [crack(d, 3, 1200, 0.04), 0.5, 0.008]), 0.25));
 def('hit_blade', -14.5, 3, d => cut(d, { edge: 6000, wet: 0.15, weight: [220, 64], ms: 105, ring: 0.18 }));
 def('impact', -13, 4, d => small(d, d.mix([thump(d, 0.34, d.r.near(150, 0.08), 36, 3), 1.6], [smack(d, 520, 40), 0.8], [d.decay(d.low(d.noise(0.3), 700), 0.22), 0.6]), 0.35));
@@ -242,6 +249,8 @@ def('checkpoint', -19, 1, d => hall(d, chime(d, [293.7, 440, 587.3], 0.11, 0.9),
 // Signals and the page itself.
 def('alert', -20, 2, d => d.mix([throat(d, 0.13, d.r.near(190, 0.1), 260, ['eh', 'eh'], { breath: 0.3, attack: 0.01 }), 1], [d.decay(d.sweep(0.14, 740, 780, 0.05), 0.12), 0.25]));
 def('warning', -21.5, 1, d => d.mix([d.decay(d.sweep(0.13, 1080, 1010, 0.05, 'tri'), 0.12, 0.002), 0.6], [steel(d, 1560, 0.16, 'bar'), 0.3], [click(d, 3000, 3), 0.5]));
+// A boss who goes on: every further blow of a chain is announced a step higher, so its rhythm can be learnt by ear.
+[['chain_low', 1], ['chain_mid', 1.26], ['chain_high', 1.5]].forEach(([id, f]) => def(id, -18.5, 1, d => d.mix([d.decay(d.drive(d.sweep(0.16, 196 * f, 188 * f, 0.05, 'saw'), 2.4), 0.15, 0.002), 0.55], [d.decay(d.sweep(0.12, 784 * f, 776 * f, 0.04, 'tri'), 0.11, 0.002), 0.5], [steel(d, 1180 * f, 0.2, 'bar'), 0.35], [click(d, 2600, 3), 0.6], [d.decay(d.sweep(0.1, 1176 * f, 1170 * f, 0.04, 'tri'), 0.1, 0.002), 0.4, 0.075])));
 def('ui_move', -30, 2, d => d.mix([thump(d, 0.03, 560, 380, 1.2), 1], [click(d, 2400, 2), 0.4]));
 def('ui_accept', -25, 1, d => d.mix([thump(d, 0.07, 360, 170), 1], [click(d, 2600, 4), 0.7]));
 def('blip', -31, 3, d => d.decay(d.low(d.sweep(0.035, d.r.near(330, 0.1), 270, 0.02, 'tri'), 1800), 0.03, 0.002));

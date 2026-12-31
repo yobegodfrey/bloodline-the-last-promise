@@ -36,6 +36,7 @@ attack = SubResource("Resource_dpus5")
 damage = 12.0
 reach = 160.0
 distance = Vector2(0, 140)
+style = &"overhead"
 
 [sub_resource type="Resource" id="Resource_fspqh"]
 script = ExtResource("1_rvsle")
@@ -44,6 +45,7 @@ damage = 9.0
 reach = 175.0
 distance = Vector2(0, 150)
 weight = 2.0
+style = &"thrust"
 follow_up = SubResource("Resource_07c03")
 follow_up_level = 1
 
@@ -79,6 +81,7 @@ damage = 9.0
 reach = 175.0
 distance = Vector2(0, 150)
 weight = 2.0
+style = &"backhand"
 follow_up = SubResource("Resource_07c03")
 
 [sub_resource type="Resource" id="Resource_1bipb"]
@@ -131,6 +134,7 @@ damage = 9.0
 reach = 175.0
 distance = Vector2(0, 150)
 weight = 2.0
+style = &"thrust"
 follow_up = SubResource("Resource_07c03")
 
 [sub_resource type="Resource" id="Resource_axh3o"]
@@ -140,6 +144,7 @@ damage = 9.0
 reach = 175.0
 distance = Vector2(0, 150)
 weight = 2.0
+style = &"side_swing"
 follow_up = SubResource("Resource_g7518")
 follow_up_level = 1
 
@@ -171,7 +176,6 @@ recovery = 1.0
 knockback = 420.0
 knocks_down = true
 depth_reach = 38.0
-both_sides = true
 lunge = 0.0
 
 [sub_resource type="Resource" id="Resource_qm026"]
@@ -181,6 +185,7 @@ damage = 10.0
 reach = 210.0
 distance = Vector2(0, 175)
 can_parry = false
+style = &"kick"
 
 [sub_resource type="Resource" id="Resource_xyg3t"]
 script = ExtResource("3_xyg3t")
@@ -229,6 +234,7 @@ script = ExtResource("9_wr4yx")
 phases = Array[ExtResource("2_qm026")]([SubResource("Resource_7327i"), SubResource("Resource_kujkd"), SubResource("Resource_pe4r1"), SubResource("Resource_2oym2")])
 subtitle = "Order, at a price"
 defeat_line = "Order falls with its commander."
+chain = 2
 id = &"commander_hayes"
 display_name = "Commander Hayes"
 scene = ExtResource("8_tub5k")

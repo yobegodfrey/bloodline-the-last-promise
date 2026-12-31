@@ -48,7 +48,7 @@ func run() -> void:
 	var is_done: bool = level.section != wanted or level.is_finished
 	check(is_done, "%s: can be finished" % suite_name)
 	if not is_done:
-		print("STOPPED at %s, goal %s rise %.0f, state %s, enemies %d, fighting %s, away %s, visiting %s, area %s, targets %d" % [level.player.position, level.goal, level.goal_rise, level.player.state_machine.current.name, level.director.enemies.size(), level.is_fighting, level.is_away, level.is_visiting, level.get_area(), level.stage.targets.size()])
+		print("STOPPED at %s, goal %s rise %.0f, state %s, enemies %d, fighting %s, away %s, visiting %s, area %s, targets %d, height %.0f, in reach %s" % [level.player.position, level.goal, level.goal_rise, level.player.state_machine.current.name, level.director.enemies.size(), level.is_fighting, level.is_away, level.is_visiting, level.get_area(), level.stage.targets.size(), level.player.height, level.player._nearby.map(func(item: Interactable) -> String: return "%s of %s at %s" % [item.verb, item.get_parent().name, item.global_position])])
 		for enemy: Enemy in level.director.enemies:
 			print("  enemy %s at %s, %s" % [enemy.data.id, enemy.position, Enemy.State.keys()[enemy.state]])
 	print("TIME %s %d s, of it fighting %d s, %d restarts, damage %d, defeated %d" % [suite_name, frame / 60, fighting / 60, restarts, SaveManager.data.run.damage, SaveManager.data.run.tally.get("defeated", 0)])

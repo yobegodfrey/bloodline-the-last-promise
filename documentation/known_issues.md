@@ -1,4 +1,4 @@
-# Known issues, version 0.17.0
+# Known issues, version 0.18.0
 
 No critical or high-severity bug is known. These are limits and open questions.
 
@@ -16,7 +16,7 @@ No critical or high-severity bug is known. These are limits and open questions.
 - English only, spoken and written. There is no language setting.
 - Found notes are papers, not dialogue, so they are not read aloud.
 - Not built: optional rescue objectives, cosmetic unlocks, a high-contrast option, manual saving.
-- Characters are drawn from one side only.
+- Characters are drawn from two sides, left and right, never from the front or back. Poses are shared by both; light, hands, badges, patches, armour and carried weapons are painted for each.
 
 ## Balance, to be checked by playing
 - The new combat, the enemy strings, the new fighters and the objects have only been played by a bot. Health, damage, juggling, knockdowns and boss strength were tuned with it.

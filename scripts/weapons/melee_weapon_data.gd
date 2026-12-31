@@ -43,6 +43,9 @@ var mastery_finisher: AttackData
 @export var air_combo: Array[AttackData] = []
 ## First blow after taking this blade in hand, or after a shot, in the middle of a combo.
 @export var switch_attack: AttackData
+## Out of a run: light, and heavy. The light one also carries him after somebody he has just sent flying.
+@export var run_attack: AttackData
+@export var run_heavy: AttackData
 
 @export_group("Armour")
 @export var armour_damage: float = 10.0

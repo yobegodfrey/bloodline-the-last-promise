@@ -2,6 +2,8 @@ extends SceneTree
 ## Puts the captains of the districts together from moves that other enemies already have. Run from the project folder:
 ## Godot --headless --path . --script res://tools/make_captains.gd
 ##
+## Run tools/style_bosses.gd first when the bosses have changed.
+##
 ## A move is written as "enemy phase.number": phase 0 is the list of an ordinary enemy, phases of bosses count from 1.
 
 const PATH: String = "res://resources/captains/%s.tres"
@@ -72,6 +74,7 @@ func _initialize() -> void:
 		boss.cooldown = 1.35
 		boss.is_boss = true
 		boss.shows_boss_bar = true
+		boss.chain = 1
 		boss.vaults = id == "captain_crow"
 		boss.wits = 0.7
 		boss.armour = row[10][4].get("armour", 0.0)

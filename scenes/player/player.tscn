@@ -36,6 +36,7 @@
 [ext_resource type="Resource" path="res://resources/weapons/katana.tres" id="30"]
 [ext_resource type="Resource" path="res://resources/weapons/axe.tres" id="31"]
 [ext_resource type="Resource" path="res://resources/weapons/knives.tres" id="32"]
+[ext_resource type="Resource" path="res://resources/weapons/fists.tres" id="32f"]
 [ext_resource type="Resource" path="res://resources/weapons/pistol.tres" id="33"]
 [ext_resource type="Resource" path="res://resources/weapons/rifle.tres" id="34"]
 [ext_resource type="Resource" path="res://resources/weapons/shotgun.tres" id="35"]
@@ -143,7 +144,7 @@ script = ExtResource("11")
 
 [node name="Loadout" type="Node" parent="Combat"]
 script = ExtResource("12")
-melee_weapons = Array[ExtResource("40")]([ExtResource("30"), ExtResource("31"), ExtResource("32")])
+melee_weapons = Array[ExtResource("40")]([ExtResource("30"), ExtResource("31"), ExtResource("32"), ExtResource("32f")])
 ranged_weapons = Array[ExtResource("41")]([ExtResource("33"), ExtResource("34"), ExtResource("35")])
 
 [node name="Gun" type="Node" parent="Combat" node_paths=PackedStringArray("shooter", "loadout", "visual")]

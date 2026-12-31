@@ -78,15 +78,18 @@ edge, the nearest free place is used when something is in the way, and everythin
 
 | Input | Move |
 |---|---|
-| Light, repeated | The weapon's light chain: katana 5, axe 4, knives 6. Two more once the combo reaches 8 hits |
+| Light, repeated | The weapon's light chain: katana 5, axe 4, knives 6, fists 6. Two more once the combo reaches 8 hits |
 | Heavy, repeated | The weapon's two heavy moves |
-| 2, 3 or 4 lights, then heavy | Three different enders. The third launches (katana, knives) or shakes the ground (axe) |
+| 2, 3 or 4 lights, then heavy | Three different enders. The third launches (katana, knives, fists) or shakes the ground (axe) |
+| Light out of a run, with room in front | Goes right through: a cut, a charge with the axe, a slide with both knives, a flying knee. The chain goes on from there |
+| Heavy out of a run | Comes down from above, or lands with both boots. Knocks down |
+| Light after an ender that sent somebody away, from 8 hits on | The chase: he is beside him before he has landed, and the chain begins again |
 | Up and heavy | Launcher. Light then follows him into the air |
 | Down and light or heavy | A low attack that also reaches people on the ground |
 | Light beside someone on the ground | Ground attack |
 | Light with an enemy only behind him | Turns and strikes |
 | Heavy or shoot beside a red mark | Finisher of the blade or of the gun |
-| Light in the air, repeated | Air chain: katana 3, axe 2, knives 4 |
+| Light in the air, repeated | Air chain: katana 3, axe 2, knives 4, fists 4 |
 | Heavy in the air | Plunge. Slams anyone in the air into the ground |
 | Run against a crate, or jump at its edge | Climb |
 | Down and jump on a thin platform | Drop through |
@@ -142,8 +145,9 @@ The touch layout can be changed by pad as well: pick a control with < and >, the
 
 | Warning | Meaning | Answer |
 |---|---|---|
-| Yellow circle | Can be parried | Parry or dodge |
-| Red triangle | Cannot be parried | Dodge; jump over ground slams |
+| Yellow shield, row of arrow tiles on the ground | Can be parried. The tiles light up like a countdown | Parry, dodge, or get behind him |
+| Red star, torn blade on the ground | Cannot be parried | Dodge, or get behind him |
+| Arrows to both sides, rings round his feet | A spin or a slam. It hits behind him as well | Get away, or jump when an arrow points up |
 | Small dots beside the warning | That many more blows may follow. A parry ends the whole string |
 | "COUNTER!", "RAGE!", "GET HIM!" | He answers a hammered guard; he hits through light blows; he sends the others at you, unless you stop him |
 | Gun sight over the head, dashed line | Somebody is aiming, and still follows you | Get ready, or take cover |

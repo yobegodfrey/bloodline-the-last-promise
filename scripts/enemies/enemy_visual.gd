@@ -2,8 +2,8 @@ class_name EnemyVisual
 extends Node2D
 ## Draws an enemy and its warnings. Yellow warnings can be parried, red ones cannot.
 
-const PARRY_COLOR: Color = Color(1.0, 0.85, 0.2)
-const DANGER_COLOR: Color = Color(1.0, 0.2, 0.12)
+const PARRY_COLOR: Color = WarningArt.YELLOW
+const DANGER_COLOR: Color = WarningArt.RED
 const WEAPONS: Dictionary = {
 	&"gunman": &"revolver", &"assassin": &"knife", &"elite_fighter": &"machete", &"mini_boss": &"pipe", &"street_enforcer": &"chain",
 	&"shield_bearer": &"", &"bruiser": &"", &"street_fighter": &"",
@@ -17,6 +17,8 @@ const LIMP: Array[Enemy.State] = [
 ## How long a wound spurts after a cut, and the time between two drops.
 const SPURT_TIME: float = 0.9
 const SPURT_STEP: float = 0.05
+## A spin goes on for this long after the blow.
+const SPIN_TAIL: float = 0.14
 ## Blows and habits that need the other hand.
 const HANDY: Array[StringName] = [&"cross", &"shield_bash", &"high_kick", &"flip_kick", &"roll", &"sweep", &"beckon", &"stretch", &"crack_knuckles"]
 
@@ -130,6 +132,17 @@ func _get_base() -> Transform2D:
 ## The turn of a roll: about the middle of the body, with the lowest part on the ground.
 func _get_place() -> Transform2D:
 	return RollArt.get_place(_pose, _roll)
+
+
+## A spin turns him round once, so that everybody sees why it hits behind him as well. 1 is his usual side, -1 the other.
+func _get_twist() -> float:
+	if enemy.attack.move == null or enemy.attack.move.style != &"spin" or not enemy.state in [Enemy.State.STRIKE, Enemy.State.RECOVER]:
+		return 1.0
+	var active: float = enemy.attack.move.attack.active
+	var age: float = enemy.time + (active if enemy.state == Enemy.State.RECOVER else 0.0)
+	var turn: float = cos(TAU * clampf(age / (active + SPIN_TAIL), 0.0, 1.0))
+	# Never as thin as a sheet of paper.
+	return turn if absf(turn) > 0.25 else (0.25 if turn >= 0.0 else -0.25)
 
 
 ## Where his head is on the screen. A head of radius 1 around the origin, as in HeadArt, lands on the drawn one.
@@ -478,7 +491,7 @@ func _paint() -> void:
 	var alpha: float = clampf((enemy.get_dead_time() - enemy.time) * 2.5, 0.0, 1.0) if enemy.state == Enemy.State.DEAD else 1.0
 	self_modulate.a = alpha
 	var jolt: Vector2 = Vector2(randf_range(-6, 6) * _flinch, -enemy.height)
-	var base: Transform2D = Transform2D(0.0, Vector2(enemy.facing * size, size), 0.0, jolt) * _get_place()
+	var base: Transform2D = Transform2D(0.0, Vector2(enemy.facing * size * _get_twist(), size), 0.0, jolt) * _get_place()
 	var pulse: float = 0.18 + 0.18 * sin(_clock * 22.0) if warning else 0.0
 	var mood: StringName = _get_mood()
 	mood = Blinker.get_shut(&"neutral") if enemy.state == Enemy.State.DEAD and enemy.time > 0.7 else _blinker.apply(mood)
@@ -487,6 +500,8 @@ func _paint() -> void:
 	if enemy is Boss:
 		if enemy.get_phase().has_ghosts and enemy.state in [Enemy.State.STRIKE, Enemy.State.WINDUP]:
 			_draw_ghosts()
+	if enemy.state == Enemy.State.STRIKE:
+		_draw_sweep()
 	FigureArt.draw(ink, base, _look, _pose, _weapon, maxf(_flinch * 0.75, pulse), mood, &"", NAN, {"action": GunPose.get_action(_weapon, _shot_age), "has_plate": enemy.health.armour > 0.0, "parts": _parts})
 	_draw_wounds(base)
 	if enemy.shield_left > 0.0:
@@ -565,18 +580,19 @@ func _draw_ground_warning() -> void:
 	if move.kind == EnemyMove.Kind.SHOT:
 		_draw_aim(progress)
 		return
-	# A strip along the ground, since everyone stands on one line.
-	var depth: float = 13.0
-	ink.draw_set_transform(Vector2(0.0, -enemy.floor_height))
-	var length: float = move.reach
-	if move.kind == EnemyMove.Kind.CHARGE:
-		length += move.attack.lunge * move.attack.active
-	var left: float = -length if move.attack.both_sides or enemy.facing < 0 else 0.0
-	var right: float = length if move.attack.both_sides or enemy.facing > 0 else 0.0
-	ink.draw_rect(Rect2(left, -depth, right - left, depth * 2.0), Color(color, 0.16))
-	ink.draw_rect(Rect2(left * progress, -depth, (right - left) * progress, depth * 2.0), Color(color, 0.28))
-	ink.draw_rect(Rect2(left, -depth, right - left, depth * 2.0), Color(color, 0.8), false, 3.0)
+	WarningArt.paint_ground(ink, Vector2(0.0, -enemy.floor_height + 4.0), enemy.facing, AttackRegion.get_ground(move), progress, not move.can_parry, _clock)
 	ink.draw_set_transform(Vector2.ZERO)
+
+
+## The blow itself, over the ground that was marked.
+func _draw_sweep() -> void:
+	var move: EnemyMove = enemy.attack.move
+	if move == null or not move.kind in [EnemyMove.Kind.MELEE, EnemyMove.Kind.SLAM]:
+		return
+	var share: float = clampf(enemy.time / maxf(move.attack.active, 0.06), 0.0, 1.0)
+	var place: Transform2D = Transform2D(0.0, Vector2(enemy.facing, 1.0), 0.0, Vector2(0.0, -enemy.height))
+	WarningArt.paint_sweep(ink, place, AttackRegion.get_span(move.attack, move.reach).y, clampf(move.attack.high, 40.0, 230.0), share, not move.can_parry, move.attack.both_sides)
+	ink.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 ## First a wavering line and a closing sight at the barrel. When he has made up his mind the line stands still, solid and
@@ -620,15 +636,12 @@ func _draw_overhead(size: float) -> void:
 	if enemy.state == Enemy.State.WINDUP:
 		# Shape as well as colour tells the two warnings apart.
 		var at: Vector2 = Vector2(0, top - 34)
-		if enemy.attack.move.kind == EnemyMove.Kind.SHOT:
+		var move: EnemyMove = enemy.attack.move
+		if move.kind == EnemyMove.Kind.SHOT:
 			_draw_sight(at)
-		elif enemy.attack.move.can_parry:
-			ink.draw_circle(at, 26.0, InkArt.INK)
-			ink.draw_circle(at, 22.0, PARRY_COLOR)
 		else:
-			InkArt.shape(ink, PackedVector2Array([at + Vector2(0, -34), at + Vector2(34, 24), at + Vector2(-34, 24)]), DANGER_COLOR, 5.0)
-		if enemy.attack.move.kind != EnemyMove.Kind.SHOT:
-			ink.draw_string(ThemeDB.fallback_font, at + Vector2(-20, 14), "!", HORIZONTAL_ALIGNMENT_CENTER, 40, 38, Color.BLACK)
+			WarningArt.paint_sign(ink, at, enemy.facing, not move.can_parry, move.attack.both_sides, AttackRegion.can_be_jumped(move), enemy.attack.get_warning_progress(), _clock)
+			ink.draw_set_transform_matrix(Transform2D.IDENTITY)
 		_draw_ahead(at)
 	elif enemy.state == Enemy.State.RALLY:
 		var wave: float = fmod(_clock * 1.6, 1.0)
@@ -649,7 +662,7 @@ func _draw_overhead(size: float) -> void:
 func _draw_ahead(at: Vector2) -> void:
 	var count: int = enemy.attack.count_ahead()
 	for i: int in count:
-		var spot: Vector2 = at + Vector2(44.0 + i * 21.0, 0.0)
+		var spot: Vector2 = at + Vector2((i - (count - 1) * 0.5) * 21.0, -74.0)
 		ink.draw_circle(spot, 8.0, InkArt.INK)
 		ink.draw_circle(spot, 5.0, _get_warning_color())
 

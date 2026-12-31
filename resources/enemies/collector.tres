@@ -36,6 +36,7 @@ damage = 14.0
 reach = 185.0
 distance = Vector2(0, 165)
 can_parry = false
+style = &"overhead"
 
 [sub_resource type="Resource" id="Resource_7yqsg"]
 script = ExtResource("1_r8v7p")
@@ -44,6 +45,7 @@ damage = 9.0
 reach = 185.0
 distance = Vector2(0, 160)
 weight = 2.0
+style = &"thrust"
 follow_up = SubResource("Resource_38d8h")
 follow_up_level = 1
 
@@ -78,6 +80,7 @@ damage = 9.0
 reach = 185.0
 distance = Vector2(0, 160)
 weight = 2.0
+style = &"slash_up"
 follow_up = SubResource("Resource_38d8h")
 follow_up_level = 1
 
@@ -88,6 +91,7 @@ damage = 9.0
 reach = 185.0
 distance = Vector2(0, 160)
 weight = 2.0
+style = &"backhand"
 follow_up = SubResource("Resource_go1rb")
 
 [sub_resource type="Resource" id="Resource_tqprw"]
@@ -135,6 +139,7 @@ damage = 9.0
 reach = 185.0
 distance = Vector2(0, 160)
 weight = 2.0
+style = &"backhand"
 follow_up = SubResource("Resource_38d8h")
 
 [sub_resource type="Resource" id="Resource_b3b4h"]
@@ -144,6 +149,7 @@ damage = 9.0
 reach = 185.0
 distance = Vector2(0, 160)
 weight = 2.0
+style = &"thrust"
 follow_up = SubResource("Resource_50bqb")
 
 [sub_resource type="Resource" id="Resource_g1kw5"]
@@ -194,7 +200,6 @@ recovery = 1.0
 knockback = 420.0
 knocks_down = true
 depth_reach = 38.0
-both_sides = true
 lunge = 0.0
 
 [sub_resource type="Resource" id="Resource_ea0c3"]
@@ -204,6 +209,7 @@ damage = 10.0
 reach = 222.0
 distance = Vector2(0, 185)
 can_parry = false
+style = &"kick"
 
 [sub_resource type="Resource" id="Resource_5n31t"]
 script = ExtResource("3_5n31t")
@@ -253,6 +259,7 @@ script = ExtResource("8_lmvso")
 phases = Array[ExtResource("2_ea0c3")]([SubResource("Resource_1038v"), SubResource("Resource_g4pe3"), SubResource("Resource_cpnuy"), SubResource("Resource_sbk6p")])
 subtitle = "Every debt has a name on it"
 defeat_line = "The house loses."
+chain = 2
 id = &"collector"
 display_name = "The Collector"
 scene = ExtResource("7_dpijc")

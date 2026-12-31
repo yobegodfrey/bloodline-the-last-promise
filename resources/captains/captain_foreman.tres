@@ -363,6 +363,7 @@ script = ExtResource("9_66mmk")
 phases = Array[ExtResource("2_ii4gu")]([SubResource("Resource_5ovqb"), SubResource("Resource_15oc1")])
 subtitle = "Nobody leaves before the whistle"
 defeat_line = "Shift's... over..."
+chain = 1
 id = &"captain_foreman"
 display_name = "Foreman Kessler"
 scene = ExtResource("8_suoj5")

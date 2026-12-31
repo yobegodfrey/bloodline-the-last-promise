@@ -32,6 +32,7 @@ func _play_lockers(is_loading: bool) -> void:
 	enter(Vector2(3500, 860), 8000.0, is_loading, 0.0)
 	AudioManager.play_music(&"club")
 	hud.set_objective("Sign the fighters' list")
+	hud.show_hint("From 8 hits on, {attack_light} goes after whoever your finishing blow sent flying", 11.0)
 	await reach(5000.0)
 	await talk("contenders")
 	hud.show_hint("Elite fighters block. Break their guard with {attack_heavy}, or parry with {parry}", 12.0)
