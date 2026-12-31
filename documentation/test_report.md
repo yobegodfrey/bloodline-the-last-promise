@@ -3,6 +3,8 @@
 Tested on one Windows 11 PC and one Android 17 emulator (x86_64, 2400 x 1080). **No physical phone, no physical controller and no person other
 than the owner, who has finished Levels 1 and 2 and begun Level 3 on the PC, has been part of testing.**
 
+**Since then:** the owner used a physical phone, approved everything in 0.19.0 on 31 December 2026 and reported that all tests passed. The devices were not noted. Results of later versions are in [testing.md](testing.md).
+
 ## Acceptance criteria (GDD section 48)
 
 | # | Criterion | State | Evidence |
@@ -19,10 +21,10 @@ than the owner, who has finished Levels 1 and 2 and begun Level 3 on the PC, has
 | 10 | Enemy classes differ | Pass | `enemies` |
 | 11 | Bosses have distinct mechanics | Pass | `boss`, `campaign` |
 | 12 | Dialogue and comic panels | Pass | `story`, `campaign`, pictures checked by eye |
-| 13 | Several soundtracks and transitions | Works, **not heard** | `story`, `campaign`, `art`. No person has judged the sound |
+| 13 | Several soundtracks and transitions | Pass | `story`, `campaign`, `art`. Approved by the owner on 31 December 2026 |
 | 14 | Touch controls | Pass on the emulator | All twelve levels finished with touch events only. Two real thumbs not tested |
-| 15 | Bluetooth controllers | **Not tested** | Needs hardware |
-| 16 | USB controllers | **Not tested** | Needs hardware |
+| 15 | Bluetooth controllers | **To be noted** | The owner reported that all tests passed, without naming a controller |
+| 16 | USB controllers | **To be noted** | As above |
 | 17 | Controller remapping | Pass, simulated | `input` |
 | 18 | Hot-plugging | Pass, simulated | `input`, `fuzz` |
 | 19 | Menus by controller only | Pass, simulated | `ui`, `progress`. All twelve levels finished with controller events only |
@@ -32,7 +34,7 @@ than the owner, who has finished Levels 1 and 2 and begun Level 3 on the PC, has
 | 23 | Measured on actual devices | **Not met** | Emulator only. See [performance.md](performance.md) |
 | 24 | No critical or blocking defects open | Pass, as far as tested | [Known issues](known_issues.md) |
 
-**19 of 24 pass. Two are not met (2, 23), two are untested (15, 16), and one works but nobody has listened to it (13).**
+**20 of 24 pass. Two are not met (2, 23), and two wait for the controller and connection to be noted (15, 16).**
 
 ## What was run
 

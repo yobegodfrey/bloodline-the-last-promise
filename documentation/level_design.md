@@ -122,8 +122,8 @@ Levels 1 and 2. If that still holds, a level lasts 20 to 35 minutes and the camp
 
 ## Playtest notes
 
-The owner had played Levels 1 to 4 and reached the boss of Level 5 before version 0.10. Nobody but the bot has played the new combat yet. Boss fights were tuned until it won most attempts on Medium and some on Hard.
-Whether the levels are fun, fair and clear to a person is unknown.
+The owner had played Levels 1 to 4 and reached the boss of Level 5 before version 0.10. Boss fights were tuned until it won most attempts on Medium and some on Hard.
+The owner approved the game as it is in 0.19.0 on 31 December 2026. No notes on single levels were given.
 
 ## What each place tells
 

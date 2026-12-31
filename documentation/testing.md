@@ -611,7 +611,9 @@ The longest was Level 6 on Hard, where the bot spent ten minutes in the evidence
 
 The debug APK exports with version code 18, is 118 MB and passes its signature check. It was not started on Android.
 
-**Not tested:** a physical controller, by cable or Bluetooth, and its vibration; a real mouse with side buttons; a person playing it; a phone.
+**Not covered by these automated tests:** a physical controller, by cable or Bluetooth, and its vibration; a real mouse with side buttons; a person playing it; a phone.
+
+**Approval, 31 December 2026:** the owner approved everything and reported that all tests passed. Not noted: which controller, connection, mouse and phone were used, frame rate, heat, battery and the time for a stage.
 
 ## Bug tracker
 

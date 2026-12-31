@@ -4,7 +4,7 @@ Game code reads InputMap actions only. Default bindings live in `project.godot`,
 `scripts/input/input_manager.gd`, remapping in `input_remapper.gd` and chords in `player_input.gd`.
 
 **Status:** touch, keyboard, mouse and controller input, chords, remapping, dead zones and prompts are built
-and tested with simulated events. No physical controller or five-button mouse has been tried yet.
+and tested with simulated events. The owner approved them on 31 December 2026 and reported that all tests passed; the devices used were not noted.
 
 ## One line
 
@@ -197,4 +197,4 @@ Record only physical tests here.
 
 | Controller | Connection | Device and OS | Result | Date |
 |---|---|---|---|---|
-| None tested yet | | | | |
+| Not noted | Not noted | Not noted | The owner reported that all tests passed | 31 December 2026 |

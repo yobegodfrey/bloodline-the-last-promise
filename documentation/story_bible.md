@@ -1,14 +1,13 @@
 # Story Bible
 
-**Status: draft for the owner's review.** Names in the GDD are fixed. Names and backstory marked
-(proposed) are new. The campaign now uses them, so a change means editing `scripts/art/cast.gd` and the files in `data/`.
+**Status: approved by the owner on 31 December 2026,** the names and backstory added to the GDD included. The campaign uses them, so a change means editing `scripts/art/cast.gd` and the files in `data/`.
 
 ## Premise
 
-Mabullet left the criminal life to raise his daughter, Nia (proposed). The Covenant (proposed), the
+Mabullet left the criminal life to raise his daughter, Nia. The Covenant, the
 organisation he once served, takes her to force him to hand over something he does not have.
 
-## The truth behind the kidnapping (proposed)
+## The truth behind the kidnapping
 
 Nine years ago, the Covenant's master ledger vanished on the night Mabullet walked away. It names
 every official the organisation has bought. Don Alessandro has always believed Mabullet took it as
@@ -30,14 +29,14 @@ for his past. The kidnapping breaks that promise. The game is his attempt to kee
 - **Voice:** few words, dry humour, never boasts. Softens completely around Nia.
 - **Continuity:** the red bracelet is his colour accent and must appear in every animation. He wears nothing else that is red.
 
-### Nia (proposed name)
+### Nia
 - Eleven, observant, stubborn, always drawing. Yellow raincoat, sketchbook.
 - She is not passive. She leaves drawings behind as clues, which are the campaign's main collectible,
   and she works out where she is being held before anyone tells her.
 - **Voice:** quick, funny, asks the question adults avoid.
 - Always written and drawn as a child in a family story. She is never shown being hurt.
 
-### Dez Moreau, informant (proposed name)
+### Dez Moreau, informant
 - Fifties, pawnshop owner who hears everything. Grey coat, reading glasses on a chain.
 - Owes Mabullet a life. Talks too much when frightened. Uses they/them.
 

@@ -19,13 +19,13 @@ Ticked items were checked on the 0.9.0 release build on the emulator.
 - [x] Final app icon, adaptive icon and loading picture.
 
 ## Quality
-- [ ] All 24 acceptance criteria in GDD section 48 pass. 19 do; see test_report.md.
+- [ ] All 24 acceptance criteria in GDD section 48 pass. 20 do; see test_report.md.
 - [x] No open critical or high-severity bugs.
 - [ ] Performance measured on physical phones and recorded.
-- [ ] Physical controllers tested over Bluetooth and USB.
+- [ ] Physical controllers tested over Bluetooth and USB. The owner reported that all tests passed; tick this once controller and connection are noted in controls.md.
 
 ## Content and legal
-- [ ] No asset marked missing, placeholder or in review. The new characters, music and sound still are.
+- [x] No asset marked missing, placeholder or in review. The owner approved all of them on 31 December 2026.
 - [x] No third-party assets. Every third-party asset would be listed with its licence, and attributions shown in the credits.
 - [x] Godot's licence and third-party notices included.
 - [ ] Stores ask whether content was made with AI. The voices are synthetic, and art, music and code were made with an AI model: answer yes, and describe it.

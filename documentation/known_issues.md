@@ -4,8 +4,7 @@ No critical or high-severity bug is known. These are limits and open questions.
 
 ## Must be settled before publishing
 - The owner tested the latest build on a physical phone on 31 December 2026, successfully. Phone model, frame rate, heat and battery were not noted, so speed is still unmeasured.
-- Never used with a physical controller or a mouse with side buttons. Both were tested with events sent through the engine, which cannot show what a driver, Bluetooth or Android does with them. Vibration is unconfirmed.
-- The new characters, hands, firearms, menus, places, captains, music and sound have not been approved. All audio was made again for 0.16.0. It was measured in many ways, but its maker cannot hear it.
+- The owner reported on 31 December 2026 that all tests of 0.19.0 passed. Which controller, connection, mouse and phone were used was not noted, so the compatibility log in [controls.md](controls.md) is still empty.
 - Touch was tested in detail only on the emulator, with several fingers. The owner's phone test named no problems. Android's back swipe can still take a touch that starts at the very edge; the controls then let go.
 - No AAB with the owner's key exists yet, and none has been uploaded to a store.
 
@@ -19,7 +18,7 @@ No critical or high-severity bug is known. These are limits and open questions.
 - Characters are drawn from two sides, left and right, never from the front or back. Poses are shared by both; light, hands, badges, patches, armour and carried weapons are painted for each.
 
 ## Balance, to be checked by playing
-- The new combat, the enemy strings, the new fighters and the objects have only been played by a bot. Health, damage, juggling, knockdowns and boss strength were tuned with it.
+- The new combat, the enemy strings, the new fighters and the objects were tuned with a bot: health, damage, juggling, knockdowns and boss strength. The owner approved them on 31 December 2026.
 - Parts are generous: a bot could buy all 18 upgrades during one campaign.
 - The owner had 250 unspent parts and no upgrades in Level 3, so the Weapons menu may be too easy to miss.
 - Three stars are common: the bot earned them on most levels, even on Hard.
@@ -28,7 +27,7 @@ No critical or high-severity bug is known. These are limits and open questions.
 - The first section of Level 10 on Hard is a gamble: the bot gave up there in 2 of 8 runs, and needed up to 14 retries in others.
 
 ## Small things
-- Voices are synthetic. A speech recogniser understood 1,159 of the 1,181 recordings as written; the other 22 are nearly all single words and cries such as "Whee!". No person has judged the performances yet.
+- Voices are synthetic. A speech recogniser understood 1,159 of the 1,181 recordings as written; the other 22 are nearly all single words and cries such as "Whee!". The owner approved them on 31 December 2026.
 - The Butcher and the Warden speak behind steel, so their mouths cannot be seen to move.
 - The app is about 30 MB larger, almost all of it music.
 - Goals for time and damage were raised for the longer stages. Stars earned before stay.
